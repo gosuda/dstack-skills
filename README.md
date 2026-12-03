@@ -1,6 +1,6 @@
 # DStack Skills
 
-Agent skills for agentic engineering, installable as plugin modules in Claude Code, Codex, Cursor, Grok, Kimi Code, Hermes Agent, and Antigravity.
+Agent skills for agentic engineering, installable as plugin modules in Claude Code, Codex, Cursor, Grok, Kimi Code, Hermes Agent, Antigravity, and omp.
 
 Each skill is a `SKILL.md` file authored once under `plugins/<plugin>/skills/<slug>/`; every supported
 agent reads that same tree, so a fix lands everywhere without a second copy or a registry release.
@@ -17,7 +17,7 @@ exist first. It recommends and runs none of it.
 ## Why use it
 
 - Skills are organized by working domain; install `dstack-core` and `dstack-code`, then add only the domains you use.
-- One authored tree serves seven agents through fixed manifests, so skills do not drift between copies.
+- One authored tree serves eight agents through fixed manifests, so skills do not drift between copies.
 - Skills ship as reviewable Markdown with named triggers; nothing is fetched from a package registry at install time beyond the repository itself.
 - `dstack-core` includes six output styles and four MCP server configurations; `dstack-guide` routes you to the right skill when you do not know the name.
 - The maintenance scripts are dependency-free Node ESM and standard-library Python; `just check` runs every tree gate.
@@ -36,12 +36,12 @@ Run `claude plugin list` to verify; both entries show enabled:
 
 ```text
 ❯ dstack-code@dstack
-  Version: 2.1.23
+  Version: 2.1.24
   Scope: user
   Status: ✔ enabled
 
 ❯ dstack-core@dstack
-  Version: 2.1.23
+  Version: 2.1.24
   Scope: user
   Status: ✔ enabled
 ```
@@ -132,6 +132,18 @@ and cannot be installed into Hermes; take its skills through `gh skill install` 
 agy plugin install https://github.com/gosuda/dstack-skills
 ```
 
+### omp
+
+```shell
+omp plugin marketplace add gosuda/dstack-skills
+omp plugin install dstack-core@dstack
+omp plugin install dstack-code@dstack
+```
+
+omp reads `.omp-plugin/marketplace.json` and each plugin's `.omp-plugin/plugin.json`, which carries the
+core MCP configuration path. Inside a session, `/marketplace add` and `/marketplace install` take the
+same arguments; run `/reload-plugins` or start a new session to load the new skills.
+
 ### One skill with gh skill
 
 The GitHub CLI's `gh skill` installs a single skill for many agents. Passing the exact path skips a
@@ -159,6 +171,7 @@ Invoke a skill by name in the form your agent uses:
 | Codex | `$<slug>` | `$dstack-guide` |
 | Cursor | `/` then pick the skill by name | `/dstack-guide` |
 | Hermes Agent | `<plugin>:<slug>` | `dstack-core:dstack-guide` |
+| omp | `/skill:<slug>` | `/skill:dstack-guide` |
 | Antigravity | `/` then pick the skill by name | `/dstack-guide` |
 
 Grok and Kimi load the same skill tree; use each agent's own invocation form. Skill names are exact:
@@ -183,7 +196,7 @@ sentence in its `description` field.
 
 `catalog/plugins.json` is the identity ledger: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every
-marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.1.23, held in
+marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.1.24, held in
 `catalog/plugins.json`; the `"2"` at the top of `.kimi-plugin/marketplace.json`
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.

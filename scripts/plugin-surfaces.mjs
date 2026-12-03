@@ -143,6 +143,21 @@ export function renderAntigravityPluginManifest(catalog, entry) {
   return manifest;
 }
 
+export function renderOmpPluginManifest(catalog, entry) {
+  const manifest = {
+    name: entry.id,
+    version: catalog.releaseVersion,
+    description: entry.description,
+    author: author(catalog),
+    homepage: entry.homepage,
+    repository: catalog.repository,
+    license: catalog.license,
+    keywords: entry.tags,
+  };
+  if (hasMcp(entry)) manifest.mcpServers = "./mcp.json";
+  return manifest;
+}
+
 export function renderHermesPluginManifest(catalog, entry) {
   const q = (value) => JSON.stringify(value);
   return [
@@ -297,6 +312,28 @@ export function renderAntigravityMarketplace(catalog) {
   };
 }
 
+export function renderOmpMarketplace(catalog) {
+  return {
+    name: catalog.marketplace_name,
+    owner: catalog.owner,
+    metadata: {
+      description: "DStack skill plugins for agent harnesses.",
+      version: catalog.releaseVersion,
+    },
+    plugins: catalog.entries.map((entry) => ({
+      name: entry.id,
+      source: `./${entry.directory}`,
+      description: entry.description,
+      version: catalog.releaseVersion,
+      author: author(catalog),
+      homepage: entry.homepage,
+      license: catalog.license,
+      keywords: entry.tags,
+      category: entry.category,
+    })),
+  };
+}
+
 export function parseScalar(raw) {
   const s = raw.trim();
   if (s.startsWith("'")) {
@@ -371,6 +408,10 @@ export function renderPluginReadme(catalog, entry, skills) {
     `codex plugin marketplace add gosuda/dstack-skills`,
     `codex plugin add ${entry.id}@${catalog.marketplace_name}`,
     "",
+    `# omp`,
+    `omp plugin marketplace add gosuda/dstack-skills`,
+    `omp plugin install ${entry.id}@${catalog.marketplace_name}`,
+    "",
     `# Hermes Agent`,
     `hermes plugins install ${repoSlug(catalog)}/${entry.directory} --enable`,
     "",
@@ -392,7 +433,7 @@ export function renderPluginReadme(catalog, entry, skills) {
     "",
     "## Skills",
     "",
-    `Each row states when to reach for the skill. Invoke one as \`/${entry.id}:<name>\` in Claude Code, \`$<name>\` in Codex, \`${entry.id}:<name>\` in Hermes Agent, or type \`/\` and pick it in Cursor.`,
+    `Each row states when to reach for the skill. Invoke one as \`/${entry.id}:<name>\` in Claude Code, \`$<name>\` in Codex, \`/skill:<name>\` in omp, \`${entry.id}:<name>\` in Hermes Agent, or type \`/\` and pick it in Cursor.`,
     "",
     "| Skill | Trigger |",
     "|---|---|",
@@ -458,6 +499,7 @@ export function surfacePlan(catalog) {
   files.set(".grok-plugin/marketplace.json", renderGrokMarketplace(catalog));
   files.set(".kimi-plugin/marketplace.json", renderKimiMarketplace(catalog));
   files.set(".antigravity-plugin/marketplace.json", renderAntigravityMarketplace(catalog));
+  files.set(".omp-plugin/marketplace.json", renderOmpMarketplace(catalog));
   for (const entry of catalog.entries) {
     files.set(
       `${entry.directory}/.claude-plugin/plugin.json`,
@@ -482,6 +524,10 @@ export function surfacePlan(catalog) {
     files.set(
       `${entry.directory}/.antigravity-plugin/plugin.json`,
       renderAntigravityPluginManifest(catalog, entry),
+    );
+    files.set(
+      `${entry.directory}/.omp-plugin/plugin.json`,
+      renderOmpPluginManifest(catalog, entry),
     );
   }
   return files;

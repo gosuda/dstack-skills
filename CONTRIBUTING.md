@@ -57,7 +57,7 @@ Leave managed-source libraries unchanged and promote general lessons into DStack
 
 ## Distribution surfaces
 
-Keep distribution limited to Claude Code, Codex, Cursor, Grok, Kimi, Hermes Agent, and Antigravity; do not add package-registry publication or npm artifacts. A flat Devin mirror of these same skills is exported to the outline repository, which publishes nothing and installs nothing; it is not an eighth distribution surface. [Tony Hoare]
+Keep distribution limited to Claude Code, Codex, Cursor, Grok, Kimi, Hermes Agent, Antigravity, and omp; do not add package-registry publication or npm artifacts. A flat Devin mirror of these same skills is exported to the outline repository, which publishes nothing and installs nothing; it is not a ninth distribution surface. [Tony Hoare]
 
 Change plugin identity in `catalog/plugins.json`, not generated manifests or registries. [Tony Hoare]
 
@@ -67,9 +67,9 @@ In the root `README.md`, leave only these spans to the generator: the plugin tab
 
 Change generated output through its generator or catalog input, regenerate with `just render`, and commit input and output together. [Tony Hoare]
 
-Declare only harness components that defaults do not resolve: Kimi needs `skills`, and Codex and Grok need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
+Declare only harness components that defaults do not resolve: Kimi needs `skills`, and Codex, Grok, and omp need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion`, currently `2.1.23`, whose authored literal lives in this file. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion`, currently `2.1.24`, whose authored literal lives in this file. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 

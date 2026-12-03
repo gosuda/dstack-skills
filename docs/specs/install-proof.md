@@ -159,3 +159,24 @@ regenerating restored a clean run.
 ## Grok and Kimi lanes
 
 Unproven on this machine, matching how this file already treats the unexercised Cursor parse. The Grok registry is generated to the documented `{"type": "local", "path"}` shape and the Kimi registry to a local-clone `../plugins/<id>` shape; both are asserted by `check-plugin-surfaces`. Grok's `owner/repo#subdir` install and Kimi's absolute-path local-clone install need a live probe against Grok Build v1.0.13 or later and Kimi Code CLI 0.40.1 or later.
+
+## omp marketplace
+
+Run on 2026-12-04 with `omp --version` `omp/19.4.2`. Every command ran from `/tmp` with stdin closed.
+
+Isolated run against the local checkout, with `HOME` set to a throwaway directory:
+
+- `omp plugin marketplace add /home/alpha/.claude/claude` and `omp plugin install dstack-core@dstack` both succeeded. `omp plugin list --json` showed `dstack-core@dstack` at version 2.1.24.
+- `omp read skill://dstack-guide:1-3` printed the `dstack-guide` frontmatter from the cached plugin tree.
+- The cached `.omp-plugin/plugin.json` of `dstack-core` gave `"mcpServers": "./mcp.json"`.
+- `~/.omp/marketplaces.json` did not exist afterwards, so the real omp home stayed untouched.
+- Registry precedence: a scratch tree with a full `.claude-plugin/marketplace.json` and an `.omp-plugin/marketplace.json` that listed one plugin named `omp-only-marker` made `omp plugin discover dstack` list only `omp-only-marker`. omp reads the omp registry first.
+
+Real run against GitHub `gosuda/dalcom-skills`, the source that Claude Code uses:
+
+- `omp plugin marketplace add gosuda/dalcom-skills` succeeded. `main` held no `.omp-plugin/` at that time, so omp used the `.claude-plugin/marketplace.json` fallback and installed version 2.1.23.
+- `omp plugin install <id>` ran at user scope for the 16 ids that `enabledPlugins` in `~/.claude/settings.json` marks as true for `@dstack`. All 16 succeeded.
+- `omp plugin list --json` listed 16 marketplace entries. One skill from each of the 16 plugins resolved through `omp read skill://<skill>:1-3`.
+- `omp read skill://dstack-guide:1-3` resolved. Before the install it printed `Unknown skill: dstack-guide` and exited 1.
+- `omp read skill://minimap:1-3` printed `Unknown skill: minimap` and exited 1. `minimap` belongs to `dstack-planning`, which Claude Code does not enable, so omp holds the same 16 plugins and not all 22.
+- omp wrote `~/.omp/marketplaces.json` and `~/.omp/plugins/installed_plugins.json`.

@@ -15,6 +15,10 @@ DStack workflows for marketing and viral growth, from audience research to oppor
 codex plugin marketplace add gosuda/dstack-skills
 codex plugin add dstack-marketing@dstack
 
+# omp
+omp plugin marketplace add gosuda/dstack-skills
+omp plugin install dstack-marketing@dstack
+
 # Hermes Agent
 hermes plugins install gosuda/dstack-skills/plugins/dstack-marketing --enable
 
@@ -36,7 +40,7 @@ Cursor, Grok, Kimi, Hermes Agent, and Antigravity install from this same tree. T
 
 ## Skills
 
-Each row states when to reach for the skill. Invoke one as `/dstack-marketing:<name>` in Claude Code, `$<name>` in Codex, `dstack-marketing:<name>` in Hermes Agent, or type `/` and pick it in Cursor.
+Each row states when to reach for the skill. Invoke one as `/dstack-marketing:<name>` in Claude Code, `$<name>` in Codex, `/skill:<name>` in omp, `dstack-marketing:<name>` in Hermes Agent, or type `/` and pick it in Cursor.
 
 | Skill | Trigger |
 |---|---|

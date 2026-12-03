@@ -5,6 +5,13 @@ All notable changes to Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.24] - 2026-12-04
+### Added
+- omp plugin surface. `.omp-plugin/marketplace.json` lists all 22 plugins, and
+  each plugin ships `.omp-plugin/plugin.json`, which points omp at the shared
+  `mcp.json`. Install with `omp plugin marketplace add gosuda/dstack-skills`
+  and `omp plugin install <plugin>@dstack`.
+
 ## [2.1.23] - 2026-11-28
 ### Changed
 - Renamed `contraint-driven` in dstack-core to `constraint-driven`.

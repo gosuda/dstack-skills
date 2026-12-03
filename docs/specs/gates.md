@@ -92,11 +92,13 @@ which the checks import too, so one module defines both what is generated and wh
 | `.cursor-plugin/marketplace.json` | tree | |
 | `.grok-plugin/marketplace.json` | tree | Local source spelled `{"type": "local", "path"}` |
 | `.kimi-plugin/marketplace.json` | tree | Sources read `../plugins/<id>`, resolved against `.kimi-plugin/` |
+| `.omp-plugin/marketplace.json` | tree | Same field set as Cursor; omp reads it before `.claude-plugin/` |
 | `.claude-plugin/plugin.json` | plugin | Adds `mcpServers` when `mcp.json` exists and `outputStyles` when `output-styles/` exists |
 | `.codex-plugin/plugin.json` | plugin | No `$schema`; adds `mcpServers: "./mcp.json"` when `mcp.json` exists |
 | `.cursor-plugin/plugin.json` | plugin | Identity only |
 | `.grok-plugin/plugin.json` | plugin | Adds `mcpServers: "./mcp.json"` when `mcp.json` exists |
 | `.kimi-plugin/plugin.json` | plugin | Always declares `skills: "./skills"`; inlines the `mcpServers` map from `mcp.json` |
+| `.omp-plugin/plugin.json` | plugin | Adds `mcpServers: "./mcp.json"` when `mcp.json` exists; no `outputStyles` |
 | `plugin.yaml`, `__init__.py` | plugin | Hermes Agent manifest and entry point; `__init__.py` is identical across plugins |
 | `README.md`, `LICENSE`, `NOTICE` | plugin | README lists the skills; LICENSE and NOTICE are byte copies of the root `LICENSE` and `licenses/NOTICE` |
 | The table under `## Plugins` in the root `README.md` | tree | The only generated region of that file; the prose around it is authored |
@@ -211,13 +213,13 @@ this script holds the invariants no renderer can restate.
 | No retired surface exists: `package.json`, `catalog/skill-membership.json`, `plugins/<id>/plugin.json`, the retired package and distribution generators under `scripts/`, a root `skills/` or `packages/` directory, and `.agents/` | `retired surface present: <path>` |
 | Every `plugins/` directory is a catalog entry and every entry has a directory | `catalog entries without a directory` or `plugin directories without a catalog entry` |
 | Every plugin has at least one skill | `<id>: no skills` |
-| All five dotdir manifests exist, parse, and carry `name` equal to the catalog `id` | `<id>: missing <dotdir>/plugin.json` or `name is X, catalog id is Y` |
+| All seven dotdir manifests exist, parse, and carry `name` equal to the catalog `id` | `<id>: missing <dotdir>/plugin.json` or `name is X, catalog id is Y` |
 | `.codex-plugin/plugin.json` declares no `$schema` | `must not declare $schema` |
 | `.kimi-plugin/plugin.json` declares `skills` | `must declare skills` |
-| A plugin shipping `mcp.json` declares `mcpServers: "./mcp.json"` in its Codex and Grok manifests | `must declare mcpServers "./mcp.json"` |
+| A plugin shipping `mcp.json` declares `mcpServers: "./mcp.json"` in its Codex, Grok, and omp manifests | `must declare mcpServers "./mcp.json"` |
 | Every plugin carries the Hermes `plugin.yaml` and `__init__.py`, and `plugin.yaml` names the catalog `id` | `<id>: missing Hermes <file>` or `plugin.yaml name does not match the catalog id` |
 | Every skill directory holds `SKILL.md` and no nested `SKILL.md` one level down | `missing SKILL.md` or `nested SKILL.md at <dir>/ never loads` |
-| All five registries exist, list exactly as many plugins as the catalog, and every source starts with `./plugins/` (`../plugins/` for Kimi) | `missing registry`, `N plugins, catalog has M`, or `source is not a repository path` |
+| All seven registries exist, list exactly as many plugins as the catalog, and every source starts with `./plugins/` (`../plugins/` for Kimi) | `missing registry`, `N plugins, catalog has M`, or `source is not a repository path` |
 
 The name-parity rule exists because Codex resolves a plugin's namespace from the dotdir manifest list
 alone. Five manifests with different names load one plugin's components under another's namespace,
@@ -398,7 +400,7 @@ The catalog is the only identity ledger.
 No source is published to a package registry.
 Every source is a repository-relative path.
 
-Five harness lanes share one catalog entry.
+Seven harness lanes share one catalog entry.
 Each lane owns one root registry and one manifest per plugin.
 Hermes owns no registry file.
 Install one Hermes plugin with `hermes plugins install <repo>/plugins/<id>`.
@@ -410,11 +412,14 @@ Install one Hermes plugin with `hermes plugins install <repo>/plugins/<id>`.
 | Cursor | `.cursor-plugin/marketplace.json` | `plugins/<id>/.cursor-plugin/plugin.json` |
 | Grok | `.grok-plugin/marketplace.json` | `plugins/<id>/.grok-plugin/plugin.json` |
 | Kimi | `.kimi-plugin/marketplace.json` | `plugins/<id>/.kimi-plugin/plugin.json` |
+| Antigravity | `.antigravity-plugin/marketplace.json` | `plugins/<id>/.antigravity-plugin/plugin.json` |
+| omp | `.omp-plugin/marketplace.json` | `plugins/<id>/.omp-plugin/plugin.json` |
 | Hermes | none | `plugins/<id>/plugin.yaml` plus `plugins/<id>/__init__.py` |
 
 A dotdir manifest declares only what the harness default does not resolve.
 Kimi defaults to a root `SKILL.md` fallback, so `skills` is mandatory there.
 Codex and Grok default to the dotted `.mcp.json`, so `mcpServers` is explicit there.
+omp defaults to `skills/` and the dotted `.mcp.json`, so `mcpServers` is explicit there too.
 Claude Code defaults to `skills/`, Codex defaults to `./skills`, and Grok defaults
 to `skills/`.
 Cursor discovers `skills/` and the dotless `mcp.json` by default.
@@ -443,6 +448,7 @@ Diverged names load one plugin's components under another plugin's namespace.
 | Cursor | Carry identity only. | Cursor discovers `skills/` and the dotless `mcp.json` by default. |
 | Grok | Omit `skills`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | Grok defaults to the dotted `.mcp.json`. |
 | Kimi | Always declare `skills: "./skills"`. Inline the `mcpServers` map from `mcp.json`. Carry name only in `author`. | Without `skills` Kimi loads zero skills from `skills/`. Kimi's schema strips the non-standard `alwaysLoad` key instead of erroring. Kimi's `readAuthor` accepts no `url` field. |
+| omp | Omit `skills` and `outputStyles`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | omp reads `.omp-plugin/plugin.json` before `.claude-plugin/plugin.json`, and a declared `mcpServers` replaces the dotted `.mcp.json` default. omp has no output-style component. |
 | Hermes `plugin.yaml` | Skip the harness dotdirs. Express every scalar as a JSON string. | A root Agent Plugins `plugin.json` flips Codex and Cursor into the retired portable format. YAML reads a JSON string as a double-quoted scalar. |
 
 The Hermes entry point is identical in every plugin.

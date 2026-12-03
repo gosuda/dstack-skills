@@ -1,10 +1,10 @@
 # Distribution surfaces
 
-Verified 2026-09-01 against vendor specifications, vendor source code, vendor documentation, and the tools installed on this machine; the Codex manifest, Grok, and Kimi rows were verified 2026-09-03. Re-verify any row older than one release cycle.
+Verified 2026-09-01 against vendor specifications, vendor source code, vendor documentation, and the tools installed on this machine; the Codex manifest, Grok, and Kimi rows were verified 2026-09-03. Re-verify any row older than one release cycle. The omp rows were verified 2026-12-04.
 
 ## Purpose
 
-This repository dropped npm distribution. It now ships one skill tree through exactly seven harness surfaces, plus per-skill install:
+This repository dropped npm distribution. It now ships one skill tree through exactly eight harness surfaces, plus per-skill install:
 
 1. The Claude Code plugin marketplace
 2. The OpenAI Codex plugin marketplace
@@ -13,8 +13,9 @@ This repository dropped npm distribution. It now ships one skill tree through ex
 5. The Kimi Code plugin marketplace
 6. Hermes Agent native plugins, installed per plugin directory
 7. Antigravity (AGY) plugins, installed via `.antigravity-plugin/` manifests
+8. The omp plugin marketplace, installed via `.omp-plugin/` manifests
 
-The Agent Plugins standard surface was retired on 2026-09-03; no root `plugins/<id>/plugin.json` ships anymore. This document records what each surface requires, the repository layout that satisfies all seven at once, and the toolchain versions the gates run on.
+The Agent Plugins standard surface was retired on 2026-09-03; no root `plugins/<id>/plugin.json` ships anymore. This document records what each surface requires, the repository layout that satisfies all eight at once, and the toolchain versions the gates run on.
 
 ## How to read the evidence
 
@@ -297,9 +298,29 @@ The registry is `.antigravity-plugin/marketplace.json` at the repository root. S
 - `agy plugin install <plugin>@<marketplace>` (from a registered marketplace).
 - `agy plugin install ./<local-path>` (local directory).
 
+## omp
+
+omp (oh-my-pi) plugin marketplace support (Tier 2, source: omp 19.4.2 bundled documentation `omp://marketplace.md` and `omp://skills/authoring-marketplaces.md`, verified 2026-12-04).
+
+### Registry file
+
+The registry is `.omp-plugin/marketplace.json` at the repository root. omp reads `.omp-plugin/marketplace.json` first and falls back to `.claude-plugin/marketplace.json`, so the omp registry wins when both exist (Tier 2, source: authoring-marketplaces, verified). The required fields are `name`, `owner.name`, and `plugins`; each entry requires `name` and `source`. A name holds only ASCII letters, digits, hyphens, and dots, starts and ends with a letter or digit, and holds at most 64 characters. A `./plugins/<module>` source resolves from the repository root, and omp rejects a path that leaves the root (Tier 2, same source, verified). Each entry carries `description`, `version`, `author`, `homepage`, `license`, `keywords`, and `category`; `metadata` carries `description` and `version`.
+
+### Per-plugin manifest
+
+`.omp-plugin/plugin.json`. omp reads `.omp-plugin/plugin.json` before `.claude-plugin/plugin.json` when it resolves `mcpServers`, and a declared `mcpServers` replaces the default dotted `.mcp.json` (Tier 2, source: authoring-marketplaces, verified). The manifest declares `name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, and `keywords`. It declares `mcpServers` as `"./mcp.json"` for plugins that ship the dotless file (currently only `dstack-core`). Skills default to `skills/<name>/SKILL.md`, one level deep, so the manifest omits `skills`. omp has no output-style component, so the manifest omits `outputStyles`. omp reads `skills` and `commands` path remaps from `.claude-plugin/plugin.json` only; this tree uses neither remap (Tier 2, source: authoring-marketplaces, verified).
+
+### Install commands
+
+- `omp plugin marketplace add <owner>/<repo>` adds the registry. Inside a session, `/marketplace add <owner>/<repo>` does the same.
+- `omp plugin install <plugin>@dstack` installs one plugin at user scope. `--scope project` installs it for one project.
+- `/reload-plugins` loads new skills into a running session.
+- omp loads a plugin skill under its bare slug. Invoke it as `/skill:<slug>` (Tier 2, source: `omp://skills.md`, verified).
+- User-scope state lives in `~/.omp/marketplaces.json` and `~/.omp/plugins/installed_plugins.json` (Tier 1, source: local install run, verified 2026-12-04).
+
 ## Repository layout
 
-The current layout satisfies all seven surfaces from one tree (Tier 1, source: repository files; shape verified 2026-09-03, counts per `catalog/plugins.json` at `releaseVersion` 2.1.7):
+The current layout satisfies all eight surfaces from one tree (Tier 1, source: repository files; shape verified 2026-09-03, counts per `catalog/plugins.json` at `releaseVersion` 2.1.7):
 
 ```
 .
@@ -309,6 +330,7 @@ The current layout satisfies all seven surfaces from one tree (Tier 1, source: r
 ├── .grok-plugin/marketplace.json        # Grok: 22 entries, {type: local, path}
 ├── .kimi-plugin/marketplace.json        # Kimi: 22 entries, ../plugins/<module>
 ├── .antigravity-plugin/marketplace.json # AGY: 22 entries, ./plugins/<module>
+├── .omp-plugin/marketplace.json         # omp: 22 entries, ./plugins/<module>
 ├── plugins/
 │   └── <module>/                        # 22 modules
 │       ├── .claude-plugin/plugin.json   # Claude Code manifest
@@ -317,6 +339,7 @@ The current layout satisfies all seven surfaces from one tree (Tier 1, source: r
 │       ├── .grok-plugin/plugin.json     # Grok manifest
 │       ├── .kimi-plugin/plugin.json     # Kimi manifest, skills declared
 │       ├── .antigravity-plugin/plugin.json  # AGY manifest
+│       ├── .omp-plugin/plugin.json      # omp manifest, mcpServers declared
 │       ├── plugin.yaml                  # Hermes Agent manifest
 │       ├── __init__.py                  # Hermes Agent register(), registers skills/
 │       ├── mcp.json                     # optional; only dstack-core ships one
@@ -335,6 +358,7 @@ Why this shape works for each surface:
 - Grok reads `.grok-plugin/marketplace.json` with `{"type": "local", "path": "./plugins/<module>"}` sources resolving against the marketplace root.
 - Kimi reads `.kimi-plugin/marketplace.json` from a local clone; each `../plugins/<module>` source resolves against the registry's own directory.
 - Antigravity reads `.antigravity-plugin/marketplace.json`; each `./plugins/<module>` source resolves from the repository root; skills default to `skills/`.
+- omp reads `.omp-plugin/marketplace.json` before `.claude-plugin/marketplace.json`; each `./plugins/<module>` source resolves from the repository root; each `.omp-plugin/plugin.json` points `mcpServers` at the dotless `mcp.json`; skills load one level deep under `skills/`.
 - Hermes Agent installs each `plugins/<module>` directory on its own, reads `plugin.yaml`, and imports `__init__.py`, which registers every `skills/<slug>/SKILL.md` as `<module>:<slug>`.
 - `gh skill` discovers the fourth convention `plugins/{scope}/skills/*/SKILL.md`, so per-skill install works without any manifest.
 

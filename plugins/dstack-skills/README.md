@@ -15,6 +15,10 @@ DStack workflows for authoring, auditing, benchmarking, and publishing agent ski
 codex plugin marketplace add gosuda/dstack-skills
 codex plugin add dstack-skills@dstack
 
+# omp
+omp plugin marketplace add gosuda/dstack-skills
+omp plugin install dstack-skills@dstack
+
 # Hermes Agent
 hermes plugins install gosuda/dstack-skills/plugins/dstack-skills --enable
 
@@ -36,7 +40,7 @@ Cursor, Grok, Kimi, Hermes Agent, and Antigravity install from this same tree. T
 
 ## Skills
 
-Each row states when to reach for the skill. Invoke one as `/dstack-skills:<name>` in Claude Code, `$<name>` in Codex, `dstack-skills:<name>` in Hermes Agent, or type `/` and pick it in Cursor.
+Each row states when to reach for the skill. Invoke one as `/dstack-skills:<name>` in Claude Code, `$<name>` in Codex, `/skill:<name>` in omp, `dstack-skills:<name>` in Hermes Agent, or type `/` and pick it in Cursor.
 
 | Skill | Trigger |
 |---|---|

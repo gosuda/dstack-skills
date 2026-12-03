@@ -1,0 +1,18 @@
+{
+  "name": "dstack-performance",
+  "version": "2.1.24",
+  "description": "DStack workflows for measured performance: hardware kernels, profilers, byte budgets, and optimization proof.",
+  "author": {
+    "name": "gosuda",
+    "url": "https://github.com/gosuda"
+  },
+  "homepage": "https://github.com/gosuda/dstack-skills",
+  "repository": "https://github.com/gosuda/dstack-skills",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "dstack",
+    "dalcom",
+    "agent-skills",
+    "performance"
+  ]
+}

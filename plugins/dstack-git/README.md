@@ -15,6 +15,10 @@ Git workflows for commits, branches, GitHub pull requests, GitLab merge requests
 codex plugin marketplace add gosuda/dstack-skills
 codex plugin add dstack-git@dstack
 
+# omp
+omp plugin marketplace add gosuda/dstack-skills
+omp plugin install dstack-git@dstack
+
 # Hermes Agent
 hermes plugins install gosuda/dstack-skills/plugins/dstack-git --enable
 
@@ -36,7 +40,7 @@ Cursor, Grok, Kimi, Hermes Agent, and Antigravity install from this same tree. T
 
 ## Skills
 
-Each row states when to reach for the skill. Invoke one as `/dstack-git:<name>` in Claude Code, `$<name>` in Codex, `dstack-git:<name>` in Hermes Agent, or type `/` and pick it in Cursor.
+Each row states when to reach for the skill. Invoke one as `/dstack-git:<name>` in Claude Code, `$<name>` in Codex, `/skill:<name>` in omp, `dstack-git:<name>` in Hermes Agent, or type `/` and pick it in Cursor.
 
 | Skill | Trigger |
 |---|---|
