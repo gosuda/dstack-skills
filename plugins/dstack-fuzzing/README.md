@@ -15,6 +15,10 @@ DStack workflows for fuzz harnesses, fuzzer setup, sanitizers, and coverage anal
 codex plugin marketplace add gosuda/dstack-skills
 codex plugin add dstack-fuzzing@dstack
 
+# omp
+omp plugin marketplace add gosuda/dstack-skills
+omp plugin install dstack-fuzzing@dstack
+
 # Hermes Agent
 hermes plugins install gosuda/dstack-skills/plugins/dstack-fuzzing --enable
 
@@ -36,7 +40,7 @@ Cursor, Grok, Kimi, Hermes Agent, and Antigravity install from this same tree. T
 
 ## Skills
 
-Each row states when to reach for the skill. Invoke one as `/dstack-fuzzing:<name>` in Claude Code, `$<name>` in Codex, `dstack-fuzzing:<name>` in Hermes Agent, or type `/` and pick it in Cursor.
+Each row states when to reach for the skill. Invoke one as `/dstack-fuzzing:<name>` in Claude Code, `$<name>` in Codex, `/skill:<name>` in omp, `dstack-fuzzing:<name>` in Hermes Agent, or type `/` and pick it in Cursor.
 
 | Skill | Trigger |
 |---|---|

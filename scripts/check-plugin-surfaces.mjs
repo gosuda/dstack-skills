@@ -53,6 +53,7 @@ const DOTDIRS = [
   ".grok-plugin",
   ".kimi-plugin",
   ".antigravity-plugin",
+  ".omp-plugin",
 ];
 let skillTotal = 0;
 for (const entry of catalog.entries) {
@@ -77,7 +78,7 @@ for (const entry of catalog.entries) {
   if (manifests[".kimi-plugin"] && !manifests[".kimi-plugin"].skills)
     errors.push(`${entry.id}: .kimi-plugin/plugin.json must declare skills`);
   if (existsSync(join(ROOT, entry.directory, "mcp.json")))
-    for (const dotdir of [".codex-plugin", ".grok-plugin"]) {
+    for (const dotdir of [".codex-plugin", ".grok-plugin", ".omp-plugin"]) {
       const manifest = manifests[dotdir];
       if (manifest && manifest.mcpServers !== "./mcp.json")
         errors.push(
@@ -110,6 +111,7 @@ for (const registry of [
   ".grok-plugin/marketplace.json",
   ".kimi-plugin/marketplace.json",
   ".antigravity-plugin/marketplace.json",
+  ".omp-plugin/marketplace.json",
 ]) {
   const path = join(ROOT, registry);
   if (!existsSync(path)) {
