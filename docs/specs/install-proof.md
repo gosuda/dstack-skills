@@ -169,6 +169,7 @@ Isolated run against the local checkout, with `HOME` set to a throwaway director
 - `omp plugin marketplace add /home/alpha/.claude/claude` and `omp plugin install dstack-core@dstack` both succeeded. `omp plugin list --json` showed `dstack-core@dstack` at version 2.1.24.
 - `omp read skill://dstack-guide:1-3` printed the `dstack-guide` frontmatter from the cached plugin tree.
 - The cached `.omp-plugin/plugin.json` of `dstack-core` gave `"mcpServers": "./mcp.json"`.
+- `fd -H mcp.json` under the cached `dstack-core` tree found `mcp.json`, which holds the `repomix` server. The installer copies the file that the manifest names.
 - `~/.omp/marketplaces.json` did not exist afterwards, so the real omp home stayed untouched.
 - Registry precedence: a scratch tree with a full `.claude-plugin/marketplace.json` and an `.omp-plugin/marketplace.json` that listed one plugin named `omp-only-marker` made `omp plugin discover dstack` list only `omp-only-marker`. omp reads the omp registry first.
 
@@ -180,3 +181,4 @@ Real run against GitHub `gosuda/dalcom-skills`, the source that Claude Code uses
 - `omp read skill://dstack-guide:1-3` resolved. Before the install it printed `Unknown skill: dstack-guide` and exited 1.
 - `omp read skill://minimap:1-3` printed `Unknown skill: minimap` and exited 1. `minimap` belongs to `dstack-planning`, which Claude Code does not enable, so omp holds the same 16 plugins and not all 22.
 - omp wrote `~/.omp/marketplaces.json` and `~/.omp/plugins/installed_plugins.json`.
+- The cached 2.1.23 `dstack-core` tree holds `mcp.json` with the `repomix` server, and its `.claude-plugin/plugin.json` declares `"mcpServers": "./mcp.json"`. omp reads `.omp-plugin/plugin.json` first and `.claude-plugin/plugin.json` next, so the fallback manifest already names the file. This run did not start the server.
