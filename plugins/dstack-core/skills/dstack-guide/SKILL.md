@@ -73,7 +73,7 @@ A stance changes how a step is done, not what it does. Stack it in the same mess
 
 ## Codebase health
 
-Upkeep, not feature work. `/skill:simplify` decides which level owns a cut and routes it: `/skill:code-simplification` for one module's interior, `/skill:architecture-simplification` for layout (explicit request only), `/skill:organize-directories` for the directory layout and the history-preserving moves that reshape it, `/skill:guillotine` for residue spread across code, docs, tests, and config, and `/skill:refactor-break-compat` for removing a consumer-facing surface. `/skill:docs-practices` decides whether a document should exist at all.
+Upkeep, not feature work. `/skill:simplify` decides which level owns a cut and routes it: `/skill:code-simplification` for one module's interior, `/skill:architecture-simplification` for layout (explicit request only), `/skill:organize-directories` for the directory layout and the history-preserving moves that reshape it, `/skill:guillotine` for residue spread across code, docs, tests, and config, and `/skill:refactor-break-compat` for removing a consumer-facing surface. `/skill:docs-practices` decides whether a document should exist at all. `/skill:sloplint` runs the sloplint code-quality linter and repairs its findings.
 
 ## Writing and visuals
 

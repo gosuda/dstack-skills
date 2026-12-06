@@ -253,6 +253,7 @@
 | skill-gap-finder | dstack-core | Coding | Use when the user suspects no installed skill covers a task and wants proof. |
 | skill-scanner | dstack-core | Coding | Use when a user asks to scan, audit, or validate a skill for security issues. |
 | slicing-code-context | dstack-code | Coding | Use when an exact symbol, path, entrypoint, or line range can bound a focused code question or patch proposal under a fixed source budget. |
+| sloplint | dstack-core | Coding | Use when running sloplint, interpreting its findings or exit status, configuring an explicitly requested scan, or fixing reported code-quality defects in any of its thirty languages. |
 | smart-contract-guidelines-advisor | dstack-security | Security | Use when a smart-contract project needs architecture, testing, or a maturity scorecard. |
 | smart-contract-secure-workflow | dstack-security | Security | Use when a smart-contract team invokes this before check-in or deployment. |
 | social-sentiment | dstack-marketing | Marketing | Use when the user asks for a weekly sentiment report, weekly social summary, or how mentions looked this week. |
