@@ -175,6 +175,7 @@
 - Generic Result type → advanced-patterns.md#generics (Result[T] for error-or-value)
 - Generic type aliases → modern-go.md#type-system (Go 1.24+ parameterized aliases)
 - Generics → advanced-patterns.md#generics (constraints, self-referential, when NOT to use)
+- gglint → gglint.md (go vet -vettool linter: scope, exit codes, rule tokens, approved exceptions)
 - gnet → networking.md#high-perf (event-loop networking)
 - go fix → modern-go.md#tooling (Go 1.26+ automatic code modernizers)
   - Also: platform-and-build.md#go-fix
@@ -256,6 +257,7 @@
   - Also: cloud-native.md#leader-election
 - License checking → supply-chain-security.md#dependency-auditing (go-licenses, license-eye)
 - Linting → ecosystem-and-tooling.md#linting (golangci-lint, staticcheck, revive)
+  - Also: gglint.md (gglint runs, findings, and repairs)
 - LLM streaming → advanced-patterns.md#streaming (SSE proxy for LLM responses)
 - LRU cache → data-structures-and-caching.md#lru-cache (map + list implementation, golang-lru library)
 - Load testing → testing-advanced.md#load-testing (Vegeta library + CLI)
