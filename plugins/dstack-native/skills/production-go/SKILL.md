@@ -35,7 +35,7 @@ If the caller's contract conflicts with a convention here, the caller's contract
 
 ## Check the review list and the usual failures
 
-The code is not done until it is `gofmt`-clean, builds, vets, and passes `go test -race` and `golangci-lint` (v2 config schema; migrate a v1 config with `golangci-lint migrate`, since v2 moved formatter settings into `formatters` and renamed `linters.disable-all` to `linters.default: none`). Scan the anti-pattern table and fix every row that applies. When emitting code without tool access, hold the same bar by hand: gofmt-formatted, with only the imports the code uses. Every gate passes or its failure is reported.
+The code is not done until it is `gofmt`-clean, builds, vets, and passes `go test -race` and `golangci-lint` (v2 config schema; migrate a v1 config with `golangci-lint migrate`, since v2 moved formatter settings into `formatters` and renamed `linters.disable-all` to `linters.default: none`). When the module ships a `gglint.toml` or its CI runs gglint, `gglint run ./...` is a gate too; run it and repair its findings by `references/gglint.md`. Scan the anti-pattern table and fix every row that applies. When emitting code without tool access, hold the same bar by hand: gofmt-formatted, with only the imports the code uses. Every gate passes or its failure is reported.
 
 | Anti-pattern | Why it fails | Fix |
 |---|---|---|
@@ -75,6 +75,7 @@ The code is not done until it is `gofmt`-clean, builds, vets, and passes `go tes
 
 | File | Read when |
 |---|---|
+| `references/gglint.md` | Running gglint, reading its findings or exit codes, tracing a rule token, or repairing what it reports |
 | `references/index.md` | The topic is not named below; alphabetical index of 200+ topics to file and section |
 | `references/concurrency.md` | Goroutines, channels, sync primitives, parallel work |
 | `references/http-and-apis.md` | HTTP servers, routers, middleware, REST and gRPC APIs, WebSockets |

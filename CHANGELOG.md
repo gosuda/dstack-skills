@@ -5,6 +5,14 @@ All notable changes to Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.25] - 2026-12-07
+### Added
+- `sloplint` in dstack-core: run the sloplint linter, read its exit status
+  and findings, and repair them without changing the gate.
+- gglint in `production-go` (dstack-native): `references/gglint.md` covers
+  scope, exit codes, rule tokens, and approved exceptions, and the review
+  gate runs gglint when the module ships a `gglint.toml` or its CI runs it.
+
 ## [2.1.24] - 2026-12-04
 ### Added
 - omp plugin surface. `.omp-plugin/marketplace.json` lists all 22 plugins, and

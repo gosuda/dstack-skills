@@ -1,6 +1,6 @@
 {
   "name": "dstack-native",
-  "version": "2.1.24",
+  "version": "2.1.25",
   "description": "DStack workflows for native systems, toolchains, and performance.",
   "author": {
     "name": "gosuda",

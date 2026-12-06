@@ -2,7 +2,7 @@
 
 Cross-project workflows for planning, implementation, review, verification, and delivery.
 
-89 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+90 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -113,6 +113,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | simplify | Use when the user asks to simplify a change-set, diff, branch, or module and the right level is not yet decided; routes each cut to the simplification skill that owns it. |
 | skill-gap-finder | Use when the user suspects no installed skill covers a task and wants proof. |
 | skill-scanner | Use when a user asks to scan, audit, or validate a skill for security issues. |
+| sloplint | Use when running sloplint, interpreting its findings or exit status, configuring an explicitly requested scan, or fixing reported code-quality defects in any of its thirty languages. |
 | source-driven | Use when writing or verifying framework-specific code, boilerplate, or a documented, correct implementation. |
 | spec-driven | Use when starting a project or feature, requirements are unclear, or a change crosses modules. |
 | strict-validation-setup | Use when a user invokes a strict-mode validation or verifiable-goals loop setup. |
