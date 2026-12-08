@@ -1,3 +1,0 @@
-interface:
-  display_name: "Fuzzing Obstacles"
-  short_description: "Use when asked to identify and bypass checksums, nondeterminism, or validation barriers that block fuzzing coverage."

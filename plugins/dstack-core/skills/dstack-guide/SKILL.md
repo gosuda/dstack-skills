@@ -100,8 +100,7 @@ Each plugin outside dstack-core has a reference beside this file. Read the one w
 | `references/dstack-git.md` | pushing straight to a branch or to main, atomic pull request series, merge conflicts, worktrees, stacked commits, gating and merging pull request queues, issue triage |
 | `references/dstack-run.md` | splitting work across subagents, tasks that must run in order, sizing a run, watching a target, a loop that misbehaves, steps only a human can take, a long autonomous run |
 | `references/dstack-infra.md` | CI/CD pipelines, deployment configuration, observability, Terraform, workflow capacity |
-| `references/dstack-security.md` | security findings and triage, CodeQL, smart contracts, supply chain, crypto and zeroization audits |
-| `references/dstack-fuzzing.md` | fuzz campaigns, harnesses, dictionaries, fuzzing blockers |
+| `references/dstack-security.md` | security findings and triage, CodeQL, fuzzing campaigns and harnesses, smart contracts, supply chain, crypto and zeroization audits |
 | `references/dstack-research.md` | sourced research reports, drift between docs and code, GitHub solution search, how a code path works |
 | `references/dstack-knowledge.md` | saving and cleaning memory files, syncing after a gap, weekly reviews, summarizing past work, turning chat history into reusable steps |
 | `references/dstack-learn.md` | learning a concept, onboarding to a repository, courses and capstones, restating an unclear answer |

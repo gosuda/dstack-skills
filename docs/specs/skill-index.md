@@ -110,9 +110,7 @@
 | frontend-fidelity-rebuild | dstack-design | Design | Use when an authorized reference surface needs a clean-room frontend reconstruction across static, motion, and responsive fidelity. |
 | frontend-ui-engineering | dstack-design | Design | Use when asked to build or modify production-quality components, layouts, state, and pages with WCAG 2.1 AA and real content. |
 | function-audit-context-analyzer | dstack-security | Security | Use when asked for audit-context analysis of one function, or to build audit context across codebase before vulnerability hunting. |
-| fuzzing | dstack-fuzzing | Security | Use when planning an end-to-end fuzzing program for a project: engine and target selection, corpus management, and CI or nightly wiring. |
-| fuzzing-dictionary | dstack-fuzzing | Security | Use when a parser, protocol, or file format fuzzer stalls at fixed-token validation gates and needs a coverage dictionary. |
-| fuzzing-obstacles | dstack-fuzzing | Security | Use when asked to identify and bypass checksums, nondeterminism, or validation barriers that block fuzzing coverage. |
+| fuzzing | dstack-security | Security | Use when planning an end-to-end fuzzing program, running or triaging libFuzzer or AFL++ campaigns, generating coverage dictionaries, or bypassing checksums and validation gates blocking fuzzing coverage. |
 | gate-and-merge | dstack-git | Coding | Use when landing a queue of open PRs: gate each PR, sweep its review feedback to root cause, then merge, repair, hold, or close it. |
 | gdb | dstack-native | Coding | Use when running GDB: breakpoints, watchpoints, segfault or hang debugging, reverse debugging, remote gdbserver, core dumps, pretty-printers, Python scripting, or multi-threaded debugging. |
 | generalize | dstack-core | Coding | Use when asked to derive the general rule a request carries as examples instead of a stated rule, then bound it. |
@@ -145,7 +143,6 @@
 | issue-triage | dstack-git | Coding | Use when a human invokes triage on a new configured Slack issue report. |
 | kernel-internals | dstack-native | Coding | Use when diagnosing scheduler latency, kmalloc vs vmalloc, page cache, meminfo under pressure, or OOM victim choice, or when reading kernel/sched, mm, or fs source. |
 | let-fate-decide | dstack-core | Coding | Use when the user says let fate decide, YOLO, dealer choice, surprise me, whatever, or delegates a vague choice in a casual or playful tone, or when you are about to pick arbitrarily between valid options. |
-| libfuzzer | dstack-fuzzing | Security | Use when asked to build, run, or triage a coverage-guided C/C++ fuzz campaign on the libFuzzer or AFL++ engine. |
 | lighter-checks | dstack-testing | Coding | Use when verification is looping, would re-run untouched code, or duplicates an established proof. |
 | make | dstack-native | Coding | Use when writing or debugging Makefiles, understanding pattern rules and automatic dependency generation, managing CFLAGS/LDFLAGS, or diagnosing incremental build, phony targets, or recursive make. |
 | make-pr-easy-to-review | dstack-git | Coding | Use when a human explicitly asks to reshape or annotate one pull request for review. |

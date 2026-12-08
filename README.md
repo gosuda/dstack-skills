@@ -12,7 +12,7 @@ Install the base plugins, then invoke skills by name:
 
 `dstack-guide` answers with one route: which skills, in which order, what each step does, and what must
 exist first. It recommends and runs none of it.
-284 skills in 22 plugins.
+281 skills in 21 plugins.
 
 ## Why use it
 
@@ -182,17 +182,17 @@ sentence in its `description` field.
 
 | Plugin | Category | Plugin | Category |
 |---|---|---|---|
-| dstack-core | Coding | dstack-knowledge | Productivity |
-| dstack-planning | Productivity | dstack-learn | Productivity |
-| dstack-code | Coding | dstack-skills | Productivity |
-| dstack-review | Coding | dstack-writing | Writing |
-| dstack-testing | Coding | dstack-visual | Design |
-| dstack-git | Coding | dstack-design | Design |
-| dstack-run | Coding | dstack-typescript | Coding |
-| dstack-infra | Infrastructure | dstack-native | Coding |
-| dstack-security | Security | dstack-rust | Coding |
-| dstack-fuzzing | Security | dstack-performance | Coding |
+| dstack-core | Coding | dstack-learn | Productivity |
+| dstack-planning | Productivity | dstack-skills | Productivity |
+| dstack-code | Coding | dstack-writing | Writing |
+| dstack-review | Coding | dstack-visual | Design |
+| dstack-testing | Coding | dstack-design | Design |
+| dstack-git | Coding | dstack-typescript | Coding |
+| dstack-run | Coding | dstack-native | Coding |
+| dstack-infra | Infrastructure | dstack-rust | Coding |
+| dstack-security | Security | dstack-performance | Coding |
 | dstack-research | Research | dstack-marketing | Marketing |
+| dstack-knowledge | Productivity |  |  |
 
 `catalog/plugins.json` is the identity ledger: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every

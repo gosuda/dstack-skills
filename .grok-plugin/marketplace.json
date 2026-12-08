@@ -159,23 +159,6 @@
       }
     },
     {
-      "name": "dstack-fuzzing",
-      "description": "DStack workflows for fuzz harnesses, fuzzer setup, sanitizers, and coverage analysis.",
-      "category": "Security",
-      "version": "2.1.25",
-      "homepage": "https://github.com/gosuda/dstack-skills",
-      "keywords": [
-        "dstack",
-        "dalcom",
-        "agent-skills",
-        "fuzzing"
-      ],
-      "source": {
-        "type": "local",
-        "path": "./plugins/dstack-fuzzing"
-      }
-    },
-    {
       "name": "dstack-research",
       "description": "DStack workflows for source-backed investigation, verification, and design rationale.",
       "category": "Research",
