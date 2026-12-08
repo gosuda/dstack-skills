@@ -172,7 +172,7 @@ Each language boundary gets its own target or a recorded decision not to fuzz it
 | OOM artifacts flood the run | Lower `-rss_limit_mb`, cap `-max_len`, or bound allocations inside the harness. |
 | AFL++ target dies at startup | Memory limit too low for the target. Raise `-m` or add `-t` for slow inputs. |
 | CI run too slow | Shrink `-max_total_time`, run `-workers=$(nproc)`, and cache the corpus between runs. |
-| Fuzzer slows to a crawl mid-run | The target leaks or retains state between calls. Audit the harness against the step 1 rules. |
+| Fuzzer slows to a crawl mid-run | The target leaks or retains state between calls. Audit the harness against the rules in "Write a harness the fuzzer can trust". |
 | Harness fault versus target crash | Fix the harness, never the target, for harness faults; preserve each target crash with its input, stack trace, and environment verbatim and report it without suppressing or repairing it in the harness. |
 
 What you leave behind is the built targets, the seeded and minimized corpora, any dictionary or fuzz-guarded obstacle patches with risk ratings, the crash reproduction commands, and the CI configuration, with every finding carrying its minimized artifact and the sanitizer report that explains it.

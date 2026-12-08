@@ -89,3 +89,12 @@ Wire the boundary check into the repo's own verification: use the existing check
 Hand back, in the reply rather than a file unless the user asks for one, a design package with the bounded scope; the usage surface or candidate findings with the smallest visual; competing sketches or the targeted-module recommendation; depth, deletion-test, seam, adapter, dependency, and testability findings; the chosen design and rejected alternatives; implementation sequence, failure paths, migration, and proof requirements; changed-file bounds and rollback; and one terminal label: `done`, `no-design-needed`, `no-candidate`, `blocked`, `blocked-by-decision`, `failed-edit`, `non-converged-interface`, or `partial-result`.
 
 Record only material that a future reader needs to reuse or avoid repeating the work: established domain terms in the local glossary, and a decision record only when the rejection reason is load-bearing. Never invent a mandatory report or log for its own sake.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/survey-ranking.md` | Surveying an existing codebase and scoring or formatting shallow-module candidates |
+| `references/deepening.md` | Deepening a chosen module and classifying its dependencies |
+| `references/interface-design.md` | Comparing radically different interface alternatives for a module |
+| `references/language-anchors.md` | Anchoring module boundary rules and visibility enforcement in a specific language |

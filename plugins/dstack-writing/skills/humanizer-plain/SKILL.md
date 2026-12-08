@@ -12,10 +12,10 @@ Choose the language path from the source text:
 | Language | Action |
 |---|---|
 | English | Follow the English procedure and rules inline below |
-| Korean (`한국어` — plain rewrite, drafting from notes, or spelling-only check) | Load `references/korean-plain.md` and `references/ai-tells.md`; also load `references/examples.md` when resolving borderline meaning-preservation cases |
+| Korean (`한국어`: plain rewrite, drafting from notes, or spelling-only check) | Load `references/korean-plain.md` and `references/ai-tells.md`; also load `references/examples.md` when resolving borderline meaning-preservation cases |
 | French (`français`) | Load `references/french-plain.md` for the French naturalization rules, register preservation, and exact stop responses |
 
-Route controlled procedural documents (one instruction per step, sentence length caps, unified terminology, warnings before actions) to `humanizer-ste`, and already-clear English needing general AI-tell cleanup to `unslop`. Name the sibling without invoking it directly.
+Controlled procedural documents (one instruction per step, sentence length caps, unified terminology, warnings before actions) belong outside this skill (`humanizer-ste`), as does general AI-tell cleanup on already-clear English (`unslop`).
 
 ## Inputs for English prose
 
@@ -47,7 +47,7 @@ If no source text is supplied or the file is empty or unreadable, stop and say t
 These rules override every style preference above:
 
 - Keep facts, names, numbers, units, dates, ranges, and references exact.
-- Preserve modality strength (`must` requirement, `should` recommendation, `may` permission/possibility, `can` ability).
+- Preserve modal strength (`must` requirement, `should` recommendation, `may` permission/possibility, `can` ability).
 - Keep conditions attached to the clauses they govern (`Only if A, do B` is not `If A, do B`); repeat conditions or modals across split sentences when needed.
 - Preserve negation scope (`Not all requests are logged` is not `No requests are logged`) and hedge strength (`likely`, `in most cases`, `we think`).
 - Keep code, commands, identifiers, file paths, URLs, UI labels, error messages, direct quotations, legal wording, and poetry byte-for-byte; add any plain explanation separately and label it as explanation.
@@ -56,6 +56,6 @@ These rules override every style preference above:
 ## Stop conditions
 
 - Missing or unreadable source: stop and report it.
-- Controlled-language, ASD-STE100, or certifiable procedure request: stop and point to `humanizer-ste`.
+- Controlled-language, ASD-STE100, or certifiable procedure request: stop and note that controlled procedures belong to `humanizer-ste`.
 - Non-English text: switch to the matching Korean or French pack above (or stop and report if the text is another unsupported language).
 - Done when every item on the survival list survives intact and no remaining sentence forces the reader to backtrack.

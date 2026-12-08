@@ -32,8 +32,9 @@ Classify each register in the fragment before interpreting what the code does:
 | `rdi` | `edi` | 1st argument, caller saved |
 | `rbp` | `ebp` | Frame pointer, callee saved |
 | `rsp` | `esp` | Stack pointer |
-| `r8` to `r11` | | 5th through 8th arguments, caller saved |
-| `r12` to `r15` | | Callee saved |
+| `r8` to `r9` | `r8d` to `r9d` | 5th and 6th arguments, caller saved |
+| `r10` to `r11` | `r10d` to `r11d` | Temporary / static-chain scratch, caller saved |
+| `r12` to `r15` | `r12d` to `r15d` | Callee saved |
 | `rflags` | `flags` | Condition codes |
 | `xmm0` to `xmm7` | | FP and SIMD arguments and returns |
 | `xmm8` to `xmm15` | | FP and SIMD scratch, caller saved |

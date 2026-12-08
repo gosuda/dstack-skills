@@ -166,7 +166,7 @@ When the surface has a defined audience (PRD, user-research notes, brand brief, 
 3. Create a persona using this template:
 
 ```
-### [Role] — "[Name]"
+### [Role]: "[Name]"
 
 **Profile.** 2–3 key characteristics derived from the audience description.
 

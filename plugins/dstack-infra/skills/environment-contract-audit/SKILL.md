@@ -6,6 +6,7 @@ description: 'Use when environment-dependent code, templates, or deployment conf
 # Environment contract audit
 
 When code, templates, or deployment configuration depends on environment variables, something has to check both directions: everything the code consumes must actually be supplied somewhere, everything supplied must actually be consumed, and each variable must sit at the right required/optional and public/secret scope. That check is this audit. Reach for it whenever environment-dependent code, templates, or deployment configuration changes, or when runtime configuration is missing at startup.
+
 ## The two sides you need
 
 You cannot reconcile with only one side in hand. Gather both before you start:
@@ -20,7 +21,7 @@ You cannot reconcile with only one side in hand. Gather both before you start:
 3. Decide the fix for each mismatch: add the missing supply, remove the dead reference, correct the scope, or document the intentional override. This pass is done when every mismatch has a named resolution.
 4. Write up the reconciled contract: a table with each variable's name, required/optional scope, public/secret scope, supply source, consumption sites, and resolution status. You are done when the table is complete and every variable is accounted for.
 
-One permission rule governs step 3: touching a production secret, credential, or remote configuration needs one human-gated ask or question call first. Without that explicit approval you stay read-only. No file, VCS, credential, paid, published, deployed, or remote mutation is allowed. Prose consent, invocation consent, consent from a prior run, and discoveries made after starting do not count as approval.
+One permission rule governs step 3: touching a production secret, credential, or remote configuration requires explicit human confirmation first. Without that explicit approval you stay read-only. No file, VCS, credential, paid, published, deployed, or remote mutation is allowed. Prose consent, invocation consent, consent from a prior run, and discoveries made after starting do not count as approval.
 
 ## When to stop instead
 

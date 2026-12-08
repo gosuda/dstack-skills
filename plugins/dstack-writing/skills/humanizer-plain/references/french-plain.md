@@ -130,7 +130,7 @@ Syntactic calques worth fixing: `avoir un impact sur` often reads better as `inf
 These rules override every pattern above.
 
 - Facts, names, numbers, units, dates, and references stay exact. Add nothing the source did not state.
-- Modality keeps its strength: `doit` stays an obligation, `devrait` stays a recommendation, `peut` stays a permission or possibility. Replacing `il convient de` must not turn advice into an order, or an order into advice.
+- Modal strength keeps its weight: `doit` stays an obligation, `devrait` stays a recommendation, `peut` stays a permission or possibility. Replacing `il convient de` must not turn advice into an order, or an order into advice.
 - Conditions and exceptions stay attached to the clause they govern.
 - Negation keeps its scope: `tous les accès ne sont pas journalisés` is not `aucun accès n'est journalisé`.
 - Hedges keep their weight. Remove a reflexive softener only when the source treats the claim as established.

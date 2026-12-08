@@ -89,7 +89,7 @@ For CMPLOG/RedQueen constraint solving, build with `AFL_LLVM_CMPLOG=1` and run o
 
 libFuzzer signals progress with `INITED`, `NEW cov: N`, `stat::cov: N`, and `exec/s: N`, and failures with `libFuzzer: deadly signal`, `AddressSanitizer: <type>`, or `UndefinedBehaviorSanitizer: <type>`. Artifacts write to `./crash-<sha1>`.
 
-AFL++ status comes from `afl-whatsup state/` and `fuzzer_stats` (`execs/sec`, `cycles done`, `corpus count`, `saved crashes`, `stability` — below 85 percent indicates non-determinism). Coverage graphs use `afl-plot state/default out_graph/`. Crashes land in `state/default/crashes/` and hangs in `state/default/hangs/`.
+AFL++ status comes from `afl-whatsup state/` and `fuzzer_stats` (`execs/sec`, `cycles done`, `corpus count`, `saved crashes`, `stability`, where below 85 percent indicates non-determinism). Coverage graphs use `afl-plot state/default out_graph/`. Crashes land in `state/default/crashes/` and hangs in `state/default/hangs/`.
 
 Reproduce every crash directly (`<binary> ./crash-<hash>` or `./fuzz state/default/crashes/<id>`). A crash counts as reproduced only when the exact sanitizer violation or signal recurs, or non-determinism is identified as the cause. Minimize AFL++ corpora with `afl-cmin -i state/default/queue -o minimized_corpus -- ./fuzz @@` (explicitly passing `-` for stdin or `@@` for file targets) and stop campaign processes with `kill $(jobs -p)`.
 

@@ -7,7 +7,7 @@ description: 'Use when designing an evidence-led offer, alternative, or comparis
 
 Design an evidence-led offer, alternative, or comparison page brief from confirmed facts before final copy is written. You map the offer or comparison completely, formulate one proposition only from what the proof supports, give competitors honest sourced credit, flag legally sensitive passages for human review, and hand over a blueprint a writer or designer can build from. Nothing here invents, builds, or publishes.
 
-This skill is read-only. It produces a blueprint and production requirements in chat, for handoff to `copywriting` or an approved design owner after explicit human approval. It never implements the page, never publishes it, and never delivers final copy. There are no trademark-domain tactics, no keyword bidding, and no unlicensed logo or endorsement implication.
+This skill is read-only. It produces a blueprint and production requirements in chat for the user or an approved writing or design owner to build from after explicit human approval. It never implements the page, never publishes it, and never delivers final copy. There are no trademark-domain tactics, no keyword bidding, and no unlicensed logo or endorsement implication.
 
 ## What you need
 

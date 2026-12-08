@@ -15,7 +15,7 @@ A pattern, always single-quoted in the shell so `$VAR` reaches ast-grep unexpand
 
 Pattern syntax in brief: `$VAR` matches any single node, `$$$ARGS` matches zero or more nodes, `$_` matches any node without capturing. A pattern is code, not regex.
 
-One more naming rule, because it bites: invoke `ast-grep`, never `sg` (`sg` collides with the `setgroups` binary on many systems).
+One more naming rule, because it bites: invoke `ast-grep`, never `sg` (`sg` collides with the `setgroups` binary on many systems). For per-language search or rewrite patterns and AST gotchas, load `references/recipes.md`.
 
 ## Validate, then search
 
@@ -46,7 +46,14 @@ If the apply pass fails partway, whatever ast-grep wrote stays written: never re
 
 ## For larger rule sets
 
-Complex tasks graduate to YAML rule files (`sgconfig.yml`, `ast-grep new project`) with `rule`, `fix`, `inside`, `any`, and `matches` fields; drive those with `ast-grep scan` / `run` / `test` directly rather than the helper.
+Complex tasks graduate to YAML rule files (`sgconfig.yml`, `ast-grep new project`) with `rule`, `fix`, `inside`, `any`, and `matches` fields; load `references/rule-config.md` for YAML rule anatomy, relational/composite rules, utility rules, and constraints, and drive them with `ast-grep scan` / `run` / `test` directly rather than the helper.
+
+## References
+
+| File | Load when |
+|---|---|
+| `references/recipes.md` | Looking up a per-language search or rewrite pattern and its AST gotchas (TS/JS, Python, Rust, Go, Java, Kotlin, C, C++) |
+| `references/rule-config.md` | Authoring YAML rules (`sgconfig.yml`, atomic/relational/composite rules, `utils`, or `constraints`) |
 
 ## What each command reports
 

@@ -11,7 +11,7 @@ You have three modes. Full mode is the default: all 21 checks below. Dedash mode
 
 What you need before starting: the prose file, scope, or inline text. When the user pastes text instead of naming a path, edit that text directly and return the result. Optional extras: a mode (`full`, `dedash`, `detool`); tone guidance for the intended register or audience, defaulting to the file's existing voice; and for dedash only, strictness, where `default` replaces clear-cut cases while `strict` surfaces every occurrence as a judgment call.
 
-Korean and other non-English text get the same full-mode treatment: where a check's example list is English-specific, judge the underlying pattern (puffery, filler, passive voice, meta-narration) in the target language rather than hunting the literal English words. For dedicated Korean or French plain-language rewriting with its own catalog of AI tone, translationese, and honorific or register rules, route to `humanizer-plain`. If the scan finds no violations, return the text unchanged and say it is already clean. Stale doc trees belong to `purge-slop-docs`, not here.
+Korean and other non-English text get the same full-mode treatment: where a check's example list is English-specific, judge the underlying pattern (puffery, filler, passive voice, meta-narration) in the target language rather than hunting the literal English words. Dedicated Korean or French plain-language rewriting (with its own catalog of AI tone, translationese, and honorific or register rules) belongs to `humanizer-plain`, and stale doc trees belong to `purge-slop-docs`, not here. If the scan finds no violations, return the text unchanged and say it is already clean.
 
 ## A full pass
 
@@ -90,3 +90,10 @@ When a durable artifact claims portability or tool-neutrality while carrying sta
 ## What you hand back
 
 The rewritten prose with its original meaning intact. Full mode passes when all 21 checks hold, otherwise the remaining violations with their locations. Dedash passes when every occurrence is replaced, skipped with a leave-alone reason, or surfaced as a judgment call, with per-file and aggregate counts reported. Detool passes when every hit is neutralized or kept with a recorded reason and the artifact still reads true, portable, and executable where it promised action, with the per-hit report complete.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/dedash.md` | Running dedash mode or classifying em-dashes and look-alikes by grammatical role |
+| `references/detool.md` | Running detool mode or classifying durable, provenance, and tool-subject sections |

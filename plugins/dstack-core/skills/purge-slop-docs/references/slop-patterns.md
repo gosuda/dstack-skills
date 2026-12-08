@@ -1,6 +1,6 @@
 # Slop patterns for docs purge
 
-Use with `SKILL.md` step 2. The evidence tests in `SKILL.md` decide whether a passage is a finding; this catalog names the wording pattern and the fix. For document-level ownership, staleness, and pointer rules, `SKILL.md` governs.
+Use with the finding inspection step in `SKILL.md`. The evidence tests in `SKILL.md` decide whether a passage is a finding; this catalog names the wording pattern and the fix. For document-level ownership, staleness, and pointer rules, `SKILL.md` governs.
 
 Source: `ce-noslop` `SKILL.md`, `references/patterns.md`, and `references/terminology.md` from `EveryInc/compound-engineering-plugin` at `fbd794f329f5b65d0ea00a5e6487336c385ff2be`. Rule numbers below preserve the upstream stable ids. MIT, Copyright (c) 2025 Every. This file rebuilds only the purge-relevant subset for bounded Markdown-tree cleanup. Chat authoring modes, channel-marketing routing, and strategy behavior were not imported.
 

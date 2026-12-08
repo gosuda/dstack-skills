@@ -23,7 +23,7 @@ For the meaning of each house and card, see [the interpretation guide](reference
 
 ## Draw with real entropy over complete assets
 
-Resolve the script from this `SKILL.md` file's installed location, never from the shell working directory. Relative links and JSON `file` paths resolve from the directory containing this `SKILL.md`. Quote the absolute script path in the commands below.
+Resolve `scripts/draw.py` from this `SKILL.md` file's installed directory, never from the shell working directory. Relative links and JSON `file` paths resolve from the directory containing this `SKILL.md`. Quote the absolute path to `scripts/draw.py` in the commands below.
 
 Draw the default spread, 12 Houses of the Zodiac, where each house gets 1 Major Arcana card then 2 Minor Arcana cards, and each of the 36 cards carries an independent reversal flag:
 

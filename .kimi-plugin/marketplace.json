@@ -92,7 +92,7 @@
     {
       "id": "dstack-learn",
       "displayName": "DStack Learn",
-      "description": "DStack workflows for teaching, explaining, drilling, and onboarding.",
+      "description": "DStack workflows for teaching, explaining, and onboarding.",
       "version": "2.1.25",
       "homepage": "https://github.com/gosuda/dstack-skills",
       "source": "../plugins/dstack-learn"

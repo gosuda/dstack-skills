@@ -17,13 +17,13 @@ Parse the task, identify the files, directories, and concerns in scope, and stat
 
 When the task is a single bounded question, use compact question and answer mode and skip the 8-section report. This mode switch runs before any dispatch or synthesis. In this mode, emit an answer with per-claim code, docs, or inference labels plus file and line or URL citations, state contradictory sources explicitly, and list gaps and caveats. State why the 8-section form does not apply. The dispatch, synthesis, and output section rules below do not apply in this mode.
 
-The one exception that also permits direct reads: external API or library docs needed to answer the bounded question may be fetched with web search and URL reads. Cite the source and distinguish documented behavior from observed behavior. Independent external research stays with research. No persistent artifact is required here.
+The one exception that also permits direct reads: external API or library docs needed to answer the bounded question may be fetched with web search and URL reads. Cite the source and distinguish documented behavior from observed behavior. Standalone external library research is out of scope here. No persistent artifact is required here.
 
 ## Send scouts for anything wider
 
 For multi-file or uncertain tasks, dispatch Explore subagents instead of reading directly, and dispatch first: do not grep or glob a multi-file task before dispatching. Use 1 subagent for a single-concern known scope, 3 for multiple concerns or unknown scope, and 5 for a cross-module or architectural survey. Direct reads without dispatch are allowed only for a single file under 50 lines.
 
-Keep discovery token-efficient: file discovery with `fd -e <ext> --max-results 50`, symbol search with `ast-grep run -p 'PATTERN' -l <lang> -C 1` or `git --no-pager grep -n -C 2 'pattern'`, content preview with `bat -P -p -n -r START:END file` or read with offset and limit, directory structure with `eza --tree --level=2`.
+Keep discovery token-efficient: file discovery by extension with bounded result count, structural symbol search or `git grep` with narrow context, targeted line-range reads instead of whole-file reads, and shallow directory listings.
 
 Never re-enter a router or orchestrator skill from inside this leaf skill.
 
@@ -33,6 +33,6 @@ Emit all 8 sections in order: task understanding, architecture context, pattern 
 
 When the scope exceeds 50 files, use a codebase-packing tool only as an internal analysis aid. Never give packed output to the user; search it for targeted extraction instead. If no packing tool is available, narrow the scope, state the narrowing, and proceed with the reduced scope.
 
-Stay inside read-only tooling: `eza`, `fd`, `ast-grep` (find-only), `git grep`, `rg`, `bat`, `tokei`, `Read`, `codebase_search`, and any available codebase-analysis or codebase-packing MCP tooling, plus web search and URL reads solely for the compact-mode case above. Never invoke `Edit`, `Write`, `mcp__edit__edit_file`, `git commit`, or any state-mutating bash command. If a mutating tool call is attempted, stop immediately, perform no mutation, and report the attempt. No rollback is needed because no mutation occurs.
+Stay inside read-only file discovery, structural and literal search, targeted file reads, line counting, and available codebase-analysis or codebase-packing tooling, plus web search and URL reads solely for the compact-mode case above. Never invoke any file-editing, file-writing, git-commit, or state-mutating command. If a mutating call is attempted, stop immediately, perform no mutation, and report the attempt. No rollback is needed because no mutation occurs.
 
 When source is empty or missing, state per affected section that it does not apply and explain why rather than fabricating content. When dispatch fails, return a partial result with the sections that could be filled, and never claim the run is done while required sections are missing. A blocked or non-converged result is a terminal classification stating which sections could not be filled and the concrete reason.

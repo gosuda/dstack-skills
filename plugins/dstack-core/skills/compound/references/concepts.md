@@ -41,7 +41,7 @@ Tail section `## Flagged ambiguities` records settled distinctions in one line e
 
 ## Reconciliation
 
-1. Locate the file (`fd -g 'CONCEPTS.md' --max-depth 2` or equivalent). Absent plus a qualifying term: create it. Absent plus nothing: write nothing.
+1. Locate `CONCEPTS.md` at or near the repository root. Absent plus a qualifying term: create it. Absent plus nothing: write nothing.
 2. Search the term and its synonyms (`git grep -ni '<term>' CONCEPTS.md` or equivalent). A hit is the concept: refresh on drift, never duplicate.
 3. Add a genuinely new term in the right cluster per the shape above.
 4. Read the file back and confirm no duplicate or near-duplicate heading landed.

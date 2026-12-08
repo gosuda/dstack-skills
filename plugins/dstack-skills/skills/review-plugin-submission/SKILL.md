@@ -16,7 +16,7 @@ You need `plugin_root` (required), the absolute path to the plugin directory und
 
 Parse the gate rules file first when one is supplied. Record each named gate (a check, rule, or criterion block) with its pass condition and the exact failure message for its fail path. Also parse the allowlist section when present: each entry is a path prefix, and a file matches when its path relative to `plugin_root` starts with that prefix.
 
-Then confirm the manifest. Reject with a failure report when `plugin_root/plugin.json` does not exist. Reject with a failure report when it lacks `name`, `version`, or `description`, naming the missing fields.
+Then confirm the manifest. Locate the plugin manifest at `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `plugin.yaml`, or `plugin.json` under `plugin_root` (reject with a failure report when none exists). Reject with a failure report when the manifest lacks `name`, `version`, or `description`, naming the missing fields.
 
 ## Examining every file in scope
 

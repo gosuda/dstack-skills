@@ -4,7 +4,7 @@ Generate, cross-judge, graft, and verify competing concrete implementations of o
 
 ## Setup and isolation
 
-State the artifact contract and derive a 3 to 6 criterion rubric where every criterion names an observable behavior rather than a vague quality. Keep the rubric strictly for the coordinator and cross-judge; candidates receive only the task prompt, an optional shared grounding path, and their own isolated output path (a git worktree where possible, or a unique local directory — never shared mutable paths). Supply candidate count `N` (minimum 2) and an optional model pool (defaulting to available models, preferring a different model family for the cross-judge).
+State the artifact contract and derive a 3 to 6 criterion rubric where every criterion names an observable behavior rather than a vague quality. Keep the rubric strictly for the coordinator and cross-judge; candidates receive only the task prompt, an optional shared grounding path, and their own isolated output path (a git worktree where possible, or a unique local directory, never shared mutable paths). Supply candidate count `N` (minimum 2) and an optional model pool (defaulting to available models, preferring a different model family for the cross-judge).
 
 ## Contest sequence
 

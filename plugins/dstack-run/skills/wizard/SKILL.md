@@ -12,7 +12,7 @@ Your only write is the wizard script itself at the named target path, which is r
 What you need before starting:
 
 - Procedure description, required: what the wizard must accomplish.
-- Target path, optional: where to write the script, defaulting to `scripts/setup-<topic>.sh`.
+- Target path, optional: where to write the script inside the target repository, defaulting to `<target-repo>/scripts/setup-<topic>.sh`.
 - Repository context, read and never asked for cold: `.env`, `.env.example`, `.env.*`, `README`, `docker-compose*`, framework configuration, and `.github/workflows/*`.
 
 ## Scoping the procedure from the repo
@@ -25,7 +25,7 @@ Write instructions per stage that a stranger can follow: which URL to open, what
 
 ## Authoring the script from the template
 
-Fail before any write when a file already exists at the target path; report the existing path and never overwrite it (`path-collision`). Copy `scripts/wizard-template.sh` to the target path and replace only the example stage with one `stage` per step in dependency order. Set `TOTAL_STAGES` and `TOTAL_MINUTES` to honest values and keep each stage to one focused task. Use the library helpers only by the contract in `references/library-helpers.md`: open the URL before asking for its value, `ask_secret` for secrets, `write_env` for every persisted value, `set_secret` only for values CI needs, and `confirm` before any irreversible action. Never hand-edit the library above the stages marker. This step is done when the script holds one stage per step with honest totals and every helper used by contract. If any value has no capture or no destination, stop and report it rather than handing off (`value-untraced`). If any `set_secret` name does not exactly match its `secrets.*` workflow reference, stop and reconcile before handoff (`secret-mismatch`).
+Fail before any write when a file already exists at the target path; report the existing path and never overwrite it (`path-collision`). Copy `<skill-dir>/scripts/wizard-template.sh` (from this skill's directory) to `<target-repo>/scripts/setup-<topic>.sh` (or the supplied target path in the target repository) and replace only the example stage with one `stage` per step in dependency order. Set `TOTAL_STAGES` and `TOTAL_MINUTES` to honest values and keep each stage to one focused task. Use the library helpers only by the contract in `<skill-dir>/references/library-helpers.md`: open the URL before asking for its value, `ask_secret` for secrets, `write_env` for every persisted value, `set_secret` only for values CI needs, and `confirm` before any irreversible action. Never hand-edit the library above the stages marker. This step is done when the script holds one stage per step with honest totals and every helper used by contract. If any value has no capture or no destination, stop and report it rather than handing off (`value-untraced`). If any `set_secret` name does not exactly match its `secrets.*` workflow reference, stop and reconcile before handoff (`secret-mismatch`).
 
 ## Verifying without running, then handing off
 

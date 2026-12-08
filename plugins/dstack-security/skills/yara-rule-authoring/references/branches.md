@@ -4,7 +4,7 @@ Branch-specific procedure detail for `yara-rule-authoring`. Each section applies
 
 ## Reviewing an existing rule
 
-Run `yara_lint.py` and `atom_analyzer.py` before reading the rule by eye. Quote the codes they emit. Then evaluate whether the strings identify this specific family and whether the condition can fire on generic strings alone.
+Run `yr check` and `yr fmt --check`, then audit every string and condition line against the atom, bounding, and ordering criteria in `SKILL.md`. Then evaluate whether the strings identify this specific family and whether the condition can fire on generic strings alone.
 
 ## Migrating from legacy YARA
 

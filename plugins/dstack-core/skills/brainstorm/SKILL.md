@@ -65,3 +65,10 @@ Missing material means asking for it, then stopping if none arrives. Missing pri
 ## What comes back
 
 Capture or refinement returns the structured understanding, prior findings or their explicit absence, themes, tensions, evidence gaps, settled and open intent questions, and one reasoned direction. A save or planning handoff additionally returns the written origin path, without which the planning handoff is never claimed ready. Visual work additionally returns the resolved or unresolved question, the feedback basis, process stop or timeout status, and any retained paths. Display-only feedback is chat-based; interactive feedback holds only validated current-screen events.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/visual-probes.md` | Running `visual` mode with display-only sketches and chat feedback |
+| `references/visual-companion.md` | Running `visual` mode with an interactive browser session and click events |

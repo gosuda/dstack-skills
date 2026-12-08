@@ -11,6 +11,8 @@ This job is reversible and local. You write only named test and source files, an
 
 ## What you need before starting
 
+| Input | Requirement |
+|---|---|
 | Target and requirement | The observable behavior or invariant to build or fix, and the confirmed public seam where it is observed. The seam is confirmed with the user before any test exists at it. When the existing specification, types, or requirements are already adequate, state the invariant directly; no separate contract file or detached workflow is required. Required. |
 | Contract source | The spec, caller evidence, worked literal, interface definition, or stated invariant the attacks derive from. Never the implementation's own logic. Required. |
 | Test framework | The project runner. If it is absent and not discoverable, stop and report. Never install one unasked. Optional when discoverable. |

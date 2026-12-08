@@ -30,10 +30,9 @@ When a reference arrives as a bare name or description with no locator, stop and
 ## Mode brief: a portable snapshot under 6,144 bytes
 
 Print the source receipt first: explicit generation date, a staleness warning noting that claims may have drifted since generation, session or harness kind, canonical project identity, short session handle, source timestamp, and computed age (treat future or invalid timestamps as unknown age). Warn visibly about work older than seven days, and disclose it when policy withholds newer matching work and this is only the newest visible source.
-Write the brief to the supplied destination path when one is given, otherwise under `.handoff/handoffs/` or to stdout, then close with this line:
 Then build one UTF-8 brief of at most 6,144 bytes with typed sections for the source receipt, goal and scope, active files, the task/decision/blocker graph, decisions with rationale, evidence, the next action, and `Where it stopped`. Filter out raw transcript, tool output, command dumps, JSON and CLI walls, system reminders, repeated material, and long token runs; keep conclusions in order. Reserve at least one quarter of the budget for `Where it stopped`, which holds the final substantive noise-filtered exchanges or the death-point facts. When truncation is needed, end that section with `[cut for handoff budget]` and put nothing after the marker; never emit an empty heading. Emit no brief until its byte count fits and every required section is nonempty.
 
-Write the brief under `.handoff/handoffs/` or emit it to stdout, then close with this line:
+Write the brief to the supplied destination path when one is given, otherwise under `.handoff/handoffs/` or to stdout, then close with this line:
 
 `Continue from this compact context; do not re-derive completed work.`
 
@@ -81,3 +80,9 @@ Output:
 ```
 
 Copy the full prompt with a temp file or pipe, never inline shell quoting. On macOS use `pbcopy`; otherwise use the platform clipboard tool (`wl-copy`, `xclip`, `clip.exe`). When none is available, print the prompt and state that clipboard copy was unavailable. Confirm tersely with the task title only; do not paste the full prompt unless the user asks.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/resume.md` | Deciding whether an existing `.handoff/continuity/` set is resumable or requires starting fresh |

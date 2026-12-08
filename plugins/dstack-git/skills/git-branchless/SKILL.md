@@ -50,6 +50,8 @@ Three plain-git edge cases stay legitimate and unblocked: `git reset --soft HEAD
 | Land on main (gated) | `git sync --pull` plus ancestor of `origin/main` plus stock `git push -u origin main` |
 | Post-merge hygiene | `git sync --pull` then `git hide -r <merged-tips>`; optional `git gc` |
 
+For worked multi-step stack command sequences, bisecting with `git test`, publish flows, and edit-old-commit trade-offs, load `references/recipes.md`.
+
 ## Pass the publish gate before anything leaves the machine
 
 Main path: only when the user requested main or HEAD is already on local `main` or `master`. Run `git sync --pull`, prove `@` descends from `origin/main`, then stock `git push -u origin main`. `git submit` never targets main. Force flags never appear. Detached heads attach to local main fast-forward-only first.
@@ -70,6 +72,15 @@ After `git amend`, `git reword`, `git move`, or `git split`, descendants restack
 - The event log is per-repository and per-clone: `git undo` cannot reach state from a different clone or machine. Say so when cross-clone recovery is requested.
 - Speculative-merge skips during `git sync` and `git move` stay silent unless the summary line is read. A missed skip means re-run and read the summary before assuming success.
 - Errors are never swallowed and done predicates are never pretended. A failed command gets its exact failure reported, then the skill stops rather than widening scope.
+
+For abandoned (`✕`) or hidden commit recovery, silent speculative-merge skip diagnosis in `git sync`/`git move`, `git undo`, working-copy snapshots, and `git bug-report`, load `references/recovery.md`.
+
+## References
+
+| File | Load when |
+|---|---|
+| `references/recipes.md` | Walking step-by-step stack command sequences, test bisecting, publish flows, or edit-old-commit trade-offs |
+| `references/recovery.md` | Recovering abandoned (`✕`) or hidden commits, diagnosing speculative-merge skips in `git sync`/`git move`, or using `git undo`, `git snapshot`, and `git bug-report` |
 
 ## What you hand back
 

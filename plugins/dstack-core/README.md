@@ -86,7 +86,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | organize-directories | Use when a directory tree needs rebuilding into an elegant, well organized, readable, and easy-to-reach layout; when a hard-to-read layout hides where files belong or makes them hard to find; when a layout needs deciding; or when files must move without breaking imports, build files, or doc links. |
 | parallel-launch | Use when work splits into independent sub-tasks or cross-domain research, or decomposes across phased waves (audits, migrations, research sweeps, or scale one context cannot hold), or the user says orchestrate, fan out, workflowz, workflow DAG, or orchestrate max. |
 | plans | Use when multi-step work needs a structured implementation plan that preserves outcomes and constraints. |
-| plans-complete | Use when a plan must be proven complete before implementation begins. |
+| plans-complete | Use when an implemented plan must be proven complete against the working tree before closing, shipping, or reporting done. |
 | proof-driven | Use when property-based testing, theorem proving, or formal proof tactics require zero unproven properties. |
 | purge-slop-docs | Use when a human asks to purge stale docs, clean Markdown, or reorder the documentation hierarchy. |
 | reduce-ci-time | Use when CI wall time, queue wait, or build minutes are too high and the pipeline needs measured tuning or a contract-first rebuild, or when auditing workflow capacity, duplication, runner compatibility, and required-check safety (mode: audit-only). |
@@ -107,7 +107,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | spec-driven | Use when starting a project or feature, requirements are unclear, or a change crosses modules. |
 | strict-validation-setup | Use when a user invokes a strict-mode validation or verifiable-goals loop setup. |
 | subagent-driven | Use when a user says execute with subagents or orchestrate, or hands over an ordered multi-task plan. |
-| sync-docs | Use when a behavioral diff may have left docs or CHANGELOG stale, or when tidy targets stale code comments. |
+| sync-docs | Use when a behavioral diff may have left docs or CHANGELOG stale. |
 | tasty-abstraction | Use when a user wants to design an abstraction boundary that collapses a complex implementation into a simpler interface without leaking internal state. |
 | tests-adversarial | Use when hardening error handling, validating boundary behavior, or hunting silent failures. |
 | tests-practices | Use when developing a fix or feature test-first, plan a TDD build, or work red-to-green in slices. |

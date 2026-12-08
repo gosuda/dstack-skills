@@ -80,8 +80,8 @@ Severity: `warn`. Show the flagged sentence to the user with: "This project memo
 
 A `reference` memory is stale when the target resource no longer exists. Heuristic path extraction from free-form body text is unreliable (false positives from code snippets, config examples, etc.): use explicit field detection only.
 
-**Explicit check:** if the memory body contains a line starting with `path:` or `url:`, extract that value and check existence:
+Explicit check: if the memory body contains a line starting with `path:` or `url:`, extract that value and check existence:
 - `path: /absolute/path` → `stat` the path; flag if missing
 - `url: https://...` → do NOT check (HTTP requests are out of scope); annotate as "URL not verified"
 
-**No check** when no explicit `path:` / `url:` line is present. In that case, surface the memory body to the user with a note: "This reference memory has no structured target; verify manually that the resource still exists." Severity: info.
+When no explicit `path:` or `url:` line is present, skip automated checks and surface the memory body to the user with a note: "This reference memory has no structured target; verify manually that the resource still exists." Severity: info.

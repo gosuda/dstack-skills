@@ -18,7 +18,7 @@ If `python3` or the script is unavailable, read every `SECURITY_MODEL.md` from t
 
 ## Find and validate applicable policies
 
-Resolve the script path relative to this skill's directory, then inventory and resolve existing policies for the target repository:
+Resolve `scripts/resolve_security_model.py` relative to this skill's directory, then inventory and resolve existing policies for the target repository:
 
 ```bash
 python3 "<resolved-script-path>" list --repo <repo_root>

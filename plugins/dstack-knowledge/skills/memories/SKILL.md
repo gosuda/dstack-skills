@@ -14,7 +14,7 @@ Choose the mode from the user's request: `save` writes new `<type>_<slug>.md` en
 
 Locate this skill's `scripts/` directory, honoring `MEMORIES_SKILL_SCRIPTS` when set; validate that any override contains no control characters, shell metacharacters, or unsafe whitespace before running it.
 
-Run `scripts/resolve-paths.sh memory_dir` and `scripts/resolve-paths.sh session_history_glob` from that scripts directory. Reject resolver errors, control characters, forbidden shell metacharacters, and unsafe whitespace rather than interpreting them. If git would track `$MEMORY_DIR`, stop and return `blocked: MEMORY_DIR is inside version control`.
+Run `scripts/resolve-paths.sh memory_dir` and `scripts/resolve-paths.sh session_history_glob` (which invokes `scripts/encode-memory-path.sh` when env overrides are unset) from that scripts directory. Reject resolver errors, control characters, forbidden shell metacharacters, and unsafe whitespace rather than interpreting them. If git would track `$MEMORY_DIR`, stop and return `blocked: MEMORY_DIR is inside version control`.
 
 This step is done when `$MEMORY_DIR` resolves to an existing untracked directory (plus `$SESSION_HISTORY_GLOB`, or recorded unavailable for `audit`).
 

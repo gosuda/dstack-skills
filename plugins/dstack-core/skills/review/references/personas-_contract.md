@@ -15,10 +15,10 @@ A finding with no nameable reachable impact is P3. "Looks wrong" is not P0.
 
 ## Action class: routing advice (no fix is applied here)
 
-- safe: mechanical, behavior-preserving, single-site, unambiguous fix → apply directly (unattended).
-- gated: clear fix but touches a contract or multiple sites → route `audit-project`.
-- manual: needs a human design decision; no single correct fix → surface as a question, route `none`.
-- advisory: opinion/nit; recording it is the action → route `none`.
+- safe: mechanical, behavior-preserving, single-site, unambiguous fix → `apply` (unattended).
+- gated: clear fix but touches a contract or multiple sites → `audit-project` (advisory label only; no fix is applied here).
+- manual: needs a human design decision; no single correct fix → surface as a question, `none`.
+- advisory: opinion/nit; recording it is the action → `none`.
 
 ## Confidence
 

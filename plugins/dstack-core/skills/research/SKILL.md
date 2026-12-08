@@ -29,11 +29,11 @@ The ladder is done when every tier is probed, or (in primary-source-only mode) w
 
 ## Cite every claim honestly
 
-Every factual claim carries at least one source URL or doc path. Anything drawn solely from training data carries the label `[Speculative — training data only]`. For each load-bearing claim, test both stances against external sources (the surprising case that it holds, the settled case that it fails) and record both results; where no authoritative source is reachable, label the claim unverified and assert nothing from intuition. A tier sets the ceiling for a label, not the label itself: a claim reads Verified only when the worker opened the cited page in this run and quotes the supporting line.
+Every factual claim carries at least one source URL or doc path. Anything drawn solely from training data carries the label `[Speculative: training data only]`. For each load-bearing claim, test both stances against external sources (the surprising case that it holds, the settled case that it fails) and record both results; where no authoritative source is reachable, label the claim unverified and assert nothing from intuition. A tier sets the ceiling for a label, not the label itself: a claim reads Verified only when the worker opened the cited page in this run and quotes the supporting line.
 
 ## When only primary sources count
 
-Some tasks need primary-source reading. Then the ladder shrinks to Tier 1 official docs plus Tier 2 API refs, README and docs folders, and source code, stopping after the first authoritative match without probing lower tiers. Every claim links to its owning primary source URL or file path, with one citation owning each claim. A claim no primary source can support is written with `[Unverified — no primary source available]` and left unfilled; never close the gap with a community, tutorial, or other non-authoritative source. An unreachable primary source gets one retry, not a drop to a lower tier. If the target write fails, delete any partial file before reporting.
+Some tasks need primary-source reading. Then the ladder shrinks to Tier 1 official docs plus Tier 2 API refs, README and docs folders, and source code, stopping after the first authoritative match without probing lower tiers. Every claim links to its owning primary source URL or file path, with one citation owning each claim. A claim no primary source can support is written with `[Unverified: no primary source available]` and left unfilled; never close the gap with a community, tutorial, or other non-authoritative source. An unreachable primary source gets one retry, not a drop to a lower tier. If the target write fails, delete any partial file before reporting.
 
 ## When the ladder fails
 

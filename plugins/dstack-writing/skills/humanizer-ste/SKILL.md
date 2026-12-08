@@ -14,9 +14,9 @@ Choose the language path from the source text:
 | Language | Action |
 |---|---|
 | English technical procedures, manuals, or descriptions | Follow the English STE rules inline below |
-| Korean (`한국어` — `절차서`, `운영 지침`, `매뉴얼`, `장애 대응 문서`) | Load `references/korean-ste.md` and `references/terminology-and-patterns.md` for controlled Korean rules, glossary structure, and boundary examples |
+| Korean (`한국어`: `절차서`, `운영 지침`, `매뉴얼`, `장애 대응 문서`) | Load `references/korean-ste.md` and `references/terminology-and-patterns.md` for controlled Korean rules, glossary structure, and boundary examples |
 
-Route general readability or plain prose (English, Korean, or French) to `humanizer-plain`, and already-clear prose needing AI-tell cleanup to `unslop`. Do not apply STE to marketing, literary, or persuasive copy where voice is the point; stop in one line ("STE is not a good fit for persuasive or creative copy; this text depends on voice and nuance.").
+General readability or plain prose (English, Korean, or French) belongs outside this skill (`humanizer-plain`), as does AI-tell cleanup on already-clear prose (`unslop`). Do not apply STE to marketing, literary, or persuasive copy where voice is the point; stop in one line ("STE is not a good fit for persuasive or creative copy; this text depends on voice and nuance.").
 
 ## Inputs and modes for English
 
@@ -76,8 +76,8 @@ Report unchecked word choices as unverified rather than approved.
 These rules override every rule above:
 
 - Keep facts, names, numbers, units, tolerances, limits, and references exact.
-- Preserve modality strength (`must` mandatory, `should` recommended, `may` permitted/possible, `must not` prohibition); repeat modals across split sentences when needed.
-- Keep conditions, exceptions, negation scope (`Do not open all valves` is not `Open no valves`), and hedge strength (`May`, `could`, `is likely to` — accept length if keeping the hedge makes a sentence long).
+- Preserve modal strength (`must` mandatory, `should` recommended, `may` permitted/possible, `must not` prohibition); repeat modals across split sentences when needed.
+- Keep conditions, exceptions, negation scope (`Do not open all valves` is not `Open no valves`), and hedge strength (`May`, `could`, `is likely to`; accept length if keeping the hedge makes a sentence long).
 - Keep code, commands, identifiers, paths, URLs, UI labels, error codes, uppercase states, anchors, citations, and quotations byte-for-byte.
 - Keep intentional repetition that lets sections stand alone.
 - When rewriting would require inventing a missing actor, unit, or condition, keep original phrasing and flag the gap.

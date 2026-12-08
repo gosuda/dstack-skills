@@ -23,7 +23,15 @@ When the surface is an HTTP API that returns errors, use one error shape everywh
 
 ## If the enforcement point moves, re-cover every entry
 
-Relocating a guard or narrowing an adapter re-opens the boundary, so treat the move as the risky part. Enumerate every entry that reached the protected region through the old point, including callbacks, retries, forks, resume and replay paths, and test entries; record coverage or a justified exemption for each and exercise newly covered entries directly. When an adapter narrows arguments, inventory every source field and state whether it is carried, explicitly refused, or genuinely irrelevant; a handwritten list is not automatic coverage for future fields. When validation moves earlier, preserve its applicability conditions, observable check order, and established error contract, and leave a check at the later boundary when the required early state is unavailable there. When registry keys or path representations change, use one explicit identity contract across registration, lookup, move, deletion, and busy checks, preserving public representations unless their change is authorized. For Windows paths, distinguish operational namespace paths from comparison representations and settle drive, UNC, symlink, case, and filesystem-identity semantics before normalizing; never use naive prefix containment or universal lowercasing. For provider or model migrations, keep stable identifiers, display labels, credential scope, and actual request fields separate: trace rejected fields through the current schema and request builder and prove the intended request difference offline before proposing any live call. None of this authorizes credential changes, retries, uploads, or paid services.
+Relocating a guard or narrowing an adapter re-opens the boundary, so treat the move as the risky part:
+
+- Entry re-enumeration: list every entry that reached the protected region through the old point, including callbacks, retries, forks, resume and replay paths, and test entries; record coverage or a justified exemption for each and exercise newly covered entries directly.
+- Adapter argument narrowing: inventory every source field and state whether it is carried, explicitly refused, or genuinely irrelevant; a handwritten list is not automatic coverage for future fields.
+- Earlier-moved validation: preserve applicability conditions, observable check order, and the established error contract, and leave a check at the later boundary when the required early state is unavailable there.
+- Registry keys and path representations: use one explicit identity contract across registration, lookup, move, deletion, and busy checks, preserving public representations unless their change is authorized.
+- Windows paths: distinguish operational namespace paths from comparison representations and settle drive, UNC, symlink, case, and filesystem-identity semantics before normalizing; never use naive prefix containment or universal lowercasing.
+- Provider or model migrations: keep stable identifiers, display labels, credential scope, and actual request fields separate, tracing rejected fields through the current schema and request builder and proving the intended request difference offline before proposing any live call.
+- Authority limit: none of this authorizes credential changes, retries, uploads, or paid services.
 
 ## Prove the boundary two ways
 
@@ -32,3 +40,10 @@ First, the code must compile: run the type checker, static analysis, and build w
 ## What you leave behind
 
 Local code with every planned PRE/POST/INV implemented at its verification layer and active where runtime, one passing violation test per contract, and each contract traceable to its requirement by ID. Violations fail explicitly at the boundary.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/examples.md` | Writing language-specific PRE, POST, and INV annotations or runtime assertions |
+| `references/libraries.md` | Choosing a contract enforcement library or idiom for a target language |

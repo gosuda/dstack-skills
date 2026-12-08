@@ -15,7 +15,7 @@ This matrix pairs profiling and location tools with benchmark harness templates.
 | JavaScript / TypeScript | Chrome DevTools, `node --prof` + `node --prof-process`, `clinic flame` | Chrome heap snapshot, `clinic doctor` | `tinybench`, `mitata`, `hyperfine` |
 | OCaml | `landmarks`, `magic-trace`, `perf record` | `memtrace` + `memtrace-viewer`, `Statmemprof` | `bechamel`, `core_bench`, `hyperfine` |
 
-Small fixed habits: `hyperfine` not `time`. `procs` not `ps`. `bat -P -p -n` not `cat`. `difft` not `diff`.
+Small fixed habit: use `hyperfine` rather than shell `time` for wall-clock timing.
 Always pass `--warmup 3 --min-runs 10` on hyperfine, and export JSON with `--export-json <path>`.
 Profile in a release or optimized build, never debug. Benchmark the same binary that will ship.
 

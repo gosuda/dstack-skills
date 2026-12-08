@@ -1,3 +1,3 @@
 interface:
   display_name: "Plans Complete"
-  short_description: "Use when a plan must be proven complete before implementation begins."
+  short_description: "Use when an implemented plan must be proven complete against the working tree before closing, shipping, or reporting done."

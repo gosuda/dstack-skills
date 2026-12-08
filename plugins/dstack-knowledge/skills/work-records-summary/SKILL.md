@@ -35,4 +35,4 @@ Assign every record to a group under the agreed approach, using titles, descript
 
 ## Publishing and handing back the link
 
-Using the confirmed target parent ID and credentials, create the summary document with one section per group. Each group section holds a group name header, a summary line counting records per source, and subsections listing every record as a link with its date. Give the sections the requested period as the document title. Confirm creation and return the document URL. If the publish lands partial or truncated, treat it as failure and report the last successfully written group without claiming completion.
+Using the confirmed target parent ID and credentials, create the summary document with one section per group. Each group section holds a group name header, a summary line counting records per source, and subsections listing every record as a link with its date. Give the summary document the requested period as its title. Confirm creation and return the document URL. If the publish lands partial or truncated, treat it as failure and report the last successfully written group without claiming completion.

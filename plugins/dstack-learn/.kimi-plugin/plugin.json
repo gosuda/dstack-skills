@@ -1,7 +1,7 @@
 {
   "name": "dstack-learn",
   "version": "2.1.25",
-  "description": "DStack workflows for teaching, explaining, drilling, and onboarding.",
+  "description": "DStack workflows for teaching, explaining, and onboarding.",
   "keywords": [
     "dstack",
     "dalcom",
@@ -16,6 +16,6 @@
   "skills": "./skills",
   "interface": {
     "displayName": "DStack Learn",
-    "shortDescription": "DStack workflows for teaching, explaining, drilling, and onboarding."
+    "shortDescription": "DStack workflows for teaching, explaining, and onboarding."
   }
 }

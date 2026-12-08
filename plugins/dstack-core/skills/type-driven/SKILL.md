@@ -18,3 +18,11 @@ It fits modeling a domain, encoding a state machine, hardening an API boundary, 
 5. Run the language strict type checker and exhaustiveness check, then the full target build. When the checker reports an illegal state is still representable, fix the type design rather than the implementation. Complete or remove every hole (`todo!()`, `any` casts, `TODO()`, `...` bodies, and equivalents in references/patterns.md) before proceeding.
 
 Local reversible writes only: domain types, public signatures, and affected callers and tests, with rollback through version control or undo. No remote mutation. Finished work means every algebraic constructor is present, invalid states are unconstructible, matches are exhaustive, boundaries parse, and the target build passes.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/patterns.md` | Looking up per-language algebraic types, type checkers, or hole patterns |
+| `references/examples.md` | Writing worked boundary parsers and state-machine constructors in a target language |
+| `references/formal-tools.md` | Choosing dependent or formal type tools for high-assurance domain models |

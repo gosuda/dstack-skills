@@ -172,7 +172,7 @@
 | partition-scopes-to-subagents | dstack-run | Coding | Use when asked to partition non-overlapping scopes across subagents and drive each to completion. |
 | perspective-complete-review | dstack-review | Coding | Use when one named review viewpoint must run fix cycles until a fresh reviewer finds nothing. |
 | plans | dstack-core | Coding | Use when multi-step work needs a structured implementation plan that preserves outcomes and constraints. |
-| plans-complete | dstack-core | Coding | Use when a plan must be proven complete before implementation begins. |
+| plans-complete | dstack-core | Coding | Use when an implemented plan must be proven complete against the working tree before closing, shipping, or reporting done. |
 | possible-worlds | dstack-planning | Productivity | Use when a design dispute has at least two live interpretations and the caller wants worlds made explicit or a plain-language recommendation. |
 | post-merge-cleanup | dstack-git | Coding | Use when a landed merge, release, or completed change needs its cleanup surface reconciled. |
 | pr-impact-quiz | dstack-review | Coding | Use when the user invokes this skill to generate targeted questions proving the author understands the change's codebase effect. |
@@ -234,7 +234,7 @@
 | strict-validation-setup | dstack-core | Coding | Use when a user invokes a strict-mode validation or verifiable-goals loop setup. |
 | subagent-driven | dstack-core | Coding | Use when a user says execute with subagents or orchestrate, or hands over an ordered multi-task plan. |
 | supply-chain-risk-auditor | dstack-security | Security | Use when assessing npm, PyPI, or Go dependency supply-chain risk, with lockfile-absent paths marked unassessable. |
-| sync-docs | dstack-core | Coding | Use when a behavioral diff may have left docs or CHANGELOG stale, or when tidy targets stale code comments. |
+| sync-docs | dstack-core | Coding | Use when a behavioral diff may have left docs or CHANGELOG stale. |
 | taste | dstack-planning | Productivity | Use when asking "overkill?", "elegant?", "taste audit", "audit this for taste", or "taste-test this", or setting a taste register. |
 | tasty-abstraction | dstack-core | Coding | Use when a user wants to design an abstraction boundary that collapses a complex implementation into a simpler interface without leaking internal state. |
 | teach | dstack-learn | Productivity | Use when the user wants a course, a learning workspace, or ongoing teaching across sessions, with cited lessons and retention-gated advancement. |

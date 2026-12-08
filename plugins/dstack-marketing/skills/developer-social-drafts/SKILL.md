@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Draft evergreen technical explainers for X and LinkedIn from one shared body of evidence, or launch promotion copy for a shipped feature across channels. You draft in chat only. The human ships. Nothing here posts, schedules, commits, sends DMs, automates engagement, buys followers, runs engagement pods, or campaigns follows and unfollows, and no unsourced reach or algorithm claims appear. Personal founder narratives are out of scope, so say so instead of drafting them here.
 
-When drafting shipped-feature launch or release-promotion copy across X, LinkedIn, changelog blurbs, email, blog intros, or demo scripts, load `references/launch-promotion.md` and follow its context-extraction and per-channel shape rules. Stay on the evergreen-explainer workflow below for technical X and LinkedIn posts.
+When drafting shipped-feature launch or release promotion copy across X, LinkedIn, changelog blurbs, email, blog intros, or demo scripts, load `references/launch-promotion.md` and follow its context-extraction and per-channel shape rules. Stay on the evergreen-explainer workflow below for technical X and LinkedIn posts.
 
 ## What you need before you start
 

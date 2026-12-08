@@ -178,7 +178,7 @@
       "index": 12,
       "id": "dstack-learn",
       "display_name": "DStack Learn",
-      "description": "DStack workflows for teaching, explaining, drilling, and onboarding.",
+      "description": "DStack workflows for teaching, explaining, and onboarding.",
       "category": "Productivity",
       "tags": [
         "dstack",

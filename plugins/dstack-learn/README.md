@@ -1,6 +1,6 @@
 # DStack Learn
 
-DStack workflows for teaching, explaining, drilling, and onboarding.
+DStack workflows for teaching, explaining, and onboarding.
 
 7 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
 
