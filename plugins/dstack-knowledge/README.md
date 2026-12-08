@@ -2,7 +2,7 @@
 
 DStack workflows for memory, session continuity, decision records, and retrospectives.
 
-8 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
+7 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -44,8 +44,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-knowledge:<n
 
 | Skill | Trigger |
 |---|---|
-| memory-clean | Use when a human asks to audit memory or find stale or duplicate memories. |
-| memory-update | Use when the user explicitly says to save something to memory or scan this session for memories. |
+| memories | Save durable memories from user statements or session history, and audit or clean stale, orphaned, or duplicate memories. |
 | mutual-sync | Use when the user and agent may hold different pictures of current state after a gap, sync request, or exposed stale claim. |
 | riffrec-feedback-analysis | Use when a Riffrec capture or other screen, voice, or notes artifact needs interpretation into bug or requirements evidence. |
 | weekly-review | Use when asked to summarize authored work over the last week or a named date range, commit range, or branch. |

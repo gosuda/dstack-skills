@@ -164,9 +164,8 @@
 | marketing-assumption-grill | dstack-marketing | Marketing | Use when pressure-testing one marketing decision, idea, or plan before committing. |
 | marketing-behavior-audit | dstack-marketing | Marketing | Use when diagnosing observed buyer or market behavior with evidence before changing copy, offer, or interface. |
 | marketing-decision-map | dstack-marketing | Marketing | Use when a marketing initiative is too broad for a brief and needs its decisions charted before action. |
-| memory-clean | dstack-knowledge | Productivity | Use when a human asks to audit memory or find stale or duplicate memories. |
+| memories | dstack-knowledge | Productivity | Save durable memories from user statements or session history, and audit or clean stale, orphaned, or duplicate memories. |
 | memory-model | dstack-native | Coding | Use when choosing memory orderings for C++ or Rust atomics, reasoning about happens-before, writing lock-free patterns, or diagnosing data races. |
-| memory-update | dstack-knowledge | Productivity | Use when the user explicitly says to save something to memory or scan this session for memories. |
 | mermaid-to-proverif | dstack-security | Security | Use when a crypto Mermaid sequenceDiagram needs a ProVerif model for secrecy, authentication, replay, or forward-secrecy checks. |
 | minimalism-driven | dstack-core | Coding | Use when writing or restructuring code, before adding a helper, wrapper, config key, or dependency, or when the user asks for minimal or DRY code. |
 | minimap | dstack-planning | Productivity | Use when the user needs a compact read-only current-work view from Git state, recorded test evidence, and optional graph.yaml. |
