@@ -7,7 +7,6 @@
 | architect | dstack-core | Coding | Use when non-trivial code needs a design, codebase architecture needs improving through survey and deepening, or one module needs targeted interface narrowing, seams, or testability. |
 | architecture-simplification | dstack-core | Coding | Use when the user explicitly asks to simplify an architecture, collapse modules or crates, or cut a dependency graph within approved boundaries. |
 | articulate | dstack-writing | Writing | Use when the user knows what they mean but cannot express it completely or clearly. |
-| artifact-arena | dstack-run | Coding | Use when asked to run /artifact-arena to generate and judge competing artifact implementations. |
 | askme | dstack-core | Coding | Use when eliciting intent/scope/referents or gating long/bundled/high-stakes/hard-to-undo work: exhaustive/collaborative/adversarial/grill/gate/batch/interview/proposal/pairing. |
 | assembly-arm | dstack-native | Coding | Use when reading or writing AArch64 or AArch32 Thumb assembly, inline asm in C, AAPCS64 register roles, or NEON and SVE vector code. |
 | assembly-x86 | dstack-native | Coding | Use when reading GCC or Clang x86-64 assembly, writing inline asm, decoding AT&T syntax, or applying System V AMD64 register rules. |
@@ -18,7 +17,7 @@
 | autopilot | dstack-core | Coding | Use when a human has a delivery plan, or an approved one from autoplan or brainstorm, and wants the full chain run under phase gates, including a reply of approved, approve all, run it, or go on right after a plan was presented, or mode:idea to review an idea from four perspectives and execute under the same gates. |
 | autoplan | dstack-core | Coding | Use when the user runs /autoplan on a plan or idea. |
 | autowatch | dstack-core | Coding | Use when the user explicitly asks for autonomous end-to-end work from request to an open pull request or merge request, or asks to watch an existing open pull request or merge request until decided. |
-| bakeoff | dstack-planning | Productivity | Use when choosing well needs developing competing solutions to a defined brief beyond their current form. |
+| bakeoff | dstack-planning | Productivity | Use when choosing well needs developing competing solutions or artifact implementations (`fidelity: artifact`) to a defined brief beyond their current form. |
 | brainstorm | dstack-core | Coding | Use when capturing or refining notes, a transcript, a brain dump, or an existing idea, or when a concrete visual question is clearer shown in a local browser. |
 | breaking-driven | dstack-core | Coding | Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". |
 | browser-qa | dstack-testing | Coding | Use when the user runs /browser-qa for report-only QA results without entering a fix loop. |

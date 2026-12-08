@@ -100,7 +100,7 @@ cursor/plugins
 Source: https://github.com/cursor/plugins/tree/68836ddaf5697224520f1847d90cdb90ca8babaa/pstack
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Lauren Tan
-Local adaptations: artifact-arena, automate-me, blast-radius, check-agent-compatibility,
+Local adaptations: bakeoff, automate-me, blast-radius, check-agent-compatibility,
   cli-for-agents, cloud-task-orchestrator, continual-learning, control-cli, browser-testing,
   create-learning-path, create-plugin-scaffold, create-verification-skill, cursor-sdk,
   docs-canvas, figure-it-out, grill-core, how, interrogate, retro,

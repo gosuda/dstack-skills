@@ -2,7 +2,7 @@
 
 DStack workflows for executing plans, orchestrating subagents, and bounded autonomous loops.
 
-20 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+19 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -45,7 +45,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-run:<name>` 
 | Skill | Trigger |
 |---|---|
 | append-run-log | Use when a completed agent run must be recorded as durable, queryable evidence. |
-| artifact-arena | Use when asked to run /artifact-arena to generate and judge competing artifact implementations. |
 | cybernetic-loop | Use when the caller supplies a falsifiable out-of-happy-path invariant and a finite budget. |
 | diagnose-loop-health | Use when a configured loop misbehaves, produces unexpected results, or its setup soundness is questioned. |
 | diamond-task | Use when one issue or PR is too large for a worker and partitions into disjoint write sets. |

@@ -45,7 +45,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-planning:<na
 | Skill | Trigger |
 |---|---|
 | automatic-freeform-graphs-design | Use when a user wants a looser conceptual graph for exploratory work. |
-| bakeoff | Use when choosing well needs developing competing solutions to a defined brief beyond their current form. |
+| bakeoff | Use when choosing well needs developing competing solutions or artifact implementations (`fidelity: artifact`) to a defined brief beyond their current form. |
 | council | Use when the user asks for a council, second opinions, or parallel investigation. |
 | cross-critique | Use when independent proposals on a contested decision need cross-critique before choosing, reusing the original authors. |
 | decision-rationale-gaps | Use when a current decision needs pressure-testing until the rationale is clear to a skeptic. |
