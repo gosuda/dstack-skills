@@ -2,7 +2,7 @@
 
 DStack workflows for security review, vulnerability triage, and defensive implementation.
 
-16 skills, category Security. Install the whole plugin below, or take a single skill with `gh skill install`.
+15 skills, category Security. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -55,9 +55,8 @@ Each row states when to reach for the skill. Invoke one as `/dstack-security:<na
 | smart-contract-secure-workflow | Use when a smart-contract team invokes this before check-in or deployment. |
 | supply-chain-risk-auditor | Use when assessing npm, PyPI, or Go dependency supply-chain risk, with lockfile-absent paths marked unassessable. |
 | token-integration-analyzer | Use when a token implementation or integration needs standards, privilege, nonstandard-behavior, and defensive-integration analysis. |
-| triage-security-finding | Use when exactly one concrete security finding with a source anchor needs a verdict before PoC work. |
+| triage-security-finding | Use when one concrete security finding with a source anchor needs a verdict before PoC work, or when a vulnerability report, CVE, bug-bounty submission, or scanner alert needs pre-verification triage. |
 | vector-forge | Use when crypto implementations and a vector harness need mutation-driven cross-implementation test vector expansion. |
-| vulnerability-triage-brocards | Use when a vulnerability report, CVE, bug-bounty submission, or automated finding needs triage before deep verification. |
 | yara-rule-authoring | Use when writing, reviewing, optimizing, validating, or migrating YARA or YARA-X malware-detection rules, including CRX or DEX rules. |
 | zeroize-audit | Use when auditing C, C++, or Rust secret-handling code to verify zeroization survives compiler optimization. |
 

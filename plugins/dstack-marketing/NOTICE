@@ -458,7 +458,7 @@ Local adaptations: sanitizers, agentic-actions-injection-audit, atheris,
   smart-contract-secure-workflow, spec-to-code-compliance, supply-chain-risk-auditor,
   testing-handbook-generator, token-integration-analyzer, trailmark-audit-augmentation,
   trailmark-code-graph, trailmark-finding-triage, trailmark-review-gate,
-  vector-forge, vulnerability-triage-brocards,
+  vector-forge, triage-security-finding,
   writing-lean-proofs, wycheproof, yara-rule-authoring, zeroize-audit
 
 trailofbits/skills (current-revision adaptations)

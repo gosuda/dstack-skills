@@ -265,7 +265,7 @@
 | todos-update | dstack-core | Coding | Use when user asks to update todos, resync the task list, say what to do next, or plan and tree have drifted apart. |
 | token-integration-analyzer | dstack-security | Security | Use when a token implementation or integration needs standards, privilege, nonstandard-behavior, and defensive-integration analysis. |
 | triage | dstack-git | Coding | Use when issues or external pull requests must move through a category and state machine with verification, grilling, and agent-ready briefs. |
-| triage-security-finding | dstack-security | Security | Use when exactly one concrete security finding with a source anchor needs a verdict before PoC work. |
+| triage-security-finding | dstack-security | Security | Use when one concrete security finding with a source anchor needs a verdict before PoC work, or when a vulnerability report, CVE, bug-bounty submission, or scanner alert needs pre-verification triage. |
 | type-driven | dstack-core | Coding | Use when modeling a domain, encoding a state machine, hardening APIs, making invalid states unrepresentable, or parsing instead of validating. |
 | typescript-best-practices | dstack-typescript | Coding | Use when TypeScript needs shaping toward narrow types, unions, exhaustive variants, and strict flags. |
 | typescript-type-hardening | dstack-typescript | Coding | Use when TypeScript has type errors, failing inference, or needs type mechanism repair (generics, infer, mapped, branded). |
@@ -276,7 +276,6 @@
 | verification-before-completion | dstack-core | Coding | Use when a task, feature, or fix is called done, complete, finished, or fixed, or before a commit, PR, or next task. |
 | viral-opportunity-scout | dstack-marketing | Marketing | Use when asked to find distribution opportunities for a template, tool, or artifact. |
 | visual-diff-review | dstack-review | Coding | Use when asked to review a diff and produce a 7-section visual page. |
-| vulnerability-triage-brocards | dstack-security | Security | Use when a vulnerability report, CVE, bug-bounty submission, or automated finding needs triage before deep verification. |
 | wait-what | dstack-learn | Productivity | Use when the user says "wait, what", "the explanation is unclear", "say that again", or asks to restate the last response in plain language. |
 | watch-and-repair-pr | dstack-git | Coding | Use when a human or autowatch explicitly invokes one watcher cycle that fixes, replies, resolves, and pushes review feedback on the open pull request or merge request own branch and waits for every expected review until the request is clean or blocked. |
 | watch-for | dstack-run | Coding | Use when monitoring a file, log, endpoint, or artifact for drift or errors, or polling a target until a predicate holds. |
