@@ -39,7 +39,6 @@
 | commit | dstack-core | Coding | Use when asked to commit working-tree changes as typed atomic local commits. |
 | commit-push-current | dstack-git | Coding | Use when a human explicitly asks to commit and push to the checked-out branch (including the default branch when named) with no branch creation and no pull request. |
 | commit-push-pr | dstack-core | Coding | Use when asked to commit and push a feature branch, with or without a pull request or merge request. |
-| competitive-content | dstack-marketing | Marketing | Use when preparing an honest alternative or comparison page brief or draft from source-backed claims. |
 | competitive-intelligence | dstack-marketing | Marketing | Use when mapping the competitive landscape and battlecards for a developer product from authoritative sources. |
 | compile-3d-workflow | dstack-visual | Design | Use when the user asks for direction and a compilable 3D workflow from an interview. |
 | compiler-frontend | dstack-native | Coding | Use when building a lexer, Pratt or recursive-descent parser, AST, symbol table, type checker, or LLVM IR emitter for a language or DSL. |
@@ -170,7 +169,7 @@
 | nodejs-service-foundations | dstack-typescript | Coding | Use when asked to set up or harden Node.js service foundations (env validation, logging, typed errors, type stripping, shutdown wiring) or implement graceful SIGTERM/SIGINT connection draining and health-check signaling. |
 | observability | dstack-infra | Infrastructure | Use when adding telemetry, composing an observability surface, reviewing alerts, shipping a production feature, or diagnosing a production issue. |
 | offensive-driven | dstack-core | Coding | Use when the user explicitly asks for a replacement-first pass such as "rebuild it clean", "replace-first", or "offensive pass on <target>" spanning code, docs, plans, or research. |
-| offer-page-brief | dstack-marketing | Marketing | Use when designing an evidence-led offer or comparison page from confirmed facts before writing final copy. |
+| offer-page-brief | dstack-marketing | Marketing | Use when designing an evidence-led offer, alternative, or comparison page brief from confirmed facts before writing final copy. |
 | onboard | dstack-learn | Productivity | Use when the user asks for onboarding, orientation, a repository tour, or where to start. |
 | open-source-adoption | dstack-marketing | Marketing | Use when planning open-source adoption through README quality, contributor funnel, and sustainable maintenance. |
 | optimize | dstack-performance | Coding | Use when one named path or performance symptom needs a single measured fix. |

@@ -152,7 +152,7 @@ jonathimer/devmarketing-skills
 Source: https://github.com/jonathimer/devmarketing-skills/tree/500b44b532202928792a34ce80f349aafe2537
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Jonathan Reimer
-Local adaptations: competitive-content, competitive-intelligence, developer-advocacy, developer-audience-context, developer-champion-programs, developer-community, developer-community-posting, developer-content, developer-discovery-surfaces, developer-docs-led-growth, developer-lifecycle-messaging, developer-listening, developer-publishing, developer-release-communication, developer-search, developer-social-drafts, developer-utility-growth, developer-video, open-source-adoption
+Local adaptations: offer-page-brief, competitive-intelligence, developer-advocacy, developer-audience-context, developer-champion-programs, developer-community, developer-community-posting, developer-content, developer-discovery-surfaces, developer-docs-led-growth, developer-lifecycle-messaging, developer-listening, developer-publishing, developer-release-communication, developer-search, developer-social-drafts, developer-utility-growth, developer-video, open-source-adoption
 Note: upstream commit message says 33 skills; pinned tree/README enumerate 34. Fictional example-apitest.md used for shape only.
 
 mattpocock/skills
