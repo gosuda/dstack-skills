@@ -37,8 +37,7 @@
 | code-generation-and-backends | dstack-native | Coding | Use when reading llc output, tracing IR through legalization and instruction selection, or scoping a new LLVM target. |
 | codeql-security-analysis | dstack-security | Security | Use when building or reusing a CodeQL database, running CodeQL security analysis, or modeling project-specific sources and sinks. |
 | commit | dstack-core | Coding | Use when asked to commit working-tree changes as typed atomic local commits. |
-| commit-push-current | dstack-git | Coding | Use when a human explicitly asks to commit and push to the checked-out branch with no branch creation and no pull request. |
-| commit-push-main | dstack-git | Coding | Use when a human explicitly asks to commit and push directly to the default branch, with no feature branch and no pull request. |
+| commit-push-current | dstack-git | Coding | Use when a human explicitly asks to commit and push to the checked-out branch (including the default branch when named) with no branch creation and no pull request. |
 | commit-push-pr | dstack-core | Coding | Use when asked to commit and push a feature branch, with or without a pull request or merge request. |
 | competitive-content | dstack-marketing | Marketing | Use when preparing an honest alternative or comparison page brief or draft from source-backed claims. |
 | competitive-intelligence | dstack-marketing | Marketing | Use when mapping the competitive landscape and battlecards for a developer product from authoritative sources. |
