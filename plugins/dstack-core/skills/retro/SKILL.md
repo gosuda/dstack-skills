@@ -1,11 +1,11 @@
 ---
 name: retro
-description: 'Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back, or an existing system needs its unexplained rationale recovered. Not for saving learnings into docs: use compound or autolearn.'
+description: 'Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back, or an existing system needs its unexplained rationale recovered. Not for saving learnings into docs: use compound.'
 ---
 
 # Look back with evidence
 
-A retro explains finished work: what helped, what hurt, and what to keep. It never saves learnings itself. Findings that deserve to live on become pointers to compound or autolearn, which own capture. It never writes docs/solutions/, CONCEPTS.md, or rationale topic files.
+A retro explains finished work: what helped, what hurt, and what to keep. It never saves learnings itself. Findings that deserve to live on become pointers to compound, which owns capture. It never writes docs/solutions/, CONCEPTS.md, or rationale topic files.
 
 This skill is read-only, except for one file write and only when the user explicitly asks for a file report. No version control, credential, paid, published, deployed, or remote mutation follows from running it. If the user wants the report as a file, write it to the path they name. When they ask for a file but name no path, use `reports/retro-<mode>-<slug>.md`. The file format follows the request: markdown by default, and HTML when the request asks for HTML, carrying the same content as the chat report; an HTML file without a named path goes to `reports/retro-<mode>-<slug>.html`. Otherwise the report stays in chat.
 
@@ -81,7 +81,7 @@ Missing required scope stops the run before gathering, with what is missing stat
 
 Retro is the only surviving retrospective entry point, with no aliases kept. Agent environment friction taxonomy, severity ranking, and evidence validation came from the agent environment retrospective. Period telemetry, source precedence, breakdowns, and gap accounting came from the engineering retrospective. Criterion classification, strategy assessment, adjusted plan, and measurable next milestone came from the learning retrospective. Lesson extraction, asset separation, pattern escalation, and anti-pattern plus gate discipline came from cycle memo, whose build and versioning machinery stays with the work owners. The explicit keep, iterate, or restart decision came from the cross run playbook, which likewise does not run cycles here. Rationale gap scanning, evidence search and trust order, Evidence and Status classification, conflict flagging, and the unknown discipline came from keep why; its topic file capture moved to compound under the keep why fold. The skill doctor decode the transcript plus evidence cited per turn discipline is carried by the shared evidence rules; its numeric scores were grading, not retrospective analysis, and were not carried; its per-skill verdicts live on as the skill verdict block of environment mode.
 
-Compound and autolearn keep the capture jobs, and compound additionally receives the keep why topic file capture. Retro recommends capture; it never writes those surfaces.
+Compound keeps the capture jobs, including solution-doc refresh and the keep why topic file capture. Retro recommends capture; it never writes those surfaces.
 
 ## What you hand back
 

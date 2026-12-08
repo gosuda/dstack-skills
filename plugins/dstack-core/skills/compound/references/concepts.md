@@ -1,6 +1,6 @@
 # `CONCEPTS.md` vocabulary contract
 
-Owner: `compound`. `autolearn` carries a generator-owned byte-identical copy of this file. The glossary at the operating repo root is shared; this contract is its single maintenance discipline.
+Owner: `compound`. The glossary at the operating repo root is shared; this contract is its single maintenance discipline.
 
 `CONCEPTS.md` defines words with codebase-specific meanings. It is a shared reference that `docs/solutions/` and project instructions can cite without redefining those words. Terms enter through accretion or seeding. Create the file only when the first qualifying entry exists; never scaffold an empty file.
 

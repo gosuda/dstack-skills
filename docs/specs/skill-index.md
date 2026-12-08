@@ -14,7 +14,6 @@
 | ast-grep | dstack-code | Coding | Use when asked to run AST-based structural search, lint, or rewrite of code when regex is too fragile. |
 | atomic-issues-prs | dstack-git | Coding | Use when the user says "atomic PRs" or requests one issue or PR per logical change. |
 | audit-project | dstack-core | Coding | Use when the user says "audit my code", "find all the bugs", "review until clean", or "grill my changes". |
-| autolearn | dstack-core | Coding | Use when a verified fix yields a generalized well-abstracted invariant with enforcement or proof, or existing solution docs need bounded refresh. |
 | automatic-freeform-graphs-design | dstack-planning | Productivity | Use when a user wants a looser conceptual graph for exploratory work. |
 | autopilot | dstack-core | Coding | Use when a human has a delivery plan, or an approved one from autoplan or brainstorm, and wants the full chain run under phase gates, including a reply of approved, approve all, run it, or go on right after a plan was presented, or mode:idea to review an idea from four perspectives and execute under the same gates. |
 | autoplan | dstack-core | Coding | Use when the user runs /autoplan on a plan or idea. |
@@ -47,7 +46,7 @@
 | compile-3d-workflow | dstack-visual | Design | Use when the user asks for direction and a compilable 3D workflow from an interview. |
 | compiler-frontend | dstack-native | Coding | Use when building a lexer, Pratt or recursive-descent parser, AST, symbol table, type checker, or LLVM IR emitter for a language or DSL. |
 | complexity-grill | dstack-core | Coding | Use when a user wants to identify the true sources of complexity qualitatively before counting metrics. |
-| compound | dstack-core | Coding | Use when the user explicitly asks to save a generalized invariant from a closed knowledge-work session. |
+| compound | dstack-core | Coding | Use when a verified fix or closed knowledge-work session yields a generalized well-abstracted invariant with enforcement or proof and material consequence, or existing solution docs need bounded refresh. |
 | concurrency-debugging | dstack-native | Coding | Use when reading TSan race reports, debugging deadlocks with GDB thread inspection, analyzing Helgrind lock-order violations, or reviewing std::atomic and happens-before usage. |
 | constraint-driven | dstack-core | Coding | Use when no quality bar is written down, when setting up constraints, or when implementing under non-negotiable budgets, limits, or API rules. |
 | content-evidence-brief | dstack-marketing | Marketing | Use when designing a long-form marketing or developer content piece from a source pack before drafting. |

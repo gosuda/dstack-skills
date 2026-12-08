@@ -49,7 +49,7 @@ Before the first edit, record three facts that the gates and the report use.
 2. Host tools: every program those commands invoke is present, and its version matches any pin the repository declares (for example `rust-toolchain.toml`, `.nvmrc`, `.tool-versions`, the `toolchain` line in `go.mod`, `engines` in `package.json`). When the repository ships a doctor or setup-check command, run it. A missing tool or a pin mismatch halts before execute with the tool, the expected version, and the observed version. Record free memory and disk space as observations, never as a gate.
 3. Baseline failures: run those commands once on the pre-change tree and record every failure by identity: test name, or diagnostic rule plus path plus message. An empty set is a clean baseline. This set is the only evidence that may later call a failure inherited.
 
-Host facts learned later in the run, such as a missing interpreter, a shell quirk, or a path form the platform rejects, are recorded the moment they cause a failure. The report carries them on its `host:` line, and its `next:` line names `autolearn` when one should outlive the run.
+Host facts learned later in the run, such as a missing interpreter, a shell quirk, or a path form the platform rejects, are recorded the moment they cause a failure. The report carries them on its `host:` line, and its `next:` line names `compound` when one should outlive the run.
 
 ## Per-phase gate definitions
 

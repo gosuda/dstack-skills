@@ -1,6 +1,6 @@
 # Canonical learning-record contract: `odin-learning/v1`
 
-Sole authored owner. `autolearn` carries a generator-owned byte-identical copy of this file and never edits record fields independently. The bundled `scripts/validate-record.py` implements this contract and fails closed on anything it cannot parse.
+Sole authored owner: `compound`. The bundled `scripts/validate-record.py` implements this contract and fails closed on anything it cannot parse.
 
 Every canonical record is Markdown with YAML frontmatter between exact `---` lines (UTF-8, no BOM). JSON frontmatter is rejected. The validator proves parser safety and field validity; it does not prove that a learning was worth recording.
 
@@ -73,7 +73,7 @@ The `#` title states the invariant; the body carries scope, enforcement, and cou
 
 ## Solution branch
 
-`record_kind: solution` is a serialization category for bug or knowledge solutions captured by `autolearn`, not permission for narrative junk: it never authorizes incident retellings, trivia, or session history as records. Admission is governed by the owning skill gate; the validator proves parser safety and field validity, never that a solution was worth recording.
+`record_kind: solution` is a serialization category for bug or knowledge solutions captured by `compound`, not permission for narrative junk: it never authorizes incident retellings, trivia, or session history as records. Admission is governed by the owning skill gate; the validator proves parser safety and field validity, never that a solution was worth recording.
 
 Required:
 
@@ -146,7 +146,7 @@ Category map (`problem_type` to `docs/solutions/` directory basename):
 
 A solution record must not contain rationale-only `type` or `confidence`. The validator rejects both on solution records, and migration never carries them over. Pre-existing knowledge-track docs carrying bug-track fields are harmless; leave them unless rewriting the doc for other reasons.
 
-Solution body uses the track sections from the owning solution skill's `assets/solution-template.md` (`autolearn`; `compound` writes rationale records only and never emits a solution body) (bug: Problem, Symptoms, What Did Not Work, Solution, Why This Works, Prevention; knowledge: Context, Guidance, Why This Matters, When To Apply, Examples). Delete sections with no real content instead of leaving placeholders.
+Solution body uses the sections from `assets/solution-template.md` (`Invariant`, `Scope`, `Material Consequence`, `Enforcement`, `Counterexample`; rationale records use `assets/rationale-template.md` with `Scope`, `Enforcement`, `Counterexample`). Delete sections with no real content instead of leaving placeholders.
 
 ## Origin records
 

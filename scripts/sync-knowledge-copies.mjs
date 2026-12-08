@@ -14,19 +14,6 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 const PAIRS = [
   [
-    "plugins/dstack-core/skills/compound/references/schema.md",
-    "plugins/dstack-core/skills/autolearn/references/schema.md",
-  ],
-  [
-    "plugins/dstack-core/skills/compound/references/concepts.md",
-    "plugins/dstack-core/skills/autolearn/references/concepts.md",
-  ],
-  [
-    "plugins/dstack-core/skills/compound/scripts/validate-record.py",
-    "plugins/dstack-core/skills/autolearn/scripts/validate-record.py",
-  ],
-
-  [
     "plugins/dstack-core/skills/grill-core/scripts/get-pr-comments",
     "plugins/dstack-git/skills/gate-and-merge/scripts/get-pr-comments",
   ],

@@ -1,8 +1,8 @@
 # Refresh: maintain `docs/solutions/` against the current code
 
-Owner. autolearn/SKILL.md section 6 inlines the refresh loop. Do not recopy.
+Owner: `compound`. `compound/SKILL.md` governs scope, delete authority, citation checks, validation, provenance, and headless stale marking; this file holds the classification table and execution notes.
 
-Read this for `autolearn mode:refresh [scope]`. Bounded refresh only: record only invariants, never implicitly delete or migrate stored records. Section 6 of autolearn/SKILL.md governs scope, delete authority, citation checks, validation, provenance, and headless stale marking; this file does not restate them. Classify every candidate doc into exactly one outcome (in headless runs the owner stale disposition also applies):
+Read this for `compound mode:refresh [scope]`. Bounded refresh only: record only invariants, never implicitly delete or migrate stored records. Classify every candidate doc into exactly one outcome (in headless runs the owner stale disposition also applies):
 
 | Outcome | Meaning | Default action |
 |---------|---------|----------------|

@@ -117,4 +117,4 @@ Capture recommendation: [topic-file writes recommended to compound under the kee
 
 ## Capture pointers (all modes)
 
-[Learnings recommended to compound or autolearn; rationale topic records recommended to compound. Names the owning skill per pointer; this skill writes none of those surfaces.]
+[Learnings and rationale topic records recommended to compound. Names the owning skill per pointer; this skill writes none of those surfaces.]

@@ -2,7 +2,7 @@
 
 Cross-project workflows for planning, implementation, review, verification, and delivery.
 
-83 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+82 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -49,7 +49,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | architecture-simplification | Use when the user explicitly asks to simplify an architecture, collapse modules or crates, or cut a dependency graph within approved boundaries. |
 | askme | Use when eliciting intent/scope/referents or gating long/bundled/high-stakes/hard-to-undo work: exhaustive/collaborative/adversarial/grill/gate/batch/interview/proposal/pairing. |
 | audit-project | Use when the user says "audit my code", "find all the bugs", "review until clean", or "grill my changes". |
-| autolearn | Use when a verified fix yields a generalized well-abstracted invariant with enforcement or proof, or existing solution docs need bounded refresh. |
 | autopilot | Use when a human has a delivery plan, or an approved one from autoplan or brainstorm, and wants the full chain run under phase gates, including a reply of approved, approve all, run it, or go on right after a plan was presented, or mode:idea to review an idea from four perspectives and execute under the same gates. |
 | autoplan | Use when the user runs /autoplan on a plan or idea. |
 | autowatch | Use when the user explicitly asks for autonomous end-to-end work from request to an open pull request or merge request, or asks to watch an existing open pull request or merge request until decided. |
@@ -62,7 +61,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | commit | Use when asked to commit working-tree changes as typed atomic local commits. |
 | commit-push-pr | Use when asked to commit and push a feature branch, with or without a pull request or merge request. |
 | complexity-grill | Use when a user wants to identify the true sources of complexity qualitatively before counting metrics. |
-| compound | Use when the user explicitly asks to save a generalized invariant from a closed knowledge-work session. |
+| compound | Use when a verified fix or closed knowledge-work session yields a generalized well-abstracted invariant with enforcement or proof and material consequence, or existing solution docs need bounded refresh. |
 | constraint-driven | Use when no quality bar is written down, when setting up constraints, or when implementing under non-negotiable budgets, limits, or API rules. |
 | contract-driven | Use when crossing a public API boundary, guarding complex invariants, or hardening untrusted input or integration seams. |
 | decide | Use when the user has a fork and wants it resolved and applied, not explored: "decide this", "choose the path", or "decide and fix it". |

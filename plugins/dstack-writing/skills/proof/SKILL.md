@@ -22,7 +22,7 @@ Choose the narrowest operation for the request:
 - `title`: set the title only when asked.
 - `delete`: only to finish an explicitly ephemeral scratch doc or on an explicit user cleanup ask.
 
-This skill owns the share, read, review, edit, and pull plumbing. Durable learning belongs to `compound` and `autolearn`, local doc authoring to `docs-writing`, and PR bodies to their own flow. It publishes source-file bytes and never hand-writes the shared body.
+This skill owns the share, read, review, edit, and pull plumbing. Durable learning belongs to `compound`, local doc authoring to `docs-writing`, and PR bodies to their own flow. It publishes source-file bytes and never hand-writes the shared body.
 
 ## Approval gates
 

@@ -85,7 +85,7 @@ tags:
 After assembling, run from the skill directory, passing the record by absolute path:
 
 ```bash
-cd <autolearn-dir> && python3 scripts/validate-record.py "<repo-root>/docs/solutions/<category>/<slug>.md"
+cd <compound-dir> && python3 scripts/validate-record.py "<repo-root>/docs/solutions/<category>/<slug>.md"
 ```
 
 A non-zero exit blocks publication. Quote any value containing `: ` or starting with a reserved indicator, then re-run until exit 0.
