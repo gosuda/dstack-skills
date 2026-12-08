@@ -2,7 +2,7 @@
 
 DStack workflows for memory, session continuity, decision records, and retrospectives.
 
-7 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
+6 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -49,8 +49,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-knowledge:<n
 | riffrec-feedback-analysis | Use when a Riffrec capture or other screen, voice, or notes artifact needs interpretation into bug or requirements evidence. |
 | weekly-review | Use when asked to summarize authored work over the last week or a named date range, commit range, or branch. |
 | work-records-summary | Use when the user asks to discover, group, and summarize work records across multiple systems for a given period or project. |
-| workflow-evidence-mining | Use when authorized workflow history may contain a repeated process worth extracting and replay-testing. |
-| workflow-from-chats | Use when a user asks to mine recent chats for workflow preferences. |
+| workflow-evidence-mining | Use when mining authorized chat or workflow history for repeated processes (mode: replay-verified) or workflow preferences (mode: preferences). |
 
 ## Workflows
 

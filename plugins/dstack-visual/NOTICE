@@ -108,7 +108,7 @@ Local adaptations: bakeoff, automate-me, blast-radius, check-agent-compatibility
   no-comments, paced-explanation, visual-diff-review, principles, why, catchup, reflect,
   reproduce-and-fix-issues, review-and-ship, review-plugin-submission, run-smoke-tests,
   show-me-your-work, swarm, technical-writing, typescript-best-practices, verify-this,
-  weekly-review, workflow-from-chats, x-api-mcp-guide
+  weekly-review, workflow-evidence-mining, x-api-mcp-guide
 
 evilmartians/agent-skills
 Source: https://github.com/evilmartians/agent-skills/tree/a2a83b280a2c5b9a6176c5934298fad0224bbce4
