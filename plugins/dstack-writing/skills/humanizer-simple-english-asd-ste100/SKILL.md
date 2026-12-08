@@ -1,6 +1,6 @@
 ---
 name: humanizer-simple-english-asd-ste100
-description: 'Use when asked to rewrite technical English toward ASD-STE100 Simplified Technical English: short, unambiguous sentences, one instruction per step, consistent terms, and AI-style padding removed. An STE-inspired pass, not certification. English only; not for general readability (use humanizer-plain-english) or Korean (use humanizer-korean-ste).'
+description: 'Use when asked to rewrite technical English toward ASD-STE100 Simplified Technical English: short, unambiguous sentences, one instruction per step, consistent terms, and AI-style padding removed. An STE-inspired pass, not certification. English only; not for general readability (use humanizer-plain) or Korean (use humanizer-korean-ste).'
 ---
 
 # Simple English for technical text (ASD-STE100-inspired)
@@ -15,10 +15,9 @@ Use it for procedures, maintenance and safety instructions, error messages, requ
 
 Route elsewhere when the job is different:
 
-- Readable, natural English for docs, messages, or explanations, without sentence caps or controlled vocabulary: `humanizer-plain-english`.
+- Readable, natural English, Korean, or French prose without sentence caps or controlled vocabulary: `humanizer-plain`.
 - Prose that is clear but sounds machine-written: `unslop`.
-- Korean controlled procedures: `humanizer-korean-ste`. Readable Korean: `humanizer-korean-plain`.
-- French text: `humaniseur-fr`.
+- Korean controlled procedures: `humanizer-korean-ste`.
 
 Do not apply STE to marketing, literary, or persuasive copy, where voice is the point. Say so in one line and stop: "STE is not a good fit for persuasive or creative copy; this text depends on voice and nuance."
 

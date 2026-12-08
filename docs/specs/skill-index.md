@@ -128,10 +128,8 @@
 | handoff | dstack-core | Coding | Use when work reaches a session boundary or the user asks to hand off, delegate, or get a clipboard-ready prompt. |
 | heaptrack | dstack-performance | Coding | Use when tracking heap allocations on Linux with heaptrack: allocation hotspots, peak heap, temporary allocations, leaks, or a diff of two runs via heaptrack_print. |
 | how | dstack-research | Research | Use when the user asks "how does X work" and wants an architecture walkthrough of the code path or subsystem, including its gotchas. |
-| humaniseur-fr | dstack-writing | Writing | Use when the user supplies French text that reads like AI output and asks to naturalize it. |
-| humanizer-korean-plain | dstack-writing | Writing | Use when Korean prose reads as machine-generated (기계 문체), machine-translated (번역투), or bureaucratic (행정 문체) and must be rewritten as plain, natural Korean without changing its meaning. |
 | humanizer-korean-ste | dstack-writing | Writing | Use when Korean technical documents such as runbooks, procedures, manuals, or operating guides (절차서, 운영 지침, 매뉴얼, 장애 대응 문서) need controlled wording: one action per step, conditions before actions, unified terms, and warnings placed before risky steps. |
-| humanizer-plain-english | dstack-writing | Writing | Use when asked to make English plain, clear, natural, and readable while keeping its meaning and voice. |
+| humanizer-plain | dstack-writing | Writing | Use when prose in English, Korean (기계 문체, 번역투, 행정 문체), or French needs rewriting into plain, clear, natural language while keeping meaning, facts, and register intact. |
 | humanizer-simple-english-asd-ste100 | dstack-writing | Writing | Use when asked to rewrite technical English toward ASD-STE100 Simplified Technical English: short, unambiguous sentences, one instruction per step, consistent terms, and AI-style padding removed. |
 | ideate-multiple-agents | dstack-planning | Productivity | Use when the user wants divergent ideas or an independently generated candidate pool grounded in the working repository. |
 | idiomatic-rust | dstack-rust | Coding | Use when writing, reviewing, or refactoring Rust code. |

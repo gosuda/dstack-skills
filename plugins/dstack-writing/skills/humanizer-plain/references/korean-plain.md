@@ -1,15 +1,8 @@
----
-name: humanizer-korean-plain
-description: 'Use when Korean prose reads as machine-generated (기계 문체), machine-translated (번역투), or bureaucratic (행정 문체) and must be rewritten as plain, natural Korean without changing its meaning. Covers rewriting, drafting from notes, and reviewing notices, emails, READMEs, and explanatory text. Not for controlled procedures or one-action-per-step runbooks: use humanizer-korean-ste. Also use for spelling-only requests: fix notation errors and keep the original style.'
----
-
 # 한국어 평이화와 기계 문체 제거
 
-이 스킬은 한국어 산문을 해당 주제에 익숙하지 않은 독자도 한 번 읽고 정확히 이해할 수 있는 문장으로 교정합니다.
-교정의 목표는 이해 비용의 절감과 기계적 상투 표현의 제거이며, 분량 축소는 사용자가 요청한 경우에만 수행합니다.
-사실, 조건, 확실성의 정도, 전문 용어의 정확성은 원문 수준으로 유지합니다.
+이 문서는 `humanizer-plain`의 한국어 규칙입니다. 한국어 산문을 해당 주제에 익숙하지 않은 독자도 한 번 읽고 정확히 이해할 수 있는 문장으로 교정합니다. 교정의 목표는 이해 비용의 절감과 기계적 상투 표현의 제거이며, 분량 축소는 사용자가 요청한 경우에만 수행합니다. 사실, 조건, 확실성의 정도, 전문 용어의 정확성은 원문 수준으로 유지합니다.
 
-이 스킬은 두 작업을 함께 수행합니다.
+두 작업을 함께 수행합니다.
 
 - 평이한 한국어 원칙을 한국어의 어순, 조사 체계, 높임법에 맞게 적용합니다.
 - 대규모 언어 모델의 출력과 기계 번역문에 반복적으로 나타나는 문체 특징을 식별하고 제거합니다.
@@ -18,11 +11,10 @@ description: 'Use when Korean prose reads as machine-generated (기계 문체), 
 
 현재 요청에서 지정한 글에만 적용하며, 이후 응답 전체에 자동으로 확장하지 않습니다.
 
-| 요청 유형 | 담당 스킬 |
+| 요청 유형 | 담당 |
 |---|---|
-| 한 단계에 한 행동, 용어 통제, 경고 배치가 핵심인 절차 문서 | `humanizer-korean-ste` |
-| 영어 산문 | `humanizer-plain-english` |
-| 프랑스어 산문 | `humaniseur-fr` |
+| 한 단계에 한 행동, 용어 통제, 경고 배치가 핵심인 절차 문서 | `humanizer-ste` |
+| 영어 산문 또는 프랑스어 산문 | `humanizer-plain` (영어 규칙 또는 `references/french-plain.md`) |
 | 언어와 무관한 일반 문체 점검 | `unslop` |
 
 맞춤법 점검만 요청하거나 원문 문체의 유지를 명시한 경우에는 표기 오류만 교정합니다.
@@ -137,7 +129,7 @@ description: 'Use when Korean prose reads as machine-generated (기계 문체), 
 
 서로 다른 주장은 별개의 문장으로 분리하고, 중첩된 수식어와 조건절은 풀어 씁니다.
 밀접하게 연결된 두 행위나 간단한 이유 설명은 한 문장으로 유지할 수 있습니다.
-문장을 분리할 때 주어, 대상, 조건이 유실되지 않도록 합니다. 이 스킬은 문장 길이의 고정 상한을 두지 않습니다.
+문장을 분리할 때 주어, 대상, 조건이 유실되지 않도록 합니다. 이 규칙은 문장 길이의 고정 상한을 두지 않습니다.
 모든 문장의 길이와 종결 어미를 동일하게 맞추지 않습니다.
 
 ### 논리와 확실성
@@ -179,7 +171,7 @@ description: 'Use when Korean prose reads as machine-generated (기계 문체), 
 ## 기계 문체의 제거
 
 아래 특징은 단독으로 나타나면 문제가 되지 않는 경우가 많으며, 반복되거나 여러 유형이 중첩되어 글 전체가 획일적인 흐름을 보일 때 교정합니다.
-전체 목록과 교정 예는 [references/ai-tells.md](references/ai-tells.md)에 수록되어 있으며, 교정과 검토 작업에서는 이 목록을 한 차례 대조합니다.
+전체 목록과 교정 예는 [ai-tells.md](ai-tells.md)에 수록되어 있으며, 교정과 검토 작업에서는 이 목록을 한 차례 대조합니다.
 
 - 번역투 구조: `~에 대한`, `~을 통해`, `~를 통해`, `~에 있어서`, `~로부터`, `~에 의해`, `회의를 가지다`, 이중 피동 `되어지다`, 불필요한 대명사 `그것`과 `그들`, 습관적 복수 표지 `~들`.
 - 명사화와 형식 동사: `검토를 진행합니다`, `지원을 제공합니다`, `개선이 이루어졌습니다`. 의미가 같으면 `검토합니다`, `지원합니다`, `개선했습니다`로 교정합니다.
@@ -246,8 +238,7 @@ description: 'Use when Korean prose reads as machine-generated (기계 문체), 
 
 ## 참고 자료
 
-기본 작업은 이 파일만으로 수행할 수 있습니다. 세부 판단이 필요한 경우에 해당 파일을 참조합니다.
+세부 판단이 필요한 경우에 해당 파일을 참조합니다.
 
-- [한국어 기계 문체와 번역투 목록](references/ai-tells.md): 교정과 검토에서 대조하는 전체 목록과 교정 예.
-- [경계 사례와 교정 판단](references/examples.md): 의미 보존의 판단이 까다로운 사례.
-- [수동 평가 사례](references/evaluations.md): 스킬 출력의 판정에 사용하는 입력과 기준.
+- [한국어 기계 문체와 번역투 목록](ai-tells.md): 교정과 검토에서 대조하는 전체 목록과 교정 예.
+- [경계 사례와 교정 판단](examples.md): 의미 보존의 판단이 까다로운 사례.

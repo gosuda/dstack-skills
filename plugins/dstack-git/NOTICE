@@ -239,7 +239,7 @@ Source: https://github.com/samber/cc-skills/tree/f9953962e135235137628ea92d06ea0
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Samuel Berthe
 Local adaptations: chrome-extension, conventional-git, copywriting,
-  copywriting-tone-of-voice-creator, deep-research, frontend-design-deslop, humaniseur-fr,
+  copywriting-tone-of-voice-creator, deep-research, frontend-design-deslop, humanizer-plain,
   humanizer-simple-english-asd-ste100, influence-and-negotiation, linkedin-ghostwriting,
   press-release-writer, promql-cli, site-launch-checklist, writing-for-agents,
   snyk-agent-scan-compliance, substack-ghostwriting, technical-article-writer,
@@ -550,8 +550,8 @@ Sources consulted: https://en.wikipedia.org/wiki/Plain_English (revision 1379560
   (https://www.plainenglish.co.uk/free-guides); Digital.gov, Writing for understanding and Test
   for understanding (https://digital.gov/guides/plain-language/); Australian Government Style
   Manual, Plain language and word choice; checked 2026-10-30
-Informed: humanizer-korean-plain, humanizer-plain-english
-Design notes for humanizer-korean-plain:
+Informed: humanizer-plain
+Design notes for humanizer-plain (Korean pack):
 - The reader test (a reader unfamiliar with the topic understands on first reading) follows the
   plain English definition of language that is easy to understand regardless of familiarity with
   the topic, and Gowers' standard that the reader should apprehend the meaning readily and
@@ -580,7 +580,7 @@ Design notes for humanizer-korean-plain:
 Signs of AI writing
 Source: https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing (revision 1382688615,
   CC-BY-SA-4.0; checked 2026-10-30)
-Informed: humanizer-korean-plain, humanizer-korean-ste, unslop
+Informed: humanizer-plain, humanizer-korean-ste, unslop
 Design notes:
 - The Korean machine-style catalog groups patterns by the structures that recur in Korean model
   output and machine translation (translationese particles, nominalization with light verbs,
@@ -597,6 +597,6 @@ Design notes:
 Korean orthography and honorifics
 Source: National Institute of Korean Language, Korean language norms
   (https://www.korean.go.kr/kornorms/main/main.do; checked 2026-10-30)
-Informed: humanizer-korean-plain, humanizer-korean-ste
+Informed: humanizer-plain, humanizer-korean-ste
 Design notes: spacing, spelling, and honorific judgments (including honorifics applied to objects
   and doubled honorifics) follow the published norms.

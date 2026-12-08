@@ -1,6 +1,6 @@
 ---
 name: humanizer-korean-ste
-description: 'Use when Korean technical documents such as runbooks, procedures, manuals, or operating guides (절차서, 운영 지침, 매뉴얼, 장애 대응 문서) need controlled wording: one action per step, conditions before actions, unified terms, and warnings placed before risky steps. Unofficial Korean profile inspired by ASD-STE100. Not for general readability or removing machine-generated tone: use humanizer-korean-plain. Not for English STE: use humanizer-simple-english-asd-ste100.'
+description: 'Use when Korean technical documents such as runbooks, procedures, manuals, or operating guides (절차서, 운영 지침, 매뉴얼, 장애 대응 문서) need controlled wording: one action per step, conditions before actions, unified terms, and warnings placed before risky steps. Unofficial Korean profile inspired by ASD-STE100. Not for general readability or removing machine-generated tone: use humanizer-plain. Not for English STE: use humanizer-simple-english-asd-ste100.'
 ---
 
 # 한국어 통제 기술문서
@@ -18,10 +18,8 @@ description: 'Use when Korean technical documents such as runbooks, procedures, 
 
 | 요청 유형 | 담당 스킬 |
 |---|---|
-| 설명문, 공지, 이메일의 평이화, 기계 문체와 번역투의 제거 | `humanizer-korean-plain` |
+| 설명문, 공지, 이메일의 평이화, 기계 문체와 번역투의 제거, 영어 또는 프랑스어 평이 산문 | `humanizer-plain` |
 | 영어 STE 문장의 작성과 영어 적합성 판정 | `humanizer-simple-english-asd-ste100` |
-| 영어 평이 산문 | `humanizer-plain-english` |
-| 프랑스어 산문 | `humaniseur-fr` |
 | 언어와 무관한 일반 문체 점검 | `unslop` |
 
 한 문서에 두 성격이 혼재하면 절차 구간에만 이 스킬을 적용합니다.
@@ -193,14 +191,14 @@ description: 'Use when Korean technical documents such as runbooks, procedures, 
 
 다음 세 구문은 절차문과 설명문 모두에서 배제합니다.
 
-상투적 대조 구문은 사용하지 않습니다(정의와 교정 원칙은 `humanizer-korean-plain`의 무조건 제거하는 세 가지 구문을 따릅니다). 수행할 행동을 서술하고, 배제할 행동은 별도의 금지 단계나 문장으로 서술합니다.
+상투적 대조 구문은 사용하지 않습니다(정의와 교정 원칙은 `humanizer-plain`의 한국어 규칙 `무조건 제거하는 세 가지 구문`을 따릅니다). 수행할 행동을 서술하고, 배제할 행동은 별도의 금지 단계나 문장으로 서술합니다.
 
 - 원문: `설정 파일을 삭제하는 것이 아니라 보관해야 합니다.`
 - 교정: `설정 파일을 보관하십시오. 설정 파일을 삭제하지 마십시오.`
 
-사선 병기는 본문과 견본에 사용하지 않습니다(정의와 결합 표현은 `humanizer-korean-plain`을 따릅니다). 원문의 `및/또는`처럼 결합 방식이 모호하면 추정하지 않고 확인 사항으로 보고합니다.
+사선 병기는 본문과 견본에 사용하지 않습니다(정의와 결합 표현은 `humanizer-plain`을 따릅니다). 원문의 `및/또는`처럼 결합 방식이 모호하면 추정하지 않고 확인 사항으로 보고합니다.
 
-양비론적 유보(정의는 `humanizer-korean-plain`을 따릅니다)로 종결되는 서술은 절차를 확정할 수 없는 모호성으로 취급합니다. 해당 단계를 확정하지 않고, 판단에 필요한 조건을 확인 사항으로 서술합니다. 원문에 없는 결론을 추가하지 않습니다.
+양비론적 유보(정의는 `humanizer-plain`을 따릅니다)로 종결되는 서술은 절차를 확정할 수 없는 모호성으로 취급합니다. 해당 단계를 확정하지 않고, 판단에 필요한 조건을 확인 사항으로 서술합니다. 원문에 없는 결론을 추가하지 않습니다.
 
 ### 절차 해석을 저해하는 기계 문체
 
@@ -212,7 +210,7 @@ description: 'Use when Korean technical documents such as runbooks, procedures, 
 - 판정 기준이 없는 수식어: `원활하게`, `효과적으로`, `안정적으로`는 판정 기준으로 사용할 수 없습니다. 원문에 기준이 있으면 기준으로 대체하고, 없으면 확인 사항으로 남깁니다.
 - 예고문과 종결 인사: `다음 단계를 살펴보겠습니다`, `도움이 되셨길 바랍니다`는 삭제합니다. 완료 판정 기준이 있으면 마지막 단계에 서술합니다.
 
-설명문 일반의 문체 교정은 `humanizer-korean-plain`의 목록을 따릅니다.
+설명문 일반의 문체 교정은 `humanizer-plain`의 한국어 목록을 따릅니다.
 
 ## 보류 조건
 
