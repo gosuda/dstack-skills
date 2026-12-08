@@ -266,8 +266,7 @@
 | triage | dstack-git | Coding | Use when issues or external pull requests must move through a category and state machine with verification, grilling, and agent-ready briefs. |
 | triage-security-finding | dstack-security | Security | Use when one concrete security finding with a source anchor needs a verdict before PoC work, or when a vulnerability report, CVE, bug-bounty submission, or scanner alert needs pre-verification triage. |
 | type-driven | dstack-core | Coding | Use when modeling a domain, encoding a state machine, hardening APIs, making invalid states unrepresentable, or parsing instead of validating. |
-| typescript-best-practices | dstack-typescript | Coding | Use when TypeScript needs shaping toward narrow types, unions, exhaustive variants, and strict flags. |
-| typescript-type-hardening | dstack-typescript | Coding | Use when TypeScript has type errors, failing inference, or needs type mechanism repair (generics, infer, mapped, branded). |
+| typescript-best-practices | dstack-typescript | Coding | Use when TypeScript needs shaping toward narrow types, unions, exhaustive variants, and strict flags, or when fixing tsc errors, failing inference, and generic, mapped, or branded type mechanisms. |
 | ui-animation | dstack-design | Design | Use when asked to build spring, easing, gesture, and choreographed animations with correct physics and reduced-motion support. |
 | unslop | dstack-core | Coding | Use when prose is drafted or edited, reviewed for AI tells, or the user asks to remove AI patterns, humanize, or add voice. |
 | validation-first-driven | dstack-core | Coding | Use when protocols, workflows, concurrency, or lifecycle state need states, transitions, and temporal properties. |

@@ -202,7 +202,7 @@ Local adaptations: agents-md, diataxis-docs-authoring, eslint-to-biome-migration
   github-gh-cli-operations, node-core-contribution-cycle, node-internals-diagnosis,
   nodejs-hanging-test-diagnosis, nodejs-service-foundations,
   nodejs-stream-pipeline, oauth2-flow-implementation, skill-benchmark,
-  snippet-image-rendering, typescript-type-hardening
+  snippet-image-rendering, typescript-best-practices
 
 nicobailon/visual-explainer
 Source: https://github.com/nicobailon/visual-explainer/tree/7163c3e10660912e0b89e1af465db9f387282b88

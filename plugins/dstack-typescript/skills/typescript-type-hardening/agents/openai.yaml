@@ -1,3 +1,0 @@
-interface:
-  display_name: "Typescript Type Hardening"
-  short_description: "Use when TypeScript has type errors, failing inference, or needs type mechanism repair (generics, infer, mapped, branded)."
