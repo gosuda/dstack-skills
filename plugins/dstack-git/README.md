@@ -2,7 +2,7 @@
 
 Git workflows for commits, branches, GitHub pull requests, GitLab merge requests, review feedback, and issues.
 
-14 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+13 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -49,7 +49,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-git:<name>` 
 | gate-and-merge | Use when landing a queue of open PRs: gate each PR, sweep its review feedback to root cause, then merge, repair, hold, or close it. |
 | git-branchless | Use when asked for multi-commit stack edits, rebases, fixups, or stacked-PR publishing with branchless git idioms. |
 | git-cleanup | Use when the user explicitly invokes branch or worktree cleanup for a repo with accumulated local branches. |
-| issue-triage | Use when a human invokes triage on a new configured Slack issue report. |
 | make-pr-easy-to-review | Use when a human explicitly asks to reshape or annotate one pull request for review. |
 | modernize | Use when a human explicitly asks whether an aging pull request should still land, whether an old PR should be rebased, or whether a stale branch should be revived. |
 | post-merge-cleanup | Use when a landed merge, release, or completed change needs its cleanup surface reconciled. |

@@ -93,7 +93,7 @@ Copyright: Copyright (c) 2026 Cobus Greyling and contributors
 Local adaptations: append-run-log, audit-loop-scaffold,
   changelog-updates, ci-fix, corroborate-by-independent-reruns, dependency-sweeper,
   diagnose-loop-health, enforce-workflow-constraints, gate-proposed-change, goal-init,
-  worktree, issue-triage, negotiate-run-budget, post-merge-cleanup, propose-external-change,
+  worktree, negotiate-run-budget, post-merge-cleanup, propose-external-change,
   punishing-practices, repo-health-triage, thin-repo-pulse, watch-and-repair-pr
 
 cursor/plugins
@@ -127,7 +127,7 @@ garrytan/gstack
 Source: https://github.com/garrytan/gstack/tree/07b59e396c6be5a86619a43151cb9ed62a15ae69
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Garry Tan
-Local adaptations: autoplan, browse, browser-cookie-store, browser-qa, canary-deploy,
+Local adaptations: autoplan, browse, browser-cookie-store, canary-deploy,
   deployment-setup, design, design-variants, developer-experience-review, docs-update,
   docs-writing, engineering-retrospective, idea-to-design, ios-build-cleanup, ios-build-fix,
   ios-visual-review, issue-intake, markdown-to-pdf, merge-and-deploy, plan,

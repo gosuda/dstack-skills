@@ -20,7 +20,6 @@
 | bakeoff | dstack-planning | Productivity | Use when choosing well needs developing competing solutions or artifact implementations (`fidelity: artifact`) to a defined brief beyond their current form. |
 | brainstorm | dstack-core | Coding | Use when capturing or refining notes, a transcript, a brain dump, or an existing idea, or when a concrete visual question is clearer shown in a local browser. |
 | breaking-driven | dstack-core | Coding | Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". |
-| browser-qa | dstack-testing | Coding | Use when the user runs /browser-qa for report-only QA results without entering a fix loop. |
 | browser-testing | dstack-testing | Coding | Use when building, debugging, or verifying browser or Electron UI behavior with live before-and-after evidence, or running browser tests for PR- or branch-affected pages. |
 | buzzword-hijack | dstack-marketing | Marketing | Use when a user wants to choose and execute a bounded positioning move that rides a jargon wave. |
 | c-hardening-baseline | dstack-native | Coding | Use when C code is written or audited and needs a pure-C baseline: standard, undefined behavior, integer and buffer safety, sanitizers, fuzzing, build flags. |
@@ -55,7 +54,6 @@
 | cybernetic-loop | dstack-run | Coding | Use when the caller supplies a falsifiable out-of-happy-path invariant and a finite budget. |
 | decide | dstack-core | Coding | Use when the user has a fork and wants it resolved and applied, not explored: "decide this", "choose the path", or "decide and fix it". |
 | decision-rationale-gaps | dstack-planning | Productivity | Use when a current decision needs pressure-testing until the rationale is clear to a skeptic. |
-| decoded-memo-retention | dstack-performance | Coding | Use when a query-scoped decoded-block cache is bounded only by serialized work bytes, or when fallback paths retain many decoded blocks. |
 | dedup-skills | dstack-skills | Productivity | Use when asked to deduplicate a skill tree, fold overlapping skills, or cut the skill count: analyze, gate per family, then fold. |
 | deep-research | dstack-research | Research | Use when the user asks to research a topic and produce a thorough sourced report. |
 | define-goalstate | dstack-planning | Productivity | Use when the user wants the finished-system contract for a piece of work: behavior, protocols, allowed, forbidden, and impossible states with a state-space proof. |
@@ -136,7 +134,6 @@
 | influence-and-negotiation | dstack-planning | Productivity | Use when an agreement-seeking interaction arises, including mid-conversation moments the model detects. |
 | inits | dstack-core | Coding | Use when onboarding to a repository, capturing costly conventions, constraints, or rationale, or improving AGENTS.md. |
 | interrogate | dstack-review | Coding | Use when asked to "interrogate" or run an adversarial multi-model review of a supplied code artifact. |
-| issue-triage | dstack-git | Coding | Use when a human invokes triage on a new configured Slack issue report. |
 | kernel-internals | dstack-native | Coding | Use when diagnosing scheduler latency, kmalloc vs vmalloc, page cache, meminfo under pressure, or OOM victim choice, or when reading kernel/sched, mm, or fs source. |
 | let-fate-decide | dstack-core | Coding | Use when the user says let fate decide, YOLO, dealer choice, surprise me, whatever, or delegates a vague choice in a casual or playful tone, or when you are about to pick arbitrarily between valid options. |
 | lighter-checks | dstack-testing | Coding | Use when verification is looping, would re-run untouched code, or duplicates an established proof. |
@@ -262,7 +259,6 @@
 | wait-what | dstack-learn | Productivity | Use when the user says "wait, what", "the explanation is unclear", "say that again", or asks to restate the last response in plain language. |
 | watch-and-repair-pr | dstack-git | Coding | Use when a human or autowatch explicitly invokes one watcher cycle that fixes, replies, resolves, and pushes review feedback on the open pull request or merge request own branch and waits for every expected review until the request is clean or blocked. |
 | watch-for | dstack-run | Coding | Use when monitoring a file, log, endpoint, or artifact for drift or errors, or polling a target until a predicate holds. |
-| watch-for-harness-mode | dstack-run | Coding | Use when a proven watch pattern should become a reusable harness artifact with configurable inputs. |
 | watch-for-structured | dstack-run | Coding | Use when the user wants to classify a surface state and page an on-call API when triggered. |
 | wayfinder | dstack-core | Coding | Use when a greenfield project or large feature build will not fit in a single agent session and the route must be charted as decision tickets first. |
 | weekly-review | dstack-knowledge | Productivity | Use when asked to summarize authored work over the last week or a named date range, commit range, or branch. |

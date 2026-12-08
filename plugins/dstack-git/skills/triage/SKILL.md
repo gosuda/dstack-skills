@@ -1,6 +1,6 @@
 ---
 name: triage
-description: 'Use when issues or external pull requests must move through a category and state machine with verification, grilling, and agent-ready briefs. Not for Slack channel reports (use issue-triage).'
+description: 'Use when issues or external pull requests must move through a category and state machine with verification, grilling, and agent-ready briefs. Not for Slack channel reports.'
 disable-model-invocation: true
 ---
 

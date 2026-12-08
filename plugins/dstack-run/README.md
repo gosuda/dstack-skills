@@ -2,7 +2,7 @@
 
 DStack workflows for executing plans, orchestrating subagents, and bounded autonomous loops.
 
-19 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+18 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -60,7 +60,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-run:<name>` 
 | show-me-your-work | Use when the user invokes it to append a structured decision record to an append-only TSV log, ending with an Attention section for reviewers. |
 | size-the-run | Use when a run could be over- or under-powered, before dispatching a subagent, or the user asks how hard to think about a task. |
 | watch-for | Use when monitoring a file, log, endpoint, or artifact for drift or errors, or polling a target until a predicate holds. |
-| watch-for-harness-mode | Use when a proven watch pattern should become a reusable harness artifact with configurable inputs. |
 | watch-for-structured | Use when the user wants to classify a surface state and page an on-call API when triggered. |
 | wizard | Use when a human must perform steps only they can, such as provisioning infrastructure, entering credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. |
 
