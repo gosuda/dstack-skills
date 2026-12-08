@@ -92,7 +92,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | proof-driven | Use when property-based testing, theorem proving, or formal proof tactics require zero unproven properties. |
 | purge-slop-docs | Use when a human asks to purge stale docs, clean Markdown, or reorder the documentation hierarchy. |
 | reduce-ci-time | Use when CI wall time, queue wait, or build minutes are too high and the pipeline needs measured tuning or a contract-first rebuild, or when auditing workflow capacity, duplication, runner compatibility, and required-check safety (mode: audit-only). |
-| reduce-compile-time | Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache, or debug info need rebuilding or retuning from the toolchain timing report. |
+| reduce-compile-time | Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache (sccache/ccache), Cranelift dev backend, or debug info need rebuilding or retuning from the toolchain timing report. |
 | refactor-break-compat | Use when modernizing APIs, removing compat shims, killing feature flags, or rewriting a subsystem cleanly. |
 | research | Use when researching a named library, framework, SDK, API, or service, or finding a migration guide. |
 | retro | Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back, or an existing system needs its unexplained rationale recovered. |

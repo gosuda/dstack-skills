@@ -191,7 +191,7 @@
 | punishing-practices | dstack-planning | Productivity | Use when a workflow, plan, diff, or completed work cycle must be checked for practices that punish the project later. |
 | purge-slop-docs | dstack-core | Coding | Use when a human asks to purge stale docs, clean Markdown, or reorder the documentation hierarchy. |
 | reduce-ci-time | dstack-core | Coding | Use when CI wall time, queue wait, or build minutes are too high and the pipeline needs measured tuning or a contract-first rebuild, or when auditing workflow capacity, duplication, runner compatibility, and required-check safety (mode: audit-only). |
-| reduce-compile-time | dstack-core | Coding | Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache, or debug info need rebuilding or retuning from the toolchain timing report. |
+| reduce-compile-time | dstack-core | Coding | Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache (sccache/ccache), Cranelift dev backend, or debug info need rebuilding or retuning from the toolchain timing report. |
 | refactor-break-compat | dstack-core | Coding | Use when modernizing APIs, removing compat shims, killing feature flags, or rewriting a subsystem cleanly. |
 | reorder | dstack-writing | Writing | Use when asked to reorder a drifted listing under one stated principle, moving items only and rewording nothing. |
 | research | dstack-core | Coding | Use when researching a named library, framework, SDK, API, or service, or finding a migration guide. |
@@ -206,7 +206,6 @@
 | riffrec-feedback-analysis | dstack-knowledge | Productivity | Use when a Riffrec capture or other screen, voice, or notes artifact needs interpretation into bug or requirements evidence. |
 | run-smoke-tests | dstack-testing | Coding | Use when asked to run smoke tests or verify a local build, applying only minimal unblocking fixes. |
 | rust-async-internals | dstack-rust | Coding | Use when understanding the Rust Future poll model, Pin and Unpin, tokio scheduling, async stack traces, waker leaks, or select!/join! behavior. |
-| rust-build-times | dstack-rust | Coding | Use when profiling slow Rust builds with cargo --timings, configuring sccache, selecting the Cranelift dev backend, splitting a workspace for parallelism, or tuning LTO and the linker. |
 | rust-cross | dstack-rust | Coding | Use when building Rust binaries for a different target architecture or OS, using cross or cargo-zigbuild, configuring .cargo/config.toml, or targeting embedded bare-metal. |
 | rust-debugging | dstack-rust | Coding | Use when debugging Rust binaries with GDB or LLDB, enabling pretty-printers, interpreting panics and backtraces, debugging async with tokio-console, or stepping through no_std code. |
 | rust-ffi | dstack-rust | Coding | Use when calling C libraries from Rust, generating bindings with bindgen, exporting Rust functions to C with cbindgen, writing safe wrappers over unsafe FFI, or linking system libraries. |

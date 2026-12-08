@@ -1,6 +1,6 @@
 ---
 name: reduce-compile-time
-description: 'Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache, or debug info need rebuilding or retuning from the toolchain timing report. Not for CI pipeline structure and build minutes: use reduce-ci-time.'
+description: 'Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache (sccache/ccache), Cranelift dev backend, or debug info need rebuilding or retuning from the toolchain timing report. Not for CI pipeline structure and build minutes: use reduce-ci-time.'
 ---
 
 # Cut build time from the contract
@@ -70,7 +70,7 @@ The graph's shape is the cost. Rebuild the structure instead of patching around 
 
 Each note names the timing command for the measure step, the graph command for the classify walk, and the flags the moves use.
 
-Rust: `cargo build --timings` writes an HTML report under `target/cargo-timings/`; `cargo tree` prints the dependency graph and `cargo tree -d` lists dependencies compiled in more than one version. Set `debug = "line-tables-only"` in the profile, point `rustflags` at `mold` or `lld` with `-C link-arg=-fuse-ld=...`, and run cargo under `RUSTC_WRAPPER=sccache` for a shared compile cache.
+Rust: load `references/rust.md` when profiling or tuning Rust builds (`cargo build --timings`, `cargo llvm-lines`, `sccache`, Cranelift nightly dev backend, workspace splitting, LTO, `mold`/`lld`, `debug = 1`, `split-debuginfo`, `CARGO_INCREMENTAL=0`). `cargo tree` and `cargo tree -d` expose dependency chains and duplicate crate versions.
 
 C and C++: Ninja records each command's start and end in `.ninja_log`; `ninjatracing <build-dir>/.ninja_log > trace.json` turns that log into a trace for chrome tracing or speedscope. Use `ccache` through CMake's `CMAKE_C_COMPILER_LAUNCHER` and `CMAKE_CXX_COMPILER_LAUNCHER`, compile with `-g1` or split debug info with `-gsplit-dwarf`, and size `ninja -j N` to memory.
 
