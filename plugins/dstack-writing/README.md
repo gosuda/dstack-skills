@@ -2,7 +2,7 @@
 
 DStack workflows for documentation, editorial prose, and copy.
 
-12 skills, category Writing. Install the whole plugin below, or take a single skill with `gh skill install`.
+11 skills, category Writing. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -49,9 +49,8 @@ Each row states when to reach for the skill. Invoke one as `/dstack-writing:<nam
 | docs-update | Use when documentation has drifted from code changes and the user asks to synchronize it. |
 | docs-writing | Use when asked to write, restructure, or audit documentation with Diataxis types, or to draft a feature docs page or diagram source. |
 | good-readme | Use when the user asks to create, rewrite, review, or polish an open-source README. |
-| humanizer-korean-ste | Use when Korean technical documents such as runbooks, procedures, manuals, or operating guides (절차서, 운영 지침, 매뉴얼, 장애 대응 문서) need controlled wording: one action per step, conditions before actions, unified terms, and warnings placed before risky steps. |
 | humanizer-plain | Use when prose in English, Korean (기계 문체, 번역투, 행정 문체), or French needs rewriting into plain, clear, natural language while keeping meaning, facts, and register intact. |
-| humanizer-simple-english-asd-ste100 | Use when asked to rewrite technical English toward ASD-STE100 Simplified Technical English: short, unambiguous sentences, one instruction per step, consistent terms, and AI-style padding removed. |
+| humanizer-ste | Use when rewriting technical English or Korean procedures, runbooks, manuals, or operating guides (절차서, 운영 지침, 매뉴얼, 장애 대응 문서) toward ASD-STE100 Simplified Technical English or controlled Korean: short sentences, one instruction per step, conditions before actions, unified terms, and warnings before risky steps. |
 | proof | Use when asked to publish, read, comment on, suggest to, or pull a Proof collaborative markdown document. |
 | reorder | Use when asked to reorder a drifted listing under one stated principle, moving items only and rewording nothing. |
 | rewrite-clean-v0 | Use when a document or file has been edited piecemeal and reads as sediment. |

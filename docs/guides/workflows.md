@@ -16,7 +16,7 @@ When no chain in the table fits, run `/skill:dstack-guide` with your situation: 
 | Ground an unfamiliar or outdated stack knowledge (from LLM itself) to latest solid ground before writing code | `/skill:research` → `/skill:ground-latest` → `/skill:source-driven` | You already know the stack and its current version. |
 | Use when agents **should** do same as user's intent, make the result match to every shape in user's directed specifications | `/skill:exhaustive` → `/skill:validation-first-driven` → `/skill:tests-purge-unneeded` | No contract exists yet, as in an early exploratory spike. |
 | Run a clean **documentation** pass | `/skill:good-readme` → `/skill:docs-writing` → `/skill:sync-docs` → `/skill:unslop` → `/skill:purge-slop-docs` | One file changed and no index or guide points at it. |
-| Author a new **skill** | `/skill:skill-gap-finder` → `/skill:writing-for-agents` → `/skill:unslop` → `/skill:humanizer-simple-english-asd-ste100` → `/skill:taste` | The skill index already holds a skill that covers the job. |
+| Author a new **skill** | `/skill:skill-gap-finder` → `/skill:writing-for-agents` → `/skill:unslop` → `/skill:humanizer-ste` → `/skill:taste` | The skill index already holds a skill that covers the job. |
 
 ## Example workflow invocations
 Install the plugins for these workflows from the `dstack` marketplace added from `gosuda/dstack-skills`:

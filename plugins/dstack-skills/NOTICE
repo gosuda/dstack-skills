@@ -240,7 +240,7 @@ License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Samuel Berthe
 Local adaptations: chrome-extension, conventional-git, copywriting,
   copywriting-tone-of-voice-creator, deep-research, frontend-design-deslop, humanizer-plain,
-  humanizer-simple-english-asd-ste100, influence-and-negotiation, linkedin-ghostwriting,
+  humanizer-ste, influence-and-negotiation, linkedin-ghostwriting,
   press-release-writer, promql-cli, site-launch-checklist, writing-for-agents,
   snyk-agent-scan-compliance, substack-ghostwriting, technical-article-writer,
   training-report
@@ -515,8 +515,8 @@ Summary consulted: https://en.wikipedia.org/wiki/Simplified_Technical_English (r
   CC-BY-SA-4.0)
 Rights: ASD-STE100 and its dictionary are owned by ASD. No ASD logo, dictionary, or standard text
   is included.
-Informed: humanizer-korean-ste, humanizer-simple-english-asd-ste100
-Design notes for humanizer-korean-ste:
+Informed: humanizer-ste
+Design notes for humanizer-ste (Korean pack):
 - The skill is an unofficial Korean profile. STE is defined for English and ships an English
   dictionary of approved words, so no Korean output can claim STE conformance; the skill forbids
   that claim.
@@ -580,7 +580,7 @@ Design notes for humanizer-plain (Korean pack):
 Signs of AI writing
 Source: https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing (revision 1382688615,
   CC-BY-SA-4.0; checked 2026-10-30)
-Informed: humanizer-plain, humanizer-korean-ste, unslop
+Informed: humanizer-plain, humanizer-ste, unslop
 Design notes:
 - The Korean machine-style catalog groups patterns by the structures that recur in Korean model
   output and machine translation (translationese particles, nominalization with light verbs,
@@ -597,6 +597,6 @@ Design notes:
 Korean orthography and honorifics
 Source: National Institute of Korean Language, Korean language norms
   (https://www.korean.go.kr/kornorms/main/main.do; checked 2026-10-30)
-Informed: humanizer-plain, humanizer-korean-ste
+Informed: humanizer-plain, humanizer-ste
 Design notes: spacing, spelling, and honorific judgments (including honorifics applied to objects
   and doubled honorifics) follow the published norms.

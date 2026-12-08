@@ -1,3 +1,0 @@
-interface:
-  display_name: "Humanizer Korean Ste"
-  short_description: "Use when Korean technical documents such as runbooks, procedures, manuals, or operating guides (절차서, 운영 지침, 매뉴얼, 장애 대응 문서) need controlled wording: one action per step, conditions before actions, unified terms, and warnings placed before risky steps."
