@@ -184,7 +184,7 @@
 | optimize-extremely | dstack-performance | Coding | Use when a named subsystem must be made as fast as possible through a measured-floor campaign. |
 | orchestration-patterns | dstack-run | Coding | Use when work decomposes across subagents or role panels and needs coupling-based orchestration. |
 | organize-directories | dstack-core | Coding | Use when a directory tree needs rebuilding into an elegant, well organized, readable, and easy-to-reach layout; when a hard-to-read layout hides where files belong or makes them hard to find; when a layout needs deciding; or when files must move without breaking imports, build files, or doc links. |
-| parallel-launch | dstack-core | Coding | Use when work splits into independent sub-tasks or cross-domain research, or the user says orchestrate, fan out, or more parallel about independent work. |
+| parallel-launch | dstack-core | Coding | Use when work splits into independent sub-tasks or cross-domain research, or decomposes across phased waves (audits, migrations, research sweeps, or scale one context cannot hold), or the user says orchestrate, fan out, workflowz, workflow DAG, or orchestrate max. |
 | partition-scopes-to-subagents | dstack-run | Coding | Use when asked to partition non-overlapping scopes across subagents and drive each to completion. |
 | perspective-complete-review | dstack-review | Coding | Use when one named review viewpoint must run fix cycles until a fresh reviewer finds nothing. |
 | plans | dstack-core | Coding | Use when multi-step work needs a structured implementation plan that preserves outcomes and constraints. |
@@ -292,7 +292,6 @@
 | workflow-capacity-audit | dstack-infra | Infrastructure | Use for a read-only audit of CI workflow capacity, duplication, queue time, runner compatibility, and required-check safety. |
 | workflow-evidence-mining | dstack-knowledge | Productivity | Use when authorized workflow history may contain a repeated process worth extracting and replay-testing. |
 | workflow-from-chats | dstack-knowledge | Productivity | Use when a user asks to mine recent chats for workflow preferences. |
-| workflows-driven | dstack-core | Coding | Use when work decomposes across subagents or phases: audits, migrations, research sweeps, or scale one context cannot hold, or the user says workflowz, workflow DAG, or orchestrate max. |
 | worktree | dstack-git | Coding | Use when work needs an isolated git worktree: new work, an existing ref, a gated feature workspace, a manifest-tracked loop run, or a candidate patch captured without touching the current checkout. |
 | writing-for-agents | dstack-core | Coding | Use when authoring or restructuring an agent-consumed document, a SKILL.md or skill directory, an AGENTS.md, CLAUDE.md, or rules file, writing skills, or deciding a skill split-or-monolith disclosure question. |
 | writing-tla-plus-specs | dstack-testing | Coding | Use when a protocol, concurrent algorithm, or design needs a model-checked TLA+ or Alloy spec, or a TLC or Apalache trace needs reading. |

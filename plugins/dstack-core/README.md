@@ -2,7 +2,7 @@
 
 Cross-project workflows for planning, implementation, review, verification, and delivery.
 
-81 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+80 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -87,7 +87,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | no-excuses | Use when a material claim rests on missing proof, an untested assumption, or unresolved counterevidence that investigation can still settle. |
 | offensive-driven | Use when the user explicitly asks for a replacement-first pass such as "rebuild it clean", "replace-first", or "offensive pass on <target>" spanning code, docs, plans, or research. |
 | organize-directories | Use when a directory tree needs rebuilding into an elegant, well organized, readable, and easy-to-reach layout; when a hard-to-read layout hides where files belong or makes them hard to find; when a layout needs deciding; or when files must move without breaking imports, build files, or doc links. |
-| parallel-launch | Use when work splits into independent sub-tasks or cross-domain research, or the user says orchestrate, fan out, or more parallel about independent work. |
+| parallel-launch | Use when work splits into independent sub-tasks or cross-domain research, or decomposes across phased waves (audits, migrations, research sweeps, or scale one context cannot hold), or the user says orchestrate, fan out, workflowz, workflow DAG, or orchestrate max. |
 | plans | Use when multi-step work needs a structured implementation plan that preserves outcomes and constraints. |
 | plans-complete | Use when a plan must be proven complete before implementation begins. |
 | proof-driven | Use when property-based testing, theorem proving, or formal proof tactics require zero unproven properties. |
@@ -123,7 +123,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | validation-first-driven | Use when protocols, workflows, concurrency, or lifecycle state need states, transitions, and temporal properties. |
 | verification-before-completion | Use when a task, feature, or fix is called done, complete, finished, or fixed, or before a commit, PR, or next task. |
 | wayfinder | Use when a greenfield project or large feature build will not fit in a single agent session and the route must be charted as decision tickets first. |
-| workflows-driven | Use when work decomposes across subagents or phases: audits, migrations, research sweeps, or scale one context cannot hold, or the user says workflowz, workflow DAG, or orchestrate max. |
 | writing-for-agents | Use when authoring or restructuring an agent-consumed document, a SKILL.md or skill directory, an AGENTS.md, CLAUDE.md, or rules file, writing skills, or deciding a skill split-or-monolith disclosure question. |
 
 ## Workflows

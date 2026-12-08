@@ -1,6 +1,6 @@
 # Host materialization
 
-Branch-specific reference for `workflows-driven`. Detect the host environment and apply the matching fan-out primitive.
+Branch-specific reference for `parallel-launch` phased workflow waves. Detect the host environment and apply the matching fan-out primitive.
 
 ## Claude Code
 
