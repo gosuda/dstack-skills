@@ -2,7 +2,7 @@
 
 DStack workflows for diagrams, decks, canvases, and visual explainers.
 
-3 skills, category Design. Install the whole plugin below, or take a single skill with `gh skill install`.
+1 skill, category Design. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -45,8 +45,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-visual:<name
 | Skill | Trigger |
 |---|---|
 | compile-3d-workflow | Use when the user asks for direction and a compilable 3D workflow from an interview. |
-| pr-review-canvas | Use when asked to render a PR review as a Cursor Canvas artifact or a standalone HTML page served on localhost (mode: html), with risky hunks foregrounded. |
-| pr-walkthrough | Use when a user asks for a zoomable PR map or graph-canvas orientation. |
 
 ## Workflows
 

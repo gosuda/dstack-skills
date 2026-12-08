@@ -4,4 +4,4 @@ DStack workflows for diagrams, decks, canvases, and visual explainers. Install i
 
 ## Routes
 
-- A 3D workflow from an interview: `/skill:compile-3d-workflow`. A pull request review as a canvas: `/skill:pr-review-canvas` (user only). A zoomable pull request map: `/skill:pr-walkthrough` (user only).
+- A 3D workflow from an interview: `/skill:compile-3d-workflow`.

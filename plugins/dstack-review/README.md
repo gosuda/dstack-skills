@@ -49,7 +49,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-review:<name
 | perspective-complete-review | Use when one named review viewpoint must run fix cycles until a fresh reviewer finds nothing. |
 | pr-impact-quiz | Use when the user invokes this skill to generate targeted questions proving the author understands the change's codebase effect. |
 | show-review | Use when the user wants a per-finding visual walk through a diff, PR, or MR. |
-| visual-diff-review | Use when asked to review a diff and produce a 7-section visual page. |
+| visual-diff-review | Use when asked to review a diff as a 7-section visual page, a risk-first PR canvas or localhost HTML review, or a zoomable PR walkthrough map. |
 
 ## Workflows
 

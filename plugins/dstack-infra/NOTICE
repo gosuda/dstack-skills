@@ -105,7 +105,7 @@ Local adaptations: artifact-arena, automate-me, blast-radius, check-agent-compat
   create-learning-path, create-plugin-scaffold, create-verification-skill, cursor-sdk,
   docs-canvas, figure-it-out, grill-core, how, interrogate, retro,
   maintain-verification-skill, make-bot-ui, make-pr-easy-to-review, new-branch-and-pr,
-  no-comments, paced-explanation, pr-review-canvas, principles, why, catchup, reflect,
+  no-comments, paced-explanation, visual-diff-review, principles, why, catchup, reflect,
   reproduce-and-fix-issues, review-and-ship, review-plugin-submission, run-smoke-tests,
   show-me-your-work, swarm, technical-writing, typescript-best-practices, verify-this,
   weekly-review, workflow-from-chats, x-api-mcp-guide
@@ -271,7 +271,7 @@ Source: https://github.com/warpdotdev/common-skills/tree/f589e224907eda566c13755
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Denver Technologies, Inc.
 Local adaptations: brand-authority, check-impl-against-spec, council, cross-critique,
-  pr-walkthrough, readout, reproduce-bug-report, grill-core, saga, skill-doctor,
+  visual-diff-review, readout, reproduce-bug-report, grill-core, saga, skill-doctor,
   spec-driven-implementation, subagent-survey-research, validate-changes-match-specs,
   write-feature-docs, create-pull-request, write-product-spec
 

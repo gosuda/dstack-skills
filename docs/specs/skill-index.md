@@ -188,8 +188,6 @@
 | possible-worlds | dstack-planning | Productivity | Use when a design dispute has at least two live interpretations and the caller wants worlds made explicit or a plain-language recommendation. |
 | post-merge-cleanup | dstack-git | Coding | Use when a landed merge, release, or completed change needs its cleanup surface reconciled. |
 | pr-impact-quiz | dstack-review | Coding | Use when the user invokes this skill to generate targeted questions proving the author understands the change's codebase effect. |
-| pr-review-canvas | dstack-visual | Design | Use when asked to render a PR review as a Cursor Canvas artifact or a standalone HTML page served on localhost (mode: html), with risky hunks foregrounded. |
-| pr-walkthrough | dstack-visual | Design | Use when a user asks for a zoomable PR map or graph-canvas orientation. |
 | prism | dstack-planning | Productivity | Use when one reviewer angle is insufficient or the user suspects a direction is tunnel-visioned or inherited its framing. |
 | production-go | dstack-native | Coding | Use when writing, reviewing, debugging, or architecting Go code. |
 | project-findings-onto-graph | dstack-security | Security | Use when graph-backed security analysis is needed: project SARIF or reviewer findings onto a program graph; build or query a multi-language graph; summarize Trailmark structure; map smart-contract entry points; compare two refs or snapshots; or hunt confirmed vulnerability variants with pattern or graph seeding. |
@@ -273,7 +271,7 @@
 | vector-forge | dstack-security | Security | Use when crypto implementations and a vector harness need mutation-driven cross-implementation test vector expansion. |
 | verification-before-completion | dstack-core | Coding | Use when a task, feature, or fix is called done, complete, finished, or fixed, or before a commit, PR, or next task. |
 | viral-opportunity-scout | dstack-marketing | Marketing | Use when asked to find distribution opportunities for a template, tool, or artifact. |
-| visual-diff-review | dstack-review | Coding | Use when asked to review a diff and produce a 7-section visual page. |
+| visual-diff-review | dstack-review | Coding | Use when asked to review a diff as a 7-section visual page, a risk-first PR canvas or localhost HTML review, or a zoomable PR walkthrough map. |
 | wait-what | dstack-learn | Productivity | Use when the user says "wait, what", "the explanation is unclear", "say that again", or asks to restate the last response in plain language. |
 | watch-and-repair-pr | dstack-git | Coding | Use when a human or autowatch explicitly invokes one watcher cycle that fixes, replies, resolves, and pushes review feedback on the open pull request or merge request own branch and waits for every expected review until the request is clean or blocked. |
 | watch-for | dstack-run | Coding | Use when monitoring a file, log, endpoint, or artifact for drift or errors, or polling a target until a predicate holds. |
