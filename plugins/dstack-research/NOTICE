@@ -44,7 +44,7 @@ LilMGenius/paperthin
 Source: https://github.com/LilMGenius/paperthin/tree/3bca079a51bcfff5dafb53d1d7f9f523d66ee317
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 LilMGenius
-Local adaptations: catchup, askme, clean-and-true, commit, compound, cross-lens-converge,
+Local adaptations: catchup, askme, clean-and-true, commit, compound,
   cross-run-playbook, cycle-memo, debloat-respect-richness, decision-rationale-gaps, deslop,
   evaluation-leakage-audit, fresh-reader-review, generalize, guardrail-carve-run,
   land-contribution, mutual-sync, next-best-action,

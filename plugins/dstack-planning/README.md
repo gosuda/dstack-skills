@@ -2,7 +2,7 @@
 
 DStack workflows for shaping intent into approved plans, specs, and task lists.
 
-19 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
+18 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -48,7 +48,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-planning:<na
 | bakeoff | Use when choosing well needs developing competing solutions to a defined brief beyond their current form. |
 | council | Use when the user asks for a council, second opinions, or parallel investigation. |
 | cross-critique | Use when independent proposals on a contested decision need cross-critique before choosing, reusing the original authors. |
-| cross-lens-converge | Use when one reviewer is not enough because failure modes are heterogeneous, or a claim needs cross-lens pressure before it ships. |
 | decision-rationale-gaps | Use when a current decision needs pressure-testing until the rationale is clear to a skeptic. |
 | define-goalstate | Use when the user wants the finished-system contract for a piece of work: behavior, protocols, allowed, forbidden, and impossible states with a state-space proof. |
 | frame | Use when a vague or ambitious product idea needs framing into a right-sized requirements-only plan before implementation. |
@@ -59,7 +58,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-planning:<na
 | influence-and-negotiation | Use when an agreement-seeking interaction arises, including mid-conversation moments the model detects. |
 | minimap | Use when the user needs a compact read-only current-work view from Git state, recorded test evidence, and optional graph.yaml. |
 | possible-worlds | Use when a design dispute has at least two live interpretations and the caller wants worlds made explicit or a plain-language recommendation. |
-| prism | Use when one reviewer angle is insufficient or the user suspects a direction is tunnel-visioned or inherited its framing. |
+| prism | Use when one reviewer angle is insufficient because failure modes are heterogeneous, a claim needs cross-lens pressure before shipping, or a direction seems tunnel-visioned or inherited. |
 | punishing-practices | Use when a workflow, plan, diff, or completed work cycle must be checked for practices that punish the project later. |
 | state-machine-workflow | Use when work has distinct modes and the user wants states, events, guards, outcomes, illegal transitions, not a prose todo list. |
 | taste | Use when asking "overkill?", "elegant?", "audit", or "taste-test this", or setting a taste register. |

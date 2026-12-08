@@ -55,7 +55,6 @@
 | council | dstack-planning | Productivity | Use when the user asks for a council, second opinions, or parallel investigation. |
 | cpu-kernel-authoring | dstack-performance | Coding | Use when writing, optimizing, or benchmarking a C++ CPU kernel with AVX2 or AVX512 intrinsics for the Hugging Face kernels ecosystem. |
 | cross-critique | dstack-planning | Productivity | Use when independent proposals on a contested decision need cross-critique before choosing, reusing the original authors. |
-| cross-lens-converge | dstack-planning | Productivity | Use when one reviewer is not enough because failure modes are heterogeneous, or a claim needs cross-lens pressure before it ships. |
 | cybernetic-loop | dstack-run | Coding | Use when the caller supplies a falsifiable out-of-happy-path invariant and a finite budget. |
 | decide | dstack-core | Coding | Use when the user has a fork and wants it resolved and applied, not explored: "decide this", "choose the path", or "decide and fix it". |
 | decision-rationale-gaps | dstack-planning | Productivity | Use when a current decision needs pressure-testing until the rationale is clear to a skeptic. |
@@ -188,7 +187,7 @@
 | possible-worlds | dstack-planning | Productivity | Use when a design dispute has at least two live interpretations and the caller wants worlds made explicit or a plain-language recommendation. |
 | post-merge-cleanup | dstack-git | Coding | Use when a landed merge, release, or completed change needs its cleanup surface reconciled. |
 | pr-impact-quiz | dstack-review | Coding | Use when the user invokes this skill to generate targeted questions proving the author understands the change's codebase effect. |
-| prism | dstack-planning | Productivity | Use when one reviewer angle is insufficient or the user suspects a direction is tunnel-visioned or inherited its framing. |
+| prism | dstack-planning | Productivity | Use when one reviewer angle is insufficient because failure modes are heterogeneous, a claim needs cross-lens pressure before shipping, or a direction seems tunnel-visioned or inherited. |
 | production-go | dstack-native | Coding | Use when writing, reviewing, debugging, or architecting Go code. |
 | project-findings-onto-graph | dstack-security | Security | Use when graph-backed security analysis is needed: project SARIF or reviewer findings onto a program graph; build or query a multi-language graph; summarize Trailmark structure; map smart-contract entry points; compare two refs or snapshots; or hunt confirmed vulnerability variants with pattern or graph seeding. |
 | proof | dstack-writing | Writing | Use when asked to publish, read, comment on, suggest to, or pull a Proof collaborative markdown document. |
