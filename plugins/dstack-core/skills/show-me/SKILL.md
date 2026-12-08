@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: 'Use when asked to show/diagram: comparison table, data record, metric card, stepper, mockup, numeric chart, interactive explainer. Modes: widget/chart/explainer. Not for audits: use show-me-your-work.'
+description: 'Use when asked to show/diagram: comparison table, data record, metric card, stepper, mockup, numeric chart, interactive explainer. Modes: widget/chart/explainer. Not for persistent decision-log audits.'
 ---
 
 # Show me
@@ -15,7 +15,7 @@ Reach for this skill when the user says "show this", "show me", or "diagram this
 
 Hand off instead when the real need is elsewhere:
 
-- An auditable decision trail for unattended work belongs to show-me-your-work.
+- An auditable decision trail for unattended work belongs to user-only show-me-your-work (name it for the user to invoke).
 - A standalone interactive sketch rather than an explainer belongs to prototype.
 - Teaching a concept with explanation and examples belongs to explain-concept.
 - Walking review findings one at a time belongs to show-review.

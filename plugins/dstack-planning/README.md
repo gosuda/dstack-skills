@@ -57,14 +57,14 @@ Each row states when to reach for the skill. Invoke one as `/dstack-planning:<na
 | graph-backbone | Use when defining, revising, or gate-replanning the project structural backbone in project-root graph.yaml. |
 | gut-check | Use when a user asks for a gut-check on a decision or action, or asks whether enough is known to proceed. |
 | ideate-multiple-agents | Use when the user wants divergent ideas or an independently generated candidate pool grounded in the working repository. |
-| influence-and-negotiation | Use when an agreement-seeking interaction arises, including mid-conversation moments the model detects. |
+| influence-and-negotiation | Use when the user invokes /influence-and-negotiation to prepare for, respond in, or debrief an agreement-seeking interaction. |
 | let-fate-decide | Use when the user says let fate decide, YOLO, dealer choice, surprise me, whatever, or delegates a vague choice in a casual or playful tone, or when you are about to pick arbitrarily between valid options. |
 | minimap | Use when the user needs a compact read-only current-work view from Git state, recorded test evidence, and optional graph.yaml. |
 | possible-worlds | Use when a design dispute has at least two live interpretations and the caller wants worlds made explicit or a plain-language recommendation. |
 | prism | Use when one reviewer angle is insufficient because failure modes are heterogeneous, a claim needs cross-lens pressure before shipping, or a direction seems tunnel-visioned or inherited. |
 | punishing-practices | Use when a workflow, plan, diff, or completed work cycle must be checked for practices that punish the project later. |
 | state-machine-workflow | Use when work has distinct modes and the user wants states, events, guards, outcomes, illegal transitions, not a prose todo list. |
-| taste | Use when asking "overkill?", "elegant?", "audit", or "taste-test this", or setting a taste register. |
+| taste | Use when asking "overkill?", "elegant?", "taste audit", "audit this for taste", or "taste-test this", or setting a taste register. |
 
 ## Workflows
 

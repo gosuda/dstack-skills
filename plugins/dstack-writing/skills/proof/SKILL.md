@@ -1,6 +1,7 @@
 ---
 name: proof
 description: 'Use when asked to publish, read, comment on, suggest to, or pull a Proof collaborative markdown document. Not for proofreading, math proofs, or test evidence.'
+disable-model-invocation: true
 ---
 
 # Sharing a markdown document through Proof

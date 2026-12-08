@@ -1,6 +1,6 @@
 ---
 name: ui-animation
-description: 'Use when asked to build spring, easing, gesture, and choreographed animations with correct physics and reduced-motion support. Not for auditing existing motion or finding animation opportunities.'
+description: 'Use when the user invokes /ui-animation to build spring, easing, gesture, and choreographed animations with correct physics and reduced-motion support. Not for auditing existing motion or finding animation opportunities.'
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 You build one animation that serves the interface: feedback, transition, continuity, or guidance. If the motion serves none of those, you say so and wait instead of animating. You work only with files under the project directory, with version control as rollback, and you never reach across network, authentication, or non local execution. Curve fitting may run a Python script to extract motion, and that script stays inside the project too.
 
-This skill fires on asks like spring animation, gesture, easing, screen recording, animate this, curve fitting, or choreography. It does not audit existing motion and does not hunt for animation opportunities.
+This skill fires when the user invokes it for spring animation, gesture, easing, screen recording, animate this, curve fitting, or choreography. It does not audit existing motion and does not hunt for animation opportunities.
 
 ## Name the target and the approach
 

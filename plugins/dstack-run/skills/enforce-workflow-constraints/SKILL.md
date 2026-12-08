@@ -1,6 +1,7 @@
 ---
 name: enforce-workflow-constraints
 description: 'Use when any bounded workflow starts or reaches an action, path, proposal, or merge boundary. Refuses rather than default-allow on an unreadable constraint set.'
+disable-model-invocation: true
 ---
 
 # Enforce workflow constraints

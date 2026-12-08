@@ -1,6 +1,7 @@
 ---
 name: feedback-sweep
 description: 'Use when asked to /feedback-sweep [setup|reconfigure] [mode:non-interactive]. Not for discovering recurring feedback patterns.'
+disable-model-invocation: true
 ---
 
 # Feedback sweep

@@ -51,7 +51,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-design:<name
 | frontend-ui-engineering | Use when asked to build or modify production-quality components, layouts, state, and pages with WCAG 2.1 AA and real content. |
 | prototype | Use when committing the wrong product answer would be expensive to unwind and a cheap sketch cannot settle how it should work, feel, or read. |
 | thumbnail-accuracy-scorecard | Use when thumbnail concepts need real-size, accuracy-first scoring without misleading claims. |
-| ui-animation | Use when asked to build spring, easing, gesture, and choreographed animations with correct physics and reduced-motion support. |
+| ui-animation | Use when the user invokes /ui-animation to build spring, easing, gesture, and choreographed animations with correct physics and reduced-motion support. |
 
 ## Workflows
 

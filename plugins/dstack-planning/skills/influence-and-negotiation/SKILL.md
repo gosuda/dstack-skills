@@ -1,6 +1,6 @@
 ---
 name: influence-and-negotiation
-description: 'Use when an agreement-seeking interaction arises, including mid-conversation moments the model detects.'
+description: 'Use when the user invokes /influence-and-negotiation to prepare for, respond in, or debrief an agreement-seeking interaction.'
 disable-model-invocation: true
 ---
 # Influence and negotiation

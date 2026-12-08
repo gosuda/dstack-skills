@@ -1,6 +1,7 @@
 ---
 name: let-fate-decide
 description: 'Use when the user says let fate decide, YOLO, dealer choice, surprise me, whatever, or delegates a vague choice in a casual or playful tone, or when you are about to pick arbitrarily between valid options. Not when instructions are precise, one approach is clearly correct, or the call governs safety, security sign-off, production release, or incident response.'
+disable-model-invocation: true
 allowed-tools: Bash Read
 ---
 

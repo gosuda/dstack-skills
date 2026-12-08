@@ -85,7 +85,7 @@ Before you write a skill, `/skill:skill-gap-finder` proves that no installed ski
 
 ## Session care
 
-`/skill:enforce-workflow-constraints` (in dstack-run) holds a bounded workflow to its boundaries. `/skill:let-fate-decide` (in dstack-planning) picks among valid options when the user hands over the choice.
+`/skill:enforce-workflow-constraints` (user only, in dstack-run) holds a bounded workflow to its boundaries. `/skill:let-fate-decide` (user only, in dstack-planning) picks among valid options when the user hands over the choice.
 
 ## Other plugins
 
