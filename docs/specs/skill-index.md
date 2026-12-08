@@ -170,8 +170,7 @@
 | no-excuses | dstack-core | Coding | Use when a material claim rests on missing proof, an untested assumption, or unresolved counterevidence that investigation can still settle. |
 | no-hide | dstack-review | Coding | Use when the user asks to detect clever-concealment patterns that obscure real code structure. |
 | node-internals-diagnosis | dstack-typescript | Coding | Use when Node.js segfaults, addon crashes, leaks, event-loop anomalies, thread-pool saturation, V8 deoptimizations, or binding.gyp failures need diagnosis. |
-| nodejs-graceful-shutdown | dstack-typescript | Coding | Use when asked to implement or fix service termination: SIGTERM or SIGINT, connection draining, health-check signaling. |
-| nodejs-service-foundations | dstack-typescript | Coding | Use when asked to set up or harden Node.js service foundations: env validation, logging, typed errors, type stripping, and shutdown wiring. |
+| nodejs-service-foundations | dstack-typescript | Coding | Use when asked to set up or harden Node.js service foundations (env validation, logging, typed errors, type stripping, shutdown wiring) or implement graceful SIGTERM/SIGINT connection draining and health-check signaling. |
 | observability | dstack-infra | Infrastructure | Use when adding telemetry, composing an observability surface, reviewing alerts, shipping a production feature, or diagnosing a production issue. |
 | offensive-driven | dstack-core | Coding | Use when the user explicitly asks for a replacement-first pass such as "rebuild it clean", "replace-first", or "offensive pass on <target>" spanning code, docs, plans, or research. |
 | offer-page-brief | dstack-marketing | Marketing | Use when designing an evidence-led offer or comparison page from confirmed facts before writing final copy. |

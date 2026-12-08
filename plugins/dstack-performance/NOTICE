@@ -200,7 +200,7 @@ Copyright: Copyright (c) 2026 Matteo Collina
 Local adaptations: agents-md, diataxis-docs-authoring, eslint-to-biome-migration,
   fastify-inject-testing, fastify-production-hardening, fastify-schema-first-service,
   github-gh-cli-operations, node-core-contribution-cycle, node-internals-diagnosis,
-  nodejs-graceful-shutdown, nodejs-hanging-test-diagnosis, nodejs-service-foundations,
+  nodejs-hanging-test-diagnosis, nodejs-service-foundations,
   nodejs-stream-pipeline, oauth2-flow-implementation, skill-benchmark,
   snippet-image-rendering, typescript-type-hardening
 

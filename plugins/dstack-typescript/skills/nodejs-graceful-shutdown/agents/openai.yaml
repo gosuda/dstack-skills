@@ -1,3 +1,0 @@
-interface:
-  display_name: "Nodejs Graceful Shutdown"
-  short_description: "Use when asked to implement or fix service termination: SIGTERM or SIGINT, connection draining, health-check signaling."
