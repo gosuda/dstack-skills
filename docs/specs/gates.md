@@ -150,14 +150,13 @@ The mirror carries exactly the files `git ls-files` tracks under each skill dire
 generated `agents/openai.yaml`, with executable bits preserved. A recursive copy was rejected because
 `plugins/.gitignore` excludes eval and workspace directories that exist locally, and re-encoding
 those patterns would be a second model of the ignore rules. Beside the slug directories it writes
+`LICENSE`, `NOTICE`, a `README.md` naming the source, and an `index.json` recording which plugin each
+slug came from, since flattening drops that.
 
 Devin does not read `agents/openai.yaml`. The mirror keeps it so each skill directory stays
 byte identical to its source. An exclusion list drifts when a second per-host manifest
 appears. Root files sit beside the slug directories. Agent Skills discovery ignores plain
 files there.
-
-`LICENSE`, `NOTICE`, a `README.md` naming the source, and an `index.json` recording which plugin each
-slug came from, since flattening drops that.
 
 The run prunes: anything under `.devin/skills/` that the plugin tree no longer carries is deleted.
 Deletion never leaves that prefix. Because the run prunes, the target is validated first and must
@@ -222,12 +221,12 @@ this script holds the invariants no renderer can restate.
 | All seven registries exist, list exactly as many plugins as the catalog, and every source starts with `./plugins/` (`../plugins/` for Kimi) | `missing registry`, `N plugins, catalog has M`, or `source is not a repository path` |
 
 The name-parity rule exists because Codex resolves a plugin's namespace from the dotdir manifest list
-alone. Five manifests with different names load one plugin's components under another's namespace,
+alone. Seven dotdir manifests with different names load one plugin's components under another's namespace,
 and nothing else reports it.
 
 Retired surfaces stay listed because each one regrew at least once from a generator that outlived its purpose.
 
-Passing output: `plugin surfaces ok: 22 plugins, 305 skills`.
+Passing output: `plugin surfaces ok: 20 plugins, 273 skills`.
 
 ### check-skill-routes.mjs
 
@@ -400,7 +399,7 @@ The catalog is the only identity ledger.
 No source is published to a package registry.
 Every source is a repository-relative path.
 
-Seven harness lanes share one catalog entry.
+Seven registry-backed harness lanes share one catalog entry.
 Each lane owns one root registry and one manifest per plugin.
 Hermes owns no registry file.
 Install one Hermes plugin with `hermes plugins install <repo>/plugins/<id>`.
@@ -448,6 +447,7 @@ Diverged names load one plugin's components under another plugin's namespace.
 | Cursor | Carry identity only. | Cursor discovers `skills/` and the dotless `mcp.json` by default. |
 | Grok | Omit `skills`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | Grok defaults to the dotted `.mcp.json`. |
 | Kimi | Always declare `skills: "./skills"`. Inline the `mcpServers` map from `mcp.json`. Carry name only in `author`. | Without `skills` Kimi loads zero skills from `skills/`. Kimi's schema strips the non-standard `alwaysLoad` key instead of erroring. Kimi's `readAuthor` accepts no `url` field. |
+| Antigravity | Omit `skills`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | Skills default to `skills/`. |
 | omp | Omit `skills` and `outputStyles`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | omp reads `.omp-plugin/plugin.json` before `.claude-plugin/plugin.json`, and a declared `mcpServers` replaces the dotted `.mcp.json` default. omp has no output-style component. |
 | Hermes `plugin.yaml` | Skip the harness dotdirs. Express every scalar as a JSON string. | A root Agent Plugins `plugin.json` flips Codex and Cursor into the retired portable format. YAML reads a JSON string as a double-quoted scalar. |
 
@@ -524,7 +524,7 @@ Nothing else records membership; the directory is the registry.
 
 Adding a plugin: append an entry to `catalog/plugins.json` with the next `index`, an `id` in the
 shared name grammar, and `directory` equal to `plugins/<id>`. Create at least one skill under it, run
-`just render` to write its five manifests, README, LICENSE, and NOTICE and to extend every registry
+`just render` to write its seven dotdir manifests, Hermes files, README, LICENSE, and NOTICE and to extend every registry
 and the root README table, then `just check`.
 
 Changing doctrine: edit `system-prompt-baseline.md`, run `python3 scripts/sync-baseline.py`, confirm

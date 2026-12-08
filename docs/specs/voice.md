@@ -125,7 +125,7 @@ asterisks, so a cap would exempt long lines without protecting anything, which i
 
 Building these as two walks, each excluding the other's lines, was the mistake that led here. A run
 of five lines alternating label and lead scored one in each walk, cleared both thresholds, and the
-gate reported clean — so mixing the two forms became easier to slip past than either form alone,
+gate reported clean, so mixing the two forms became easier to slip past than either form alone,
 and the exclusion written to stop double-reporting is what split the run. A line belongs to exactly
 one run instead, which gets the same no-double-counting property without the hole. One colon
 inside a five-line run is incidental emphasis, not a list of one, so that run is caught at the lead

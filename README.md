@@ -19,7 +19,7 @@ exist first. It recommends and runs none of it.
 - Skills are organized by working domain; install `dstack-core` and `dstack-code`, then add only the domains you use.
 - One authored tree serves eight agents through fixed manifests, so skills do not drift between copies.
 - Skills ship as reviewable Markdown with named triggers; nothing is fetched from a package registry at install time beyond the repository itself.
-- `dstack-core` includes six output styles and four MCP server configurations; `dstack-guide` routes you to the right skill when you do not know the name.
+- `dstack-core` includes six output styles and one MCP server configuration (`repomix`); `dstack-guide` routes you to the right skill when you do not know the name.
 - The maintenance scripts are dependency-free Node ESM and standard-library Python; `just check` runs every tree gate.
 
 ## Quick start
@@ -230,7 +230,7 @@ just check        # every gate
 just verify       # every gate plus Agent Skills validation
 ```
 
-`.pre-commit-config.yaml` is the gate list. `docs/specs/gates.md` explains what each generator
+`.pre-commit-config.yaml` is the gate list. [docs/specs/gates.md](docs/specs/gates.md) explains what each generator
 writes, what each gate proves, and how to read a failure.
 
 ### Contributing

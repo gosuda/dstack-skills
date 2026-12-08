@@ -225,7 +225,7 @@ From a local clone (Tier 1, sources: `source.ts` and `marketplace.ts`, verified 
 - `*/SKILL.md` at root level
 - `plugins/{scope}/skills/*/SKILL.md`
 
-`gh skill install --help` states discovery follows the agentskills.io `skills/*/SKILL.md` convention "including when the `skills/` directory is nested under a prefix", and that an exact repository path "avoids a full tree traversal of the repository" (Tier 1, source: `gh skill install --help`, verified). The traversal shortcut matters for a repository with 304 skills.
+`gh skill install --help` states discovery follows the agentskills.io `skills/*/SKILL.md` convention "including when the `skills/` directory is nested under a prefix", and that an exact repository path "avoids a full tree traversal of the repository" (Tier 1, source: `gh skill install --help`, verified). The traversal shortcut matters for a repository with 273 skills.
 
 ### Publish validation
 
@@ -320,19 +320,19 @@ The registry is `.omp-plugin/marketplace.json` at the repository root. omp reads
 
 ## Repository layout
 
-The current layout satisfies all eight surfaces from one tree (Tier 1, source: repository files; shape verified 2026-09-03, counts per `catalog/plugins.json` at `releaseVersion` 2.1.7):
+The current layout satisfies all eight surfaces from one tree (Tier 1, source: repository files and `catalog/plugins.json`; eight-surface shape verified 2026-12-04):
 
 ```
 .
-├── .claude-plugin/marketplace.json      # Claude Code: 22 entries, ./plugins/<module>
+├── .claude-plugin/marketplace.json      # Claude Code: 20 entries, ./plugins/<module>
 ├── .codex-plugin/marketplace.json       # Codex format, forward-compat (Codex reads .claude-plugin/)
-├── .cursor-plugin/marketplace.json      # Cursor: 22 entries, ./plugins/<module>
-├── .grok-plugin/marketplace.json        # Grok: 22 entries, {type: local, path}
-├── .kimi-plugin/marketplace.json        # Kimi: 22 entries, ../plugins/<module>
-├── .antigravity-plugin/marketplace.json # AGY: 22 entries, ./plugins/<module>
-├── .omp-plugin/marketplace.json         # omp: 22 entries, ./plugins/<module>
+├── .cursor-plugin/marketplace.json      # Cursor: 20 entries, ./plugins/<module>
+├── .grok-plugin/marketplace.json        # Grok: 20 entries, {type: local, path}
+├── .kimi-plugin/marketplace.json        # Kimi: 20 entries, ../plugins/<module>
+├── .antigravity-plugin/marketplace.json # AGY: 20 entries, ./plugins/<module>
+├── .omp-plugin/marketplace.json         # omp: 20 entries, ./plugins/<module>
 ├── plugins/
-│   └── <module>/                        # 22 modules
+│   └── <module>/                        # 20 modules
 │       ├── .claude-plugin/plugin.json   # Claude Code manifest
 │       ├── .codex-plugin/plugin.json    # Codex Legacy manifest
 │       ├── .cursor-plugin/plugin.json   # Cursor manifest, identity only
@@ -343,7 +343,7 @@ The current layout satisfies all eight surfaces from one tree (Tier 1, source: r
 │       ├── plugin.yaml                  # Hermes Agent manifest
 │       ├── __init__.py                  # Hermes Agent register(), registers skills/
 │       ├── mcp.json                     # optional; only dstack-core ships one
-│       └── skills/<slug>/SKILL.md       # 304 skills total; see the generated docs/specs/skill-index.md
+│       └── skills/<slug>/SKILL.md       # 273 skills total; see the generated docs/specs/skill-index.md
 ├── catalog/                             # registry and membership data
 ├── scripts/                             # dependency-free Node ESM and stdlib Python
 ├── Justfile                             # render, check, validate-skills, verify
