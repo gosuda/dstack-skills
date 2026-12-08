@@ -343,7 +343,7 @@ ztemerbekov/a1-marketing-skills
 Source: https://github.com/ztemerbekov/a1-marketing-skills/tree/8adddbaf6e18ed4fa03480a2cb30d4339e5fda2d
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Zinnur Temerbekov
-Local adaptations: content-evidence-brief, marketing-assumption-grill, marketing-behavior-audit, marketing-decision-map, offer-page-brief
+Local adaptations: content-evidence-brief, askme, marketing-behavior-audit, marketing-decision-map, offer-page-brief
 Derivative note: per pinned A1 spec, a1-grill adapts Pocock grilling (1495d014303e041c51c29f9e442485ba06f5878d) and a1-wayfinder adapts Pocock wayfinding (38d62e71ed01fc05d5ae63b0807172e9546049d5). Behavioral rebuild only; no A1 footer/icons/manifests/evals copied. Pocock provenance also covered by existing mattpocock/skills NOTICE entry.
 
 ast-grep catalog

@@ -2,7 +2,7 @@
 
 DStack workflows for marketing and viral growth, from audience research to opportunity scouting.
 
-28 skills, category Marketing. Install the whole plugin below, or take a single skill with `gh skill install`.
+27 skills, category Marketing. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -64,7 +64,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-marketing:<n
 | developer-social-drafts | Use when drafting evergreen technical X and LinkedIn posts from the same evidence with distinct shapes. |
 | developer-utility-growth | Use when designing a free tool or ungated resource brief for developer acquisition. |
 | developer-video | Use when preparing a developer video script, storyboard, demo runbook, and accessibility checklist. |
-| marketing-assumption-grill | Use when pressure-testing one marketing decision, idea, or plan before committing. |
 | marketing-behavior-audit | Use when diagnosing observed buyer or market behavior with evidence before changing copy, offer, or interface. |
 | marketing-decision-map | Use when a marketing initiative is too broad for a brief and needs its decisions charted before action. |
 | offer-page-brief | Use when designing an evidence-led offer or comparison page from confirmed facts before writing final copy. |

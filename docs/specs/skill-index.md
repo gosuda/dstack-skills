@@ -151,7 +151,6 @@
 | make | dstack-native | Coding | Use when writing or debugging Makefiles, understanding pattern rules and automatic dependency generation, managing CFLAGS/LDFLAGS, or diagnosing incremental build, phony targets, or recursive make. |
 | make-pr-easy-to-review | dstack-git | Coding | Use when a human explicitly asks to reshape or annotate one pull request for review. |
 | map-corpus | dstack-learn | Productivity | Use when the user points to a study-material folder and asks to make it teachable. |
-| marketing-assumption-grill | dstack-marketing | Marketing | Use when pressure-testing one marketing decision, idea, or plan before committing. |
 | marketing-behavior-audit | dstack-marketing | Marketing | Use when diagnosing observed buyer or market behavior with evidence before changing copy, offer, or interface. |
 | marketing-decision-map | dstack-marketing | Marketing | Use when a marketing initiative is too broad for a brief and needs its decisions charted before action. |
 | memories | dstack-knowledge | Productivity | Save durable memories from user statements or session history, and audit or clean stale, orphaned, or duplicate memories. |
