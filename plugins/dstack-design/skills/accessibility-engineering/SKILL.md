@@ -1,0 +1,56 @@
+---
+name: accessibility-engineering
+description: 'Use when auditing an existing web interface for WCAG 2.2 AA conformance, triaging accessibility findings, or remediating keyboard, screen-reader, contrast, and focus violations. Not for building new components from scratch: use frontend-ui-engineering.'
+---
+
+# Accessibility engineering
+
+Audit existing rendered web interfaces for WCAG 2.2 AA conformance, triage findings by user impact, and remediate verified violations in the local working tree. All edits stay local and reversible via version control; nothing runs remote installs, touches production services, or builds new components from scratch. If an interface does not exist yet or needs greenfield component construction, stop and inform the user that construction belongs outside an audit. Headless CLIs and backend-only modules with no UI output are out of scope.
+
+Load `references/accessibility-checklist.md` when verifying semantic HTML patterns, ARIA live-region roles, contrast thresholds, or common anti-patterns during triage or remediation.
+
+## Inspect and run available local checks
+
+Run whatever local accessibility checks already exist in the repository (`command -v` for installed linters/runners or project test scripts, without downloading packages from the network), or inspect the rendered DOM and accessibility tree in browser developer tools (or supplied audit output).
+
+Group candidate findings by severity:
+
+- Critical: blocks access entirely (missing `alt` text on informative images, empty interactive buttons or links, unfocusable primary controls).
+- Serious: severely impedes access (contrast failures, missing form labels, broken modal focus management).
+- Moderate: creates extra navigation effort (skipped heading levels, redundant ARIA).
+- Minor: progressive enhancement gaps (missing `lang` attribute on inner foreign-language spans).
+
+Verify each automated or reported issue against the live DOM to discard false positives before modifying code. Done when every candidate finding is confirmed or dismissed against rendered elements and grouped by severity.
+
+## Complete manual keyboard, screen-reader, and visual audits
+
+Automated checks are a smoke test, never proof of WCAG 2.2 AA conformance. Verify each surface manually across three dimensions:
+
+- Keyboard navigation: Tab reaches every interactive control in logical visual order with a clear focus indicator; Enter and Space activate buttons and custom controls; Escape dismisses modals and popovers and returns focus to the trigger; Arrow keys move through composite widgets (menus, tabs, listboxes); zero keyboard traps exist.
+- Screen-reader structure: test with an available browser and assistive-technology pair (such as VoiceOver + Safari, NVDA + Chrome/Firefox, or Orca) to confirm a single logical `<h1>` with non-skipping headings, named landmarks, link text understandable out of context, announced form labels and error messages, and `aria-live` updates. If no screen reader can run in the current environment, record screen-reader checks explicitly as `manual-untested` rather than reporting them verified.
+- Visual and pointer criteria: verify >= 4.5:1 contrast for normal text, >= 3:1 for large text (18pt / 24 CSS px, or 14pt / ~18.67 CSS px bold) and UI components; zoom to 200% without overlapping or clipped content; test forced-colors / high-contrast mode and `prefers-reduced-motion`; confirm focus indicators remain visible against every background; confirm interactive pointer targets meet WCAG 2.2 SC 2.5.8 (`24x24` CSS px size-or-spacing or a normative exception; `44x44` CSS px is the enhanced AAA target).
+
+Done when keyboard, visual, and screen-reader checks are verified or explicitly logged as `manual-untested`.
+
+## Remediate root causes in order
+
+Apply fixes in strict priority order:
+
+1. Semantic HTML first: replace clickable `<div>` or `<span>` elements with `<button>` or `<a href>`, associate `<label for>` with every input, provide `alt` text (or `alt=""` for decorative images), use native `<dialog>` or `<select>` where possible, and restrict `tabindex` to `0` or `-1`.
+2. ARIA bridge second: add `role`, `aria-label`/`aria-labelledby`, `aria-describedby`, `aria-expanded`, or `aria-live` (`polite` for status, `assertive` for errors) only when native HTML cannot convey the widget state or update.
+3. Re-verify after each change: re-run available local checks plus manual keyboard and visual inspection on the modified surface.
+
+Reject common rationalizations: passing an automated scan alone, claiming internal tools need no accessibility, deferring remediation after launch, sprinkling `aria-label` over broken markup, or assuming a design system makes composition automatically accessible.
+
+Watch for immediate red flags: clickable elements unreachable by Tab, color used as the only error or state cue, `outline: none` without a visible replacement, unlabeled inputs, skipped heading levels, autoplaying media without controls, un-trapped modals, and sub-`24x24` CSS px targets lacking spacing exceptions.
+
+## Verification gate
+
+Confirm every item before closing the audit:
+
+- Local automated checks pass with zero Critical or Serious violations.
+- Keyboard traversal covers Tab, Enter/Space, Escape, and Arrow keys in visual focus order with no traps.
+- Screen-reader navigation (headings, landmarks, links, forms, live announcements) passed on a named browser + AT pair or is explicitly recorded `manual-untested`.
+- Contrast ratios (>= 4.5:1 text, >= 3:1 large text and UI controls), 200% zoom, reduced motion, forced colors, `alt` attributes, form labels, and SC 2.5.8 target sizing hold.
+
+When a check still fails or a surface remains blocked, report the exact file, element, and failing criterion without claiming conformance.

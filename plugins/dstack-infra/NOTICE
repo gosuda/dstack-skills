@@ -57,11 +57,11 @@ Local adaptations: api-and-interface-design, browser-testing, ci-cd, simplify,
   security-hardening, shipping, skill-gap-finder, source-driven, spec-driven
 
 addyosmani/agent-skills (reviewed current-source selective adaptations)
-Source: https://github.com/addyosmani/agent-skills/tree/aeac41d4d005999432bb7312f7ff06383a91d59d
+Source: https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Addy Osmani
-Local adaptations: askme, grill-core, ideate-multiple-agents, optimize, review, tests-practices (formerly tdd)
-Scope: `plugins/dstack-core/skills/askme/SKILL.md`, `plugins/dstack-core/skills/grill-core/SKILL.md` (debugging fold), `plugins/dstack-planning/skills/ideate-multiple-agents/SKILL.md`, `plugins/dstack-performance/skills/optimize/SKILL.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/tests-practices/SKILL.md`. `brainstorm` excluded — ideation adaptation belongs to `ideate-multiple-agents` only.
+Local adaptations: accessibility-engineering, askme, grill-core, ideate-multiple-agents, optimize, review, tests-practices (formerly tdd)
+Scope: `plugins/dstack-design/skills/accessibility-engineering/`, `plugins/dstack-core/skills/askme/SKILL.md`, `plugins/dstack-core/skills/grill-core/SKILL.md` (debugging fold), `plugins/dstack-planning/skills/ideate-multiple-agents/SKILL.md`, `plugins/dstack-performance/skills/optimize/SKILL.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/tests-practices/SKILL.md`. `brainstorm` excluded — ideation adaptation belongs to `ideate-multiple-agents` only.
 
 agent-sh
 Source: https://github.com/agent-sh
@@ -140,7 +140,7 @@ jonathimer/devmarketing-skills
 Source: https://github.com/jonathimer/devmarketing-skills/tree/500b44b532202928792a34ce80f349aafe2537
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Jonathan Reimer
-Local adaptations: offer-page-brief, competitive-intelligence, developer-advocacy, developer-audience-context, developer-champion-programs, developer-community, developer-community-posting, developer-content, developer-discovery-surfaces, developer-docs-led-growth, developer-lifecycle-messaging, developer-listening, developer-publishing, developer-release-communication, developer-search, developer-social-drafts, developer-utility-growth, developer-video, open-source-adoption
+Local adaptations: developer-pricing (adapted from usage-based-pricing and free-tier-strategy), offer-page-brief, competitive-intelligence, developer-advocacy, developer-audience-context, developer-champion-programs, developer-community, developer-community-posting, developer-content, developer-discovery-surfaces, developer-docs-led-growth, developer-lifecycle-messaging, developer-listening, developer-publishing, developer-release-communication, developer-search, developer-social-drafts, developer-utility-growth, developer-video, open-source-adoption
 Note: upstream commit message says 33 skills; pinned tree/README enumerate 34. Fictional example-apitest.md used for shape only.
 
 mattpocock/skills
@@ -344,15 +344,16 @@ SOFTWARE.
 Apache-2.0-licensed works
 
 getsentry/skills
-Source: https://github.com/getsentry/skills/tree/c2f99a5b04b4cd992ec3022d7c2c3e23e938d241
+Source: https://github.com/getsentry/skills/tree/a582c51ee29d0f35e6ac321340796f77d43da733
 License: Apache-2.0 (https://www.apache.org/licenses/LICENSE-2.0)
 Copyright: Copyright 2025 Functional Software, Inc. dba Sentry
 Local adaptations: agents-md, blog-writing-guide, brand-guidelines, claude-settings-audit,
-  security-review, create-branch, django-access-review, django-perf-review,
+  security-model, security-review, create-branch, django-access-review, django-perf-review,
   doc-coauthoring, document-api-endpoint, eligibility-batch-organizer, gh-review-requests,
   gha-security-review, infrastructure-mentor, create-pull-request, presentation-creator,
   prompt-optimizer, publish-pr, skill-scanner, skill-writer, typing-exclusion-worker,
   work-records-summary
+Note: `security-model` (`plugins/dstack-security/skills/security-model/`) adapts Sentry's `security-model`, which itself derives from `define-security-policy` and `resolve-security-md` in `openai/codex-security` (Apache-2.0).
 
 apollographql/rust-best-practices
 Source: https://github.com/apollographql/rust-best-practices/tree/b26fa6f15253cd0da6a41b99f09c33caf1708f6c

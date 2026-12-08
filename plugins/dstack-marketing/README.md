@@ -2,7 +2,7 @@
 
 DStack workflows for marketing and viral growth, from audience research to opportunity scouting.
 
-25 skills, category Marketing. Install the whole plugin below, or take a single skill with `gh skill install`.
+26 skills, category Marketing. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -57,6 +57,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-marketing:<n
 | developer-docs-led-growth | Use when auditing docs or planning quickstart and API-reference improvements that drive acquisition and activation. |
 | developer-lifecycle-messaging | Use when drafting consent-segmented newsletter, onboarding, activation, or re-engagement messages from real product behavior. |
 | developer-listening | Use when collecting dated per-conversation evidence from public developer discussions to triage opportunities. |
+| developer-pricing | Use when designing developer-tool usage-based pricing, free-tier limits, open-core commercial boundaries, spending-cap predictability, or upgrade triggers. |
 | developer-publishing | Use when adapting a finished technical draft for Dev.to or Hashnode with correct canonical and metadata handling. |
 | developer-release-communication | Use when writing factual release notes or upgrade notices from a release diff or changelog. |
 | developer-search | Use when mapping technical search opportunities by exact query, intent, and source evidence. |

@@ -3,6 +3,7 @@
 |---|---|---|---|
 | abi-and-calling-conventions | dstack-native | Coding | Use when explaining System V AMD64, ARM AAPCS, RISC-V psABI, stack frames, variadic calls, or FFI register rules. |
 | abstract-well | dstack-core | Coding | Use when the user wants to classify abstractions as useful, bad, or busy and keep one shallow level. |
+| accessibility-engineering | dstack-design | Design | Use when auditing an existing web interface for WCAG 2.2 AA conformance, triaging accessibility findings, or remediating keyboard, screen-reader, contrast, and focus violations. |
 | append-run-log | dstack-run | Coding | Use when a completed agent run must be recorded as durable, queryable evidence. |
 | architect | dstack-core | Coding | Use when non-trivial code needs a design, codebase architecture needs improving through survey and deepening, or one module needs targeted interface narrowing, seams, or testability. |
 | architecture-simplification | dstack-core | Coding | Use when the user explicitly asks to simplify an architecture, collapse modules or crates, or cut a dependency graph within approved boundaries. |
@@ -70,6 +71,7 @@
 | developer-docs-led-growth | dstack-marketing | Marketing | Use when auditing docs or planning quickstart and API-reference improvements that drive acquisition and activation. |
 | developer-lifecycle-messaging | dstack-marketing | Marketing | Use when drafting consent-segmented newsletter, onboarding, activation, or re-engagement messages from real product behavior. |
 | developer-listening | dstack-marketing | Marketing | Use when collecting dated per-conversation evidence from public developer discussions to triage opportunities. |
+| developer-pricing | dstack-marketing | Marketing | Use when designing developer-tool usage-based pricing, free-tier limits, open-core commercial boundaries, spending-cap predictability, or upgrade triggers. |
 | developer-publishing | dstack-marketing | Marketing | Use when adapting a finished technical draft for Dev.to or Hashnode with correct canonical and metadata handling. |
 | developer-release-communication | dstack-marketing | Marketing | Use when writing factual release notes or upgrade notices from a release diff or changelog. |
 | developer-search | dstack-marketing | Marketing | Use when mapping technical search opportunities by exact query, intent, and source evidence. |
@@ -209,6 +211,7 @@
 | schedule-dependency-waves | dstack-run | Coding | Use when work units carrying declared dependencies must be ordered into execution waves before any dispatch, including detecting a dependency cycle. |
 | scheduler | dstack-run | Coding | Use when asked to set, list, pause, update, or delete a reminder or local task that fires at a confirmed time or interval. |
 | security-finding-verification | dstack-security | Security | Use when a named security allegation needs a true-positive or false-positive verdict. |
+| security-model | dstack-security | Security | Use when creating, reviewing, resolving, or staleness-checking repository SECURITY_MODEL.md files for security review scope, trust boundaries, invariants, and exclusions. |
 | security-review | dstack-core | Coding | Use when changes touch auth, parsing, dependencies, network, or pre-release, or a diff or baseline needs regression review, or the user asks for a security review, vulnerability audit, or OWASP review of a supplied file, diff, or component, covering injection, XSS, auth, or crypto, with high-confidence findings only (mode: confirmed), or an API, configuration schema, cryptographic interface, authentication surface, or library design is audited for misuse resistance or footguns at a caller-named target (mode: edges, inline or delegated specialist). |
 | setup-repo | dstack-core | Coding | Use when the user asks to set up a repository: deterministic gitignore, repository-native pre-commit hooks, or REVIEW.md and CONTRIBUTE.md rules that enforce anti-slop, anti-spaghetti, and offensive-minimalism defaults. |
 | show-me | dstack-core | Coding | Use when asked to show/diagram: comparison table, data record, metric card, stepper, mockup, numeric chart, interactive explainer. |
