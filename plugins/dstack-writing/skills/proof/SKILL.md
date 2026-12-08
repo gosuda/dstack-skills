@@ -10,7 +10,7 @@ Work with one collaborative markdown document on the hosted Proof service throug
 
 ## Provenance
 
-Adapted from `EveryInc/compound-engineering-plugin` pinned `fbd794b329f5b65d0ea00a5e6487336c385ff2be`: `skills/ce-proof/SKILL.md` plus `references/api.md` and `references/workflows.md`. Recipes conform to API v3 as documented at https://www.proofeditor.ai/agent-docs and the pinned reference. Outward mutating writes are never pre-verified with live writes. Identity `ai:compound-engineering` and display name `Compound Engineering` are kept as wire defaults; a caller may pass a distinct sub-agent identity pair when that agent owns the doc. No trademark SVG is reused as branding.
+Adapted from `EveryInc/compound-engineering-plugin` pinned `fbd794f329f5b65d0ea00a5e6487336c385ff2be`: `skills/ce-proof/SKILL.md` plus `references/api.md` and `references/workflows.md`. Recipes conform to API v3 as documented at https://www.proofeditor.ai/agent-docs and the pinned reference. Outward mutating writes are never pre-verified with live writes. Identity `ai:compound-engineering` and display name `Compound Engineering` are kept as wire defaults; a caller may pass a distinct sub-agent identity pair when that agent owns the doc. No trademark SVG is reused as branding.
 
 ## Pick the operation
 
