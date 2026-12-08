@@ -35,7 +35,6 @@
 | ci-fix | dstack-core | Coding | Use when "CI is red", "fix the checks", or "make CI green", one check needs classifying, or a bounded sweep runs. |
 | clarify | dstack-core | Coding | Use when the user says "clarify", "what is ambiguous here", or when a prompt or spec reads as under-specified before planning. |
 | code-generation-and-backends | dstack-native | Coding | Use when reading llc output, tracing IR through legalization and instruction selection, or scoping a new LLVM target. |
-| code-review | dstack-core | Coding | Use when a named diff or pull request needs review for bugs, regressions, tests, and standards. |
 | codeql-security-analysis | dstack-security | Security | Use when building or reusing a CodeQL database, running CodeQL security analysis, or modeling project-specific sources and sinks. |
 | commit | dstack-core | Coding | Use when asked to commit working-tree changes as typed atomic local commits. |
 | commit-push-current | dstack-git | Coding | Use when a human explicitly asks to commit and push to the checked-out branch with no branch creation and no pull request. |
@@ -212,7 +211,7 @@
 | resolve-merge-conflicts | dstack-git | Coding | Use when a merge, rebase, cherry-pick, or stash pop stops on conflicts. |
 | retro | dstack-core | Coding | Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back, or an existing system needs its unexplained rationale recovered. |
 | reverse-engineering | dstack-native | Coding | Use when triaging an unknown binary, decompiling with Ghidra, scripting radare2, or diffing two builds for patched functions. |
-| review | dstack-review | Coding | Use when asked to review a pull request or merge request, examine code changes, find bugs, or audit a branch, in standard or depth mode. |
+| review | dstack-core | Coding | Use when asked to review a named diff, pull request, merge request, code changes, snippet, or branch for bugs, regressions, tests, standards, or a deep multi-pass audit (standard or depth mode). |
 | review-fix-loop | dstack-core | Coding | Use when review and repair must repeat to an evidenced end state, locally or across one or more GitHub PRs or GitLab MRs, or the user says resolve new review findings, fix failing CIs, or loop until green across all open PRs. |
 | review-plugin-submission | dstack-skills | Productivity | Use when asked to review a plugin for marketplace readiness via a read-only audit of published quality gates. |
 | rewrite-clean-v0 | dstack-writing | Writing | Use when a document or file has been edited piecemeal and reads as sediment. |

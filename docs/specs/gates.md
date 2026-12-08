@@ -70,7 +70,7 @@ the tree is mid-edit. Any other invocation processes every skill the catalog rea
 
 ### sync-knowledge-copies.mjs
 
-Mirrors authored canonical source files into destination skills as byte-identical copies with executable permissions preserved so standalone and plugin installs keep working without cross-skill path traversal. Covers runtime review/CI helpers (canonical grill-core review scripts and ci-fix inspect_mr_checks.py mirrored into consuming skill bundles across `dstack-core`, `dstack-git`, `dstack-review`, `dstack-run`, and `dstack-infra`).
+Mirrors authored canonical source files into destination skills as byte-identical copies with executable permissions preserved so standalone and plugin installs keep working without cross-skill path traversal. Covers runtime review/CI helpers (canonical grill-core review scripts and ci-fix inspect_mr_checks.py mirrored into consuming skill bundles across `dstack-core`, `dstack-git`, `dstack-run`, and `dstack-infra`).
 
 Direction is strictly one-way: canonical sources are authored and never overwritten; destinations are generated mirrors. Default mode writes missing or drifted destinations with exact source bytes and preserves source permissions (`chmod` matching source mode). `--check` reports missing or drifted files and exits 1 without writing, which is how the pre-commit hook runs it.
 

@@ -73,7 +73,7 @@ Source: https://github.com/addyosmani/agent-skills/tree/aeac41d4d005999432bb7312
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Addy Osmani
 Local adaptations: askme, grill-core, ideate-multiple-agents, optimize, review, tests-practices (formerly tdd)
-Scope: `plugins/dstack-core/skills/askme/SKILL.md`, `plugins/dstack-core/skills/grill-core/SKILL.md` (debugging fold), `plugins/dstack-planning/skills/ideate-multiple-agents/SKILL.md`, `plugins/dstack-performance/skills/optimize/SKILL.md`, `plugins/dstack-review/skills/review/SKILL.md`, `plugins/dstack-core/skills/tests-practices/SKILL.md`. `brainstorm` excluded — ideation adaptation belongs to `ideate-multiple-agents` only.
+Scope: `plugins/dstack-core/skills/askme/SKILL.md`, `plugins/dstack-core/skills/grill-core/SKILL.md` (debugging fold), `plugins/dstack-planning/skills/ideate-multiple-agents/SKILL.md`, `plugins/dstack-performance/skills/optimize/SKILL.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/tests-practices/SKILL.md`. `brainstorm` excluded — ideation adaptation belongs to `ideate-multiple-agents` only.
 
 agent-sh
 Source: https://github.com/agent-sh
@@ -426,7 +426,7 @@ Apache Groovy
 Copyright 2003-2026 The Apache Software Foundation
 
 Local adaptations: grill-core (one-batch audit-finding route), review (three-pass correctness/security/conventions merge), review-fix-loop, supply-chain-risk-auditor (dependency-audit enrichment), workflow-capacity-audit, license-compliance-audit (folded into security-review)
-Scope: `plugins/dstack-core/skills/grill-core/references/audit-report-batch.md`, `plugins/dstack-review/skills/review/SKILL.md`, `plugins/dstack-core/skills/review-fix-loop/SKILL.md`, `plugins/dstack-security/skills/supply-chain-risk-auditor/SKILL.md`, `plugins/dstack-infra/skills/workflow-capacity-audit/SKILL.md`, `plugins/dstack-core/skills/security-review/SKILL.md` (license-compliance-audit fold). No Magpie scripts bundled; Magpie vetted-ops/ASF-config/external-reviewer machinery rejected.
+Scope: `plugins/dstack-core/skills/grill-core/references/audit-report-batch.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/review-fix-loop/SKILL.md`, `plugins/dstack-security/skills/supply-chain-risk-auditor/SKILL.md`, `plugins/dstack-infra/skills/workflow-capacity-audit/SKILL.md`, `plugins/dstack-core/skills/security-review/SKILL.md` (license-compliance-audit fold). No Magpie scripts bundled; Magpie vetted-ops/ASF-config/external-reviewer machinery rejected.
 
 The Apache License, Version 2.0 applies to the preceding works. The full license is included in this
 distribution as LICENSE and is also available at https://www.apache.org/licenses/LICENSE-2.0.

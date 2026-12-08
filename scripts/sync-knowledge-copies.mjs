@@ -75,7 +75,7 @@ const PAIRS = [
 
   [
     "plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py",
-    "plugins/dstack-review/skills/review/scripts/gitlab-mr.py",
+    "plugins/dstack-core/skills/review/scripts/gitlab-mr.py",
   ],
 ];
 
