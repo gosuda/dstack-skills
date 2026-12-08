@@ -1,3 +1,3 @@
 interface:
   display_name: "Grill Core"
-  short_description: "Use when the cause is unknown, including a pasted traceback or compiler error nobody can explain yet, the fault recurs as a class, or a review comment needs a root-design repair rather than a patch."
+  short_description: "Use when diagnosing an unknown failure, traceback, or recurring fault class, repairing a known local defect or failing verifier at its root, or adjudicating one batch of local findings, audit-tool output, or GitHub PR and GitLab MR comments."

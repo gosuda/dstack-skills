@@ -2,7 +2,7 @@
 
 Cross-project workflows for planning, implementation, review, verification, and delivery.
 
-90 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+87 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -75,11 +75,10 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | enforce-workflow-constraints | Use when any bounded workflow starts or reaches an action, path, proposal, or merge boundary. |
 | exhaustive | Use when asked to prove coverage, find missing cases, or enumerate state, decision, requirement, or behavior space. |
 | explore | Use when asked to explore the codebase to map structure, symbols, and dependencies. |
-| fix | Use when the user asks to fix a local bug, make a verifier pass, or implement an already-adjudicated repair, including a pasted FIX: block, traceback, or compiler error with a known local cause. |
 | from-first-principle | Use when a user wants to rebuild a design, organization, or API from primitives. |
 | fromzero | Use when replacing a greenfield attempt with a clean pad of verified requirements. |
 | generalize | Use when asked to derive the general rule a request carries as examples instead of a stated rule, then bound it. |
-| grill-core | Use when the cause is unknown, including a pasted traceback or compiler error nobody can explain yet, the fault recurs as a class, or a review comment needs a root-design repair rather than a patch. |
+| grill-core | Use when diagnosing an unknown failure, traceback, or recurring fault class, repairing a known local defect or failing verifier at its root, or adjudicating one batch of local findings, audit-tool output, or GitHub PR and GitLab MR comments. |
 | ground-latest | Use when starting or scaffolding a codebase or service, migrating, refactoring, or picking language, framework, or dependency, or latest, LTS, or modern way. |
 | guillotine | Use when dead, duplicate, superseded, or generated residue must leave more than one artifact class of a repo or subsystem, preserving behavior. |
 | handoff | Use when work reaches a session boundary or the user asks to hand off, delegate, or get a clipboard-ready prompt. |
@@ -102,8 +101,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | reduce-compile-time | Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache, or debug info need rebuilding or retuning from the toolchain timing report. |
 | refactor-break-compat | Use when modernizing APIs, removing compat shims, killing feature flags, or rewriting a subsystem cleanly. |
 | research | Use when researching a named library, framework, SDK, API, or service, or finding a migration guide. |
-| resolve | Use when local feedback needs adjudication, or the user explicitly chooses analyze, reception, summary, interactive, or autonomous mode for one feedback batch. |
-| resolve-pr-comments | Use when handling GitHub PR or GitLab MR review threads, top-level comments, or review bodies on one named PR/MR in a single batch: enumerate completely, judge against current code, repair valid findings at the root, and post replies, resolutions, and pushes under explicit human approval or under the standing review grant of a watch-and-repair-pr or autowatch invocation. |
 | retro | Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back, or an existing system needs its unexplained rationale recovered. |
 | retune | Use when a skill corpus degrades on a new model and needs measurement-first retuning against a registered bar. |
 | review-fix-loop | Use when review and repair must repeat to an evidenced end state, locally or across one or more GitHub PRs or GitLab MRs, or the user says resolve new review findings, fix failing CIs, or loop until green across all open PRs. |

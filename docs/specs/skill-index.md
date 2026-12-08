@@ -111,7 +111,6 @@
 | figure-it-out | dstack-run | Coding | Use when non-trivial work should run a matched playbook to verified real-surface completion, or a bespoke workflow when none fits. |
 | final-grain | dstack-design | Design | Use when asked to push an already-working artifact to finished composition, texture, and feel. |
 | first-load-byte-reduction | dstack-code | Coding | Use when a first screen needs lower transfer bytes without visual or behavioral change. |
-| fix | dstack-core | Coding | Use when the user asks to fix a local bug, make a verifier pass, or implement an already-adjudicated repair, including a pasted FIX: block, traceback, or compiler error with a known local cause. |
 | fixed-view-visual-benchmark | dstack-design | Design | Use when a visual needs repeatable fixed-view rendering and independent rubric scoring. |
 | frame | dstack-planning | Productivity | Use when a vague or ambitious product idea needs framing into a right-sized requirements-only plan before implementation. |
 | from-first-principle | dstack-core | Coding | Use when a user wants to rebuild a design, organization, or API from primitives. |
@@ -133,7 +132,7 @@
 | goal-prompt-drafting | dstack-run | Coding | Use when asked to draft copy-ready /goal objectives for long-running agents. |
 | good-readme | dstack-writing | Writing | Use when the user asks to create, rewrite, review, or polish an open-source README. |
 | graph-backbone | dstack-planning | Productivity | Use when defining, revising, or gate-replanning the project structural backbone in project-root graph.yaml. |
-| grill-core | dstack-core | Coding | Use when the cause is unknown, including a pasted traceback or compiler error nobody can explain yet, the fault recurs as a class, or a review comment needs a root-design repair rather than a patch. |
+| grill-core | dstack-core | Coding | Use when diagnosing an unknown failure, traceback, or recurring fault class, repairing a known local defect or failing verifier at its root, or adjudicating one batch of local findings, audit-tool output, or GitHub PR and GitLab MR comments. |
 | ground-latest | dstack-core | Coding | Use when starting or scaffolding a codebase or service, migrating, refactoring, or picking language, framework, or dependency, or latest, LTS, or modern way. |
 | guardrail-carve-run | dstack-run | Coding | Use when guardrail-adjacent material (stealth, scraping, privacy, IP, policy, security) or mixed reversible/irreversible, sensitive work, or the user says "autobahn this". |
 | guillotine | dstack-core | Coding | Use when dead, duplicate, superseded, or generated residue must leave more than one artifact class of a repo or subsystem, preserving behavior. |
@@ -217,9 +216,7 @@
 | release-promotion | dstack-marketing | Marketing | Use when asked to draft launch or promotion copy for a shipped feature across channels via /release-promotion. |
 | reorder | dstack-writing | Writing | Use when asked to reorder a drifted listing under one stated principle, moving items only and rewording nothing. |
 | research | dstack-core | Coding | Use when researching a named library, framework, SDK, API, or service, or finding a migration guide. |
-| resolve | dstack-core | Coding | Use when local feedback needs adjudication, or the user explicitly chooses analyze, reception, summary, interactive, or autonomous mode for one feedback batch. |
 | resolve-merge-conflicts | dstack-git | Coding | Use when a merge, rebase, cherry-pick, or stash pop stops on conflicts. |
-| resolve-pr-comments | dstack-core | Coding | Use when handling GitHub PR or GitLab MR review threads, top-level comments, or review bodies on one named PR/MR in a single batch: enumerate completely, judge against current code, repair valid findings at the root, and post replies, resolutions, and pushes under explicit human approval or under the standing review grant of a watch-and-repair-pr or autowatch invocation. |
 | retro | dstack-core | Coding | Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back, or an existing system needs its unexplained rationale recovered. |
 | retune | dstack-core | Coding | Use when a skill corpus degrades on a new model and needs measurement-first retuning against a registered bar. |
 | reverse-engineering | dstack-native | Coding | Use when triaging an unknown binary, decompiling with Ghidra, scripting radare2, or diffing two builds for patched functions. |

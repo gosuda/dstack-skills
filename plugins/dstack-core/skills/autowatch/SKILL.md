@@ -5,7 +5,7 @@ description: 'Use when the user explicitly asks for autonomous end-to-end work f
 
 # Autowatch
 
-One request goes in; the finished state its shape calls for comes out. A code change with publication in scope ends as an open PR or MR whose URL you hold, with the whole PR or MR decided (CI, review threads, comments, review bodies, conflicts, and protection gates), after implementation, simplification, review, residual recording, learning capture, commit, push, and watch. With no remote and consented local-only, the run instead closes as local-only `DONE`, with push, PR or MR creation, and the PR or MR watch skipped. Merging stays with the user unless granted for this run. The invocation carries the standing review grant for the watch phase and the watch route: fixing, pushing repair commits, posting replies, and resolving threads through `resolve-pr-comments` on the one PR or MR this run names or resolves. Publication keeps its own existing grant.
+One request goes in; the finished state its shape calls for comes out. A code change with publication in scope ends as an open PR or MR whose URL you hold, with the whole PR or MR decided (CI, review threads, comments, review bodies, conflicts, and protection gates), after implementation, simplification, review, residual recording, learning capture, commit, push, and watch. With no remote and consented local-only, the run instead closes as local-only `DONE`, with push, PR or MR creation, and the PR or MR watch skipped. Merging stays with the user unless granted for this run. The invocation carries the standing review grant for the watch phase and the watch route: fixing, pushing repair commits, posting replies, and resolving threads through `grill-core` on the one PR or MR this run names or resolves. Publication keeps its own existing grant.
 
 ## Read the invocation
 
@@ -28,7 +28,7 @@ A plan path, or a plan this session wrote, takes the plan route. A concrete repo
 
 A request to watch an existing open PR or MR (a PR or MR number, a URL, or the open PR on this branch) takes the watch route: skip implementation, planning, and publication, and run the watch cycles on that PR or MR under the standing review grant this invocation carries. Commits on this route are only the repairs the cycles call for, pushed to the PR or MR head branch. A plural request without numbers lists the open PRs authored by the current user and stops with one line asking which to watch.
 
-Step-by-step supervised work belongs to `plans`, `fix`, or `commit-push-pr` directly, not here. No `lfg` alias is emitted or accepted.
+Step-by-step supervised work belongs to `plans`, `grill-core`, or `commit-push-pr` directly, not here. No `lfg` alias is emitted or accepted.
 
 ## Earn the work source before building
 
@@ -60,7 +60,7 @@ When an open PR or MR exists, the watch always runs. Run `watch-and-repair-pr` c
 
 Each cycle reads the full tape on the current head: checks or the MR head pipeline, every review thread, top-level comment, and review body (MR discussion and note on GitLab), the conflict state, and the protection gates. Compare it with the previous cycle and treat each change as an event. Route each event to its owner and never handle it inline:
 
-- New or changed review feedback, from a human or a bot, goes to `resolve-pr-comments` as one batch with a caller packet naming this run's standing review grant, so replies, resolutions, and repair pushes go out. `needs-human` and `declined` stay open as residuals in the PR or MR body.
+- New or changed review feedback, from a human or a bot, goes to `grill-core` as one batch with a caller packet naming this run's standing review grant, so replies, resolutions, and repair pushes go out. `needs-human` and `declined` stay open as residuals in the PR or MR body.
 - A failing required check on the current head goes to `ci-fix`. A rerun is never a fix.
 - A conflict, `BEHIND`, or a protection requirement goes to the branch-currency step of `watch-and-repair-pr`, which updates through the host mechanism only.
 - A question, a requested design change, or a finding that needs the author goes to the user as a `needs-human` residual in the PR or MR body. Do not prompt inside this run.

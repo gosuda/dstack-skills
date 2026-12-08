@@ -101,7 +101,7 @@ Source-level blocking or advisory language is translated, never emitted as DStac
 
 Write the report with `references/review-output-template.md`: sections P0 -- Critical, P1 -- High, P2 -- Moderate, P3 -- Low, then Actionable Findings, Pre-existing Issues, Coverage, and a final Verdict -- ASCII-safe, severity-grouped, stable finding numbers, `file:line` on every issue. A depth report groups deduplicated findings by file or component with severity, category, location, description, rationale, and reviewer source, or, if no synthesis was possible, returns each reviewer's exact partial result and says so. The report states which passes returned, which persona owners produced each finding, any failed or skipped persona, and that no file or remote state changed.
 
-Do not route findings into `resolve` on your own. A later explicit repair request may take one batch to `resolve`; repeated review-and-fix cycles belong to `review-fix-loop`; GitLab MR discussion writes (reply, resolve) belong to that later explicit `resolve` request.
+Do not route findings into `grill-core` on your own. A later explicit repair request may take one batch to `grill-core`; repeated review-and-fix cycles belong to `review-fix-loop`; GitLab MR discussion writes (reply, resolve) belong to that later explicit `grill-core` feedback batch.
 
 ## When the review cannot proceed normally
 
