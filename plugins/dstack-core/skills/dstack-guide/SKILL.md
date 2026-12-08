@@ -55,7 +55,7 @@ Situations that create work and then join the main flow.
 - A repository is new to you or to the agent: `/skill:explore` maps it, `/skill:inits` records its costly conventions in AGENTS.md, `/skill:setup-repo` adds gitignore rules, hooks, and review rules, and `/skill:strict-validation-setup` sets up strict gates.
 - You are rebuilding or porting a codebase: `/skill:breaking-driven` with `/skill:refactor-break-compat`, then `/skill:wayfinder` when the rebuild cannot fit one session. `/skill:fromzero` replaces an attempt from a clean pad and needs that attempt committed first.
 - A dependency or version problem: `/skill:ground-latest` with `/skill:deps-upgrade` from dstack-code.
-- A pipeline or a build that costs too much time: `/skill:reduce-ci-time` cuts pipeline wall time from the provider's measurements, `/skill:reduce-compile-time` cuts build time from the tool's timing report.
+- A pipeline or a build that costs too much time: `/skill:reduce-ci-time` tunes or audits pipeline wall time, capacity, and required-check safety from provider measurements, `/skill:reduce-compile-time` cuts build time from the tool's timing report.
 
 ## Stances
 

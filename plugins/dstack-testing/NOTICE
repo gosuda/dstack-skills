@@ -425,8 +425,8 @@ Copyright 2016-2026 The Apache Software Foundation
 Apache Groovy
 Copyright 2003-2026 The Apache Software Foundation
 
-Local adaptations: grill-core (one-batch audit-finding route), review (three-pass correctness/security/conventions merge), review-fix-loop, supply-chain-risk-auditor (dependency-audit enrichment), workflow-capacity-audit, license-compliance-audit (folded into security-review)
-Scope: `plugins/dstack-core/skills/grill-core/references/audit-report-batch.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/review-fix-loop/SKILL.md`, `plugins/dstack-security/skills/supply-chain-risk-auditor/SKILL.md`, `plugins/dstack-infra/skills/workflow-capacity-audit/SKILL.md`, `plugins/dstack-core/skills/security-review/SKILL.md` (license-compliance-audit fold). No Magpie scripts bundled; Magpie vetted-ops/ASF-config/external-reviewer machinery rejected.
+Local adaptations: grill-core (one-batch audit-finding route), review (three-pass correctness/security/conventions merge), review-fix-loop, supply-chain-risk-auditor (dependency-audit enrichment), reduce-ci-time (audit-only capacity audit), license-compliance-audit (folded into security-review)
+Scope: `plugins/dstack-core/skills/grill-core/references/audit-report-batch.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/review-fix-loop/SKILL.md`, `plugins/dstack-security/skills/supply-chain-risk-auditor/SKILL.md`, `plugins/dstack-core/skills/reduce-ci-time/references/audit-only.md`, `plugins/dstack-core/skills/security-review/SKILL.md` (license-compliance-audit fold). No Magpie scripts bundled; Magpie vetted-ops/ASF-config/external-reviewer machinery rejected.
 
 The Apache License, Version 2.0 applies to the preceding works. The full license is included in this
 distribution as LICENSE and is also available at https://www.apache.org/licenses/LICENSE-2.0.

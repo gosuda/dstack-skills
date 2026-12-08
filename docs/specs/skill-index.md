@@ -190,7 +190,7 @@
 | prototype | dstack-design | Design | Use when committing the wrong product answer would be expensive to unwind and a cheap sketch cannot settle how it should work, feel, or read. |
 | punishing-practices | dstack-planning | Productivity | Use when a workflow, plan, diff, or completed work cycle must be checked for practices that punish the project later. |
 | purge-slop-docs | dstack-core | Coding | Use when a human asks to purge stale docs, clean Markdown, or reorder the documentation hierarchy. |
-| reduce-ci-time | dstack-core | Coding | Use when CI wall time, queue wait, or build minutes are too high and the pipeline needs measured tuning or a contract-first rebuild. |
+| reduce-ci-time | dstack-core | Coding | Use when CI wall time, queue wait, or build minutes are too high and the pipeline needs measured tuning or a contract-first rebuild, or when auditing workflow capacity, duplication, runner compatibility, and required-check safety (mode: audit-only). |
 | reduce-compile-time | dstack-core | Coding | Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache, or debug info need rebuilding or retuning from the toolchain timing report. |
 | refactor-break-compat | dstack-core | Coding | Use when modernizing APIs, removing compat shims, killing feature flags, or rewriting a subsystem cleanly. |
 | reorder | dstack-writing | Writing | Use when asked to reorder a drifted listing under one stated principle, moving items only and rewording nothing. |
@@ -273,7 +273,6 @@
 | weekly-review | dstack-knowledge | Productivity | Use when asked to summarize authored work over the last week or a named date range, commit range, or branch. |
 | wizard | dstack-run | Coding | Use when a human must perform steps only they can, such as provisioning infrastructure, entering credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. |
 | work-records-summary | dstack-knowledge | Productivity | Use when the user asks to discover, group, and summarize work records across multiple systems for a given period or project. |
-| workflow-capacity-audit | dstack-infra | Infrastructure | Use for a read-only audit of CI workflow capacity, duplication, queue time, runner compatibility, and required-check safety. |
 | workflow-evidence-mining | dstack-knowledge | Productivity | Use when authorized workflow history may contain a repeated process worth extracting and replay-testing. |
 | workflow-from-chats | dstack-knowledge | Productivity | Use when a user asks to mine recent chats for workflow preferences. |
 | worktree | dstack-git | Coding | Use when work needs an isolated git worktree: new work, an existing ref, a gated feature workspace, a manifest-tracked loop run, or a candidate patch captured without touching the current checkout. |

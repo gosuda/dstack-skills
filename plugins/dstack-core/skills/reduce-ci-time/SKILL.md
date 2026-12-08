@@ -1,11 +1,11 @@
 ---
 name: reduce-ci-time
-description: 'Use when CI wall time, queue wait, or build minutes are too high and the pipeline needs measured tuning or a contract-first rebuild. Not for a red run needing repair: use ci-fix. Not for authoring a pipeline or its gates: use ci-cd.'
+description: 'Use when CI wall time, queue wait, or build minutes are too high and the pipeline needs measured tuning or a contract-first rebuild, or when auditing workflow capacity, duplication, runner compatibility, and required-check safety (mode: audit-only). Not for a red run needing repair: use ci-fix. Not for authoring a pipeline or its gates: use ci-cd.'
 ---
 
 # Cut CI time from the merge contract
 
-A pipeline costs more wall time than the work behind it, or its build minutes grow every month. This skill shortens one pipeline against the verdicts merge protection, release gates, and readers of a red run need. It derives the change from evidence, tunes a sound structure in place, and rebuilds the job graph when the structure is the cost. A required gate changes only on its own explicit yes. Edits stay in workflow files and build scripts, and version control rolls everything back.
+A pipeline costs more wall time than the work behind it, its build minutes grow every month, or its capacity and required-check setup need a read-only audit. In `mode: audit-only`, load `references/audit-only.md` and run a strict read-only audit of capacity, duplication, queue latency, runner compatibility, and required-check safety without modifying any files or credentials. Otherwise follow the tuning/rebuild workflow below: shorten one pipeline against the verdicts merge protection, release gates, and readers of a red run need, changing a required gate only on its own explicit yes, with edits confined to workflow files and build scripts and version control as rollback.
 
 ## Derive the contract
 
