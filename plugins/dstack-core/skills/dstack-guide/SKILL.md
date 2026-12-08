@@ -43,7 +43,7 @@ A phase ends when you think "that part is done". Decide what happens to the cont
 - Continue in the same session when the next phase needs this one's reasoning word for word, such as going from planning to execution.
 - Delegate a tightly scoped piece with `/skill:subagent-driven` or `/skill:parallel-launch` when it can run without you.
 - Use `/skill:handoff` only when the work travels: to another harness, another directory, or a colleague.
-- In a fresh session after a break, `/skill:recall` recovers the prior work and its status, and `/skill:catchup` explains what happened while you were away.
+- In a fresh session after a break, `/skill:catchup` explains what happened while you were away or recovers prior session work and its current status.
 
 ## On-ramps
 

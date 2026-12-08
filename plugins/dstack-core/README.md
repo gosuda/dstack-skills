@@ -2,7 +2,7 @@
 
 Cross-project workflows for planning, implementation, review, verification, and delivery.
 
-82 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+81 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -54,7 +54,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | autowatch | Use when the user explicitly asks for autonomous end-to-end work from request to an open pull request or merge request, or asks to watch an existing open pull request or merge request until decided. |
 | brainstorm | Use when capturing or refining notes, a transcript, a brain dump, or an existing idea, or when a concrete visual question is clearer shown in a local browser. |
 | breaking-driven | Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". |
-| catchup | Use when the human returns after a gap, cannot follow the project, asks what happened, or wants a visual HTML recap page. |
+| catchup | Use when the human returns after a gap, cannot follow the project, asks what happened, wants to recover prior session work and current status before resuming, or wants a visual HTML recap page. |
 | ci-fix | Use when "CI is red", "fix the checks", or "make CI green", one check needs classifying, or a bounded sweep runs. |
 | clarify | Use when the user says "clarify", "what is ambiguous here", or when a prompt or spec reads as under-specified before planning. |
 | code-review | Use when a named diff or pull request needs review for bugs, regressions, tests, and standards. |
@@ -92,7 +92,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | plans-complete | Use when a plan must be proven complete before implementation begins. |
 | proof-driven | Use when property-based testing, theorem proving, or formal proof tactics require zero unproven properties. |
 | purge-slop-docs | Use when a human asks to purge stale docs, clean Markdown, or reorder the documentation hierarchy. |
-| recall | Use when asked to recover prior work and current status before resuming. |
 | reduce-ci-time | Use when CI wall time, queue wait, or build minutes are too high and the pipeline needs measured tuning or a contract-first rebuild. |
 | reduce-compile-time | Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache, or debug info need rebuilding or retuning from the toolchain timing report. |
 | refactor-break-compat | Use when modernizing APIs, removing compat shims, killing feature flags, or rewriting a subsystem cleanly. |

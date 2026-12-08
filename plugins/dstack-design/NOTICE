@@ -105,7 +105,7 @@ Local adaptations: artifact-arena, automate-me, blast-radius, check-agent-compat
   create-learning-path, create-plugin-scaffold, create-verification-skill, cursor-sdk,
   docs-canvas, figure-it-out, grill-core, how, interrogate, retro,
   maintain-verification-skill, make-bot-ui, make-pr-easy-to-review, new-branch-and-pr,
-  no-comments, paced-explanation, pr-review-canvas, principles, why, recall, reflect,
+  no-comments, paced-explanation, pr-review-canvas, principles, why, catchup, reflect,
   reproduce-and-fix-issues, review-and-ship, review-plugin-submission, run-smoke-tests,
   show-me-your-work, swarm, technical-writing, typescript-best-practices, verify-this,
   weekly-review, workflow-from-chats, x-api-mcp-guide

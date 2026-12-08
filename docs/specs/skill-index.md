@@ -29,7 +29,7 @@
 | capstone | dstack-learn | Productivity | Use when the learner is ready to apply cleared concepts in a real project. |
 | cargo-workflows | dstack-rust | Coding | Use when managing Cargo workspaces, feature flags, build scripts, CI caching, dependency auditing, or Cargo.lock with Rust. |
 | cascade-dedup | dstack-skills | Productivity | Use when prompt-doctrine is duplicated, drifted, or conflicting across output-style embeds and external harness AGENTS files. |
-| catchup | dstack-core | Coding | Use when the human returns after a gap, cannot follow the project, asks what happened, or wants a visual HTML recap page. |
+| catchup | dstack-core | Coding | Use when the human returns after a gap, cannot follow the project, asks what happened, wants to recover prior session work and current status before resuming, or wants a visual HTML recap page. |
 | chain-vulnerability-scanner | dstack-security | Security | Use when an Algorand, Cairo, Cosmos SDK, Solana, Substrate, or TON codebase needs vulnerability scanning with reachability-backed findings. |
 | ci-cd | dstack-infra | Infrastructure | Use when setting up or modifying CI/CD pipelines, quality gates, test runners, or deployment pipeline configuration through workflow files. |
 | ci-fix | dstack-core | Coding | Use when "CI is red", "fix the checks", or "make CI green", one check needs classifying, or a bounded sweep runs. |
@@ -203,7 +203,6 @@
 | prototype | dstack-design | Design | Use when committing the wrong product answer would be expensive to unwind and a cheap sketch cannot settle how it should work, feel, or read. |
 | punishing-practices | dstack-planning | Productivity | Use when a workflow, plan, diff, or completed work cycle must be checked for practices that punish the project later. |
 | purge-slop-docs | dstack-core | Coding | Use when a human asks to purge stale docs, clean Markdown, or reorder the documentation hierarchy. |
-| recall | dstack-core | Coding | Use when asked to recover prior work and current status before resuming. |
 | reduce-ci-time | dstack-core | Coding | Use when CI wall time, queue wait, or build minutes are too high and the pipeline needs measured tuning or a contract-first rebuild. |
 | reduce-compile-time | dstack-core | Coding | Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache, or debug info need rebuilding or retuning from the toolchain timing report. |
 | refactor-break-compat | dstack-core | Coding | Use when modernizing APIs, removing compat shims, killing feature flags, or rewriting a subsystem cleanly. |

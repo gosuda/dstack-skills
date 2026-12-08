@@ -1,3 +1,0 @@
-interface:
-  display_name: "Recall"
-  short_description: "Use when asked to recover prior work and current status before resuming."
