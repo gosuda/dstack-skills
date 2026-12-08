@@ -39,7 +39,7 @@ The chain begins only when an approved plan exists, in one of three forms.
 - A plan subject in the invocation: a plan file path, a `local://` plan, or a plan written or approved in this session. Invoking autopilot with it approves local, reversible work on that plan under the limits SKILL.md states. An idea with no plan is not a plan subject.
 - An itemized request in the invocation message itself, where every item names a location (file, symbol, test, or a review finding with its file and line) and the expected change or the check that proves it. A review findings list qualifies when each finding carries a location and a fix. A list introduced as examples ("for example", "such as", "e.g.") covers only the items it lists; ask before extending it to unlisted siblings.
 
-Anything else fails the precondition: open scope such as "fix the rest", items without a location, or a goal with no expected change. autopilot never writes the plan, and "scope unknown" has no autofix arm. Fails -> do not start; HALT before execute and route to `autoplan-and-autopilot`, which reviews the request, presents the amended plan, and then runs these same gates. The report names the plan source on its `plan:` line. Steering words sent after an invocation (`orchestrate`, `continue`, `go`, `do it now`, `workflowz`, `Don't ask`) resume or widen work and approve nothing, and an invocation with no subject is not approval.
+Anything else fails the precondition: open scope such as "fix the rest", items without a location, or a goal with no expected change. autopilot never writes an unrequested plan silently, and "scope unknown" has no autofix arm. Unless invoked in `mode:idea` with an explicit idea to review and execute, HALT before execute and require an approved plan or `mode:idea` invocation (which grounds repository facts with at most four read-only scouts, reviews across CEO, Design, Developer experience, and Engineering perspectives, presents the amended plan, decision register, and scope boundaries at the approval gate, and only then enters these same gates). The report names the plan source on its `plan:` line. Steering words sent after an invocation (`orchestrate`, `continue`, `go`, `do it now`, `workflowz`, `Don't ask`) resume or widen work and approve nothing, and an invocation with no subject is not approval.
 
 ## Preflight: before execute
 
@@ -65,6 +65,24 @@ The semantic phases are **execute**, **simplify**, **review**, **finalize**, and
 `grill-core` is an autofix arm (supporting `execute` and `review`), not an independent phase, and has no separate gate. `report` is the terminal reporting phase; it evaluates no gate and always runs.
 
 An independent reviewer is a fresh context, a subagent where the harness has one, that receives the diff, the approved plan, and the acceptance criteria, and never the executor's summary or conclusions. With no subagent facility, re-read the diff from disk, run `code-review` inline, and say so on the report's `gates:` line.
+
+## Build inside the boundary
+
+During execute, implement under these orchestration rules using the plan's assigned executor, or parallel orchestration when none is named:
+
+- Run the native test suite first on the pre-change tree to establish the clean baseline before mutating code.
+- Partition tasks into disjoint write sets so each worker owns its target paths exclusively. Shared files (manifests, shared configuration, top-level index) are edited only by the parent orchestrator after workers stop. Serialize tasks that touch the same file; never run concurrent writers on shared paths.
+- Workers implement against independent behavioral invariants: write the failing behavioral assertion before the code change, observe it reject the missing behavior, then implement the change. Each test must detect a plausible real fault and survive internal refactors (no fixture or snapshot oracles). Plain prose and mechanical registration changes need no new tests.
+- Workers skip repository-wide suites, linters, formatters, and verification gates unless explicitly assigned a dedicated test role; a worker needing seam proof runs only the narrow test covering that seam. The parent orchestrator owns all combined verification and gates after writers stop.
+- Reject scope widening: when unexpected complexity crosses the approved boundary, stop and flag it rather than editing outside the approved list.
+
+## Prove it on the final tree
+
+After writers stop, the parent takes exclusive control of verification. Every repair, review-autofix, or simplification mutation to source, test, or configuration files invalidates the relevant prior proof. The gate that owned the mutation, and every earlier gate whose evidence the mutation could disturb (at minimum the execute native suite), must rerun on the final post-mutation tree before `DONE`. Evidence collected on a pre-mutation tree never closes a mutated tree:
+
+- Execute: run the repository's native verifier, confirm every acceptance criterion, and verify each new or modified behavioral test fails on the missing behavior and passes with it.
+- Simplify: simplify within approved scope while preserving behavior and invariants, then rerun the native suite on the simplified tree (or revert on regression and rerun).
+- Review: run an independent `code-review` pass; after at most one `grill-core` autofix pass on critical or high findings, rerun both the native suite and a re-review of changed files on the final post-autofix tree.
 
 ## Local-only detection
 
