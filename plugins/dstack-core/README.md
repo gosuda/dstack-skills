@@ -2,7 +2,7 @@
 
 Cross-project workflows for planning, implementation, review, verification, and delivery.
 
-84 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+83 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -59,7 +59,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | ci-fix | Use when "CI is red", "fix the checks", or "make CI green", one check needs classifying, or a bounded sweep runs. |
 | clarify | Use when the user says "clarify", "what is ambiguous here", or when a prompt or spec reads as under-specified before planning. |
 | code-review | Use when a named diff or pull request needs review for bugs, regressions, tests, and standards. |
-| code-simplification | Use when a named module, file set, or dependency slice needs less code and structure without losing required behavior. |
 | commit | Use when asked to commit working-tree changes as typed atomic local commits. |
 | commit-push-pr | Use when asked to commit and push a feature branch, with or without a pull request or merge request. |
 | complexity-grill | Use when a user wants to identify the true sources of complexity qualitatively before counting metrics. |
@@ -104,7 +103,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | security-review | Use when changes touch auth, parsing, dependencies, network, or pre-release, or a diff or baseline needs regression review, or the user asks for a security review, vulnerability audit, or OWASP review of a supplied file, diff, or component, covering injection, XSS, auth, or crypto, with high-confidence findings only (mode: confirmed), or an API, configuration schema, cryptographic interface, authentication surface, or library design is audited for misuse resistance or footguns at a caller-named target (mode: edges, inline or delegated specialist). |
 | setup-repo | Use when the user asks to set up a repository: deterministic gitignore, repository-native pre-commit hooks, or REVIEW.md and CONTRIBUTE.md rules that enforce anti-slop, anti-spaghetti, and offensive-minimalism defaults. |
 | show-me | Use when asked to show/diagram: comparison table, data record, metric card, stepper, mockup, numeric chart, interactive explainer. |
-| simplify | Use when the user asks to simplify a change-set, diff, branch, or module and the right level is not yet decided; routes each cut to the simplification skill that owns it. |
+| simplify | Use when the user asks to simplify a change-set, diff, branch, module, file set, or dependency slice without losing required behavior, removing dead code, unused settings, and redundant wrappers or routing structural cuts to the owning level. |
 | skill-gap-finder | Use when the user suspects no installed skill covers a task and wants proof. |
 | skill-scanner | Use when a user asks to scan, audit, or validate a skill for security issues. |
 | sloplint | Use when running sloplint, interpreting its findings or exit status, configuring an explicitly requested scan, or fixing reported code-quality defects in any of its thirty languages. |

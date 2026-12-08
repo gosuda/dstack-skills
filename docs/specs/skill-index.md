@@ -37,7 +37,6 @@
 | clarify | dstack-core | Coding | Use when the user says "clarify", "what is ambiguous here", or when a prompt or spec reads as under-specified before planning. |
 | code-generation-and-backends | dstack-native | Coding | Use when reading llc output, tracing IR through legalization and instruction selection, or scoping a new LLVM target. |
 | code-review | dstack-core | Coding | Use when a named diff or pull request needs review for bugs, regressions, tests, and standards. |
-| code-simplification | dstack-core | Coding | Use when a named module, file set, or dependency slice needs less code and structure without losing required behavior. |
 | codeql-security-analysis | dstack-security | Security | Use when building or reusing a CodeQL database, running CodeQL security analysis, or modeling project-specific sources and sinks. |
 | commit | dstack-core | Coding | Use when asked to commit working-tree changes as typed atomic local commits. |
 | commit-push-current | dstack-git | Coding | Use when a human explicitly asks to commit and push to the checked-out branch with no branch creation and no pull request. |
@@ -240,7 +239,7 @@
 | show-me-your-work | dstack-run | Coding | Use when the user invokes it to append a structured decision record to an append-only TSV log, ending with an Attention section for reviewers. |
 | show-review | dstack-review | Coding | Use when the user wants a per-finding visual walk through a diff, PR, or MR. |
 | simd-intrinsics | dstack-performance | Coding | Use when reading auto-vectorization reports, writing SSE2, AVX2, or NEON intrinsics, or fixing vectorization failures. |
-| simplify | dstack-core | Coding | Use when the user asks to simplify a change-set, diff, branch, or module and the right level is not yet decided; routes each cut to the simplification skill that owns it. |
+| simplify | dstack-core | Coding | Use when the user asks to simplify a change-set, diff, branch, module, file set, or dependency slice without losing required behavior, removing dead code, unused settings, and redundant wrappers or routing structural cuts to the owning level. |
 | size-the-run | dstack-run | Coding | Use when a run could be over- or under-powered, before dispatching a subagent, or the user asks how hard to think about a task. |
 | skill-gap-finder | dstack-core | Coding | Use when the user suspects no installed skill covers a task and wants proof. |
 | skill-scanner | dstack-core | Coding | Use when a user asks to scan, audit, or validate a skill for security issues. |

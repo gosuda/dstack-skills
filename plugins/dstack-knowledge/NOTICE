@@ -62,7 +62,7 @@ addyosmani/agent-skills
 Source: https://github.com/addyosmani/agent-skills/tree/d2c37ef6225dd8726cdd369a8030307f48592d26
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Addy Osmani
-Local adaptations: api-and-interface-design, browser-testing, ci-cd, code-simplification,
+Local adaptations: api-and-interface-design, browser-testing, ci-cd, simplify,
   constraint-driven-development, context-engineering, deprecate-and-migrate, docs-and-adrs,
   doubt-driven, frontend-ui-engineering, git-workflow-and-versioning,
   incremental-implementation, askme, observability, orchestration-patterns, plan,

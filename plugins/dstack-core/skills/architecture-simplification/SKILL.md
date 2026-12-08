@@ -1,6 +1,6 @@
 ---
 name: architecture-simplification
-description: 'Use when the user explicitly asks to simplify an architecture, collapse modules or crates, or cut a dependency graph within approved boundaries. Executes an approved layout direction slice by slice. Not for single-module cleanup: use code-simplification. Not for layout planning from nothing: use architect. Not for blind re-derivation: use breaking-driven.'
+description: 'Use when the user explicitly asks to simplify an architecture, collapse modules or crates, or cut a dependency graph within approved boundaries. Executes an approved layout direction slice by slice. Not for single-module cleanup: use simplify. Not for layout planning from nothing: use architect. Not for blind re-derivation: use breaking-driven.'
 ---
 
 # Architecture simplification
