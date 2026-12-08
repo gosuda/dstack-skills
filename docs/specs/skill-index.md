@@ -22,7 +22,7 @@
 | brainstorm | dstack-core | Coding | Use when capturing or refining notes, a transcript, a brain dump, or an existing idea, or when a concrete visual question is clearer shown in a local browser. |
 | breaking-driven | dstack-core | Coding | Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". |
 | browser-qa | dstack-testing | Coding | Use when the user runs /browser-qa for report-only QA results without entering a fix loop. |
-| browser-testing | dstack-testing | Coding | Use when building, debugging, or verifying browser-rendered code, or running browser tests for PR- or branch-affected pages. |
+| browser-testing | dstack-testing | Coding | Use when building, debugging, or verifying browser or Electron UI behavior with live before-and-after evidence, or running browser tests for PR- or branch-affected pages. |
 | buzzword-hijack | dstack-marketing | Marketing | Use when a user wants to choose and execute a bounded positioning move that rides a jargon wave. |
 | c-hardening-baseline | dstack-native | Coding | Use when C code is written or audited and needs a pure-C baseline: standard, undefined behavior, integer and buffer safety, sanitizers, fuzzing, build flags. |
 | c-security-review | dstack-security | Security | Use when the user requests a userspace C or C++ security review with a threat model and severity filter and wants validated findings. |
@@ -50,7 +50,6 @@
 | content-evidence-brief | dstack-marketing | Marketing | Use when designing a long-form marketing or developer content piece from a source pack before drafting. |
 | contract-driven | dstack-core | Coding | Use when crossing a public API boundary, guarding complex invariants, or hardening untrusted input or integration seams. |
 | control-cli | dstack-testing | Coding | Use when asked to reproduce, profile, or verify CLI/TUI behavior. |
-| control-ui | dstack-testing | Coding | Use when asked to verify or reproduce browser or Electron UI behavior with before-and-after evidence and no leftover processes. |
 | copywriting | dstack-writing | Writing | Use when asked to write or fix product/marketing copy, landing pages, UI strings, brand voice, AI tells, an end-of-article CTA, or a hook/lede. |
 | council | dstack-planning | Productivity | Use when the user asks for a council, second opinions, or parallel investigation. |
 | cpu-kernel-authoring | dstack-performance | Coding | Use when writing, optimizing, or benchmarking a C++ CPU kernel with AVX2 or AVX512 intrinsics for the Hugging Face kernels ecosystem. |

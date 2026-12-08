@@ -2,7 +2,7 @@
 
 DStack workflows for tests, properties, mutation, and behavioral verification.
 
-7 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+6 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -45,9 +45,8 @@ Each row states when to reach for the skill. Invoke one as `/dstack-testing:<nam
 | Skill | Trigger |
 |---|---|
 | browser-qa | Use when the user runs /browser-qa for report-only QA results without entering a fix loop. |
-| browser-testing | Use when building, debugging, or verifying browser-rendered code, or running browser tests for PR- or branch-affected pages. |
+| browser-testing | Use when building, debugging, or verifying browser or Electron UI behavior with live before-and-after evidence, or running browser tests for PR- or branch-affected pages. |
 | control-cli | Use when asked to reproduce, profile, or verify CLI/TUI behavior. |
-| control-ui | Use when asked to verify or reproduce browser or Electron UI behavior with before-and-after evidence and no leftover processes. |
 | lighter-checks | Use when verification is looping, would re-run untouched code, or duplicates an established proof. |
 | run-smoke-tests | Use when asked to run smoke tests or verify a local build, applying only minimal unblocking fixes. |
 | writing-tla-plus-specs | Use when a protocol, concurrent algorithm, or design needs a model-checked TLA+ or Alloy spec, or a TLC or Apalache trace needs reading. |

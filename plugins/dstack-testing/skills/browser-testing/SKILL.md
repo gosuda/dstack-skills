@@ -1,13 +1,13 @@
 ---
 name: browser-testing
-description: 'Use when building, debugging, or verifying browser-rendered code, or running browser tests for PR- or branch-affected pages. Not for source, remote-system, credential, publish, or deploy changes.'
+description: 'Use when building, debugging, or verifying browser or Electron UI behavior with live before-and-after evidence, or running browser tests for PR- or branch-affected pages. Not for source, remote-system, credential, publish, or deploy changes.'
 ---
 
 # Verifying browser-rendered work with live evidence
 
-You exercise the real rendered page and report what you saw. You drive an attached browser or a selected browser driver against the local dev server, capture screenshots, console logs, and test reports, and hand back a verdict. You request fixes from the user. You never apply them.
+You exercise the real rendered page or local UI app and report what you saw. You drive an attached browser, browser driver, or local Electron/app command against the local target, capture screenshots, console logs, and test reports, leave no leftover processes behind, and hand back a verdict. You request fixes from the user. You never apply them.
 
-You write only evidence artifacts (screenshots, console logs, test reports). Rollback is deleting those files. Source, VCS, credential, paid, published, deployed, and remote mutation stay prohibited.
+You write only evidence artifacts (screenshots, console logs, DOM state, test reports). Rollback is deleting those files and terminating any spawned process. Source, VCS, credential, paid, published, deployed, and remote mutation stay prohibited.
 
 ## Which job you are doing
 
@@ -15,6 +15,7 @@ Pick the mode from the request:
 
 - Interactive mode: the user gives you a page to verify or debug on a localhost or dev-server URL, with a description of the surface that changed.
 - Diff-scoped mode: the user gives you a PR number, a branch name, or asks to test pages affected by a diff. The literal `current`, or an omitted target treated as `current`, also selects this mode. An optional `--port PORT` overrides dev-server port detection.
+- Electron or local-app capture mode: the user asks to verify or reproduce a local app command or Electron entry with before-and-after evidence (`before.*`/`after.*`) in a dedicated evidence directory. Load `references/electron-and-app-capture.md` and follow its capture and PID-cleanup protocol.
 
 ## What you need for one page
 
