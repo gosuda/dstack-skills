@@ -14,7 +14,7 @@
 
 ## Verbatim assets
 
-These 92 files retain their bytes and relative paths from `plugins/let-fate-decide/skills/let-fate-decide/` at the pinned revision in `plugins/dstack-core/skills/let-fate-decide/`:
+These 92 files retain their bytes and relative paths from `plugins/let-fate-decide/skills/let-fate-decide/` at the pinned revision in `plugins/dstack-planning/skills/let-fate-decide/`:
 
 - `references/INTERPRETATION_GUIDE.md` (1)
 - `references/TECHNICAL_CONTEXT_LENSES.md` (1)

@@ -2,7 +2,7 @@
 
 Cross-project workflows for planning, implementation, review, verification, and delivery.
 
-80 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+78 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -68,7 +68,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | docs-practices | Use when deciding whether a durable document, ADR, plan, or spec is needed, or when checking its invariant quality, scope, and naming. |
 | doubt-driven | Use when a non-trivial decision sits under uncertainty and correctness matters more than speed. |
 | dstack-guide | Use when the user asks which dstack skill or chain of skills to use for a situation and names no skill, which route to take across skills, or what must exist before a named skill. |
-| enforce-workflow-constraints | Use when any bounded workflow starts or reaches an action, path, proposal, or merge boundary. |
 | exhaustive | Use when asked to prove coverage, find missing cases, or enumerate state, decision, requirement, or behavior space. |
 | explore | Use when asked to explore the codebase to map structure, symbols, and dependencies. |
 | from-first-principle | Use when a user wants to rebuild a design, organization, or API from primitives, or prune a design or codebase until only primitives remain as a first-principles map. |
@@ -79,7 +78,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | guillotine | Use when dead, duplicate, superseded, or generated residue must leave more than one artifact class of a repo or subsystem, preserving behavior. |
 | handoff | Use when work reaches a session boundary or the user asks to hand off, delegate, or get a clipboard-ready prompt. |
 | inits | Use when onboarding to a repository, capturing costly conventions, constraints, or rationale, or improving AGENTS.md. |
-| let-fate-decide | Use when the user says let fate decide, YOLO, dealer choice, surprise me, whatever, or delegates a vague choice in a casual or playful tone, or when you are about to pick arbitrarily between valid options. |
 | minimalism-driven | Use when writing or restructuring code, before adding a helper, wrapper, config key, or dependency, or when the user asks for minimal or DRY code. |
 | necessary-work | Use when work is about to grow past the ask, the task may already be done, or the user requests only the minimum. |
 | no-comments | Use when asked to remove source comments by replacing them with clear code or accessible documentation. |

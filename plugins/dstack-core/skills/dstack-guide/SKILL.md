@@ -85,7 +85,7 @@ Before you write a skill, `/skill:skill-gap-finder` proves that no installed ski
 
 ## Session care
 
-`/skill:enforce-workflow-constraints` holds a bounded workflow to its boundaries. `/skill:let-fate-decide` picks among valid options when the user hands over the choice.
+`/skill:enforce-workflow-constraints` (in dstack-run) holds a bounded workflow to its boundaries. `/skill:let-fate-decide` (in dstack-planning) picks among valid options when the user hands over the choice.
 
 ## Other plugins
 
@@ -93,8 +93,8 @@ Each plugin outside dstack-core has a reference beside this file. Read the one w
 
 | Reference | Read it when the situation involves |
 |---|---|
-| `references/dstack-planning.md` | framing a vague product idea, comparing options or viewpoints, a second opinion on a decision, an overbuilt plan that needs cutting, state machines, goal-state contracts |
-| `references/dstack-code.md` | structural search and rewrite, dependency upgrades, unit mixing, a first screen that ships too many bytes, a question about one symbol or file |
+| `references/dstack-planning.md` | framing a vague product idea, comparing options or viewpoints, a second opinion on a decision, an overbuilt plan that needs cutting, state machines, goal-state contracts, 3D direction workflows |
+| `references/dstack-code.md` | structural search and rewrite, dependency upgrades, unit mixing, a question about one symbol or file |
 | `references/dstack-review.md` | visual or per-finding review walkthroughs, adversarial interrogation, concealment patterns |
 | `references/dstack-testing.md` | browser or Electron testing, CLI and TUI verification, smoke tests, TLA+ specs, verification loops that repeat |
 | `references/dstack-git.md` | pushing straight to a branch or to main, atomic pull request series, merge conflicts, worktrees, stacked commits, gating and merging pull request queues, issue triage |
@@ -106,10 +106,9 @@ Each plugin outside dstack-core has a reference beside this file. Read the one w
 | `references/dstack-learn.md` | learning a concept, onboarding to a repository, courses and capstones, restating an unclear answer |
 | `references/dstack-skills.md` | deduplicating skills or shared doctrine, retuning skills for a new model, marketplace review, a personal taste skill |
 | `references/dstack-writing.md` | documentation, READMEs, copywriting, plain-language and STE rewrites in English, Korean, or French |
-| `references/dstack-visual.md` | a 3D workflow, a visual review of a pull request, a zoomable map of a pull request |
 | `references/dstack-design.md` | UI design systems, prototypes, frontend fidelity, animation, visual benchmarks |
 | `references/dstack-typescript.md` | TypeScript types, Node.js services, graceful shutdown, Node internals |
 | `references/dstack-native.md` | C, C++, assembly, ABI, linking, ELF, GDB, sanitizers, kernels, Go, Zig cross-builds, reverse engineering |
 | `references/dstack-rust.md` | Cargo, idiomatic Rust, async internals, FFI, unsafe, cross-compilation, Rust debugging and build times |
-| `references/dstack-performance.md` | measured optimization, hot paths, heap profiling, SIMD, CPU kernels |
+| `references/dstack-performance.md` | measured optimization, hot paths, heap profiling, SIMD, CPU kernels, a first screen that ships too many bytes |
 | `references/dstack-marketing.md` | developer marketing, launches, communities, content, search, competitive research |

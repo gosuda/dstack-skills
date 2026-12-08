@@ -244,23 +244,6 @@
       }
     },
     {
-      "name": "dstack-visual",
-      "description": "DStack workflows for diagrams, decks, canvases, and visual explainers.",
-      "category": "Design",
-      "version": "2.1.25",
-      "homepage": "https://github.com/gosuda/dstack-skills",
-      "keywords": [
-        "dstack",
-        "dalcom",
-        "agent-skills",
-        "visual"
-      ],
-      "source": {
-        "type": "local",
-        "path": "./plugins/dstack-visual"
-      }
-    },
-    {
       "name": "dstack-design",
       "description": "DStack workflows for interface design, prototypes, and visual fidelity.",
       "category": "Design",

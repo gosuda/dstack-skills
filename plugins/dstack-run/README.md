@@ -2,7 +2,7 @@
 
 DStack workflows for executing plans, orchestrating subagents, and bounded autonomous loops.
 
-18 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+19 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -48,6 +48,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-run:<name>` 
 | cybernetic-loop | Use when the caller supplies a falsifiable out-of-happy-path invariant and a finite budget. |
 | diagnose-loop-health | Use when a configured loop misbehaves, produces unexpected results, or its setup soundness is questioned. |
 | diamond-task | Use when one issue or PR is too large for a worker and partitions into disjoint write sets. |
+| enforce-workflow-constraints | Use when any bounded workflow starts or reaches an action, path, proposal, or merge boundary. |
 | feedback-sweep | Use when asked to /feedback-sweep [setup\|reconfigure] [mode:non-interactive]. |
 | figure-it-out | Use when non-trivial work should run a matched playbook to verified real-surface completion, or a bespoke workflow when none fits. |
 | goal-prompt-drafting | Use when asked to draft copy-ready /goal objectives for long-running agents. |

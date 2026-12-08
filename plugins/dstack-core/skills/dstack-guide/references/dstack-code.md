@@ -6,4 +6,4 @@ DStack workflows for writing, changing, and simplifying code. Install it with `c
 
 - Structural search or a codemod where regex is too fragile: `/skill:ast-grep`.
 - Dependency upgrades, CVE sweeps, and major releases: `/skill:deps-upgrade`; the author runs core `/skill:ground-latest` with it to pick the target versions.
-- Units, rates, money, or fixed point: `/skill:dimensional-analysis`. A first screen that ships too many bytes: `/skill:first-load-byte-reduction` (user only). A question bounded by one symbol, path, or line range: `/skill:slicing-code-context`.
+- Units, rates, money, or fixed point: `/skill:dimensional-analysis`. A question bounded by one symbol, path, or line range: `/skill:slicing-code-context`.

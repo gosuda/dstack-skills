@@ -114,14 +114,6 @@
       "source": "../plugins/dstack-writing"
     },
     {
-      "id": "dstack-visual",
-      "displayName": "DStack Visual",
-      "description": "DStack workflows for diagrams, decks, canvases, and visual explainers.",
-      "version": "2.1.25",
-      "homepage": "https://github.com/gosuda/dstack-skills",
-      "source": "../plugins/dstack-visual"
-    },
-    {
       "id": "dstack-design",
       "displayName": "DStack Design",
       "description": "DStack workflows for interface design, prototypes, and visual fidelity.",

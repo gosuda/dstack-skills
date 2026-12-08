@@ -2,7 +2,7 @@
 
 DStack workflows for interface design, prototypes, and visual fidelity.
 
-9 skills, category Design. Install the whole plugin below, or take a single skill with `gh skill install`.
+8 skills, category Design. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -45,7 +45,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-design:<name
 | Skill | Trigger |
 |---|---|
 | design | Use when starting UI work, defining palettes or tokens, fixing AI-generic UI, or persisting a design system to DESIGN.md (modes: implement, persist). |
-| design-gate-brainstorming | Use when creative work is requested with no approved design, or a raw idea or repository must be developed into an approved design document. |
 | final-grain | Use when asked to push an already-working artifact to finished composition, texture, and feel. |
 | fixed-view-visual-benchmark | Use when a visual needs repeatable fixed-view rendering and independent rubric scoring. |
 | frontend-fidelity-rebuild | Use when an authorized reference surface needs a clean-room frontend reconstruction across static, motion, and responsive fidelity. |

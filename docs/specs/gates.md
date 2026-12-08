@@ -324,7 +324,7 @@ walk that would change its scope silently.
 
 The inventory is the 92 byte-identical fate assets (78 cards, 12 houses,
 `INTERPRETATION_GUIDE.md`, `TECHNICAL_CONTEXT_LENSES.md`) pinned in
-`plugins/dstack-core/skills/let-fate-decide/references/SOURCE-MAP.md` ("Files to copy
+`plugins/dstack-planning/skills/let-fate-decide/references/SOURCE-MAP.md` ("Files to copy
 byte-identically") from `trailofbits/skills` at `2be6433b39e009cd2b6fd3be1895f6b1faa5af9a`,
 loaded via standard library `runpy` from the skill's public `expected_asset_files()`
 (`scripts/draw.py`). It is an exact path set, not a directory or suffix exclusion, so a new
