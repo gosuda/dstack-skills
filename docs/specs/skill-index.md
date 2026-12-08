@@ -112,7 +112,7 @@
 | first-load-byte-reduction | dstack-code | Coding | Use when a first screen needs lower transfer bytes without visual or behavioral change. |
 | fixed-view-visual-benchmark | dstack-design | Design | Use when a visual needs repeatable fixed-view rendering and independent rubric scoring. |
 | frame | dstack-planning | Productivity | Use when a vague or ambitious product idea needs framing into a right-sized requirements-only plan before implementation. |
-| from-first-principle | dstack-core | Coding | Use when a user wants to rebuild a design, organization, or API from primitives. |
+| from-first-principle | dstack-core | Coding | Use when a user wants to rebuild a design, organization, or API from primitives, or prune a design or codebase until only primitives remain as a first-principles map. |
 | from-perspective | dstack-planning | Productivity | Use when an answer is wanted from one named seat only: breaking, business, career, codebase, human, impact, innovation, moat, rent-seeking, skeptic, or stability. |
 | fromzero | dstack-core | Coding | Use when replacing a greenfield attempt with a clean pad of verified requirements. |
 | frontend-fidelity-rebuild | dstack-design | Design | Use when an authorized reference surface needs a clean-room frontend reconstruction across static, motion, and responsive fidelity. |
@@ -152,7 +152,6 @@
 | interrogate | dstack-review | Coding | Use when asked to "interrogate" or run an adversarial multi-model review of a supplied code artifact. |
 | issue-triage | dstack-git | Coding | Use when a human invokes triage on a new configured Slack issue report. |
 | kernel-internals | dstack-native | Coding | Use when diagnosing scheduler latency, kmalloc vs vmalloc, page cache, meminfo under pressure, or OOM victim choice, or when reading kernel/sched, mm, or fs source. |
-| leave-only-first-principle | dstack-core | Coding | Use when asked to prune a design or codebase until only primitives remain, producing a first-principles map. |
 | let-fate-decide | dstack-core | Coding | Use when the user says let fate decide, YOLO, dealer choice, surprise me, whatever, or delegates a vague choice in a casual or playful tone, or when you are about to pick arbitrarily between valid options. |
 | libfuzzer | dstack-fuzzing | Security | Use when asked to build, run, or triage a coverage-guided C/C++ fuzz campaign on the libFuzzer or AFL++ engine. |
 | lighter-checks | dstack-testing | Coding | Use when verification is looping, would re-run untouched code, or duplicates an established proof. |
