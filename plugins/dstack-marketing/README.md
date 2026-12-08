@@ -2,7 +2,7 @@
 
 DStack workflows for marketing and viral growth, from audience research to opportunity scouting.
 
-26 skills, category Marketing. Install the whole plugin below, or take a single skill with `gh skill install`.
+25 skills, category Marketing. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -60,14 +60,13 @@ Each row states when to reach for the skill. Invoke one as `/dstack-marketing:<n
 | developer-publishing | Use when adapting a finished technical draft for Dev.to or Hashnode with correct canonical and metadata handling. |
 | developer-release-communication | Use when writing factual release notes or upgrade notices from a release diff or changelog. |
 | developer-search | Use when mapping technical search opportunities by exact query, intent, and source evidence. |
-| developer-social-drafts | Use when drafting evergreen technical X and LinkedIn posts from the same evidence with distinct shapes. |
+| developer-social-drafts | Use when drafting evergreen technical X and LinkedIn posts from evidence, or launch and promotion copy for a shipped feature across channels. |
 | developer-utility-growth | Use when designing a free tool or ungated resource brief for developer acquisition. |
 | developer-video | Use when preparing a developer video script, storyboard, demo runbook, and accessibility checklist. |
 | marketing-behavior-audit | Use when diagnosing observed buyer or market behavior with evidence before changing copy, offer, or interface. |
 | marketing-decision-map | Use when a marketing initiative is too broad for a brief and needs its decisions charted before action. |
 | offer-page-brief | Use when designing an evidence-led offer, alternative, or comparison page brief from confirmed facts before writing final copy. |
 | open-source-adoption | Use when planning open-source adoption through README quality, contributor funnel, and sustainable maintenance. |
-| release-promotion | Use when asked to draft launch or promotion copy for a shipped feature across channels via /release-promotion. |
 | social-sentiment | Use when the user asks for a weekly sentiment report, weekly social summary, or how mentions looked this week. |
 | viral-opportunity-scout | Use when asked to find distribution opportunities for a template, tool, or artifact. |
 

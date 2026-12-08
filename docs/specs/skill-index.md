@@ -76,7 +76,7 @@
 | developer-publishing | dstack-marketing | Marketing | Use when adapting a finished technical draft for Dev.to or Hashnode with correct canonical and metadata handling. |
 | developer-release-communication | dstack-marketing | Marketing | Use when writing factual release notes or upgrade notices from a release diff or changelog. |
 | developer-search | dstack-marketing | Marketing | Use when mapping technical search opportunities by exact query, intent, and source evidence. |
-| developer-social-drafts | dstack-marketing | Marketing | Use when drafting evergreen technical X and LinkedIn posts from the same evidence with distinct shapes. |
+| developer-social-drafts | dstack-marketing | Marketing | Use when drafting evergreen technical X and LinkedIn posts from evidence, or launch and promotion copy for a shipped feature across channels. |
 | developer-utility-growth | dstack-marketing | Marketing | Use when designing a free tool or ungated resource brief for developer acquisition. |
 | developer-video | dstack-marketing | Marketing | Use when preparing a developer video script, storyboard, demo runbook, and accessibility checklist. |
 | diagnose-loop-health | dstack-run | Coding | Use when a configured loop misbehaves, produces unexpected results, or its setup soundness is questioned. |
@@ -196,7 +196,6 @@
 | reduce-ci-time | dstack-core | Coding | Use when CI wall time, queue wait, or build minutes are too high and the pipeline needs measured tuning or a contract-first rebuild. |
 | reduce-compile-time | dstack-core | Coding | Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache, or debug info need rebuilding or retuning from the toolchain timing report. |
 | refactor-break-compat | dstack-core | Coding | Use when modernizing APIs, removing compat shims, killing feature flags, or rewriting a subsystem cleanly. |
-| release-promotion | dstack-marketing | Marketing | Use when asked to draft launch or promotion copy for a shipped feature across channels via /release-promotion. |
 | reorder | dstack-writing | Writing | Use when asked to reorder a drifted listing under one stated principle, moving items only and rewording nothing. |
 | research | dstack-core | Coding | Use when researching a named library, framework, SDK, API, or service, or finding a migration guide. |
 | resolve-merge-conflicts | dstack-git | Coding | Use when a merge, rebase, cherry-pick, or stash pop stops on conflicts. |
