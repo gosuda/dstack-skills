@@ -153,7 +153,6 @@
 | interrogate | dstack-review | Coding | Use when asked to "interrogate" or run an adversarial multi-model review of a supplied code artifact. |
 | issue-triage | dstack-git | Coding | Use when a human invokes triage on a new configured Slack issue report. |
 | kernel-internals | dstack-native | Coding | Use when diagnosing scheduler latency, kmalloc vs vmalloc, page cache, meminfo under pressure, or OOM victim choice, or when reading kernel/sched, mm, or fs source. |
-| learning-retrospective | dstack-learn | Productivity | Use when asked to review learning progress after a milestone. |
 | leave-only-first-principle | dstack-core | Coding | Use when asked to prune a design or codebase until only primitives remain, producing a first-principles map. |
 | let-fate-decide | dstack-core | Coding | Use when the user says let fate decide, YOLO, dealer choice, surprise me, whatever, or delegates a vague choice in a casual or playful tone, or when you are about to pick arbitrarily between valid options. |
 | libfuzzer | dstack-fuzzing | Security | Use when asked to build, run, or triage a coverage-guided C/C++ fuzz campaign on the libFuzzer or AFL++ engine. |

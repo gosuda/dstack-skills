@@ -33,7 +33,7 @@ Shared rules first, then the five distinct evidence paths.
 - Required: the milestone definition and at least one progress artifact (exercises, notes, project artifacts, session records). Absent or thin evidence stops the run with the gap named.
 - Classify each milestone criterion as met, partially met, or unmet, citing the artifact behind the call.
 - Gaps state expected versus observed. Strategies and resources are judged effective or not only on the supplied evidence.
-- Adjustments say what to continue, change, drop, and add, each with its motivating evidence.
+- Adjustments say what to continue, change, drop, and add, each with its motivating evidence; if no existing plan exists, build the first one from the milestone and evidence alone.
 - The next milestone is specific and measurable with explicit success criteria.
 - Conflicting evidence surfaces both readings and asks for the specific clarification. Scope beyond the milestone stops with a recommendation for a separate retro.
 

@@ -61,7 +61,7 @@ Name team or contributor breakdowns (commits, PRs, review participation, issue r
 
 ### Learning verdict
 
-Review evidence one row per milestone criterion, calling each met, partially met, or unmet with the artifact behind the call, and stop with the gap named when evidence is absent or thin. Gaps state expected versus observed. Strategies and resources are judged effective or not only on the supplied evidence. Adjustments say what to continue, change, drop, and add, each with its motivating evidence. The next milestone is specific and measurable with explicit success criteria. Conflicting evidence surfaces both readings and asks for the specific clarification, and scope beyond the milestone stops with a recommendation for a separate retro.
+Review evidence one row per milestone criterion, calling each met, partially met, or unmet with the artifact behind the call, and stop with the gap named when evidence is absent or thin. Gaps state expected versus observed. Strategies and resources are judged effective or not only on the supplied evidence. Adjustments say what to continue, change, drop, and add, each with its motivating evidence; when no learning plan exists yet, build the first one from the milestone and evidence alone. The next milestone is specific and measurable with explicit success criteria. Conflicting evidence surfaces both readings and asks for the specific clarification, and scope beyond the milestone stops with a recommendation for a separate retro.
 
 ### Next-cycle verdict
 
