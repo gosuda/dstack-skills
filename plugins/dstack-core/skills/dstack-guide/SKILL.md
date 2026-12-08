@@ -85,7 +85,7 @@ Before you write a skill, `/skill:skill-gap-finder` proves that no installed ski
 
 ## Session care
 
-`/skill:enforce-workflow-constraints` holds a bounded workflow to its boundaries. `/skill:retune` remeasures a skill corpus on a new model. `/skill:let-fate-decide` picks among valid options when the user hands over the choice.
+`/skill:enforce-workflow-constraints` holds a bounded workflow to its boundaries. `/skill:let-fate-decide` picks among valid options when the user hands over the choice.
 
 ## Other plugins
 
