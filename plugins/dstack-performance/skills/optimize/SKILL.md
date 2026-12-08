@@ -30,7 +30,7 @@ When instrumentation cannot separate a stage's useful work from dispatch overhea
 
 ## What this pass never does
 
-This owner does not use five candidates, floor arithmetic, a 5 percent hotspot threshold, a universal 1.05x win rule, cold-list grading, or atomic campaign commits. Those belong to the campaign. Broader read-only hot and cold analysis is `fastopt-extreme`, hypothesis-only hot-path design is `fastopt`, and a full measured-floor campaign is `optimize-extremely`. Naming a peer never executes its procedure.
+This owner does not use five candidates, floor arithmetic, a 5 percent hotspot threshold, a universal 1.05x win rule, cold-list grading, or atomic campaign commits. Those belong to the campaign. Read-only hot-path hypothesis design and complexity-neutral cold analysis belong to `fastopt`, and a full measured-floor campaign is `optimize-extremely`. Naming a peer never executes its procedure.
 
 ## If it stalls
 
