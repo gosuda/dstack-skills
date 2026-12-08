@@ -24,7 +24,7 @@ Ask which dimensions beyond the floor matter, whether a mid-task failure blocks 
 The file is canonical; any scripts you add later are convenience wrappers that must mirror it, and on drift the file wins. It carries four parts:
 
 - A floor that is always enforced without setup: no new suppression comments, no unimplemented stubs, no skipped or deleted tests without a reason in the commit message, no secrets in source, and the file itself is never weakened to make a change pass.
-- An enforced table with one row per dimension carrying Dimension, Rule, Checked by, and Runs at. Every row names the command that produces the verdict; a dimension with a number and no command is an aspiration, not a constraint.
+- An enforced table with one row per dimension carrying Dimension, Rule, Checked by, and Runs at. Every row names the command that produces the verdict; a dimension with a number and no command is an aspiration, not a constraint. Require `Checked by` CLI commands to run non-interactively with parseable output, distinguish empty matches from tool errors by exit code, preflight tool presence via `command -v` with portable fallbacks, and probe read-only before any mutation.
 - A measured table with today value and direction for ratchets.
 - An exceptions table with ID, Rule, Path, Reason, Owner, and Expires.
 

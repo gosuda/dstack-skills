@@ -38,7 +38,7 @@ Each question is a full sentence ending in `?`, with a `header` chip of at most 
 
 ## Asking in rounds
 
-Batch and grill never dump every question at once, and never dribble them out one round per tool fire. Each round asks the whole current frontier together: every open decision whose factual and decision prerequisites are already settled. A question whose answer depends on another open question belongs to a later round, not this one. A running research task is an unsettled prerequisite, so only its downstream questions wait.
+Batch and grill never dump every question at once, and never dribble them out one round per tool fire. Each round asks the whole current frontier together: every open decision whose factual and decision prerequisites are already settled. A question whose answer depends on another open question belongs to a later round, not this one. Hold questions while delegated factual-lookup subagents are in flight, and wait until those lookups settle so the user is never asked about facts already being fetched.
 
 When the frontier holds more than four questions, send the four highest-impact ones through the tool (rank by downstream decisions unblocked, break ties toward the least safe default to assume) and put the rest in the same message as:
 

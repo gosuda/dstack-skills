@@ -35,7 +35,7 @@ Cross-references between entries within the file are fine. When an entry leans o
 
 ## Organization
 
-Cluster concepts by domain relationship: entities with their states, processes with their stages. A flat list is fine while small; reshape as it grows. When relationships carry load (ownership, cardinality, cross-entry lifecycle), capture them in a short `## Relationships` section near the top. Skip that section when entries stand alone.
+Cluster concepts by domain relationship: entities with their states, processes with their stages, capturing inter-concept relationships (ownership, cardinality, cross-entry lifecycle) rather than isolated glossary blurbs. A flat list is fine while small; reshape as it grows, adding a short `## Relationships` section near the top whenever relationships carry load. Skip that section only when entries truly stand alone.
 
 Tail section `## Flagged ambiguities` records settled distinctions in one line each: `*'account' had been used for both Customer and User; these are distinct.*`
 

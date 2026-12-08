@@ -40,7 +40,7 @@ Use only these flags. If a check fails for a missing flag, apply the named flag,
 
 ## Shape the types toward narrow and explicit
 
-Keep `unknown` only while genuinely opaque, and narrow it at trust boundaries with guards, predicates, or an explicit cast where narrowing is available. Model state machines and mutually exclusive variants as discriminated unions. Mark properties `readonly` where reassignment is forbidden. Add an opaque type for domain identity only where the invariant it models is real and enforced.
+Keep `unknown` only while genuinely opaque, and narrow it at trust boundaries with guards, predicates, or an explicit cast where narrowing is available. Model state machines and mutually exclusive variants as discriminated unions. Mark properties `readonly` where reassignment is forbidden. Add an opaque type for domain identity only where the invariant it models is real and enforced. Flag `import type` deep imports bypassing a module's public entry point alongside value deep imports, since type-only bypasses still couple callers to internal refactors.
 
 ## Validate every boundary and match the runtime
 

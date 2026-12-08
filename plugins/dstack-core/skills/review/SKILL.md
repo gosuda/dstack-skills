@@ -16,7 +16,7 @@ Reviews are read-only by default: no file edits, commits, pushes, branch switche
 | review this PR, examine these changes, find bugs, code review, security review, audit this branch | `standard` | single-pass severity-graded findings report |
 | deep review, combined bug/security and quality audit, full branch audit | `depth` | unified deduplicated verdict from three parallel passes |
 
-One named PR, MR, or diff defaults to `standard`. A combined bug, security, and quality audit or full branch audit uses `depth`.
+One named PR, MR, or diff defaults to `standard`. Keep small, single-concern production diffs in single-pass `standard` inline review rather than fanning out unnecessary parallel `depth` passes; reserve `depth` for combined bug, security, and quality audits or full branch audits.
 
 ## 2. Settle scope and forge identity
 
@@ -31,8 +31,8 @@ This step is done when the resolved scope, base or revision range, and forge ide
 ## 3. Standard review: lenses and evidence
 
 1. Stay inside the resolved diff or code range together with the callers and state needed to reason about its behavior. Note inaccessible files or hunks instead of guessing.
-2. Always check correctness, regressions, tests, and applicable standards. Add conditional lenses only when touched surfaces warrant them, naming each selected lens with a one-line reason: Security (trust boundaries, data handling, auth), Concurrency (shared state), Migration (schema, wire, or persisted shapes), Performance (measured hot paths only, never suspicion), and Control (AI/agent surfaces that could act irreversibly without an approval gate, escape hatch, or visible uncertainty signal).
-3. Name the single fact the change's safety depends on when one exists, trace consumers up to three hops downstream (pinned library sources, local patches, lifecycle ordering, wire shapes, flags), and verify every claim against actual code. Record each risk with likelihood, cost, and `file:line`, and mark insufficient evidence as `limited coverage` rather than failing or inventing.
+2. Always check correctness, regressions, tests, and applicable standards; when repository standards files conflict, follow the file closest to the changed directory with explicit security or correctness invariants overriding style rules, and note the conflict. Add conditional lenses only when touched surfaces warrant them, naming each selected lens with a one-line reason: Security (trust boundaries, data handling, auth), Concurrency (shared state and competing lifecycle-state writers racing on shared state), Migration (schema, wire, or persisted shapes), Performance (measured hot paths only, never suspicion), and Control (AI/agent surfaces that could act irreversibly without an approval gate, escape hatch, or visible uncertainty signal).
+3. Name the single fact the change's safety depends on when one exists, trace consumers up to three hops downstream (pinned library sources, local patches, lifecycle ordering, wire shapes, flags), and verify every claim against actual code. Retain real money, auth, or data-integrity defects inside stub-guarded or flag-guarded paths rather than dismissing them as stubs. Record each risk with likelihood, cost, and `file:line`, and mark insufficient evidence as `limited coverage` rather than failing or inventing.
 4. Discard candidates lacking cited `file:line` evidence or expressing pure style preference with no correctness or security consequence.
 5. Grade surviving findings (`Critical`: exploitable bug, data loss, or vulnerability with no workaround; `High`: significant bug, regression risk, or contract break with no mitigation; `Medium`: correctness concern, degraded performance, or maintainability debt; `Low`: minor or edge improvement) and give each a root-cause fix ordered Severity, Category, Finding, Evidence, Recommended Fix, plus explicit coverage and limits.
 

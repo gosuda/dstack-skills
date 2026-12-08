@@ -58,9 +58,9 @@ Never mix `rationale` fields (`type`, `confidence`) onto `solution` records or `
 
 ## 4. Preview, write atomically, and validate
 
-Present the complete record preview and wait for explicit approval (`consent:write` when headless), then write atomically to a semantic slug filename (no ADR numbers, dates, or hashes). Reconcile `CONCEPTS.md` per `references/concepts.md` when a qualifying term surfaced, without scaffolding an empty file.
+Present the complete record preview and wait for explicit approval (`consent:write` when headless), then write atomically to a semantic slug filename (no ADR numbers, dates, or hashes). Reconcile `CONCEPTS.md` per `references/concepts.md` when a qualifying term surfaced, capturing inter-concept relationships (ownership, lifecycle, cardinality) rather than isolated glossary blurbs, without scaffolding an empty file.
 
-Verify every code claim against current source, then run the validator from this skill's directory against the absolute record path:
+Verify every code claim against current source, confirming referenced symbols by name and flagging cited line numbers that exceed a file's actual line count on the target tree, then run the validator from this skill's directory against the absolute record path:
 
 ```bash
 cd <compound-dir> && python3 scripts/validate-record.py "<repo-root>/docs/solutions/<path>.md"

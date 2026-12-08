@@ -19,7 +19,7 @@ Read per-job and per-step durations from the provider's own data, never from a s
 
 Record four numbers before touching anything: total run time split into queue wait and execution, the per-job table, the per-step breakdown of the heaviest jobs, and the time to the first job whose result a contributor can use. Compare like with like: same provider capacity, comparable change, and the most recent accepted run as the rolling baseline. The original run reports the total improvement; a later slowdown cannot pass by still beating that old run.
 
-Find the critical path: the chain of jobs whose durations and queue waits add up to the finish time. The slowest job is not always on it; a quick job that every later job waits behind often is. Name the structure that costs the measured time: a serial chain, a duplicated build, a matrix nobody reads, a cache that never hits, or a job that proves what another job already proves.
+Find the critical path: the chain of jobs whose durations and queue waits add up to the finish time. The slowest job is not always on it; a quick job that every later job waits behind often is. Name the structure that costs the measured time: a serial chain, a duplicated build, a matrix nobody reads, a cache that never hits, or a job that proves what another job already proves. Check concrete CI waste indicators: redundant same-workflow PR dispatches (`>1.5x` per merged PR), cache hit rates below `70%` or volatile write keys, wall-clock `sleep` or soak loops on paid `>=8 vCPU` runners, and failed execution minutes separated from avoidable cancelled or repeat waste (`>15%`).
 
 ## Walk every workflow, job, and step
 

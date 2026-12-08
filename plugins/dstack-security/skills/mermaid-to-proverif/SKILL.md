@@ -61,18 +61,22 @@ Convert each message into process actions using the primitives above:
 
 Emit `event(e_sent(A, m))` before each `out` and `event(e_received(B, m))` after each `in`, preserving the message order from the parse. These events anchor the reachability and authentication queries below.
 
-Write the `.pv` model file. Prefix it with a `(* ADAPTED FROM: Trail of Bits mermaid-to-proverif skill; CC-BY-SA-4.0; https://github.com/trailofbits/skills *)` comment block and a `(* ASSUMPTIONS: <list of assumptions> *)` block derived from the diagram annotations or human supplied constraints.
+Write the `.pv` model file prefixed with `(* ASSUMPTIONS: <list of assumptions> *)` derived from the diagram annotations or human-supplied constraints. Keep generated `.pv` models free of upstream license headers so user models stay unencumbered.
 
 ## Append reachability and security queries
 
-Append one reachability query `query event(e_start) ... event(e_end) ...` for each end to end message sequence before any security query, so reachability is established before security results are trusted.
+Append typed reachability queries with bound variables (ProVerif rejects `_` wildcards in queries) for each end-to-end message sequence before any security query; ProVerif reports a reachable event as `RESULT not event(...) is false`, and `is true` means a structural bug must be fixed before trusting security results:
 
-Then append security queries for the requested properties:
+```proverif
+query a: bitstring, b: bitstring, m: bitstring; event(e_received(b, m)).
+```
 
-* `secrecy`: `query secret ~m.;` per sensitive message variable `m`.
-* `authentication`: `query event(e_received(A,m)) ==> event(e_sent(B,m)).` per message variable `m`.
-* `replay`: `query not event(replay_attempted).` per identified vulnerable transition.
-* `forward_secrecy`: `query secret ~m. @weak_agree ...` per session key derived variable.
+Then append security queries for the requested properties using valid ProVerif syntax:
+
+* `secrecy`: declare a private witness `free private_m: bitstring [private].`, output `out(c, enc(private_m, session_key))` after deriving the key, and query `query attacker(private_m).` (since `event(...) ==> attacker(...)` is invalid in ProVerif).
+* `authentication`: `query a: bitstring, b: bitstring, m: bitstring; event(e_received(b, m)) ==> event(e_sent(a, m)).` (keeping sender `A` and receiver `B` consistent with the process events above).
+* `replay`: strengthen to injective correspondence `query a: bitstring, b: bitstring, m: bitstring; inj-event(e_received(b, m)) ==> inj-event(e_sent(a, m)).`.
+* `forward_secrecy`: add a post-session key compromise in the main process `(phase 1; out(c, sk_A); out(c, sk_B))` alongside a private witness `free fs_witness: bitstring [private].` encrypted under the derived session key and query `query attacker(fs_witness).`.
 
 ## Execute ProVerif and write the report
 

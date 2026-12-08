@@ -13,7 +13,7 @@ Shared rules first, then the five distinct evidence paths.
 
 ## environment
 
-- Required: the session transcript or state record, containing observable agent-environment interaction.
+- Required: the session transcript or host-specific session store record, inspected directly when diagnosing observable agent-environment friction without inventing telemetry.
 - Optional: environment context, used only if supplied. Never infer it.
 - Friction types: tool-failure, slow-retry, missing-context, state-loss, navigation-overhead, unclear-feedback.
 - No artifact supplied: report "No session artifact supplied." and stop.
@@ -24,7 +24,7 @@ Shared rules first, then the five distinct evidence paths.
 
 - Required: the period, resolved to explicit start and end dates. No period means no gathering and no file.
 - Primary sources: the local repository for commits, pull requests, and CI runs; connected trackers for issues and tickets; repository review logs over tracker-exported review data. A secondary source covering the same activity is cited as corroboration only.
-- Breakdowns per team or contributor: commit count, PR count, review participation, issue resolution, CI pass or fail rate, each with its source attribution.
+- Breakdowns per team or contributor: commit count, PR count, review participation, issue resolution, CI pass or fail rate, plus reverted commits and 48-hour follow-up fix clusters as rework hotspots, each with its source attribution.
 - Habits carry evidence citations; inferences are labeled as inferences.
 - Every unreachable source is a named gap with its reason, and every finding it would have supported stays unevidenced.
 

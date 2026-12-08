@@ -53,11 +53,11 @@ Each mode then gets its own verdict, built from the pattern findings above.
 
 ### Environment verdict
 
-The ranked friction candidates are the verdict; no separate breakdown is needed. When no friction is observed, say so plainly with zero candidates rather than inventing any. For a skill check, add the skill verdict block from the template: one row per skill the session invoked, with its run count taken from the skill invocations in the transcript (never from the agent's own report), a verdict of keep, fix, or unclear, and the evidence. A verdict is a judgment with evidence, never a score.
+Inspect host-specific session stores directly when diagnosing agent friction without inventing telemetry. The ranked friction candidates are the verdict; no separate breakdown is needed. When no friction is observed, say so plainly with zero candidates rather than inventing any. For a skill check, add the skill verdict block from the template: one row per skill the session invoked, with its run count taken from the skill invocations in the transcript (never from the agent's own report), a verdict of keep, fix, or unclear, and the evidence. A verdict is a judgment with evidence, never a score.
 
 ### Engineering verdict
 
-Name team or contributor breakdowns (commits, PRs, review participation, issue resolution, CI pass or fail rate) with each line carrying its source. The local repository is primary for commits, pull requests, and CI runs, connected trackers cover issues and tickets, and repository review logs outrank tracker exported review data. A secondary source covering the same activity is cited as corroboration only. Habits carry evidence citations and inferences are labeled as inferences, and every unreachable source becomes a named gap with its reason while each finding it would have supported stays unevidenced.
+Name team or contributor breakdowns (commits, PRs, review participation, issue resolution, CI pass or fail rate) and surface reverted commits and 48-hour follow-up fix clusters as rework hotspots, with each line carrying its source. The local repository is primary for commits, pull requests, and CI runs, connected trackers cover issues and tickets, and repository review logs outrank tracker exported review data. A secondary source covering the same activity is cited as corroboration only. Habits carry evidence citations and inferences are labeled as inferences, and every unreachable source becomes a named gap with its reason while each finding it would have supported stays unevidenced.
 
 ### Learning verdict
 

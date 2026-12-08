@@ -16,11 +16,11 @@ Local adaptations: autopilot, brainstorm, changed-route-browser-testing, commit,
   strategy, subagent-driven, work, worktree, xcode-simulator-testing
 
 EveryInc/compound-engineering-plugin — reviewed current source
-Source: https://github.com/EveryInc/compound-engineering-plugin/tree/fbd794f329f5b65d0ea00a5e6487336c385ff2be
+Source: https://github.com/EveryInc/compound-engineering-plugin/tree/ae7c28d916447db080e7ad173e8a5778ac4eb39a
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Every
-Local adaptations: compound, plan, proof
-Scope: `plugins/dstack-core/skills/compound/SKILL.md` (ce-compound, ce-compound-refresh, and keep-why rationale folds), `plugins/dstack-core/skills/plans/SKILL.md` (selective ce-plan insertions), `plugins/dstack-writing/skills/proof/SKILL.md` (ce-proof adaptation). keep-why MIT attribution + nine adaptation names preserved; keep-why-setup-wizard body unavailable, not ported.
+Local adaptations: brainstorm, compound, plan, proof, retro, review
+Scope: `plugins/dstack-core/skills/brainstorm/SKILL.md` (ce-brainstorm updates), `plugins/dstack-core/skills/compound/SKILL.md` (ce-compound, ce-compound-refresh, symbol/line-count grounding, and keep-why rationale folds), `plugins/dstack-core/skills/plans/SKILL.md` (selective ce-plan insertions), `plugins/dstack-writing/skills/proof/SKILL.md` (ce-proof adaptation), `plugins/dstack-core/skills/retro/SKILL.md` (ce-retro session-store friction updates), `plugins/dstack-core/skills/review/SKILL.md` (ce-code-review selective updates). keep-why MIT attribution + nine adaptation names preserved; keep-why-setup-wizard body unavailable, not ported.
 
 Jia-Ethan/github-solution-research
 Source: https://github.com/Jia-Ethan/github-solution-research/tree/97a319fcfd3f9b68976690e04f3b511d6171a300
@@ -60,8 +60,8 @@ addyosmani/agent-skills (reviewed current-source selective adaptations)
 Source: https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Addy Osmani
-Local adaptations: accessibility-engineering, askme, grill-core, ideate-multiple-agents, optimize, review, tests-practices (formerly tdd)
-Scope: `plugins/dstack-design/skills/accessibility-engineering/`, `plugins/dstack-core/skills/askme/SKILL.md`, `plugins/dstack-core/skills/grill-core/SKILL.md` (debugging fold), `plugins/dstack-planning/skills/ideate-multiple-agents/SKILL.md`, `plugins/dstack-performance/skills/optimize/SKILL.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/tests-practices/SKILL.md`. `brainstorm` excluded — ideation adaptation belongs to `ideate-multiple-agents` only.
+Local adaptations: accessibility-engineering, askme, constraint-driven, grill-core, ideate-multiple-agents, optimize, review, tests-practices (formerly tdd)
+Scope: `plugins/dstack-design/skills/accessibility-engineering/`, `plugins/dstack-core/skills/askme/SKILL.md`, `plugins/dstack-core/skills/constraint-driven/SKILL.md` (`Checked by` CLI criteria), `plugins/dstack-core/skills/grill-core/SKILL.md` (debugging fold), `plugins/dstack-planning/skills/ideate-multiple-agents/SKILL.md`, `plugins/dstack-performance/skills/optimize/SKILL.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/tests-practices/SKILL.md`. `brainstorm` excluded — ideation adaptation belongs to `ideate-multiple-agents` only.
 
 agent-sh
 Source: https://github.com/agent-sh
@@ -123,11 +123,11 @@ Local adaptations: autoplan, browse, browser-cookie-store, canary-deploy,
   toolchain-health, web-design-review, workspace-unfreeze
 
 garrytan/gstack (reviewed upstream-port additions)
-Source: https://github.com/garrytan/gstack/tree/4729f4752ba6aa6524f52fa49f51c28779a3ea24
+Source: https://github.com/garrytan/gstack/tree/97706b2d0cbf4bbb19d0309c53f45fee711c2d27
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Garry Tan
-Local adaptations: modernize, plans-complete, grill-core
-Scope: `plugins/dstack-git/skills/modernize/SKILL.md`, `plugins/dstack-core/skills/plans-complete/SKILL.md`, insertion into surviving `plugins/dstack-core/skills/grill-core/SKILL.md` (prior `odin-planning/plan-complete` and `odin-code/strike-the-root` paths superseded; strike-the-root folds, no shadow copy)
+Local adaptations: autoplan, grill-core, modernize, plans-complete, reduce-ci-time, retro, review
+Scope: `plugins/dstack-core/skills/autoplan/SKILL.md` (baseline check and consolidated approval gate), `plugins/dstack-core/skills/grill-core/SKILL.md`, `plugins/dstack-git/skills/modernize/SKILL.md`, `plugins/dstack-core/skills/plans-complete/SKILL.md`, `plugins/dstack-core/skills/reduce-ci-time/SKILL.md` (ci-audit waste indicators), `plugins/dstack-core/skills/retro/SKILL.md` (rework hotspot indicators), `plugins/dstack-core/skills/review/SKILL.md` (selective review checks and sizing) (prior `odin-planning/plan-complete` and `odin-code/strike-the-root` paths superseded; strike-the-root folds, no shadow copy)
 The MODERNIZE / REWORK / CLOSE verdict names are credited as ideas-not-text from tstack at https://github.com/t3dotgg/tstack, `skills/modernize`, revision `7de017b3`. No tstack sentence copied, no tstack file distributed, so tstack MIT text not bundled.
 
 humanlayer/skills
@@ -157,7 +157,7 @@ Local adaptations: agent-environment-retrospective, answer-stub-questionnaire, a
   writing-fragments, writing-shape
 
 mattpocock/skills — reviewed current source
-Source: https://github.com/mattpocock/skills/tree/59db609eb1e18aaf59b63284d0e52255aff0c63c
+Source: https://github.com/mattpocock/skills/tree/9169c92c5e536f285f006f878095963b4afc675e
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Matt Pocock
 Reviewed source paths:
@@ -168,9 +168,15 @@ Reviewed source paths:
   skills/engineering/improve-codebase-architecture/HTML-REPORT.md
   skills/engineering/ask-matt/SKILL.md
   skills/engineering/ask-matt/PHASE-BOUNDARIES.md
+  skills/productivity/grilling/SKILL.md
+  skills/productivity/handoff/SKILL.md
+  skills/in-progress/setup-ts-deep-modules/SKILL.md
 Local adaptation:
   architect — current-source incorporation of portable deepening and YAGNI-scoped survey behavior (`plugins/dstack-core/skills/architect/SKILL.md`)
+  askme — hold frontier questions while lookup subagents are in flight (`plugins/dstack-core/skills/askme/SKILL.md`)
   dstack-guide: router shape adapted from ask-matt (a main flow with on-ramps, stances, and a phase-boundary choice of continue, delegate, or hand off) over dstack skills; no upstream sentence copied (`plugins/dstack-core/skills/dstack-guide/SKILL.md`)
+  handoff — generation date and staleness warning on `brief` outputs (`plugins/dstack-core/skills/handoff/SKILL.md`)
+  typescript-best-practices — flag `import type` deep imports bypassing module entry points (`plugins/dstack-typescript/skills/typescript-best-practices/SKILL.md`)
 ODIN-authored (not Pocock): plans-complete — new completion/readiness owner grounded in settled ODIN plan + four PlanCompletion reviews; current Matt source has no plan-complete path. resolve-merge-conflicts retained as historical provenance only; current revision removed it.
 
 mblode/agent-skills
@@ -193,14 +199,14 @@ Local adaptations: agents-md, diataxis-docs-authoring, eslint-to-biome-migration
   snippet-image-rendering, typescript-best-practices
 
 nicobailon/visual-explainer
-Source: https://github.com/nicobailon/visual-explainer/tree/7163c3e10660912e0b89e1af465db9f387282b88
+Source: https://github.com/nicobailon/visual-explainer/tree/916b21212eac7ed002d00ef5dd12695099775521
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Nico Bailon
-Local adaptations: lockstep-version-guard, quick-spec-render, visual-diagram,
+Local adaptations: lockstep-version-guard, quick-spec-render, show-me, visual-diagram,
   visual-diff-review, verify-both-ways, plan, catchup, presentation-creator
 
 obra/superpowers
-Source: https://github.com/obra/superpowers/tree/b36e0829c6d0140e93cfef2ca599b1b07d4a7797
+Source: https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Jesse Vincent
 Local adaptations: cost-reduction, design-gate-brainstorming, finish-branch-menu,
@@ -353,7 +359,7 @@ Local adaptations: agents-md, blog-writing-guide, brand-guidelines, claude-setti
   gha-security-review, infrastructure-mentor, create-pull-request, presentation-creator,
   prompt-optimizer, publish-pr, skill-scanner, skill-writer, typing-exclusion-worker,
   work-records-summary
-Note: `security-model` (`plugins/dstack-security/skills/security-model/`) adapts Sentry's `security-model`, which itself derives from `define-security-policy` and `resolve-security-md` in `openai/codex-security` (Apache-2.0).
+Note: `security-model` (`plugins/dstack-security/skills/security-model/`) adapts Sentry's `security-model`, which itself derives from `define-security-policy` and `resolve-security-md` in `openai/codex-security` (Apache-2.0); `security-review` (`plugins/dstack-core/skills/security-review/SKILL.md`) selectively adapts `consuming-policy.md`.
 
 apollographql/rust-best-practices
 Source: https://github.com/apollographql/rust-best-practices/tree/b26fa6f15253cd0da6a41b99f09c33caf1708f6c
@@ -430,10 +436,10 @@ Local adaptations: sanitizers, agentic-actions-injection-audit, atheris,
   writing-lean-proofs, wycheproof, yara-rule-authoring, zeroize-audit
 
 trailofbits/skills (current-revision adaptations)
-Source: https://github.com/trailofbits/skills/tree/2be6433b39e009cd2b6fd3be1895f6b1faa5af9a
+Source: https://github.com/trailofbits/skills/tree/149d7b21f4067765b82e67029730b42d228ef4b4
 License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/legalcode)
 Copyright: Made by Trail of Bits
-Scope delimitation: the historical d1f1575… row records adaptations made for ODIN 2.0 and covers only its own Local adaptations line (including prior project-findings-onto-graph work at that revision). Current 2be6433… entry covers only: (a) rebuilt entry-point-analyzer and variant-hunt modes, (b) restored security-proof matrix (now folded from `fix` into `grill-core`), (c) let-fate-decide port — and no other project-findings-onto-graph, `grill-core`, or Trail-derived material. Neither entry re-attributes the other's work; review-fix-loop attributed to neither Trail entry.
+Scope delimitation: the historical d1f1575… row records adaptations made for ODIN 2.0 and covers only its own Local adaptations line (including prior project-findings-onto-graph work at that revision). Current 149d7b21… entry covers only: (a) rebuilt entry-point-analyzer and variant-hunt modes, (b) restored security-proof matrix (now folded from `fix` into `grill-core`), (c) let-fate-decide port, (d) selective updates to `mermaid-to-proverif` (`plugins/dstack-security/skills/mermaid-to-proverif/SKILL.md`) and `zeroize-audit` (`plugins/dstack-security/skills/zeroize-audit/SKILL.md`) — and no other project-findings-onto-graph, `grill-core`, or Trail-derived material. Neither entry re-attributes the other's work; review-fix-loop attributed to neither Trail entry.
 Local adaptations (scope group 1, security, substantially rewritten): project-findings-onto-graph entry-point-analyzer mode, variant-hunt mode, restored security-sensitive repair-proof material in combined `grill-core` (distributed under CC-BY-SA-4.0, retaining MIT and Apache-2.0 notices above). Dalcom Skills destinations: plugins/dstack-security/skills/project-findings-onto-graph/SKILL.md, plugins/dstack-core/skills/grill-core/SKILL.md and plugins/dstack-core/skills/grill-core/references/security-proof-matrix.md (historical code-improver stays on d1f1575...). Upstream source paths for project-findings-onto-graph: plugins/entry-point-analyzer/skills/entry-point-analyzer/SKILL.md, plugins/variant-analysis/skills/variant-analysis/SKILL.md.
 Local adaptations (scope group 2, let-fate-decide port): let-fate-decide (plugins/dstack-planning/skills/let-fate-decide/; SKILL.md, scripts/draw.py stdlib replacement, agents/draw.md, references/SOURCE-MAP.md; 92-file corpus: 78 cards + 12 houses + 2 references, byte-identical to the pinned source). Upstream plugin author named upstream as Scott Arciszewski; version 1.2.6. Modifications: dstack-planning home, stdlib python3 instead of uv, always-on fail-closed asset verification, isolated test-only --seed, dropped --legacy, no bundled trademark (trail-of-bits-mark.svg excluded per Section 2(b)(2)). Patent and trademark rights are not licensed; upstream trail-of-bits-mark.svg is explicitly excluded and must not be copied, recolored, or used as branding.
 Distributed under CC-BY-SA-4.0. No Trail sponsorship or endorsement implied. No Trail of Bits logo, mark, brand color, or marketplace metadata is included.
