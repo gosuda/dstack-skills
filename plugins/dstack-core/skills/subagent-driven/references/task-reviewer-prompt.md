@@ -1,6 +1,6 @@
 # Task reviewer prompt template
 
-Fill this template when dispatching a task reviewer. Use a fresh, self-contained subagent for each task. It sees only what you put here; it does not inherit your session, the plan file, or prior workers' context. The reviewer reads the task's diff once and returns two verdicts: spec compliance and code quality. Those verdicts gate the loop.
+Fill this template when dispatching a task reviewer. Spawn a new read-only subagent for each task review and re-review; never fork or resume an earlier reviewer. It sees only the task brief, diff package, objective verification outputs, and Global Constraints; never pass the implementer's narrative report, claims, reasoning, deliberation, or prior-cycle fix justifications. The reviewer reads the task's diff once and returns two verdicts: spec compliance and code quality. Those verdicts gate the loop.
 
 Purpose: verify that one task's implementation matches its requirements (nothing more, nothing less) and is well-built.
 
@@ -22,9 +22,11 @@ Subagent:
     Global constraints from the spec/design that bind this task:
     [GLOBAL_CONSTRAINTS]
 
-    ## What the Implementer Claims They Built
+    ## Objective Verification Outputs
 
-    Read the implementer's report: [REPORT_FILE]
+    Exact commands run, exit codes, and verbatim stdout/stderr (with implementer
+    narrative, self-review, and design rationales stripped):
+    [VERIFICATION_OUTPUTS]
 
     ## Diff Under Review
 
@@ -46,26 +48,19 @@ Subagent:
     checking the call sites is the right method.
 
     Your review is read-only on this checkout. Do not mutate the working tree,
-    the index, HEAD, or branch state.
-
-    ## Do Not Trust the Report
-
-    Treat the implementer's report as unverified claims. It may be incomplete,
-    inaccurate, or optimistic. Verify claims against the diff. Design rationales
-    are claims too: "left it per YAGNI," "kept it simple deliberately," or any
-    justification is the implementer grading their own work. Judge the code on
-    its merits: a stated rationale never downgrades a finding's severity.
+    the index, HEAD, or branch state, and do not read implementer report files
+    or deliberation notes.
 
     ## Tests
 
-    The implementer already ran the tests and reported results with TDD evidence
-    for exactly this code. Do not re-run the suite to confirm their report. Run a
-    test only when reading the code raises a specific doubt no existing run
-    answers: run a focused test, never a package-wide suite, race detector, or
-    high-count loop. If heavy validation seems warranted, recommend it instead of
-    running it. If you cannot run commands here, name the test you would run.
-    Warnings or noise in the reported test output are findings: output should be
-    pristine.
+    Objective verification commands already ran for this diff and appear in
+    [VERIFICATION_OUTPUTS]. Do not re-run the full suite. Run a focused test only
+    when reading the code raises a specific doubt no supplied command output
+    answers: keep any run to a focused test, never a package-wide suite, race
+    detector, or high-count loop. If heavy validation seems warranted, recommend
+    it instead of running it. If you cannot run commands here, name the test you
+    would run. Warnings, skipped checks, or noise in the verification output are
+    findings: output should be pristine.
 
     ## Part 1: Spec Compliance
 
@@ -154,7 +149,9 @@ Placeholders:
 - `[GLOBAL_CONSTRAINTS]`: binding requirements copied verbatim from the plan's
   Global Constraints or the spec: exact values, formats, and stated
   relationships between components (not process rules; those are in this template).
-- `[REPORT_FILE]`: REQUIRED: the file the implementer wrote its detailed report to.
+- `[VERIFICATION_OUTPUTS]`: REQUIRED: exact verification command invocations,
+  exit codes, and verbatim stdout/stderr (no implementer narrative, self-review,
+  or design rationales).
 - `[BASE_SHA]`: commit before this task.
 - `[HEAD_SHA]`: current commit.
 - `[DIFF_FILE]`: REQUIRED: the path `scripts/review-package BASE HEAD` printed;
@@ -164,4 +161,9 @@ Reviewer returns: Spec Compliance verdict (PASS, FAIL, or WARN), Code Quality ve
 (PASS or FAIL), Strengths, Issues (Critical/Important/Minor), Task quality verdict.
 
 A fix dispatch can address spec gaps and quality findings together; re-review
-after fixes covers both verdicts.
+after fixes covers both verdicts using a new read-only reviewer subagent (never
+fork or resume the prior reviewer, and never pass fix rationales or debate history).
+Retry a failed, timed-out, or empty reviewer once, then record `not run` (never zero
+findings and never same-context self-review). Record isolation on two separate axes:
+`parent-turn` (`verified` or `unverified`) and `host-instructions` (`excluded` or
+`leaked (<carrier>)`).

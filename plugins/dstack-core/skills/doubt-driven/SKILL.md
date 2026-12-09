@@ -22,11 +22,11 @@ If you cannot state it that compactly, you do not have a decision yet; you have 
 
 ## Isolate what the critic gets to see
 
-Pull out the smallest unit that fits in one read: the artifact (a diff, function, proposal, or assertion plus its supporting evidence) and the contract (the constraint the artifact must satisfy). Strip out your reasoning before handing it over. A reviewer who sees your conclusions will validate them instead of breaking them. A 500-line PR is not one unit; decompose it first.
+Pull out the smallest unit that fits in one read: the artifact (a diff, function, proposal, or assertion plus its supporting evidence), the contract (the constraint the artifact must satisfy), and paths to referenced sources. Strip out your CLAIM, reasoning, deliberation, narrative self-report, and on-disk deliberation notes before handing it over. A reviewer who sees your conclusions will validate them instead of breaking them. A 500-line PR is not one unit; decompose it first.
 
-## Get a hostile reading from a fresh mind
+## Get a hostile reading from an isolated subagent
 
-Spawn a fresh-context subagent with isolated context and give it this adversarial prompt verbatim, so it overrides any default balanced-response shape:
+Spawn one new read-only reviewer subagent per cycle (never fork or resume an earlier reviewer) and give it this adversarial prompt verbatim, so it overrides any default balanced-response shape:
 
 ```
 Adversarial review. Find what is wrong with this artifact.
@@ -43,11 +43,12 @@ explicitly that none could be found after thorough examination.
 
 ARTIFACT: <paste artifact>
 CONTRACT: <paste contract>
+SOURCES: <referenced source paths, if any>
 ```
 
-Pass ARTIFACT plus CONTRACT only. Never pass the CLAIM: handing the critic your conclusion biases it toward agreement. If a reviewer's default shape cannot be overridden to issues-only, fall back to a generic subagent carrying the same prompt.
+Pass only ARTIFACT, CONTRACT, and paths to referenced sources. Never pass the CLAIM, WHY THIS MATTERS, your reasoning, narrative self-report, or on-disk deliberation notes: handing the critic your conclusion biases it toward agreement. If a specialized reviewer's default shape cannot be overridden to issues-only, use a generic read-only subagent carrying the same prompt.
 
-This step needs the main session, where spawning a fresh-context reviewer works. From inside a subagent, spawning another subagent is blocked, so do not run this skill nested. Surface that to the user and let the main session handle it. Only as a last resort, fall back to questioning yourself: rewrite ARTIFACT plus CONTRACT as a fresh self-prompt behind a hard mental separator from your prior reasoning and walk the same steps. That is not fresh-context review, so flag the result as degraded.
+If a reviewer subagent fails, times out, or returns empty output, retry once with a new read-only subagent. If the retry fails, times out, or returns empty, or if subagent spawning is unavailable (including inside a nested subagent), stop and report `not run`; never report zero findings and never fall back to same-context self-review. Record isolation per cycle on two separate axes instead of claiming bare "fresh": `parent-turn` (`verified` or `unverified`) and `host-instructions` (`excluded` or `leaked (<carrier>)`, naming any carrier-injected `AGENTS.md` or `CLAUDE.md` the harness cannot exclude).
 
 ## Answer every finding honestly
 
@@ -64,10 +65,10 @@ Watch for doubt theater: across 2 or more cycles where the critic surfaced subst
 
 ## Knowing when to stop
 
-Stop when the next iteration returns only trivial or already-considered findings, when 3 cycles are done, or when the user explicitly says to ship. Three cycles is the bound, not a suggestion: do not grind a fourth alone; escalate to the user instead. If 3 cycles still surface substantive issues, that is information about the artifact: it may not be ready, so say so. If 3 cycles is obviously insufficient because the artifact is large, the artifact is too big. Go back, decompose it, and review the pieces. Never lift the bound to fit the artifact.
+Stop when the next iteration returns only trivial or already-considered findings, when 3 cycles are done, when subagent review cannot run (`not run`), or when the user explicitly says to ship. Three cycles is the bound, not a suggestion: do not grind a fourth alone; escalate to the user instead. If 3 cycles still surface substantive issues, that is information about the artifact: it may not be ready, so say so. If 3 cycles is obviously insufficient because the artifact is large, the artifact is too big. Go back, decompose it, and review the pieces. Never lift the bound to fit the artifact.
 
 A stopped cycle with every finding classified is a valid partial result. Unclassified or rubber-stamped findings are not.
 
 ## What you hand back
 
-A report listing each CLAIM, the fresh-context findings, each finding's classification (contract misread / valid + actionable / valid trade-off / noise), and the stop condition met. Actionable findings carry a recommended artifact change, stated as a recommendation, not an applied edit.
+A report listing each CLAIM, the per-cycle isolation (`parent-turn: verified | unverified` and `host-instructions: excluded | leaked (<carrier>)`), the reviewer findings (or `not run` when spawning failed after one retry or is unavailable), each finding's classification (contract misread / valid + actionable / valid trade-off / noise), and the stop condition met. Actionable findings carry a recommended artifact change, stated as a recommendation, not an applied edit.
