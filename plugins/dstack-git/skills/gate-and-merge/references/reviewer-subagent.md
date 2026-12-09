@@ -1,18 +1,16 @@
 # Reviewer subagent
 
-Load this when dispatching the reading gates for a PR. One dispatch per PR, into a fresh context
-that has never seen the queue or the merge decision.
+Load this when dispatching the reading gates for a PR. Spawn one new read-only reviewer subagent per PR (never fork or resume an earlier reviewer), passing only the PR metadata slots below, diff/source reads, and reading-gate rubric; strip author claims, orchestrator rationale, prior-cycle fix justifications, queue context, and the merge decision.
 
-The subagent returns findings. It merges nothing, pushes nothing, comments nothing, and resolves
-nothing. Every verdict stays with the orchestrator.
+The subagent is read-only and returns findings only. It edits nothing, merges nothing, pushes nothing, comments nothing, and resolves nothing. Every verdict stays with the orchestrator.
 
 ## Assignment template
 
 Fill the slots at dispatch time and send this as the whole assignment.
 
 ```
-You are reviewing one pull request. Return findings only. You have no merge, push, comment, or
-close authority, and you will not be asked for a verdict.
+You are a read-only reviewer evaluating one pull request. Return findings only. You have no edit,
+merge, push, comment, or close authority, and you will not be asked for a verdict.
 
 Provider: GitHub or GitLab, bound from the verified request URL or repository remote
 before any read. Bind host, project (OWNER/REPO or GROUP/PROJECT), and number/IID
@@ -122,6 +120,5 @@ not a check. The merge step sits in the same context and supplies the pull to ru
 real context boundary is the defense, so the reading gates run where the merge decision is not
 visible.
 
-Done when: the PR has one returned finding set from a subagent that never saw the merge decision.
-A subagent that returns nothing, or returns findings it could not ground, is re-dispatched once,
-and a second failure holds the PR.
+Done when: the PR has one returned finding set from a new read-only subagent that never saw the merge decision, with two-axis isolation recorded (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`), never bare "fresh".
+A failed, timed-out, empty, or ungrounded reviewer subagent is retried once with a new read-only subagent; a second failure (or unavailable spawning) records `not run` and transitions the PR to `hold` (never zero findings and never same-context self-review).

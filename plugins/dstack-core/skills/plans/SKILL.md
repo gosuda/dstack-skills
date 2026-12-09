@@ -41,6 +41,12 @@ Reuse a valid existing spec or plan: resume or deepen it in place, keep its stab
 - Requirements conflict or a prerequisite is unreachable: finish the sections you can reach, then return explicitly incomplete with the conflict, its sources, the decisions affected, and the access needed.
 - A decision is withheld or a limit is reached: preserve the settled work and return incomplete. An exhausted limit is never success.
 
+## Review the plan before handoff
+
+Before handing back a `brief` or `durable` plan (unless the user declines review), run staged Goldfish review matching `spec-driven`. Always run stage 5 (implementation readiness: verify referenced paths, symbols, signatures, test seams, and the target file write boundary against real code). When the plan adds design choices not already covered by a reviewed spec, run stages 1 through 4 first: zoom-out (YAGNI and code-search reuse), paraphrase-first comprehension (plan alone; unparaphrasable is a blocker, wrong paraphrase is a finding), design critic (edge cases, hidden coupling, failure modes, unstated assumptions), and re-zoom-out on fixes from stages 1 through 3.
+
+Spawn a new read-only reviewer subagent per stage (never fork or resume an earlier reviewer), passing only the plan, stage rubric, and (outside stage 2) referenced source paths without author claims, reasoning, or deliberation. Report isolation on two separate axes: `parent-turn` (`verified` or `unverified`) and `host-instructions` (`excluded` or `leaked (<carrier>)`), never a bare "fresh". Retry a failed, timed-out, or empty reviewer once; if it still fails or subagents are unavailable, record `not run`, never zero findings and never silent same-context self-review. Skip review on `direct` plans unless requested, recording `not run (direct tier)`.
+
 ## What you hand back
 
-Return the plan (inline, brief, or by path), the contract selected and why, your confidence, the document review state (completed, declined, or unavailable), and the explicit handoff. Close per tier: direct states the change with its handoff, brief delivers the plan with a save-or-execute offer, durable presents the handoff and fires the selected action. Never claim a review that did not run.
+Return the plan (inline, brief, or by path), the contract selected and why, your confidence, the document review state (`completed` with `parent-turn` and `host-instructions` isolation, `declined`, or `not run` when subagents are unavailable, fail after retry, or are skipped for an unrequested `direct` tier), and the explicit handoff. Close per tier: direct states the change with its handoff, brief delivers the plan with a save-or-execute offer, durable presents the handoff and fires the selected action. Never claim a review that did not run.

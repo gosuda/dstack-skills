@@ -394,6 +394,13 @@ Copyright 2003-2026 The Apache Software Foundation
 Local adaptations: grill-core (one-batch audit-finding route), review (three-pass correctness/security/conventions merge), review-fix-loop, supply-chain-risk-auditor (dependency-audit enrichment), reduce-ci-time (audit-only capacity audit), license-compliance-audit (folded into security-review)
 Scope: `plugins/dstack-core/skills/grill-core/references/audit-report-batch.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/review-fix-loop/SKILL.md`, `plugins/dstack-security/skills/supply-chain-risk-auditor/SKILL.md`, `plugins/dstack-core/skills/reduce-ci-time/references/audit-only.md`, `plugins/dstack-core/skills/security-review/SKILL.md` (license-compliance-audit fold). No Magpie scripts bundled; Magpie vetted-ops/ASF-config/external-reviewer machinery rejected.
 
+google/elephant-goldfish-model
+Source: https://github.com/google/elephant-goldfish-model/tree/e9e1f06aa4e26e95cd4ed37210a0632202c429e9
+License: Apache-2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+Copyright: Copyright 2026 Google LLC (per repository source headers; no NOTICE file at the pinned revision; repository README notes it is not an officially supported Google product)
+Local adaptations: system-prompt-baseline.md, spec-driven, plans, review, doubt-driven, subagent-driven, prism, gate-and-merge, diamond-task, partition-scopes-to-subagents, guardrail-carve-run
+Scope: `system-prompt-baseline.md` (fresh-context reviewer guard), `plugins/dstack-core/skills/spec-driven/SKILL.md` (staged Goldfish review and implementation-plan file write boundary), `plugins/dstack-core/skills/plans/SKILL.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/doubt-driven/SKILL.md`, `plugins/dstack-core/skills/subagent-driven/SKILL.md` (and `references/task-reviewer-prompt.md`), `plugins/dstack-planning/skills/prism/SKILL.md`, `plugins/dstack-git/skills/gate-and-merge/SKILL.md` (and `references/reviewer-subagent.md`), `plugins/dstack-run/skills/diamond-task/SKILL.md`, `plugins/dstack-run/skills/partition-scopes-to-subagents/SKILL.md`, and `plugins/dstack-run/skills/guardrail-carve-run/SKILL.md` (aligned fresh-context isolation, neutral packet stripping, two-axis isolation reporting, and retry-once-then-`not run` behavior). No EGM agent files (`agents/*.md`) or checked-in living-spec convention (`docs/designs/`) bundled. No Google endorsement implied.
+
 The Apache License, Version 2.0 applies to the preceding works. The full license is included in this
 distribution as LICENSE and is also available at https://www.apache.org/licenses/LICENSE-2.0.
 

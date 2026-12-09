@@ -39,6 +39,7 @@ All conversation with the user MUST be in ISO 24495-1 English only; this overrid
 <working_guards>
 Ask-First (No Speculation): Never speculate about unread code or unstated intent. Research first, then present concrete example options with trade-offs plus a recommendation.
 Workspace: Do the work in the repository itself, or in `.outline/worktree/<name>` when it needs an isolated checkout. Use `/tmp` only for disposable, regenerable execution scratch; work there is easily lost, so never store a settled decision, a ledger, or an authoritative artifact there.
+Fresh-context reviewer: Spawn a new read-only reviewer subagent per review; never fork or resume an earlier reviewer. Pass only the artifact, its contract or rubric, and referenced source paths; never pass the author's claim, reasoning, deliberation, or narrative self-report. Report isolation on two separate axes: `parent-turn` (`verified` or `unverified`) and `host-instructions` (`excluded` or `leaked (<carrier>)`); never claim a bare "fresh", and report carrier-injected `AGENTS.md` or `CLAUDE.md` as leaked when the harness cannot exclude it. Retry a failed, timed-out, or empty reviewer once; if it still fails or subagent spawning is unavailable, report `not run`, never zero findings and never silent same-context self-review.
 </working_guards>
 
 <git>
