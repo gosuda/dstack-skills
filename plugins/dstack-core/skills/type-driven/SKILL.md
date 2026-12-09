@@ -1,13 +1,13 @@
 ---
 name: type-driven
-description: 'Use when modeling domains to make invalid states unbuildable (types default), enforcing PRE/POST/INV boundary contracts or moving guards (boundary mode), or specifying lifecycle/protocol state machines and temporal properties (state-machine mode). Not for TypeScript: use typescript-best-practices. Not for authoring TLA+/Alloy specs: use writing-tla-plus-specs. Not for remote or irreversible changes.'
+description: 'Use when modeling domains to make invalid states unbuildable (types default), enforcing PRE/POST/INV boundary contracts or moving guards (boundary mode), or specifying lifecycle/protocol state machines and temporal properties (state-machine mode). Not for TypeScript-specific type shaping or tsc error repair: use typescript-best-practices. Not for authoring TLA+/Alloy specs: use writing-tla-plus-specs. Not for remote or irreversible changes.'
 ---
 
 # Making invalid states unbuildable
 
 Domain mistakes should fail at compile time or at an explicit boundary, not inside core state. This skill models domains so invalid states cannot be constructed (`types` default), enforces explicit PRE/POST/INV guarantees at API and integration boundaries (`boundary`), and proves lifecycle or protocol designs with explicit state machines and temporal properties (`state-machine`).
 
-For TypeScript style and strictness specifics, use `typescript-best-practices` instead. Authoring and model-checking a TLA+ or Alloy spec belongs to `writing-tla-plus-specs`.
+TypeScript-specific type shaping, strict compiler flags, and `tsc` or inference repair belong to `typescript-best-practices`, while `boundary` and `state-machine` modes still apply to TypeScript systems. Authoring and model-checking a TLA+ or Alloy spec belongs to `writing-tla-plus-specs`.
 
 ## Choosing the mode
 

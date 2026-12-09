@@ -1,11 +1,11 @@
 ---
 name: typescript-best-practices
-description: 'Use when TypeScript needs shaping toward narrow types, unions, exhaustive variants, and strict flags, or when fixing tsc errors, failing inference, and generic, mapped, or branded type mechanisms. Not for non-TS domains: use type-driven.'
+description: 'Use when TypeScript needs shaping toward narrow types, unions, exhaustive variants, and strict flags, or when fixing tsc errors, failing inference, and generic, mapped, or branded type mechanisms. Not for non-TS domains, cross-module boundary contracts, or temporal state machines: use type-driven.'
 ---
 
 # TypeScript best practices
 
-You shape TypeScript source so invalid states cannot be represented and repair concrete type or inference failures cleanly. Language-agnostic domain modeling belongs to `type-driven`. Load `references/type-repair.md` when fixing concrete `tsc` errors, broken inference, generic/mapped/branded type mechanisms, or writing `// @ts-expect-error` type tests without modifying `tsconfig.json`; stay on the proactive shaping path below when tightening types, unions, boundaries, and strict compiler flags.
+You shape TypeScript source so invalid states cannot be represented and repair concrete type or inference failures cleanly. Non-TS domain modeling, cross-module boundary contracts (`boundary` mode), and temporal state machines (`state-machine` mode) belong to `type-driven`. Load `references/type-repair.md` when fixing concrete `tsc` errors, broken inference, generic/mapped/branded type mechanisms, or writing `// @ts-expect-error` type tests without modifying `tsconfig.json`; stay on the proactive shaping path below when tightening types, unions, boundaries, and strict compiler flags.
 
 This stays local and reversible: you touch only the in-scope TypeScript files, type tests, and (in shaping mode) the named `tsconfig.json`, rolled back through version control. You never touch remote state.
 
