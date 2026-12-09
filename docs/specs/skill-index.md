@@ -192,7 +192,7 @@
 | reorder | dstack-writing | Writing | Use when asked to reorder a drifted listing under one stated principle, moving items only and rewording nothing. |
 | research | dstack-core | Coding | Use when researching a named library, framework, SDK, API, or service, or finding a migration guide. |
 | resolve | dstack-core | Coding | Use when resolving local review feedback (analyze or reception), an audit-tool report batch, or mode-driven GitHub PR or GitLab MR feedback batches (summary, interactive, autonomous, parallel:open, or parallel:merged via follow-up PRs). |
-| resolve-merge-conflicts | dstack-git | Coding | Use when a merge, rebase, cherry-pick, or stash pop stops on conflicts. |
+| resolve-merge-conflicts | dstack-core | Coding | Use when a merge, rebase, cherry-pick, or stash pop stops on conflicts. |
 | resolve-pr-comments | dstack-core | Coding | Use when resolving GitHub PR or GitLab MR review threads, top-level comments, and review bodies (single named PR/MR, current branch, comment/thread URL, or parallel:open and parallel:merged with auto-followup PRs). |
 | retro | dstack-core | Coding | Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back. |
 | reverse-engineering | dstack-native | Coding | Use when triaging an unknown binary, decompiling with Ghidra, scripting radare2, or diffing two builds for patched functions. |
