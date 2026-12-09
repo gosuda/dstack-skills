@@ -29,7 +29,10 @@ PRUNE_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", ".tox", ".
 _INLINE_CODE = re.compile(r"`([^`\n]+)`")
 _SKIP_TOKEN = re.compile(r"[\s=<>\"'#{}\[\],;:@|$\\]|://|^-")
 _INV_ID = re.compile(r"^INV-\d+$")
-_FILE_EXT = re.compile(r"\.(py|pyi|md|toml|ya?ml|json|ts|tsx|js|mjs|sh|cfg|ini|txt|sql|lock)$")
+_FILE_EXT = re.compile(
+    r"\.(py|pyi|md|toml|ya?ml|json|ts|tsx|js|mjs|cjs|mts|cts|jsx|sh|cfg|ini|txt|sql|lock|"
+    r"go|rs|c|h|cc|cpp|cxx|hpp|hh|java|kt|kts|rb|php|cs|swift|zig|proto|tf|hcl|mod|sum|css|scss|html|xml|graphql|gql|sol)$"
+)
 _IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*$")
 _ALLOWED_CONTROLS = {"\n", "\r", "\t"}
 
@@ -318,8 +321,8 @@ class Source:
         token = re.sub(r"\(.*\)$", "", token)
         if token.startswith("/"):
             return "literal", self._text_contains(token, word=False)
+        candidates = [token] if base in {"", "."} else [token, f"{base}/{token}"]
         if "/" in token or _FILE_EXT.search(token):
-            candidates = [token] if base in {"", "."} else [token, f"{base}/{token}"]
             for cand in candidates:
                 cand = cand.rstrip("/")
                 if any(ch in cand for ch in "*?["):
@@ -333,6 +336,11 @@ class Source:
                 if not self.ref and self._exists_in_worktree(cand):
                     return "path", True
             return "path", False
+        for cand in candidates:
+            if any(f == cand or f.endswith("/" + cand) for f in file_set):
+                return "path", True
+            if not self.ref and self._exists_in_worktree_file(cand):
+                return "path", True
         segments = [s for s in token.split(".") if len(s) >= 3]
         if not segments or not all(_IDENT.match(s) for s in segments):
             return None, True
@@ -344,6 +352,13 @@ class Source:
         except (OSError, RuntimeError):
             return False
         return real.is_relative_to(self.repo)
+
+    def _exists_in_worktree_file(self, rel: str) -> bool:
+        try:
+            real = (self.repo / rel).resolve(strict=True)
+        except (OSError, RuntimeError):
+            return False
+        return real.is_file() and real.is_relative_to(self.repo)
 
 
 def main(argv: list[str] | None = None) -> int:
