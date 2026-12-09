@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Reduced the catalog from 309 to 273 skills and from 22 to 20 plugins: folded
-  38 skills across 30 families into 27 survivors and three unified targets
+  38 skills across 30 families into 26 existing survivors and three unified targets
   (`memories`, `humanizer-plain`, `humanizer-ste`, for a net drop of 35), purged
   4 obsolete orphan skills, and imported 3 new skills.
 - Retired `dstack-fuzzing` and `dstack-visual`, and moved 7 skills to their
@@ -33,9 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   carrier alignment with `just sync-carriers-check`.
 - Polished all 273 surviving skills for plain speech, active voice, and
   tool-neutral prose.
-- Updated `scripts/check-voice.py` and `scripts/check-carriers.py` for moved
-  skills, pruned redundant self-tests, and linked `docs/specs/skill-lifecycle.md`
-  from `CONTRIBUTING.md`.
+- Updated `scripts/check-voice.py` for moved `let-fate-decide` and pruned
+  3 redundant self-tests across `check-voice.py` and `check-carriers.py`, and
+  linked `docs/specs/skill-lifecycle.md` from `CONTRIBUTING.md`.
 
 ### Removed
 - Purged 4 obsolete skills: `browser-qa` (`dstack-testing`),

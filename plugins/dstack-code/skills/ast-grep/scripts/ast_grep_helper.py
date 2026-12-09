@@ -84,7 +84,9 @@ def find_binary() -> str | None:
     return shutil.which(BINARY)
 
 
-def run_ast_grep(args: list[str], *, capture: bool = True) -> subprocess.CompletedProcess[str]:
+def run_ast_grep(
+    args: list[str], *, capture: bool = True, input: str | None = None
+) -> subprocess.CompletedProcess[str]:
     """Single funnel for every ast-grep invocation.
 
     Returns a CompletedProcess. Raises FileNotFoundError if the binary is
@@ -93,6 +95,7 @@ def run_ast_grep(args: list[str], *, capture: bool = True) -> subprocess.Complet
     cmd = [BINARY, *args]
     return subprocess.run(
         cmd,
+        input=input,
         capture_output=capture,
         text=True,
     )
@@ -175,6 +178,7 @@ def pattern_has_error(pattern: str, lang: str) -> tuple[bool, str]:
     proc = run_ast_grep(
         ["run", "-p", pattern, "-l", lang, "--debug-query=pattern", "--stdin"],
         capture=True,
+        input="",
     )
     raw = (proc.stdout or "") + (proc.stderr or "")
     has_error = re.search(r"(?:\(ERROR\b|\bERROR\b)", raw) is not None

@@ -52,6 +52,29 @@ expect_exit 2 "validate rejects \\w+ --lang ts" -- \
 expect_exit 2 "validate rejects 'def FN(' --lang python" -- \
     python3 "$HELPER" validate 'def FN(' --lang python
 
+if python3 -c '
+import subprocess, sys
+p = subprocess.Popen(
+    [sys.executable, sys.argv[1], "validate", "print($MSG)", "--lang", "python"],
+    stdin=subprocess.PIPE,
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+)
+try:
+    rc = p.wait(timeout=2)
+except subprocess.TimeoutExpired:
+    p.kill()
+    p.wait()
+    sys.exit(1)
+sys.exit(0 if rc == 0 else 1)
+' "$HELPER"; then
+    echo "PASS: validate does not block on open stdin pipe"
+    PASSED=$((PASSED + 1))
+else
+    echo "FAIL: validate blocked or failed with open stdin pipe"
+    exit 1
+fi
+
 # 4. replace dry-run is non-mutating, then --apply writes.
 TMPFILE="${TMPDIR:-/tmp}/ast_grep_smoke_$$.py"
 printf 'print("hi")\n' > "$TMPFILE"

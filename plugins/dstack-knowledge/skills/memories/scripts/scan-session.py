@@ -71,7 +71,8 @@ def load_turns(path: str) -> list[dict]:
                 continue
             t = obj.get("type", "")
             if t in ("user", "assistant"):
-                text = extract_text(obj.get("message", {}).get("content", ""))
+                msg = obj.get("message")
+                text = extract_text(msg.get("content", "") if isinstance(msg, dict) else "")
                 turns.append({
                     "uuid": obj.get("uuid", ""),
                     "type": t,
