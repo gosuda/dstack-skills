@@ -169,7 +169,7 @@
 | optimize-extremely | dstack-performance | Coding | Use when a named subsystem must be made as fast as possible through a measured-floor campaign. |
 | orchestration-patterns | dstack-run | Coding | Use when work decomposes across subagents or role panels and needs coupling-based orchestration. |
 | organize-directories | dstack-core | Coding | Use when a directory tree needs rebuilding into an elegant, well organized, readable, and easy-to-reach layout; when a hard-to-read layout hides where files belong or makes them hard to find; when a layout needs deciding; or when files must move without breaking imports, build files, or doc links. |
-| parallel-launch | dstack-core | Coding | Use when work splits into independent sub-tasks or cross-domain research, or decomposes across phased waves (audits, migrations, research sweeps, or scale one context cannot hold), or the user says orchestrate, fan out, workflowz, workflow DAG, or orchestrate max. |
+| parallel-launch | dstack-core | Coding | Use when work splits into independent sub-tasks or cross-domain research, or decomposes across phased waves (audits, migrations, research sweeps, or scale one context cannot hold), or the user says orchestrate, orchestrate more, fan out, workflowz, workflow DAG, or orchestrate max. |
 | partition-scopes-to-subagents | dstack-run | Coding | Use when asked to partition non-overlapping scopes across subagents and drive each to completion. |
 | perspective-complete-review | dstack-review | Coding | Use when one named review viewpoint must run fix cycles until a fresh reviewer finds nothing. |
 | plans | dstack-core | Coding | Use when multi-step work needs a structured implementation plan that preserves outcomes and constraints. |
