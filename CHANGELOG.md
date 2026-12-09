@@ -14,9 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `developer-pricing` in `dstack-marketing`, adapted from
   `jonathimer/devmarketing-skills` (MIT).
 - Parallel open and merged PR/MR resolution (`parallel:open` and
-  `parallel:merged` via 1:1 auto-followup PRs/MRs) across `grill-core` and
-  `review-fix-loop`, backed by `scripts/list-pr-targets.py` for target
-  discovery and stacked execution-wave ordering.
+  `parallel:merged` via 1:1 auto-followup PRs/MRs) across `resolve`,
+  `resolve-pr-comments`, `grill-core`, and `review-fix-loop`, backed by
+  `scripts/list-pr-targets.py` for target discovery and stacked
+  execution-wave ordering.
 - Continuous iterative auto-watch and auto-resolution for PR comments, PR CIs,
   PR merge conflicts, and default-branch Main CI (via 1:1 `ci-fix/` PRs/MRs)
   across `autowatch`, `watch-and-repair-pr`, `ci-fix`, and `review-fix-loop`,
@@ -24,10 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scripts/list-pr-targets.py`.
 
 ### Changed
-- Reduced the catalog from 309 to 273 skills and from 22 to 20 plugins: folded
-  38 skills across 30 families into 26 existing survivors and three unified targets
-  (`memories`, `humanizer-plain`, `humanizer-ste`, for a net drop of 35), purged
-  4 obsolete orphan skills, and imported 3 new skills.
+- Reduced the catalog from 309 to 276 skills and from 22 to 20 plugins: folded
+  35 skills across 28 families into 25 existing survivors and three unified targets
+  (`memories`, `humanizer-plain`, `humanizer-ste`, for a net drop of 32), retained
+  `fix`, `resolve`, and `resolve-pr-comments` as thin routing entrypoints into
+  `grill-core`, purged 4 obsolete orphan skills, and imported 3 new skills.
 - Retired `dstack-fuzzing` and `dstack-visual`, and moved 7 skills to their
   owning domain plugins (`fuzzing` to `dstack-security`; `compile-3d-workflow`,
   `design-gate-brainstorming`, and `let-fate-decide` to `dstack-planning`;
@@ -40,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deduplicated output-style preambles against `system-prompt-baseline.md`
   (`cascade-dedup`), cleaned authored docs, and verified external harness
   carrier alignment with `just sync-carriers-check`.
-- Polished all 273 surviving skills for plain speech, active voice, and
+- Polished all 276 skills for plain speech, active voice, and
   tool-neutral prose.
 - Updated `scripts/check-voice.py` for moved `let-fate-decide` and pruned
   3 redundant self-tests across `check-voice.py` and `check-carriers.py`, and
@@ -56,7 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 | Skill(s) | Action | Target or plugin |
 |---|---|---|
-| `fix`, `resolve`, `resolve-pr-comments` | Folded | `grill-core` (`dstack-core`) |
+| `fix`, `resolve`, `resolve-pr-comments` | Routed | `grill-core` (`dstack-core`) |
 | `memory-clean`, `memory-update` | Folded | `memories` (`dstack-knowledge`) |
 | `humanizer-plain-english`, `humaniseur-fr`, `humanizer-korean-plain` | Folded | `humanizer-plain` (`dstack-writing`) |
 | `humanizer-simple-english-asd-ste100`, `humanizer-korean-ste` | Folded | `humanizer-ste` (`dstack-writing`) |

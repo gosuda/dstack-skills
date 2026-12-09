@@ -101,6 +101,7 @@
 | figure-it-out | dstack-run | Coding | Use when non-trivial work should run a matched playbook to verified real-surface completion, or a bespoke workflow when none fits. |
 | final-grain | dstack-design | Design | Use when asked to push an already-working artifact to finished composition, texture, and feel. |
 | first-load-byte-reduction | dstack-performance | Coding | Use when a first screen needs lower transfer bytes without visual or behavioral change. |
+| fix | dstack-core | Coding | Use when asked to fix a local bug, make a failing verifier pass, or implement an already-adjudicated local repair, including a pasted FIX: block, traceback, or compiler error with a known local cause. |
 | fixed-view-visual-benchmark | dstack-design | Design | Use when a visual needs repeatable fixed-view rendering and independent rubric scoring. |
 | frame | dstack-planning | Productivity | Use when a vague or ambitious product idea needs framing into a right-sized requirements-only plan before implementation. |
 | from-first-principle | dstack-core | Coding | Use when a user wants to rebuild a design, organization, or API from primitives, or prune a design or codebase until only primitives remain as a first-principles map. |
@@ -120,7 +121,7 @@
 | goal-prompt-drafting | dstack-run | Coding | Use when asked to draft copy-ready /goal objectives for long-running agents. |
 | good-readme | dstack-writing | Writing | Use when the user asks to create, rewrite, review, or polish an open-source README. |
 | graph-backbone | dstack-planning | Productivity | Use when defining, revising, or gate-replanning the project structural backbone in project-root graph.yaml. |
-| grill-core | dstack-core | Coding | Use when diagnosing an unknown failure, traceback, or recurring fault class, repairing a known local defect or failing verifier at its root, adjudicating a single PR/MR or local feedback batch, or auto-fetching open or merged PRs and MRs to resolve in parallel (merged via follow-up PRs). |
+| grill-core | dstack-core | Coding | Use when diagnosing an unknown failure, traceback, or recurring fault class, executing root-cause repairs routed from fix, resolve, or resolve-pr-comments, adjudicating a single PR/MR or local feedback batch, or auto-fetching open or merged PRs and MRs to resolve in parallel (merged via follow-up PRs). |
 | ground-latest | dstack-core | Coding | Use when starting or scaffolding a codebase or service, migrating, refactoring, or picking language, framework, or dependency, or latest, LTS, or modern way. |
 | guardrail-carve-run | dstack-run | Coding | Use when guardrail-adjacent material (stealth, scraping, privacy, IP, policy, security) or mixed reversible/irreversible, sensitive work, or the user says "autobahn this". |
 | guillotine | dstack-core | Coding | Use when dead, duplicate, superseded, or generated residue must leave more than one artifact class of a repo or subsystem, preserving behavior. |
@@ -190,7 +191,9 @@
 | refactor-break-compat | dstack-core | Coding | Use when modernizing APIs, removing compat shims, killing feature flags, or rewriting a subsystem cleanly. |
 | reorder | dstack-writing | Writing | Use when asked to reorder a drifted listing under one stated principle, moving items only and rewording nothing. |
 | research | dstack-core | Coding | Use when researching a named library, framework, SDK, API, or service, or finding a migration guide. |
+| resolve | dstack-core | Coding | Use when resolving local review feedback (analyze or reception), an audit-tool report batch, or mode-driven GitHub PR or GitLab MR feedback batches (summary, interactive, autonomous, parallel:open, or parallel:merged via follow-up PRs). |
 | resolve-merge-conflicts | dstack-git | Coding | Use when a merge, rebase, cherry-pick, or stash pop stops on conflicts. |
+| resolve-pr-comments | dstack-core | Coding | Use when resolving GitHub PR or GitLab MR review threads, top-level comments, and review bodies (single named PR/MR, current branch, comment/thread URL, or parallel:open and parallel:merged with auto-followup PRs). |
 | retro | dstack-core | Coding | Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back, or an existing system needs its unexplained rationale recovered. |
 | reverse-engineering | dstack-native | Coding | Use when triaging an unknown binary, decompiling with Ghidra, scripting radare2, or diffing two builds for patched functions. |
 | review | dstack-core | Coding | Use when asked to review a named diff, pull request, merge request, code changes, snippet, or branch for bugs, regressions, tests, standards, or a deep multi-pass audit (standard or depth mode). |

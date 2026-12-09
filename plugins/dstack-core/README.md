@@ -2,7 +2,7 @@
 
 Cross-project workflows for planning, implementation, review, verification, and delivery.
 
-78 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+81 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -70,10 +70,11 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | dstack-guide | Use when the user asks which dstack skill or chain of skills to use for a situation and names no skill, which route to take across skills, or what must exist before a named skill. |
 | exhaustive | Use when asked to prove coverage, find missing cases, or enumerate state, decision, requirement, or behavior space. |
 | explore | Use when asked to explore the codebase to map structure, symbols, and dependencies. |
+| fix | Use when asked to fix a local bug, make a failing verifier pass, or implement an already-adjudicated local repair, including a pasted FIX: block, traceback, or compiler error with a known local cause. |
 | from-first-principle | Use when a user wants to rebuild a design, organization, or API from primitives, or prune a design or codebase until only primitives remain as a first-principles map. |
 | fromzero | Use when replacing a greenfield attempt with a clean pad of verified requirements. |
 | generalize | Use when asked to derive the general rule a request carries as examples instead of a stated rule, then bound it. |
-| grill-core | Use when diagnosing an unknown failure, traceback, or recurring fault class, repairing a known local defect or failing verifier at its root, adjudicating a single PR/MR or local feedback batch, or auto-fetching open or merged PRs and MRs to resolve in parallel (merged via follow-up PRs). |
+| grill-core | Use when diagnosing an unknown failure, traceback, or recurring fault class, executing root-cause repairs routed from fix, resolve, or resolve-pr-comments, adjudicating a single PR/MR or local feedback batch, or auto-fetching open or merged PRs and MRs to resolve in parallel (merged via follow-up PRs). |
 | ground-latest | Use when starting or scaffolding a codebase or service, migrating, refactoring, or picking language, framework, or dependency, or latest, LTS, or modern way. |
 | guillotine | Use when dead, duplicate, superseded, or generated residue must leave more than one artifact class of a repo or subsystem, preserving behavior. |
 | handoff | Use when work reaches a session boundary or the user asks to hand off, delegate, or get a clipboard-ready prompt. |
@@ -93,6 +94,8 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | reduce-compile-time | Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache (sccache/ccache), Cranelift dev backend, or debug info need rebuilding or retuning from the toolchain timing report. |
 | refactor-break-compat | Use when modernizing APIs, removing compat shims, killing feature flags, or rewriting a subsystem cleanly. |
 | research | Use when researching a named library, framework, SDK, API, or service, or finding a migration guide. |
+| resolve | Use when resolving local review feedback (analyze or reception), an audit-tool report batch, or mode-driven GitHub PR or GitLab MR feedback batches (summary, interactive, autonomous, parallel:open, or parallel:merged via follow-up PRs). |
+| resolve-pr-comments | Use when resolving GitHub PR or GitLab MR review threads, top-level comments, and review bodies (single named PR/MR, current branch, comment/thread URL, or parallel:open and parallel:merged with auto-followup PRs). |
 | retro | Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back, or an existing system needs its unexplained rationale recovered. |
 | review | Use when asked to review a named diff, pull request, merge request, code changes, snippet, or branch for bugs, regressions, tests, standards, or a deep multi-pass audit (standard or depth mode). |
 | review-fix-loop | Use when review and repair must repeat iteratively or continuously until green across local diffs, open GitHub PRs or GitLab MRs (comments, CIs, conflicts), Main CI, or auto-followup PRs for merged PRs. |

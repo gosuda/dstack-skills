@@ -12,7 +12,7 @@ Install the base plugins, then invoke skills by name:
 
 `dstack-guide` answers with one route: which skills, in which order, what each step does, and what must
 exist first. It recommends and runs none of it.
-273 skills in 20 plugins.
+276 skills in 20 plugins.
 
 ## Why use it
 
@@ -200,7 +200,7 @@ marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.
 
-The largest plugins are `dstack-core` at 78, `dstack-marketing` at 26, and `dstack-planning` at 21.
+The largest plugins are `dstack-core` at 81, `dstack-marketing` at 26, and `dstack-planning` at 21.
 
 ## Output styles
 
