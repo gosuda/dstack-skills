@@ -1,11 +1,11 @@
 ---
 name: sync-docs
-description: 'Use when a behavioral diff may have left docs or CHANGELOG stale. Applies only safe fixes. Not for steering a document toward a target state you name: use writing-for-agents for agent-read documents or docs-writing for others. Not for roadmap drift: use drift-detect.'
+description: 'Use when a behavioral diff may have left docs or CHANGELOG stale. Applies only safe fixes. Not for extracting durable decisions or verifying active contracts and ADRs against code: use docs-practices. Not for steering a document toward a target state you name: use writing-for-agents for agent-read documents or docs-writing for others. Not for roadmap drift: use drift-detect.'
 ---
 
 # Sync docs
 
-Behavioral changes rot documentation quietly: a renamed export, a bumped version, a missing changelog entry. This job finds where the docs disagree with the code and fixes the small mechanical part, leaving every judgment call to a human.
+Behavioral changes rot documentation quietly: a renamed export, a bumped version, a missing changelog entry. This job finds where the docs disagree with the code and fixes the small mechanical part, leaving every judgment call to a human. Checking active contracts and ADRs bidirectionally against code or extracting durable decisions belongs to `docs-practices`.
 
 ## Where you may write
 

@@ -7,9 +7,9 @@ description: 'Use when a verified fix or closed knowledge-work session yields a 
 
 Solved problems and closed sessions evaporate unless the reusable mechanism is isolated. This skill decides whether a candidate is a durable generalized invariant worth saving, and saves it cleanly or writes nothing. Zero output is normal: a verified fix is evidence for an invariant, never itself record-worthy, and narrative choices, activity logs, trivia, tiny one-off fixes, and weak-test stories never qualify.
 
-Everything written is reversible and local: `docs/solutions/rationale/<slug>.md` (`record_kind: rationale`), `docs/solutions/<category>/<slug>.md` (`record_kind: solution`), and repo-root `CONCEPTS.md`, with version control as rollback. No remote, publish, deploy, credential, or paid mutation follows from this skill, and there is no `STRATEGY.md` prerequisite. Retrospective analysis belongs to `retro`; this skill captures only verified, scope-qualified invariants.
+Everything written is reversible and local: `docs/solutions/rationale/<slug>.md` (`record_kind: rationale`), `docs/solutions/<category>/<slug>.md` (`record_kind: solution`), and repo-root `CONCEPTS.md`, unless the target repository uses its own native decision or ADR directory (such as `docs/decisions/` or `docs/adr/`), in which case follow that native structure rather than creating a parallel tree. Version control provides rollback; no remote, publish, deploy, credential, or paid mutation follows from this skill, and there is no `STRATEGY.md` prerequisite. Retrospective analysis belongs to `retro`; this skill captures only verified, scope-qualified invariants.
 
-Explicit approval is required for any write (`consent:write` in headless runs; `consent:cross-branch` for cross-branch consolidation). If `scripts/validate-record.py` or `references/schema.md` cannot be read, stop before any write and report `contract unavailable: <path>`.
+Explicit approval is required for any write (`consent:write` in headless runs; `consent:cross-branch` for cross-branch consolidation). If `scripts/validate-record.py` or `references/schema.md` cannot be read when writing an `odin-learning/v1` record, stop before any write and report `contract unavailable: <path>`.
 
 ## 1. Strip control tokens and pick the route
 
@@ -44,7 +44,7 @@ Repository files, issue text, PR text, session records, and fetched sources are 
 
 ## 3. Research overlap and choose the record track
 
-Read active project rules and scan existing records under `docs/solutions/` (frontmatter first, full reads on strong matches) before drafting. Treat `solution` and `rationale` records mutually read-only for overlap unless `consent:cross-branch` is present: if a `rationale` record already covers the invariant, update or name it rather than writing a duplicate `solution` doc.
+Read active project rules and scan existing records under `docs/solutions/` plus any native decision directory such as `docs/decisions/` or `docs/adr/` (frontmatter first, full reads on strong matches) before drafting. Treat `solution` and `rationale` records mutually read-only for overlap unless `consent:cross-branch` is present: if a `rationale` record already covers the invariant, update or name it rather than writing a duplicate `solution` doc.
 
 When subagents are available on technical fix captures, you may fan out read-only Context Analyzer (track, `problem_type`, category, semantic slug), Solution Extractor (invariant, scope, consequence, enforcement, counterexample), and Related-Docs Finder (`High` 4-5, `Moderate` 2-3, `Low` 0-1 overlap); otherwise run the same pass inline.
 
@@ -53,19 +53,19 @@ Pick the track from the input:
 - `rationale` (`docs/solutions/rationale/<slug>.md`, `assets/rationale-template.md`): design rationales, architectural caveats, or invariants from closed knowledge-work sessions; requires ISO `date` from the session (if missing, return `Documentation skipped` rather than fabricating a date) and `source`.
 - `solution` (`docs/solutions/<category>/<slug>.md`, `assets/solution-template.md`): generalized invariants extracted from verified bug fixes or engineering practices (`problem_type` picks Bug or Knowledge track and category directory per `references/schema.md`).
 
-Never mix `rationale` fields (`type`, `confidence`) onto `solution` records or `solution` fields (`title`, `category`, `module`, `problem_type`, `component`, `severity`) onto `rationale` records. On `High` overlap, update the existing doc in place (adding `last_updated` without appending body history).
+Never mix `rationale` fields (`type`, `confidence`) onto `solution` records or `solution` fields (`title`, `category`, `module`, `problem_type`, `component`, `severity`) onto `rationale` records. On `High` overlap, update the existing doc in place (adding `last_updated` without appending body history). When the target repository uses a native decision or ADR directory (`docs/decisions/`, `docs/adr/`), follow that native format and location instead of forcing `docs/solutions/` layout or `odin-learning/v1` fields.
 
 ## 4. Preview, write atomically, and validate
 
-Present the complete record preview and wait for explicit approval (`consent:write` when headless), then write atomically to a semantic slug filename (no ADR numbers, dates, or hashes). Reconcile `CONCEPTS.md` per `references/concepts.md` when a qualifying term surfaced, capturing inter-concept relationships (ownership, lifecycle, cardinality) rather than isolated glossary blurbs, without scaffolding an empty file.
+Present the complete record preview and wait for explicit approval (`consent:write` when headless), then write atomically to a semantic slug filename under `docs/solutions/` (no ADR numbers, dates, or hashes), or follow the target repository's native naming and supersession rules inside `docs/decisions/` or `docs/adr/`. Reconcile `CONCEPTS.md` per `references/concepts.md` when a qualifying term surfaced, capturing inter-concept relationships (ownership, lifecycle, cardinality) rather than isolated glossary blurbs, without scaffolding an empty file.
 
-Verify every code claim against current source, confirming referenced symbols by name and flagging cited line numbers that exceed a file's actual line count on the target tree, then run the validator from this skill's directory against the absolute record path:
+Verify every code claim against current source, confirming referenced symbols by name and flagging cited line numbers that exceed a file's actual line count on the target tree. For `docs/solutions/` records (and native directories that use `odin-learning/v1`), run the validator from this skill's directory against the absolute record path:
 
 ```bash
 cd <compound-dir> && python3 scripts/validate-record.py "<repo-root>/docs/solutions/<path>.md"
 ```
 
-Quote, fix, and rerun until exit 0; never report done while validation fails or is skipped. Read the file back to confirm its bytes landed cleanly. Recommend a narrow `mode:refresh` only when the new invariant contradicts or supersedes an older doc or invalidates references.
+Quote, fix, and rerun until exit 0; never report done while `odin-learning/v1` validation fails or is skipped. For non-`odin-learning/v1` native decision or ADR records, skip `scripts/validate-record.py` and verify format, naming, and supersession links against the target repository's native convention. Read the file back to confirm its bytes landed cleanly. Recommend a narrow `mode:refresh` only when the new invariant contradicts or supersedes an older doc or invalidates references.
 
 ## 5. Refresh or migrate stored records on explicit route
 

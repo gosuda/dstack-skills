@@ -17,7 +17,7 @@ Names are exact: `todos-update` loads one skill, and a near miss loads nothing.
 
 ## Stack invocations
 
-Several invocations in one message stack in the order you wrote them. Order them the way you want them applied.
+Several invocations in one message compound left to right in the order you wrote them. You can stack a stance with a workflow skill or combine compatible workflows on one line, for example `/dstack-core:autopilot /dstack-core:askme` in Claude Code (`/skill:autopilot /skill:askme` in omp), while keeping each skill's approval and authority boundaries intact.
 
 ## Match by trigger
 
