@@ -15,6 +15,7 @@ import argparse
 import fnmatch
 import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -108,6 +109,44 @@ def decode_policy(data: bytes, source: str) -> str:
     for item in hidden_report(text):
         warn(f"{source}: hidden character at {item}")
     return text
+
+
+def _normalize_repo_path(raw: str) -> str | None:
+    stripped = raw.rstrip("/")
+    if not stripped:
+        return None
+    norm = posixpath.normpath(stripped)
+    if norm in {"", ".", ".."} or norm.startswith(("../", "/")):
+        return None
+    return norm
+
+
+def _path_candidates(token: str, base: str) -> list[str]:
+    if base in {"", "."}:
+        raw_candidates = [token]
+    elif token.startswith(("./", "../")):
+        raw_candidates = [f"{base}/{token}"]
+    else:
+        raw_candidates = [token, f"{base}/{token}"]
+    out: list[str] = []
+    for raw in raw_candidates:
+        norm = _normalize_repo_path(raw)
+        if norm is not None and norm not in out:
+            out.append(norm)
+    return out
+
+
+def _path_matches(cand: str, file_set: set[str], dir_only: bool) -> bool:
+    if not dir_only and cand in file_set:
+        return True
+    prefix = cand + "/"
+    return any(f.startswith(prefix) for f in file_set)
+
+
+def _glob_matches(cand: str, file_set: set[str], dir_only: bool) -> bool:
+    pattern = f"{cand}/*" if dir_only else cand
+    patterns = [pattern, pattern[3:]] if pattern.startswith("**/") else [pattern]
+    return any(fnmatch.fnmatchcase(f, p) for f in file_set for p in patterns)
 
 
 class Source:
@@ -322,23 +361,20 @@ class Source:
         token = re.sub(r"\(.*\)$", "", token)
         if token.startswith("/"):
             return "literal", self._text_contains(token, word=False)
-        candidates = [token] if base in {"", "."} else [token, f"{base}/{token}"]
+        dir_only = token.endswith("/")
+        candidates = _path_candidates(token, base)
         if "/" in token or _FILE_EXT.search(token):
             for cand in candidates:
-                cand = cand.rstrip("/")
                 if any(ch in cand for ch in "*?["):
-                    if any(fnmatch.fnmatchcase(f, cand) or fnmatch.fnmatchcase(f, f"*/{cand}") for f in file_set):
+                    if _glob_matches(cand, file_set, dir_only):
                         return "path", True
-                elif any(
-                    f == cand or f.startswith(cand + "/") or f.endswith("/" + cand) or f"/{cand}/" in f
-                    for f in file_set
-                ):
+                elif _path_matches(cand, file_set, dir_only):
                     return "path", True
-                if not self.ref and self._exists_in_worktree(cand):
+                if not self.ref and self._exists_in_worktree(cand, dir_only=dir_only):
                     return "path", True
             return "path", False
         for cand in candidates:
-            if any(f == cand or f.endswith("/" + cand) for f in file_set):
+            if cand in file_set:
                 return "path", True
             if not self.ref and self._exists_in_worktree_file(cand):
                 return "path", True
@@ -347,12 +383,14 @@ class Source:
             return None, True
         return "symbol", all(self._text_contains(s, word=True) for s in segments)
 
-    def _exists_in_worktree(self, rel: str) -> bool:
+    def _exists_in_worktree(self, rel: str, dir_only: bool = False) -> bool:
         try:
             real = (self.repo / rel).resolve(strict=True)
         except (OSError, RuntimeError):
             return False
-        return real.is_relative_to(self.repo)
+        if not real.is_relative_to(self.repo):
+            return False
+        return real.is_dir() if dir_only else True
 
     def _exists_in_worktree_file(self, rel: str) -> bool:
         try:

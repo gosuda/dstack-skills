@@ -19,6 +19,31 @@ GITLAB_RUNNING_STATUSES = frozenset({"created", "waiting_for_resource", "prepari
 GITLAB_SKIPPED_STATUSES = frozenset({"canceled", "skipped", "manual"})
 GITLAB_TERMINAL_STATUSES = frozenset({"success", "failed"}) | GITLAB_SKIPPED_STATUSES
 
+GITHUB_OPEN_PRS_QUERY = """
+query OpenPullRequests($owner: String!, $repo: String!, $endCursor: String) {
+  repository(owner: $owner, name: $repo) {
+    pullRequests(
+      states: [OPEN],
+      first: 100,
+      orderBy: {field: UPDATED_AT, direction: DESC},
+      after: $endCursor
+    ) {
+      nodes {
+        number
+        title
+        url
+        headRefName
+        baseRefName
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+}
+"""
+
 
 class HelperError(Exception):
     def __init__(self, code: str, message: str, details: dict | None = None) -> None:
@@ -108,7 +133,13 @@ def check_timeout(raw: object) -> float:
     return timeout_s
 
 
-def _run(argv: list[str], timeout_s: float, label: str, is_gh: bool = False) -> subprocess.CompletedProcess:
+def _run(
+    argv: list[str],
+    timeout_s: float,
+    label: str,
+    is_gh: bool = False,
+    input_text: str | None = None,
+) -> subprocess.CompletedProcess:
     env = None
     if is_gh:
         env = dict(os.environ)
@@ -116,7 +147,8 @@ def _run(argv: list[str], timeout_s: float, label: str, is_gh: bool = False) -> 
     try:
         return subprocess.run(
             argv,
-            stdin=subprocess.DEVNULL,
+            input=input_text,
+            stdin=subprocess.DEVNULL if input_text is None else None,
             env=env,
             capture_output=True,
             text=True,
@@ -131,8 +163,14 @@ def _run(argv: list[str], timeout_s: float, label: str, is_gh: bool = False) -> 
         raise HelperError("subprocess_failed", f"failed to run {argv[0]} for {label}: {err}", {"endpoint": label}) from err
 
 
-def _run_json(argv: list[str], timeout_s: float, label: str, is_gh: bool = False) -> object:
-    proc = _run(argv, timeout_s, label, is_gh=is_gh)
+def _run_json(
+    argv: list[str],
+    timeout_s: float,
+    label: str,
+    is_gh: bool = False,
+    input_text: str | None = None,
+) -> object:
+    proc = _run(argv, timeout_s, label, is_gh=is_gh, input_text=input_text)
     if proc.returncode != 0:
         raise HelperError(
             "subprocess_failed",
@@ -320,14 +358,20 @@ def _fetch_github_failing_details(repo_slug: str, run: dict, max_lines: int, tim
     run_id = run.get("id")
     failed_jobs: list[dict] = []
     if type(run_id) is int:
-        jobs_endpoint = f"repos/{repo_slug}/actions/runs/{run_id}/jobs?per_page={PER_PAGE}"
-        jobs_proc = _run(["gh", "api", jobs_endpoint], timeout_s, jobs_endpoint, is_gh=True)
-        if jobs_proc.returncode == 0 and (jobs_proc.stdout or "").strip():
+        page = 1
+        while True:
+            jobs_endpoint = f"repos/{repo_slug}/actions/runs/{run_id}/jobs?per_page={PER_PAGE}&page={page}"
+            jobs_proc = _run(["gh", "api", jobs_endpoint], timeout_s, jobs_endpoint, is_gh=True)
+            if jobs_proc.returncode != 0 or not (jobs_proc.stdout or "").strip():
+                break
             try:
                 jobs_payload = json.loads(jobs_proc.stdout)
             except json.JSONDecodeError:
-                jobs_payload = {}
-            for job in jobs_payload.get("jobs") or []:
+                break
+            batch = jobs_payload.get("jobs") if isinstance(jobs_payload, dict) else None
+            if not isinstance(batch, list):
+                break
+            for job in batch:
                 if isinstance(job, dict) and job.get("conclusion") in FAILED_CONCLUSIONS | {"cancelled"}:
                     failed_jobs.append({
                         "id": job.get("id"),
@@ -335,6 +379,9 @@ def _fetch_github_failing_details(repo_slug: str, run: dict, max_lines: int, tim
                         "conclusion": job.get("conclusion"),
                         "html_url": job.get("html_url"),
                     })
+            if len(batch) < PER_PAGE:
+                break
+            page += 1
         log_proc = _run(
             ["gh", "run", "view", str(run_id), "--repo", repo_slug, "--log-failed"],
             timeout_s,
@@ -358,28 +405,64 @@ def _fetch_github_failing_details(repo_slug: str, run: dict, max_lines: int, tim
     }
 
 
+def _github_graphql(query: str, variables: dict, timeout_s: float, label: str) -> dict:
+    body = json.dumps({"query": query, "variables": variables})
+    payload = _run_json(["gh", "api", "graphql", "--input", "-"], timeout_s, label, is_gh=True, input_text=body)
+    if not isinstance(payload, dict):
+        raise HelperError("malformed_payload", f"expected JSON object from {label}", {"endpoint": label})
+    errors = payload.get("errors")
+    if isinstance(errors, list) and errors:
+        raise HelperError("graphql_error", f"GraphQL errors from {label}", {"endpoint": label, "errors": errors[:5]})
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        raise HelperError("malformed_payload", f"missing data object from {label}", {"endpoint": label})
+    return data
+
+
+def _paginate_github_open_prs(fetch_page) -> list[dict]:
+    items: list[dict] = []
+    cursor: str | None = None
+    seen_cursors: set[str] = set()
+    while True:
+        data = fetch_page(cursor)
+        if not isinstance(data, dict):
+            raise HelperError("malformed_payload", "expected data object from OpenPullRequests response")
+        repo_obj = data.get("repository")
+        if not isinstance(repo_obj, dict) or not isinstance(repo_obj.get("pullRequests"), dict):
+            raise HelperError("malformed_payload", "missing repository.pullRequests in OpenPullRequests response")
+        prs = repo_obj["pullRequests"]
+        nodes = prs.get("nodes")
+        if not isinstance(nodes, list):
+            raise HelperError("malformed_payload", "missing pullRequests.nodes list in OpenPullRequests response")
+        for node in nodes:
+            if isinstance(node, dict):
+                items.append(node)
+        page_info = prs.get("pageInfo")
+        if not isinstance(page_info, dict):
+            raise HelperError("incomplete_fetch", "OpenPullRequests pagination missing pageInfo")
+        has_next = page_info.get("hasNextPage")
+        if has_next is False:
+            break
+        end_cursor = page_info.get("endCursor")
+        if has_next is not True or not isinstance(end_cursor, str) or not end_cursor:
+            raise HelperError("incomplete_fetch", "OpenPullRequests pagination missing valid pageInfo")
+        if end_cursor in seen_cursors:
+            raise HelperError("incomplete_fetch", "OpenPullRequests pagination repeated cursor")
+        seen_cursors.add(end_cursor)
+        cursor = end_cursor
+    return items
+
+
 def _fetch_github_open_prs(repo_slug: str, timeout_s: float) -> list[dict]:
-    payload = _run_json(
-        [
-            "gh",
-            "pr",
-            "list",
-            "--repo",
-            repo_slug,
-            "--state",
-            "open",
-            "--limit",
-            "100",
-            "--json",
-            "number,title,url,headRefName,baseRefName",
-        ],
-        timeout_s,
-        f"gh pr list {repo_slug}",
-        is_gh=True,
+    owner, repo_name = repo_slug.split("/", 1)
+    return _paginate_github_open_prs(
+        lambda cursor: _github_graphql(
+            GITHUB_OPEN_PRS_QUERY,
+            {"owner": owner, "repo": repo_name, "endCursor": cursor},
+            timeout_s,
+            f"gh graphql OpenPullRequests {repo_slug}",
+        )
     )
-    if not isinstance(payload, list):
-        raise HelperError("malformed_payload", f"expected JSON array from gh pr list on {repo_slug}")
-    return payload
 
 
 def inspect_github_branch(repo_slug: str, branch: str, head_sha: str, max_lines: int, timeout_s: float) -> dict:
@@ -653,6 +736,73 @@ def run_self_check() -> int:
     ]
     hits = [h["number"] for h in match_existing_ci_fix("main", gh_prs, "github")]
     assert hits == [41, 42], f"unexpected ci-fix PR matches: {hits}"
+    checks_run += 1
+
+    pages = {
+        None: {
+            "repository": {
+                "pullRequests": {
+                    "nodes": [
+                        {"number": i, "title": f"pr {i}", "url": f"u{i}", "headRefName": f"feat/{i}", "baseRefName": "main"}
+                        for i in range(1, 101)
+                    ],
+                    "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                }
+            }
+        },
+        "c1": {
+            "repository": {
+                "pullRequests": {
+                    "nodes": [
+                        {"number": i, "title": f"pr {i}", "url": f"u{i}", "headRefName": f"feat/{i}", "baseRefName": "main"}
+                        for i in range(101, 201)
+                    ],
+                    "pageInfo": {"hasNextPage": True, "endCursor": "c2"},
+                }
+            }
+        },
+        "c2": {
+            "repository": {
+                "pullRequests": {
+                    "nodes": [
+                        {"number": 205, "title": "other", "url": "u205", "headRefName": "ci-fix/maintenance", "baseRefName": "main"},
+                        {"number": 206, "title": "fix main late", "url": "u206", "headRefName": "ci-fix/main-deadbeef", "baseRefName": "main"},
+                    ],
+                    "pageInfo": {"hasNextPage": False, "endCursor": "c2"},
+                }
+            }
+        },
+    }
+    seen_requests: list[str | None] = []
+
+    def fake_fetch(cursor: str | None) -> dict:
+        seen_requests.append(cursor)
+        return pages[cursor]
+
+    paginated_prs = _paginate_github_open_prs(fake_fetch)
+    late_hits = [h["number"] for h in match_existing_ci_fix("main", paginated_prs, "github")]
+    assert seen_requests == [None, "c1", "c2"] and len(paginated_prs) == 202 and late_hits == [206], (
+        f"unexpected paginated ci-fix hits: {seen_requests}, {len(paginated_prs)}, {late_hits}"
+    )
+    _expect_helper_error(
+        lambda: _paginate_github_open_prs(
+            lambda _c: {"repository": {"pullRequests": {"nodes": [], "pageInfo": {"hasNextPage": True, "endCursor": None}}}}
+        ),
+        "incomplete_fetch",
+        "missing endCursor when hasNextPage=True",
+    )
+    _expect_helper_error(
+        lambda: _paginate_github_open_prs(
+            lambda c: {"repository": {"pullRequests": {"nodes": [], "pageInfo": {"hasNextPage": True, "endCursor": "c1"}}}}
+        ),
+        "incomplete_fetch",
+        "repeated cursor cycle",
+    )
+    _expect_helper_error(
+        lambda: _paginate_github_open_prs(lambda _c: {"repository": {}}),
+        "malformed_payload",
+        "missing pullRequests object",
+    )
     checks_run += 1
 
     _expect_helper_error(lambda: check_host("https://gitlab.com"), "usage", "host URL rejection")
