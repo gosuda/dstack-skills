@@ -194,7 +194,7 @@
 | resolve | dstack-core | Coding | Use when resolving local review feedback (analyze or reception), an audit-tool report batch, or mode-driven GitHub PR or GitLab MR feedback batches (summary, interactive, autonomous, parallel:open, or parallel:merged via follow-up PRs). |
 | resolve-merge-conflicts | dstack-git | Coding | Use when a merge, rebase, cherry-pick, or stash pop stops on conflicts. |
 | resolve-pr-comments | dstack-core | Coding | Use when resolving GitHub PR or GitLab MR review threads, top-level comments, and review bodies (single named PR/MR, current branch, comment/thread URL, or parallel:open and parallel:merged with auto-followup PRs). |
-| retro | dstack-core | Coding | Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back, or an existing system needs its unexplained rationale recovered. |
+| retro | dstack-core | Coding | Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back. |
 | reverse-engineering | dstack-native | Coding | Use when triaging an unknown binary, decompiling with Ghidra, scripting radare2, or diffing two builds for patched functions. |
 | review | dstack-core | Coding | Use when asked to review a named diff, pull request, merge request, code changes, snippet, or branch for bugs, regressions, tests, standards, or a deep multi-pass audit (standard or depth mode). |
 | review-fix-loop | dstack-core | Coding | Use when review and repair must repeat iteratively or continuously until green across local diffs, open GitHub PRs or GitLab MRs (comments, CIs, conflicts), Main CI, or auto-followup PRs for merged PRs. |

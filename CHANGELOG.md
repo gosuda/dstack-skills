@@ -53,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `decoded-memo-retention` (`dstack-performance`), `issue-triage` (`dstack-git`),
   and `watch-for-harness-mode` (`dstack-run`).
 - Removed orphaned `docs/README.md`.
+- Removed all `keep-the-why` residue across `retro` (`rationale` mode), `compound` (`mode:interview`, `legacy-keep-why-v0`, `retire_when`, and `workaround`/`incident`/`constraint` rationale types), and `licenses/NOTICE`.
 
 ### Skill disposition summary
 

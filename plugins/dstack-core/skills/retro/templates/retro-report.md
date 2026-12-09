@@ -1,10 +1,10 @@
 # Retro report: [<mode>] [<scope>]
 
-Scope: [session, period with start and end dates, milestone, cycle objective plus final artifact, or target path with fixed pass scope]
+Scope: [session, period with start and end dates, milestone, or cycle objective plus final artifact]
 Sources consulted: [each source with what it supplied]
 Sources unavailable: [each gap with its reason, or "none"]
 
-Keep only the routed mode's section below. Delete the other four.
+Keep only the routed mode's section below. Delete the other three.
 
 ## Environment findings (environment mode only)
 
@@ -90,31 +90,10 @@ Anti-patterns and gates:
 
 Decision: [keep | iterate | restart, with what carries forward; a restart carries the lessons and leaves the failed code behind]
 
-## Rationale verdict (rationale mode only)
-
-Target: [path]
-
-Pass scope: [whole system or named subsystem; areas outside the fixed pass are listed under Remaining scope, not as entries]
-
-Gap enumeration, one row per area where the code cannot explain why, organized by topic:
-
-- [Area or decision, one line]
-  Evidence: [confirmed | inferred | unknown]
-  Status: [active | superseded | open | needs-review]
-  Source: [commit hash, issue link, file reference, or maintainer statement; Verification: corroborated | uncorroborated | contradicted, with what contradicts and why, where a concrete artifact exists]
-  Rejected alternatives: [why each lost, or "nothing else was considered"]
-  Conflict: [both sides when sources disagree, flagged open; or "none"]
-
-Unknowns: [items beyond evidence, each with its specific needs-maintainer question; "nobody remembers" is recorded as unknown, never guessed]
-
-Remaining scope: [areas outside the fixed pass, or "none"]
-
-Capture recommendation: [topic-file writes recommended to compound under the keep-why fold; this skill writes none]
-
 ## Gaps (all modes)
 
 [Unverified items with downgraded priority, unresolvable questions with the specific fact needed, remaining scope outside this pass. "None" only when every finding is confirmed and every source was available.]
 
 ## Capture pointers (all modes)
 
-[Learnings and rationale topic records recommended to compound. Names the owning skill per pointer; this skill writes none of those surfaces.]
+[Learnings recommended to compound. Names the owning skill per pointer; this skill writes none of those surfaces.]

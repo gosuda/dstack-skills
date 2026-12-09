@@ -13,14 +13,13 @@ Explicit approval is required for any write (`consent:write` in headless runs; `
 
 ## 1. Strip control tokens and pick the route
 
-Strip `mode:` and `consent:` tokens first (`mode:refresh [scope]`, `mode:interview`, `mode:vocabulary`, `mode:migration`, `mode:headless`, `consent:write`, `consent:cross-branch`), rejecting unknown or repeated tokens. Drop `/skill:<name>` hints; `orchestrate`, `continue`, `go`, and `do it now` resume the run.
+Strip `mode:` and `consent:` tokens first (`mode:refresh [scope]`, `mode:vocabulary`, `mode:migration`, `mode:headless`, `consent:write`, `consent:cross-branch`), rejecting unknown or repeated tokens. Drop `/skill:<name>` hints; `orchestrate`, `continue`, `go`, and `do it now` resume the run.
 
 With no free-text subject outside `refresh` (which defaults to `docs/solutions/`), use the last verified fix or closed session candidate in this session and print `subject: <what> (<how found>)`. If none exists, stop before any write: `nothing qualifies: no verified fix or candidate in this session.`
 
 | Route | Job |
 |---|---|
 | Capture (default) | Evaluate a candidate and write a `rationale` or `solution` invariant doc if admitted, or return an honest none |
-| Interview (`mode:interview`) | Guided single-topic elicitation asking one question at a time; writes nothing before explicit approval |
 | Vocabulary (`mode:vocabulary`) | Reconcile a durable project term in repo-root `CONCEPTS.md` per `references/concepts.md` |
 | Refresh (`mode:refresh [scope]`) | Bounded maintenance of existing `docs/solutions/` solution records per `references/refresh.md` |
 | Migration (`mode:migration`) | Explicit, approved conversion of legacy `v0` records onto `odin-learning/v1` |
@@ -72,7 +71,7 @@ Quote, fix, and rerun until exit 0; never report done while validation fails or 
 
 For `mode:refresh [scope]`, load `references/refresh.md`. Scope covers every `.md` under `docs/solutions/` except `README.md` and `rationale` records (read for overlap only), narrowed by `[scope]` if given. Classify each doc into `Keep`, `Update`, `Consolidate` (same `record_kind` only, preserving ordered union of `origin_records`), `Replace` (validated successor before deleting old), or `Delete` (grep citations first; clean decorative citations, force `Replace` on substantive citations, mark uncertain ones `stale`). Rewriting an invariant is `Replace`, not `Update`; age alone never makes a doc stale. Headless runs apply safe actions and mark uncertain docs `status: stale` with `stale_reason` and `stale_date`. Validate every written, updated, consolidated, or replaced doc with `scripts/validate-record.py` until exit 0.
 
-For `mode:migration`, require explicit approval for the bound source set, classify per `references/schema.md` (`legacy-compound-v0`, `legacy-autolearn-v0`, explicitly scoped `legacy-keep-why-v0`, `unmigrated`, `ahead-blocked`), preserve original dates and complete `origin_records` SHA-256 digests, enforce all-or-nothing per set (`unmigrated` leaves the whole set unchanged), and rely on version control as the restore point.
+For `mode:migration`, require explicit approval for the bound source set, classify per `references/schema.md` (`legacy-compound-v0`, `legacy-autolearn-v0`, `unmigrated`, `ahead-blocked`), preserve original dates and complete `origin_records` SHA-256 digests, enforce all-or-nothing per set (`unmigrated` leaves the whole set unchanged), and rely on version control as the restore point.
 
 ## What to hand back
 

@@ -20,7 +20,7 @@ Source: https://github.com/EveryInc/compound-engineering-plugin/tree/ae7c28d9164
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Every
 Local adaptations: brainstorm, compound, plan, proof, retro, review
-Scope: `plugins/dstack-core/skills/brainstorm/SKILL.md` (ce-brainstorm updates), `plugins/dstack-core/skills/compound/SKILL.md` (ce-compound, ce-compound-refresh, symbol/line-count grounding, and keep-why rationale folds), `plugins/dstack-core/skills/plans/SKILL.md` (selective ce-plan insertions), `plugins/dstack-writing/skills/proof/SKILL.md` (ce-proof adaptation), `plugins/dstack-core/skills/retro/SKILL.md` (ce-retro session-store friction updates), `plugins/dstack-core/skills/review/SKILL.md` (ce-code-review selective updates). keep-why MIT attribution + nine adaptation names preserved; keep-why-setup-wizard body unavailable, not ported.
+Scope: `plugins/dstack-core/skills/brainstorm/SKILL.md` (ce-brainstorm updates), `plugins/dstack-core/skills/compound/SKILL.md` (ce-compound, ce-compound-refresh, and symbol/line-count grounding), `plugins/dstack-core/skills/plans/SKILL.md` (selective ce-plan insertions), `plugins/dstack-writing/skills/proof/SKILL.md` (ce-proof adaptation), `plugins/dstack-core/skills/retro/SKILL.md` (ce-retro session-store friction updates), `plugins/dstack-core/skills/review/SKILL.md` (ce-code-review selective updates).
 
 Jia-Ethan/github-solution-research
 Source: https://github.com/Jia-Ethan/github-solution-research/tree/97a319fcfd3f9b68976690e04f3b511d6171a300
@@ -212,14 +212,6 @@ Copyright: Copyright (c) 2025 Jesse Vincent
 Local adaptations: cost-reduction, design-gate-brainstorming, finish-branch-menu,
   harness-port-guide, instruction-phrasing-microtest, worktree, grill-core, subagent-driven,
   test-migration-coverage-gate, brainstorm
-
-oliver-zehentleitner/keep-the-why
-Source: https://github.com/oliver-zehentleitner/keep-the-why/tree/c01597a506efa24652d7ecb9e18b6a8ccc97b175
-License: MIT (https://opensource.org/licenses/MIT)
-Copyright: Copyright (c) 2026 Oliver Zehentleitner, https://about.me/oliver-zehentleitner
-Local adaptations: keep-why-autostart-examples, keep-why-continuous-capture, keep-why-interview,
-  keep-why-maintenance, keep-why-repo-structure, keep-why-repo-trust-boundary,
-  keep-why-retrospective, keep-why-schema-migration, keep-why-setup-wizard
 
 openclaw/agent-skills
 Source: https://github.com/openclaw/agent-skills/tree/ae75f60e8d454f1cf44ec4613e10ec9ea7f2ade7

@@ -20,7 +20,7 @@ Direct captures use the capture-run date. Migrations preserve the legacy source 
 
 ## Rationale branch
 
-`record_kind: rationale` and its `type` values (`pattern`, `caveat`, `reference`, `decision`, `concept`, `fix`, `lesson`, `workaround`, `incident`, `constraint`) are serialization categories, not permission for narrative junk. They never authorize temporal decision diaries, what-we-learned-today notes, activity logs, or abandoned-attempt stories. Admission is governed by the owning skill invariant gate; the validator proves parser safety and field validity, never that a learning was worth recording. `record_kind: rationale` preserves a reusable scope-qualified invariant captured by `compound`.
+`record_kind: rationale` and its `type` values (`pattern`, `caveat`, `reference`, `decision`, `concept`, `fix`, `lesson`) are serialization categories, not permission for narrative junk. They never authorize temporal decision diaries, what-we-learned-today notes, activity logs, or abandoned-attempt stories. Admission is governed by the owning skill invariant gate; the validator proves parser safety and field validity, never that a learning was worth recording. `record_kind: rationale` preserves a reusable scope-qualified invariant captured by `compound`.
 
 Required:
 
@@ -35,13 +35,12 @@ source: session context 2026-10-29
 
 | Field | Type | Rule |
 |---|---|---|
-| `type` | enum | `pattern`, `caveat`, `reference`, `decision`, `concept`, `fix`, `lesson`, `workaround`, `incident`, `constraint` |
+| `type` | enum | `pattern`, `caveat`, `reference`, `decision`, `concept`, `fix`, `lesson` |
 | `confidence` | enum | `high`, `medium`, `low`: author certainty stated by the source |
 | `source` | string | Non-empty origin: session context, PR, issue, or codebase area |
 | `tags` | array | Optional; if present, 1-8, lowercase hyphen-separated: `^[a-z0-9]+(-[a-z0-9]+)*$` |
 | `status` | enum | Optional: `active`, `stale`, `superseded` |
 | `evidence` | enum | Optional, separate from `confidence`: `observed`, `corroborated`, `single-source`, `unknown` |
-| `retire_when` | string | Optional, non-empty condition under which the record should be revisited |
 | `last_updated` | date | Optional ISO date of a later in-place update |
 | `origin_records` | list | Required for migrated records, omitted for direct captures (see Provenance) |
 
@@ -160,7 +159,7 @@ origin_records:
     historical: true
 ```
 
-Each item requires all four keys: `path` (pre-cutover source locator, non-empty), `sha256` (lowercase hex digest of the original UTF-8 bytes before any parse, `^[0-9a-f]{64}$`), `migration_origin` (one of `legacy-compound-v0`, `legacy-autolearn-v0`, `legacy-keep-why-v0`, `canonical-rationale-v1`, `canonical-solution-v1`), `historical: true` (boolean, never the string `"true"`). `historical: true` marks a preserved pre-cutover locator; a later clean cutover may remove that old path without invalidating the digest.
+Each item requires all four keys: `path` (pre-cutover source locator, non-empty), `sha256` (lowercase hex digest of the original UTF-8 bytes before any parse, `^[0-9a-f]{64}$`), `migration_origin` (one of `legacy-compound-v0`, `legacy-autolearn-v0`, `canonical-rationale-v1`, `canonical-solution-v1`), `historical: true` (boolean, never the string `"true"`). `historical: true` marks a preserved pre-cutover locator; a later clean cutover may remove that old path without invalidating the digest.
 
 Rules: read original bytes first; never fabricate an origin for a direct capture; carry the union forward when a migrated record is replaced; deduplicate only identical `(path, sha256, migration_origin, historical)` tuples. A destination missing any input tuple is `unmigrated: provenance merge incomplete`.
 
@@ -168,7 +167,6 @@ Rules: read original bytes first; never fabricate an origin for a direct capture
 
 - `legacy-compound-v0`: no `schema` marker plus compound fields. Convert to rationale. A record without `source` or without a valid date is `unmigrated`.
 - `legacy-autolearn-v0`: no `schema` marker plus solution fields (`title`, `category`, `module`, `problem_type`, `component`, `severity`). Convert to solution. A record without a valid date is `unmigrated`.
-- `legacy-keep-why-v0`: only when explicitly scoped. Rationale fields plus valid date and source convert to rationale; complete solution metadata converts to solution. An ambiguous, undated, source-less, or confidence-less rationale entry stays `unmigrated` unless the operator supplies an explicit per-file mapping.
 - Unrecognized unmarked files are `unmigrated` and left unchanged.
 - An explicit operator mapping for missing fields is a one-time migration input, never a durable store; it must supply every missing required field and is shown before writing.
 
@@ -195,7 +193,6 @@ rationale_optional:
   - tags
   - status
   - evidence
-  - retire_when
   - last_updated
   - origin_records
 rationale_type_enum:
@@ -206,9 +203,6 @@ rationale_type_enum:
   - concept
   - fix
   - lesson
-  - workaround
-  - incident
-  - constraint
 rationale_confidence_enum:
   - high
   - medium
@@ -337,7 +331,6 @@ solution_evidence_enum:
 migration_origin_enum:
   - legacy-compound-v0
   - legacy-autolearn-v0
-  - legacy-keep-why-v0
   - canonical-rationale-v1
   - canonical-solution-v1
 origin_required:
