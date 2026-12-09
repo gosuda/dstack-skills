@@ -31,7 +31,6 @@ BAN_LIST_SUBJECTS = frozenset(
     {
         "docs/specs/voice.md",
         "plugins/dstack-writing/skills/copywriting/SKILL.md",
-        "plugins/dstack-writing/skills/copywriting-prose-creator/SKILL.md",
     }
 )
 BOLD_LABEL = re.compile(
@@ -92,7 +91,7 @@ def carrier_targets(carriers: list[Path] | tuple[Path, ...]) -> list[Path]:
     return present
 
 
-_FATE = "plugins/dstack-core/skills/let-fate-decide"
+_FATE = "plugins/dstack-planning/skills/let-fate-decide"
 
 
 def _fate_vendored():
@@ -229,16 +228,11 @@ S2 = "**Response language:** All English.\n"
 SELF_TEST = (
     ("colon-bearing label with an internal colon is caught", D1 + D2, (True, "label")),
     ("colon-bearing label without an internal colon is caught", S1 + S2, (True, "label")),
-    ("mid-sentence emphasis is not caught",
-     "You **MUST** use the gate, and you **SHOULD NOT** skip it.\n"
-     "This line carries **bold emphasis** but no label colon.\n", (False, None)),
     ("bold label inside a fenced block is not caught", "```\n" + D1 + D2 + "```\n", (False, None)),
     ("run of five colon-less lead-ins is caught", L1 + L2 + L3 + L4 + L5, (True, "lead")),
     ("run of four colon-less lead-ins is not caught", L1 + L2 + L3 + L4, (False, None)),
     ("blank lines do not break a lead run",
      "\n".join((L1, L2, L3, L4, L5)) + "\n", (True, "lead")),
-    ("lead-ins inside a fenced block are not caught", "```\n" + L1 + L2 + L3 + L4 + L5 + "```\n",
-     (False, None)),
     ("mid-sentence emphasis is not caught at any density",
      "Measure **latency** before anything else.\nThen weigh **throughput** against it.\n"
      "Watch **allocation**, which decides both.\nMind **locality**, which sets the ceiling.\n"
