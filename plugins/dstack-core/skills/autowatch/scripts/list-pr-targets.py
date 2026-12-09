@@ -211,10 +211,51 @@ def check_include_all_open(include_all_open: bool, state: str) -> bool:
     return bool(include_all_open)
 
 
-def check_include_forks(include_forks: bool, state: str) -> bool:
+def check_sandbox_and_forks(sandboxed: bool, include_forks: bool, state: str) -> tuple[bool, bool]:
+    if sandboxed and state != "open":
+        raise HelperError("usage", "--sandboxed is only valid with --state open")
     if include_forks and state != "open":
         raise HelperError("usage", "--include-forks is only valid with --state open")
-    return bool(include_forks)
+    if include_forks and not sandboxed:
+        raise HelperError("usage", "--include-forks requires --sandboxed")
+    return bool(sandboxed), bool(include_forks)
+
+
+def _optional_head_sha(raw: object) -> str | None:
+    if type(raw) is bool or not isinstance(raw, str):
+        return None
+    sha = raw.strip()
+    if len(sha) not in (40, 64) or not all(ch in "0123456789abcdefABCDEF" for ch in sha):
+        return None
+    return sha.lower()
+
+
+def parse_trusted_heads(raw_values: list[str] | None, state: str) -> dict[int, str]:
+    if raw_values and state != "open":
+        raise HelperError("usage", "--trust-head is only valid with --state open")
+    trusted: dict[int, str] = {}
+    for raw in raw_values or []:
+        entry = (raw or "").strip()
+        if ":" not in entry:
+            raise HelperError("usage", f"--trust-head must use ID:FULL_HEX_SHA format: {raw!r}")
+        id_part, sha_part = entry.split(":", 1)
+        id_clean = id_part.strip()
+        if not id_clean.isdigit():
+            raise HelperError("usage", f"--trust-head ID must be a positive integer: {raw!r}")
+        item_id = int(id_clean)
+        if item_id <= 0:
+            raise HelperError("usage", f"--trust-head ID must be a positive integer: {raw!r}")
+        sha = _optional_head_sha(sha_part)
+        if sha is None:
+            raise HelperError("usage", f"--trust-head SHA must be a full 40- or 64-character hex string: {raw!r}")
+        if item_id in trusted and trusted[item_id] != sha:
+            raise HelperError("usage", f"conflicting --trust-head SHAs provided for ID {item_id}")
+        trusted[item_id] = sha
+    return trusted
+
+
+def _item_head_sha(item: dict) -> str | None:
+    return _optional_head_sha(item.get("head_oid")) or _optional_head_sha(item.get("head_sha"))
 
 
 def check_timeout(raw: object) -> float:
@@ -473,14 +514,14 @@ def _is_cross_repo_target(item: dict) -> bool:
     if item.get("is_cross_repository") is True:
         return True
     base_repo = item.get("base_repo")
-    if base_repo is not None:
+    if isinstance(base_repo, str) and base_repo.strip():
         head_repo = item.get("head_repo")
-        return not head_repo or head_repo.lower() != base_repo.lower()
+        return not (isinstance(head_repo, str) and head_repo.strip()) or head_repo.lower() != base_repo.lower()
     target_pid = item.get("target_project_id")
-    if target_pid is not None:
+    if type(target_pid) is int:
         source_pid = item.get("source_project_id")
-        return source_pid is None or source_pid != target_pid
-    return False
+        return (type(source_pid) is not int) or source_pid != target_pid
+    return True
 
 
 def bucket_target(
@@ -493,16 +534,49 @@ def bucket_target(
     skipped_drafts: list[dict],
     state: str = "open",
     include_all_open: bool = False,
-    skipped_untrusted_forks: list[dict] | None = None,
+    skipped_untrusted_heads: list[dict] | None = None,
+    sandboxed: bool = False,
     include_forks: bool = False,
+    trusted_heads: dict[int, str] | None = None,
 ) -> None:
-    if state == "open" and _is_cross_repo_target(item):
-        item["untrusted_fork_head"] = True
-        if not include_forks:
-            if skipped_untrusted_forks is not None:
-                skipped_untrusted_forks.append(item)
-            return
-        item["sandbox_required"] = True
+    if state == "open":
+        if _is_cross_repo_target(item):
+            item["untrusted_fork_head"] = True
+            item["untrusted_head"] = True
+            item["untrusted_reason"] = "cross_repository_fork"
+            item["sandbox_required"] = True
+            if not (sandboxed and include_forks):
+                item["head_trust"] = "untrusted"
+                if skipped_untrusted_heads is not None:
+                    skipped_untrusted_heads.append(item)
+                return
+            item["head_trust"] = "sandbox_required"
+        else:
+            head_sha = _item_head_sha(item)
+            item_id = item.get("id")
+            trusted_map = trusted_heads or {}
+            is_explicitly_trusted = (
+                head_sha is not None
+                and type(item_id) is int
+                and trusted_map.get(item_id) == head_sha
+            )
+            if is_explicitly_trusted:
+                item["untrusted_head"] = False
+                item["head_trust"] = "explicit_head_trusted"
+                item["sandbox_required"] = False
+            elif sandboxed:
+                item["untrusted_head"] = True
+                item["untrusted_reason"] = "missing_head_oid" if head_sha is None else "untrusted_same_repo_head"
+                item["head_trust"] = "sandbox_required"
+                item["sandbox_required"] = True
+            else:
+                item["untrusted_head"] = True
+                item["untrusted_reason"] = "missing_head_oid" if head_sha is None else "untrusted_same_repo_head"
+                item["head_trust"] = "untrusted"
+                item["sandbox_required"] = True
+                if skipped_untrusted_heads is not None:
+                    skipped_untrusted_heads.append(item)
+                return
     if is_draft and not include_drafts:
         skipped_drafts.append(item)
     elif is_act:
@@ -521,14 +595,14 @@ def compute_coverage(
     skipped_drafts: list,
     truncated_by_limit: bool,
     stopped_by_since: bool,
-    skipped_untrusted_forks: list | None = None,
+    skipped_untrusted_heads: list | None = None,
 ) -> dict:
     return {
         "total_scanned": total_scanned,
         "actionable_count": len(actionable),
         "skipped_clean_count": len(skipped_clean),
         "skipped_draft_count": len(skipped_drafts),
-        "skipped_untrusted_forks_count": len(skipped_untrusted_forks or []),
+        "skipped_untrusted_heads_count": len(skipped_untrusted_heads or []),
         "complete": not truncated_by_limit,
         "truncated_by_limit": truncated_by_limit,
         "stopped_by_since": stopped_by_since,
@@ -542,8 +616,10 @@ def _normalize_github_target(node: dict, state: str, reasons: list[str]) -> dict
     merge_commit_obj = node.get("mergeCommit")
     base_repo = base_repo_obj.get("nameWithOwner") if isinstance(base_repo_obj, dict) else None
     head_repo = head_repo_obj.get("nameWithOwner") if isinstance(head_repo_obj, dict) else None
-    is_cross = bool(node.get("isCrossRepository")) or (
-        base_repo is not None and (head_repo is None or head_repo.lower() != base_repo.lower())
+    has_base = isinstance(base_repo, str) and bool(base_repo.strip())
+    has_head = isinstance(head_repo, str) and bool(head_repo.strip())
+    is_cross = bool(node.get("isCrossRepository")) or not (has_base and has_head) or (
+        head_repo.lower() != base_repo.lower()
     )
     return {
         "id": node["number"],
@@ -612,14 +688,16 @@ def fetch_github_targets(
     include_drafts: bool,
     timeout_s: float,
     include_all_open: bool = False,
+    sandboxed: bool = False,
     include_forks: bool = False,
+    trusted_heads: dict[int, str] | None = None,
 ) -> dict:
     owner, repo_name = repo_slug.split("/")
     gh_state = "OPEN" if state == "open" else "MERGED"
     actionable: list[dict] = []
     skipped_clean: list[dict] = []
     skipped_drafts: list[dict] = []
-    skipped_untrusted_forks: list[dict] = []
+    skipped_untrusted_heads: list[dict] = []
 
     cursor: str | None = None
     total_scanned = 0
@@ -683,8 +761,10 @@ def fetch_github_targets(
                     skipped_drafts,
                     state=state,
                     include_all_open=include_all_open,
-                    skipped_untrusted_forks=skipped_untrusted_forks,
+                    skipped_untrusted_heads=skipped_untrusted_heads,
+                    sandboxed=sandboxed,
                     include_forks=include_forks,
+                    trusted_heads=trusted_heads,
                 )
 
             if limit > 0 and total_scanned >= limit:
@@ -715,12 +795,14 @@ def fetch_github_targets(
             "author": author,
             "include_drafts": include_drafts,
             "include_all_open": include_all_open,
+            "sandboxed": sandboxed,
             "include_forks": include_forks,
+            "trusted_heads": sorted(f"{k}:{v}" for k, v in (trusted_heads or {}).items()),
         },
         "actionable_targets": actionable,
         "skipped_clean": skipped_clean,
         "skipped_drafts": skipped_drafts,
-        "skipped_untrusted_forks": skipped_untrusted_forks,
+        "skipped_untrusted_heads": skipped_untrusted_heads,
         "execution_waves": waves,
         "coverage": compute_coverage(
             total_scanned,
@@ -729,7 +811,7 @@ def fetch_github_targets(
             skipped_drafts,
             truncated_by_limit,
             stopped_by_since,
-            skipped_untrusted_forks,
+            skipped_untrusted_heads,
         ),
     }
 
@@ -747,9 +829,9 @@ def _normalize_gitlab_target(mr: dict, state: str, reasons: list[str]) -> dict:
     author_obj = mr.get("author")
     target_pid = mr.get("target_project_id")
     source_pid = mr.get("source_project_id")
-    is_cross = (source_pid is None and target_pid is not None) or (
-        source_pid is not None and target_pid is not None and source_pid != target_pid
-    )
+    diff_refs = mr.get("diff_refs")
+    raw_sha = mr.get("sha") or (diff_refs.get("head_sha") if isinstance(diff_refs, dict) else None)
+    is_cross = (type(target_pid) is not int) or (type(source_pid) is not int) or (source_pid != target_pid)
     return {
         "id": mr["iid"],
         "iid": mr["iid"],
@@ -762,7 +844,7 @@ def _normalize_gitlab_target(mr: dict, state: str, reasons: list[str]) -> dict:
         "author": author_obj.get("username") if isinstance(author_obj, dict) else None,
         "base_ref": mr.get("target_branch") or "",
         "head_ref": mr.get("source_branch") or "",
-        "head_sha": mr.get("sha"),
+        "head_sha": raw_sha,
         "target_project_id": target_pid,
         "source_project_id": source_pid,
         "is_cross_repository": is_cross,
@@ -816,13 +898,15 @@ def fetch_gitlab_targets(
     include_drafts: bool,
     timeout_s: float,
     include_all_open: bool = False,
+    sandboxed: bool = False,
     include_forks: bool = False,
+    trusted_heads: dict[int, str] | None = None,
 ) -> dict:
     gl_state = "opened" if state == "open" else "merged"
     actionable: list[dict] = []
     skipped_clean: list[dict] = []
     skipped_drafts: list[dict] = []
-    skipped_untrusted_forks: list[dict] = []
+    skipped_untrusted_heads: list[dict] = []
 
     page = 1
     total_scanned = 0
@@ -878,8 +962,10 @@ def fetch_gitlab_targets(
                     skipped_drafts,
                     state=state,
                     include_all_open=include_all_open,
-                    skipped_untrusted_forks=skipped_untrusted_forks,
+                    skipped_untrusted_heads=skipped_untrusted_heads,
+                    sandboxed=sandboxed,
                     include_forks=include_forks,
+                    trusted_heads=trusted_heads,
                 )
 
             if limit > 0 and total_scanned >= limit:
@@ -913,12 +999,14 @@ def fetch_gitlab_targets(
             "author": author,
             "include_drafts": include_drafts,
             "include_all_open": include_all_open,
+            "sandboxed": sandboxed,
             "include_forks": include_forks,
+            "trusted_heads": sorted(f"{k}:{v}" for k, v in (trusted_heads or {}).items()),
         },
         "actionable_targets": actionable,
         "skipped_clean": skipped_clean,
         "skipped_drafts": skipped_drafts,
-        "skipped_untrusted_forks": skipped_untrusted_forks,
+        "skipped_untrusted_heads": skipped_untrusted_heads,
         "execution_waves": waves,
         "coverage": compute_coverage(
             total_scanned,
@@ -927,7 +1015,7 @@ def fetch_gitlab_targets(
             skipped_drafts,
             truncated_by_limit,
             stopped_by_since,
-            skipped_untrusted_forks,
+            skipped_untrusted_heads,
         ),
     }
 
@@ -1112,11 +1200,16 @@ def run_self_check() -> int:
         "open",
     )
     assert gl_conf_act and "merge_conflicts" in gl_conf_reasons
+    sha_a = "a" * 40
+    sha_b = "b" * 40
+    sha_c = "c" * 40
     b_act: list[dict] = []
     b_clean: list[dict] = []
     b_drafts: list[dict] = []
-    bucket_target({"id": 1}, is_draft=True, is_act=True, include_drafts=False, actionable=b_act, skipped_clean=b_clean, skipped_drafts=b_drafts)
-    bucket_target({"id": 2}, is_draft=True, is_act=True, include_drafts=True, actionable=b_act, skipped_clean=b_clean, skipped_drafts=b_drafts)
+    same_1 = {"id": 1, "base_repo": "acme/app", "head_repo": "acme/app", "head_oid": sha_a}
+    same_2 = {"id": 2, "base_repo": "acme/app", "head_repo": "acme/app", "head_oid": sha_b}
+    bucket_target(dict(same_1), is_draft=True, is_act=True, include_drafts=False, actionable=b_act, skipped_clean=b_clean, skipped_drafts=b_drafts, sandboxed=True)
+    bucket_target(dict(same_2), is_draft=True, is_act=True, include_drafts=True, actionable=b_act, skipped_clean=b_clean, skipped_drafts=b_drafts, sandboxed=True)
     assert [x["id"] for x in b_drafts] == [1] and [x["id"] for x in b_act] == [2] and b_clean == []
     watch_act: list[dict] = []
     watch_clean: list[dict] = []
@@ -1127,6 +1220,7 @@ def run_self_check() -> int:
         "head_ref": "feat-clean",
         "base_repo": "acme/app",
         "head_repo": "acme/app",
+        "head_oid": sha_a,
         "actionable_reasons": [],
     }
     clean_draft = {
@@ -1135,6 +1229,7 @@ def run_self_check() -> int:
         "head_ref": "feat-draft",
         "base_repo": "acme/app",
         "head_repo": "acme/app",
+        "head_oid": sha_b,
         "actionable_reasons": [],
     }
     feedback_child = {
@@ -1143,16 +1238,17 @@ def run_self_check() -> int:
         "head_ref": "feat-child",
         "base_repo": "acme/app",
         "head_repo": "acme/app",
+        "head_oid": sha_c,
         "actionable_reasons": ["unresolved_threads"],
     }
-    bucket_target(dict(clean_root), is_draft=False, is_act=False, include_drafts=False, actionable=b_act[:0], skipped_clean=watch_clean, skipped_drafts=watch_drafts, state="open", include_all_open=False)
+    bucket_target(dict(clean_root), is_draft=False, is_act=False, include_drafts=False, actionable=b_act[:0], skipped_clean=watch_clean, skipped_drafts=watch_drafts, state="open", include_all_open=False, sandboxed=True)
     assert [x["id"] for x in watch_clean] == [50]
-    bucket_target(clean_root, is_draft=False, is_act=False, include_drafts=False, actionable=watch_act, skipped_clean=watch_clean, skipped_drafts=watch_drafts, state="open", include_all_open=True)
-    bucket_target(clean_draft, is_draft=True, is_act=False, include_drafts=False, actionable=watch_act, skipped_clean=watch_clean, skipped_drafts=watch_drafts, state="open", include_all_open=True)
-    bucket_target(feedback_child, is_draft=False, is_act=True, include_drafts=False, actionable=watch_act, skipped_clean=watch_clean, skipped_drafts=watch_drafts, state="open", include_all_open=True)
+    bucket_target(dict(clean_root), is_draft=False, is_act=False, include_drafts=False, actionable=watch_act, skipped_clean=watch_clean, skipped_drafts=watch_drafts, state="open", include_all_open=True, sandboxed=True)
+    bucket_target(dict(clean_draft), is_draft=True, is_act=False, include_drafts=False, actionable=watch_act, skipped_clean=watch_clean, skipped_drafts=watch_drafts, state="open", include_all_open=True, sandboxed=True)
+    bucket_target(dict(feedback_child), is_draft=False, is_act=True, include_drafts=False, actionable=watch_act, skipped_clean=watch_clean, skipped_drafts=watch_drafts, state="open", include_all_open=True, sandboxed=True)
     assert [x["id"] for x in watch_act] == [50, 52]
-    assert clean_root["actionable_reasons"] == ["ci_inspection_pending"]
-    assert [x["id"] for x in watch_drafts] == [51] and clean_draft["actionable_reasons"] == []
+    assert watch_act[0]["actionable_reasons"] == ["ci_inspection_pending"]
+    assert [x["id"] for x in watch_drafts] == [51] and watch_drafts[0]["actionable_reasons"] == []
     watch_waves = build_execution_waves(watch_act, "open", "github")
     assert watch_waves == [{"wave": 0, "target_ids": [50]}, {"wave": 1, "target_ids": [52]}]
     checks_run += 1
@@ -1163,6 +1259,7 @@ def run_self_check() -> int:
         "head_ref": "evil",
         "base_repo": "acme/app",
         "head_repo": "contrib/app",
+        "head_oid": sha_a,
         "is_cross_repository": True,
         "maintainer_can_modify": False,
         "actionable_reasons": ["unresolved_threads"],
@@ -1173,6 +1270,7 @@ def run_self_check() -> int:
         "head_ref": "fork-clean",
         "base_repo": "acme/app",
         "head_repo": "contrib/app",
+        "head_oid": sha_b,
         "is_cross_repository": True,
         "maintainer_can_modify": True,
         "actionable_reasons": [],
@@ -1183,36 +1281,81 @@ def run_self_check() -> int:
         "head_ref": "local-fix",
         "base_repo": "acme/app",
         "head_repo": "acme/app",
+        "head_oid": sha_c,
         "is_cross_repository": False,
-        "actionable_reasons": [],
+        "actionable_reasons": ["unresolved_threads"],
+    }
+    missing_repo_open = {
+        "id": 63,
+        "base_ref": "main",
+        "head_ref": "ghost-fix",
+        "head_oid": sha_a,
+        "actionable_reasons": ["unresolved_threads"],
     }
     f_act: list[dict] = []
     f_clean: list[dict] = []
     f_drafts: list[dict] = []
-    f_skipped_forks: list[dict] = []
-    bucket_target(dict(fork_ro), is_draft=False, is_act=True, include_drafts=False, actionable=f_act, skipped_clean=f_clean, skipped_drafts=f_drafts, state="open", include_all_open=True, skipped_untrusted_forks=f_skipped_forks, include_forks=False)
-    bucket_target(dict(fork_rw), is_draft=False, is_act=False, include_drafts=False, actionable=f_act, skipped_clean=f_clean, skipped_drafts=f_drafts, state="open", include_all_open=True, skipped_untrusted_forks=f_skipped_forks, include_forks=False)
-    bucket_target(dict(same_repo_open), is_draft=False, is_act=False, include_drafts=False, actionable=f_act, skipped_clean=f_clean, skipped_drafts=f_drafts, state="open", include_all_open=True, skipped_untrusted_forks=f_skipped_forks, include_forks=False)
-    assert [x["id"] for x in f_skipped_forks] == [60, 61] and all(x.get("untrusted_fork_head") is True for x in f_skipped_forks)
-    assert [x["id"] for x in f_act] == [62]
-    assert build_execution_waves(f_act, "open", "github") == [{"wave": 0, "target_ids": [62]}]
+    f_skipped_heads: list[dict] = []
+    bucket_target(dict(fork_ro), is_draft=False, is_act=True, include_drafts=False, actionable=f_act, skipped_clean=f_clean, skipped_drafts=f_drafts, state="open", include_all_open=True, skipped_untrusted_heads=f_skipped_heads)
+    bucket_target(dict(fork_rw), is_draft=False, is_act=False, include_drafts=False, actionable=f_act, skipped_clean=f_clean, skipped_drafts=f_drafts, state="open", include_all_open=True, skipped_untrusted_heads=f_skipped_heads)
+    bucket_target(dict(same_repo_open), is_draft=False, is_act=True, include_drafts=False, actionable=f_act, skipped_clean=f_clean, skipped_drafts=f_drafts, state="open", include_all_open=True, skipped_untrusted_heads=f_skipped_heads)
+    bucket_target(dict(missing_repo_open), is_draft=False, is_act=True, include_drafts=False, actionable=f_act, skipped_clean=f_clean, skipped_drafts=f_drafts, state="open", include_all_open=True, skipped_untrusted_heads=f_skipped_heads)
+    assert [x["id"] for x in f_skipped_heads] == [60, 61, 62, 63]
+    assert f_act == [] and build_execution_waves(f_act, "open", "github") == []
+    assert f_skipped_heads[0]["untrusted_reason"] == "cross_repository_fork"
+    assert f_skipped_heads[2]["untrusted_reason"] == "untrusted_same_repo_head"
+    assert f_skipped_heads[2]["head_trust"] == "untrusted"
+    assert f_skipped_heads[3]["untrusted_head"] is True
 
-    sb_act: list[dict] = []
-    sb_forks: list[dict] = []
-    bucket_target(dict(fork_ro), is_draft=False, is_act=True, include_drafts=False, actionable=sb_act, skipped_clean=[], skipped_drafts=[], state="open", include_all_open=True, skipped_untrusted_forks=sb_forks, include_forks=True)
-    assert [x["id"] for x in sb_act] == [60] and sb_forks == []
-    assert sb_act[0].get("untrusted_fork_head") is True and sb_act[0].get("sandbox_required") is True
+    th_act: list[dict] = []
+    th_skipped: list[dict] = []
+    trusted_map = {62: sha_c, 60: sha_a}
+    bucket_target(dict(fork_ro), is_draft=False, is_act=True, include_drafts=False, actionable=th_act, skipped_clean=[], skipped_drafts=[], state="open", include_all_open=True, skipped_untrusted_heads=th_skipped, trusted_heads=trusted_map)
+    bucket_target(dict(same_repo_open), is_draft=False, is_act=True, include_drafts=False, actionable=th_act, skipped_clean=[], skipped_drafts=[], state="open", include_all_open=True, skipped_untrusted_heads=th_skipped, trusted_heads=trusted_map)
+    assert [x["id"] for x in th_act] == [62] and [x["id"] for x in th_skipped] == [60]
+    assert th_act[0]["head_trust"] == "explicit_head_trusted" and th_act[0]["sandbox_required"] is False and th_act[0]["untrusted_head"] is False
+
+    moved_head_act: list[dict] = []
+    moved_head_skipped: list[dict] = []
+    moved_same_repo = {**same_repo_open, "head_oid": sha_a}
+    bucket_target(moved_same_repo, is_draft=False, is_act=True, include_drafts=False, actionable=moved_head_act, skipped_clean=[], skipped_drafts=[], state="open", include_all_open=True, skipped_untrusted_heads=moved_head_skipped, trusted_heads=trusted_map)
+    assert moved_head_act == [] and [x["id"] for x in moved_head_skipped] == [62]
+
+    sb_only_act: list[dict] = []
+    sb_only_skipped: list[dict] = []
+    bucket_target(dict(fork_ro), is_draft=False, is_act=True, include_drafts=False, actionable=sb_only_act, skipped_clean=[], skipped_drafts=[], state="open", include_all_open=True, skipped_untrusted_heads=sb_only_skipped, sandboxed=True, include_forks=False)
+    bucket_target(dict(same_repo_open), is_draft=False, is_act=True, include_drafts=False, actionable=sb_only_act, skipped_clean=[], skipped_drafts=[], state="open", include_all_open=True, skipped_untrusted_heads=sb_only_skipped, sandboxed=True, include_forks=False)
+    assert [x["id"] for x in sb_only_act] == [62] and [x["id"] for x in sb_only_skipped] == [60]
+    assert sb_only_act[0]["head_trust"] == "sandbox_required" and sb_only_act[0]["sandbox_required"] is True
+
+    sb_forks_act: list[dict] = []
+    sb_forks_skipped: list[dict] = []
+    bucket_target(dict(fork_ro), is_draft=False, is_act=True, include_drafts=False, actionable=sb_forks_act, skipped_clean=[], skipped_drafts=[], state="open", include_all_open=True, skipped_untrusted_heads=sb_forks_skipped, sandboxed=True, include_forks=True)
+    bucket_target(dict(same_repo_open), is_draft=False, is_act=True, include_drafts=False, actionable=sb_forks_act, skipped_clean=[], skipped_drafts=[], state="open", include_all_open=True, skipped_untrusted_heads=sb_forks_skipped, sandboxed=True, include_forks=True)
+    assert [x["id"] for x in sb_forks_act] == [60, 62] and sb_forks_skipped == []
+    assert all(x["sandbox_required"] is True and x["head_trust"] == "sandbox_required" for x in sb_forks_act)
+    assert sb_forks_act[0]["untrusted_fork_head"] is True
 
     m_act: list[dict] = []
-    m_forks: list[dict] = []
-    bucket_target(dict(fork_ro), is_draft=False, is_act=True, include_drafts=False, actionable=m_act, skipped_clean=[], skipped_drafts=[], state="merged", include_all_open=False, skipped_untrusted_forks=m_forks, include_forks=False)
-    assert [x["id"] for x in m_act] == [60] and m_forks == []
-    _expect_helper_error(lambda: check_include_forks(True, "merged"), "usage", "--include-forks merged rejection")
-    assert check_include_forks(True, "open") is True and check_include_forks(False, "merged") is False
+    m_heads: list[dict] = []
+    bucket_target(dict(fork_ro), is_draft=False, is_act=True, include_drafts=False, actionable=m_act, skipped_clean=[], skipped_drafts=[], state="merged", include_all_open=False, skipped_untrusted_heads=m_heads)
+    assert [x["id"] for x in m_act] == [60] and m_heads == []
+
+    _expect_helper_error(lambda: check_sandbox_and_forks(False, True, "open"), "usage", "--include-forks without --sandboxed")
+    _expect_helper_error(lambda: check_sandbox_and_forks(True, False, "merged"), "usage", "--sandboxed merged rejection")
+    _expect_helper_error(lambda: check_sandbox_and_forks(True, True, "merged"), "usage", "--include-forks merged rejection")
+    assert check_sandbox_and_forks(True, True, "open") == (True, True)
+    assert check_sandbox_and_forks(False, False, "merged") == (False, False)
+    _expect_helper_error(lambda: parse_trusted_heads([f"62:{sha_c}"], "merged"), "usage", "--trust-head merged rejection")
+    _expect_helper_error(lambda: parse_trusted_heads(["bad"], "open"), "usage", "--trust-head bad syntax rejection")
+    _expect_helper_error(lambda: parse_trusted_heads(["0:" + sha_a], "open"), "usage", "--trust-head zero id rejection")
+    _expect_helper_error(lambda: parse_trusted_heads(["62:abc"], "open"), "usage", "--trust-head short sha rejection")
+    _expect_helper_error(lambda: parse_trusted_heads([f"62:{sha_a}", f"62:{sha_b}"], "open"), "usage", "--trust-head conflict rejection")
+    assert parse_trusted_heads([f"62:{sha_c.upper()}"], "open") == {62: sha_c}
     gl_fork = _normalize_gitlab_target({"iid": 7, "target_project_id": 10, "source_project_id": 20}, "open", [])
     gl_missing_src = _normalize_gitlab_target({"iid": 8, "target_project_id": 10}, "open", [])
-    gl_same = _normalize_gitlab_target({"iid": 9, "target_project_id": 10, "source_project_id": 10}, "open", [])
-    assert gl_fork["is_cross_repository"] is True and gl_missing_src["is_cross_repository"] is True and gl_same["is_cross_repository"] is False
+    gl_same = _normalize_gitlab_target({"iid": 9, "target_project_id": 10, "source_project_id": 10, "diff_refs": {"head_sha": sha_a}}, "open", [])
+    assert gl_fork["is_cross_repository"] is True and gl_missing_src["is_cross_repository"] is True and gl_same["is_cross_repository"] is False and gl_same["head_sha"] == sha_a
     checks_run += 1
 
     print(f"PASS: list-pr-targets self-check passed ({checks_run} adversarial test groups)")
@@ -1233,7 +1376,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--author", help="Filter by author login/username (case-insensitive)")
     parser.add_argument("--include-drafts", action="store_true", help="Include draft PRs/MRs instead of moving to skipped_drafts")
     parser.add_argument("--include-all-open", action="store_true", help="Keep feedback-free open PRs/MRs in actionable_targets and execution_waves for CI watch")
-    parser.add_argument("--include-forks", action="store_true", help="Include cross-repository fork PRs/MRs (only valid with --state open and a sandboxed executor)")
+    parser.add_argument("--sandboxed", action="store_true", help="Mark execution environment as a credential-free, network-denied process sandbox for open head execution")
+    parser.add_argument("--include-forks", action="store_true", help="Include cross-repository fork PRs/MRs (requires --state open and --sandboxed)")
+    parser.add_argument("--trust-head", action="append", metavar="ID:FULL_HEX_SHA", help="Explicitly trust one open same-repository PR/MR at its exact 40- or 64-hex head SHA (repeatable)")
     parser.add_argument("--timeout", default=DEFAULT_TIMEOUT_S, help=f"Subprocess timeout seconds (default {DEFAULT_TIMEOUT_S:g})")
     parser.add_argument("--self-check", action="store_true", help="Run offline adversarial invariants and exit")
     return parser
@@ -1259,7 +1404,8 @@ def main(argv: list[str] | None = None) -> int:
         base = check_optional_filter(args.base, "base")
         author = check_optional_filter(args.author, "author")
         include_all_open = check_include_all_open(args.include_all_open, args.state)
-        include_forks = check_include_forks(args.include_forks, args.state)
+        sandboxed, include_forks = check_sandbox_and_forks(args.sandboxed, args.include_forks, args.state)
+        trusted_heads = parse_trusted_heads(args.trust_head, args.state)
         timeout_s = check_timeout(args.timeout)
 
         if args.provider == "github":
@@ -1274,7 +1420,9 @@ def main(argv: list[str] | None = None) -> int:
                 args.include_drafts,
                 timeout_s,
                 include_all_open=include_all_open,
+                sandboxed=sandboxed,
                 include_forks=include_forks,
+                trusted_heads=trusted_heads,
             )
         else:
             host = check_host(args.host)
@@ -1290,7 +1438,9 @@ def main(argv: list[str] | None = None) -> int:
                 args.include_drafts,
                 timeout_s,
                 include_all_open=include_all_open,
+                sandboxed=sandboxed,
                 include_forks=include_forks,
+                trusted_heads=trusted_heads,
             )
         print(json.dumps(result, indent=2, sort_keys=True))
     except HelperError as err:

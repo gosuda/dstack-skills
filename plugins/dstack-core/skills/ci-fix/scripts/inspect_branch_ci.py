@@ -13,7 +13,8 @@ from urllib.parse import quote, urlencode
 DEFAULT_TIMEOUT_S = 60.0
 DEFAULT_MAX_LINES = 160
 PER_PAGE = 100
-FAILED_CONCLUSIONS = frozenset({"failure", "timed_out", "action_required", "startup_failure"})
+FAILED_CONCLUSIONS = frozenset({"failure", "timed_out", "action_required", "startup_failure", "cancelled"})
+GITHUB_NON_BLOCKING_CONCLUSIONS = frozenset({"success", "neutral", "skipped"})
 RUNNING_STATUSES = frozenset({"queued", "in_progress", "waiting", "pending", "requested"})
 GITLAB_RUNNING_STATUSES = frozenset({"created", "waiting_for_resource", "preparing", "pending", "running", "scheduled"})
 GITLAB_SKIPPED_STATUSES = frozenset({"canceled", "skipped", "manual"})
@@ -32,8 +33,15 @@ query OpenPullRequests($owner: String!, $repo: String!, $endCursor: String) {
         number
         title
         url
+        isDraft
         headRefName
+        headRefOid
         baseRefName
+        isCrossRepository
+        maintainerCanModify
+        author { login }
+        baseRepository { nameWithOwner }
+        headRepository { nameWithOwner }
       }
       pageInfo {
         hasNextPage
@@ -107,6 +115,35 @@ def check_head_sha(raw: object) -> str:
     if len(sha) not in (40, 64) or not all(ch in "0123456789abcdefABCDEF" for ch in sha):
         raise HelperError("usage", f"head SHA must be a full 40- or 64-character hex string: {raw!r}")
     return sha.lower()
+
+
+def _optional_head_sha(raw: object) -> str | None:
+    if type(raw) is bool or not isinstance(raw, str):
+        return None
+    sha = raw.strip()
+    if len(sha) not in (40, 64) or not all(ch in "0123456789abcdefABCDEF" for ch in sha):
+        return None
+    return sha.lower()
+
+
+def parse_trusted_heads(raw_values: list[str] | None) -> dict[int, str]:
+    trusted: dict[int, str] = {}
+    for raw in raw_values or []:
+        entry = (raw or "").strip()
+        if ":" not in entry:
+            raise HelperError("usage", f"--trust-head must use ID:FULL_HEX_SHA format: {raw!r}")
+        id_part, sha_part = entry.split(":", 1)
+        id_clean = id_part.strip()
+        if not id_clean.isdigit():
+            raise HelperError("usage", f"--trust-head ID must be a positive integer: {raw!r}")
+        item_id = int(id_clean)
+        if item_id <= 0:
+            raise HelperError("usage", f"--trust-head ID must be a positive integer: {raw!r}")
+        sha = check_head_sha(sha_part)
+        if item_id in trusted and trusted[item_id] != sha:
+            raise HelperError("usage", f"conflicting --trust-head SHAs provided for ID {item_id}")
+        trusted[item_id] = sha
+    return trusted
 
 
 def check_max_lines(raw: object) -> int:
@@ -237,32 +274,120 @@ def resolve_gitlab_head_sha(host: str, project: str, branch: str, timeout_s: flo
     return check_head_sha(payload["commit"].get("id"))
 
 
-def match_existing_ci_fix(branch: str, open_items: list[dict], provider: str) -> list[dict]:
+def classify_existing_ci_fix(
+    branch: str,
+    open_items: list[dict],
+    provider: str,
+    *,
+    target_repo: str | None = None,
+    sandboxed: bool = False,
+    trusted_heads: dict[int, str] | None = None,
+    include_drafts: bool = False,
+) -> tuple[list[dict], list[dict]]:
     pattern = re.compile(rf"^ci-fix/{re.escape(branch)}(?:-|$)")
     branch_key = "headRefName" if provider == "github" else "source_branch"
-    hits: list[dict] = []
+    trusted_map = trusted_heads or {}
+    eligible: list[dict] = []
+    ineligible: list[dict] = []
     for item in open_items:
         if not isinstance(item, dict):
             continue
         ref = item.get(branch_key) or ""
-        if pattern.search(ref):
-            if provider == "github":
-                hits.append({
-                    "number": item.get("number"),
-                    "title": item.get("title") or "",
-                    "url": item.get("url") or "",
-                    "head_ref": ref,
-                    "base_ref": item.get("baseRefName") or "",
-                })
-            else:
-                hits.append({
-                    "iid": item.get("iid"),
-                    "title": item.get("title") or "",
-                    "url": item.get("web_url") or "",
-                    "head_ref": ref,
-                    "base_ref": item.get("target_branch") or "",
-                })
-    return hits
+        if not pattern.search(ref):
+            continue
+        if provider == "github":
+            item_id = item.get("number")
+            base_ref = item.get("baseRefName") or ""
+            base_repo_obj = item.get("baseRepository")
+            head_repo_obj = item.get("headRepository")
+            author_obj = item.get("author")
+            base_repo = base_repo_obj.get("nameWithOwner") if isinstance(base_repo_obj, dict) else None
+            head_repo = head_repo_obj.get("nameWithOwner") if isinstance(head_repo_obj, dict) else None
+            head_oid = _optional_head_sha(item.get("headRefOid"))
+            is_draft = bool(item.get("isDraft"))
+            author = author_obj.get("login") if isinstance(author_obj, dict) else None
+            maintainer_can_modify = item.get("maintainerCanModify")
+            has_base_repo = isinstance(base_repo, str) and bool(base_repo.strip())
+            has_head_repo = isinstance(head_repo, str) and bool(head_repo.strip())
+            missing_repo_id = not (has_base_repo and has_head_repo)
+            repo_mismatch = bool(target_repo and has_base_repo and base_repo.lower() != target_repo.lower())
+            is_cross = (item.get("isCrossRepository") is True) or (
+                not missing_repo_id and head_repo.lower() != base_repo.lower()
+            )
+            entry: dict = {
+                "number": item_id,
+                "title": item.get("title") or "",
+                "url": item.get("url") or "",
+                "head_ref": ref,
+                "base_ref": base_ref,
+                "head_oid": head_oid,
+                "base_repo": base_repo,
+                "head_repo": head_repo,
+                "is_cross_repository": is_cross,
+                "is_draft": is_draft,
+                "maintainer_can_modify": maintainer_can_modify,
+                "author": author,
+            }
+        else:
+            item_id = item.get("iid")
+            base_ref = item.get("target_branch") or ""
+            target_pid = item.get("target_project_id")
+            source_pid = item.get("source_project_id")
+            diff_refs = item.get("diff_refs")
+            raw_sha = item.get("sha") or (diff_refs.get("head_sha") if isinstance(diff_refs, dict) else None)
+            head_oid = _optional_head_sha(raw_sha)
+            is_draft = bool(item.get("draft") or item.get("work_in_progress"))
+            author_obj = item.get("author")
+            author = author_obj.get("username") if isinstance(author_obj, dict) else None
+            missing_repo_id = (type(target_pid) is not int) or (type(source_pid) is not int)
+            repo_mismatch = False
+            is_cross = (not missing_repo_id) and (source_pid != target_pid)
+            entry = {
+                "iid": item_id,
+                "title": item.get("title") or "",
+                "url": item.get("web_url") or "",
+                "head_ref": ref,
+                "base_ref": base_ref,
+                "head_oid": head_oid,
+                "target_project_id": target_pid,
+                "source_project_id": source_pid,
+                "is_cross_repository": is_cross,
+                "is_draft": is_draft,
+                "author": author,
+            }
+
+        reasons: list[str] = []
+        if base_ref != branch:
+            reasons.append("base_ref_mismatch")
+        if is_cross:
+            reasons.append("cross_repository_fork")
+        elif missing_repo_id:
+            reasons.append("missing_repository_identity")
+        if repo_mismatch:
+            reasons.append("target_repo_mismatch")
+        if is_draft and not include_drafts:
+            reasons.append("draft")
+        is_explicitly_trusted = (
+            head_oid is not None
+            and type(item_id) is int
+            and trusted_map.get(item_id) == head_oid
+        )
+        if head_oid is None:
+            reasons.append("missing_head_oid")
+        elif not is_explicitly_trusted and not sandboxed:
+            reasons.append("untrusted_head")
+
+        if reasons:
+            entry["eligible"] = False
+            entry["ineligible_reasons"] = reasons
+            entry["head_trust"] = "untrusted"
+            ineligible.append(entry)
+        else:
+            entry["eligible"] = True
+            entry["head_trust"] = "explicit_head_trusted" if is_explicitly_trusted else "sandbox_required"
+            entry["sandbox_required"] = not is_explicitly_trusted
+            eligible.append(entry)
+    return eligible, ineligible
 
 
 def select_latest_github_workflows(runs: list[dict], head_sha: str) -> list[dict]:
@@ -299,20 +424,22 @@ def select_latest_github_workflows(runs: list[dict], head_sha: str) -> list[dict
 def classify_github_workflows(latest_runs: list[dict]) -> str:
     if not latest_runs:
         return "missing"
-    any_success = any(
-        r.get("status") == "completed" and r.get("conclusion") == "success"
-        for r in latest_runs
-    )
     if any(r.get("conclusion") in FAILED_CONCLUSIONS for r in latest_runs):
-        return "failed"
-    if not any_success and any(r.get("conclusion") == "cancelled" for r in latest_runs):
         return "failed"
     if any(
         r.get("status") in RUNNING_STATUSES or (r.get("status") != "completed" and not r.get("conclusion"))
         for r in latest_runs
     ):
         return "running"
-    if any_success:
+    if any(
+        r.get("status") != "completed" or r.get("conclusion") not in GITHUB_NON_BLOCKING_CONCLUSIONS
+        for r in latest_runs
+    ):
+        return "skipped"
+    if any(
+        r.get("status") == "completed" and r.get("conclusion") == "success"
+        for r in latest_runs
+    ):
         return "green"
     return "missing"
 
@@ -372,7 +499,7 @@ def _fetch_github_failing_details(repo_slug: str, run: dict, max_lines: int, tim
             if not isinstance(batch, list):
                 break
             for job in batch:
-                if isinstance(job, dict) and job.get("conclusion") in FAILED_CONCLUSIONS | {"cancelled"}:
+                if isinstance(job, dict) and job.get("conclusion") in FAILED_CONCLUSIONS:
                     failed_jobs.append({
                         "id": job.get("id"),
                         "name": job.get("name"),
@@ -465,18 +592,34 @@ def _fetch_github_open_prs(repo_slug: str, timeout_s: float) -> list[dict]:
     )
 
 
-def inspect_github_branch(repo_slug: str, branch: str, head_sha: str, max_lines: int, timeout_s: float) -> dict:
+def inspect_github_branch(
+    repo_slug: str,
+    branch: str,
+    head_sha: str,
+    max_lines: int,
+    timeout_s: float,
+    sandboxed: bool = False,
+    trusted_heads: dict[int, str] | None = None,
+    include_drafts: bool = False,
+) -> dict:
     raw_runs = _fetch_github_runs(repo_slug, branch, head_sha, timeout_s)
     latest_runs = select_latest_github_workflows(raw_runs, head_sha)
     verdict = classify_github_workflows(latest_runs)
     failing_runs: list[dict] = []
     if verdict == "failed":
         for run in latest_runs:
-            concl = run.get("conclusion")
-            if concl in FAILED_CONCLUSIONS or (concl == "cancelled" and not any(r.get("conclusion") == "success" for r in latest_runs)):
+            if run.get("conclusion") in FAILED_CONCLUSIONS:
                 failing_runs.append(_fetch_github_failing_details(repo_slug, run, max_lines, timeout_s))
     open_prs = _fetch_github_open_prs(repo_slug, timeout_s)
-    existing_fix_prs = match_existing_ci_fix(branch, open_prs, "github")
+    existing_fix_prs, ineligible_fix_prs = classify_existing_ci_fix(
+        branch,
+        open_prs,
+        "github",
+        target_repo=repo_slug,
+        sandboxed=sandboxed,
+        trusted_heads=trusted_heads,
+        include_drafts=include_drafts,
+    )
     workflows_summary = [
         {
             "id": r.get("id"),
@@ -499,6 +642,12 @@ def inspect_github_branch(repo_slug: str, branch: str, head_sha: str, max_lines:
         "workflows": workflows_summary,
         "failing_runs": failing_runs,
         "existing_ci_fix_prs": existing_fix_prs,
+        "ineligible_ci_fix_prs": ineligible_fix_prs,
+        "eligibility": {
+            "sandboxed": sandboxed,
+            "include_drafts": include_drafts,
+            "trusted_heads": sorted(f"{k}:{v}" for k, v in (trusted_heads or {}).items()),
+        },
     }
 
 
@@ -565,7 +714,17 @@ def _fetch_gitlab_open_mrs(host: str, project: str, timeout_s: float) -> list[di
     return items
 
 
-def inspect_gitlab_branch(host: str, project: str, branch: str, head_sha: str, max_lines: int, timeout_s: float) -> dict:
+def inspect_gitlab_branch(
+    host: str,
+    project: str,
+    branch: str,
+    head_sha: str,
+    max_lines: int,
+    timeout_s: float,
+    sandboxed: bool = False,
+    trusted_heads: dict[int, str] | None = None,
+    include_drafts: bool = False,
+) -> dict:
     qproj = quote(project, safe="")
     params = urlencode({"ref": branch, "sha": head_sha, "per_page": PER_PAGE})
     pipelines = _fetch_gitlab_complete_list(host, f"projects/{qproj}/pipelines?{params}", timeout_s)
@@ -616,7 +775,14 @@ def inspect_gitlab_branch(host: str, project: str, branch: str, head_sha: str, m
                 })
 
     open_mrs = _fetch_gitlab_open_mrs(host, project, timeout_s)
-    existing_fix_mrs = match_existing_ci_fix(branch, open_mrs, "gitlab")
+    existing_fix_mrs, ineligible_fix_mrs = classify_existing_ci_fix(
+        branch,
+        open_mrs,
+        "gitlab",
+        sandboxed=sandboxed,
+        trusted_heads=trusted_heads,
+        include_drafts=include_drafts,
+    )
     return {
         "provider": "gitlab",
         "host": host,
@@ -644,6 +810,12 @@ def inspect_gitlab_branch(host: str, project: str, branch: str, head_sha: str, m
         ],
         "failing_runs": failing_runs,
         "existing_ci_fix_mrs": existing_fix_mrs,
+        "ineligible_ci_fix_mrs": ineligible_fix_mrs,
+        "eligibility": {
+            "sandboxed": sandboxed,
+            "include_drafts": include_drafts,
+            "trusted_heads": sorted(f"{k}:{v}" for k, v in (trusted_heads or {}).items()),
+        },
     }
 
 
@@ -706,6 +878,41 @@ def run_self_check() -> int:
         {"id": 7, "workflow_id": 300, "name": "build", "head_sha": sha, "status": "completed", "conclusion": "failure", "run_attempt": 1},
     ]
     assert classify_github_workflows(select_latest_github_workflows(running_and_fail, sha)) == "failed" and verdict_exit_code("failed") == 1
+    success_and_cancelled = [
+        {"id": 11, "workflow_id": 100, "name": "unit", "head_sha": sha, "status": "completed", "conclusion": "success", "run_attempt": 1},
+        {"id": 12, "workflow_id": 200, "name": "integration", "head_sha": sha, "status": "completed", "conclusion": "cancelled", "run_attempt": 1},
+    ]
+    sc_verdict = classify_github_workflows(select_latest_github_workflows(success_and_cancelled, sha))
+    assert sc_verdict == "failed" and verdict_exit_code(sc_verdict) == 1, f"sibling cancelled became {sc_verdict}"
+    single_cancelled = [
+        {"id": 13, "workflow_id": 200, "name": "integration", "head_sha": sha, "status": "completed", "conclusion": "cancelled", "run_attempt": 1},
+    ]
+    assert classify_github_workflows(select_latest_github_workflows(single_cancelled, sha)) == "failed"
+    running_and_cancelled = [
+        {"id": 14, "workflow_id": 100, "name": "unit", "head_sha": sha, "status": "in_progress", "conclusion": None, "run_attempt": 1},
+        {"id": 15, "workflow_id": 200, "name": "integration", "head_sha": sha, "status": "completed", "conclusion": "cancelled", "run_attempt": 1},
+    ]
+    assert classify_github_workflows(select_latest_github_workflows(running_and_cancelled, sha)) == "failed"
+    cancelled_then_passed = [
+        {"id": 16, "workflow_id": 100, "name": "unit", "head_sha": sha, "status": "completed", "conclusion": "cancelled", "run_attempt": 1, "updated_at": "2026-12-09T01:00:00Z"},
+        {"id": 17, "workflow_id": 100, "name": "unit", "head_sha": sha, "status": "completed", "conclusion": "success", "run_attempt": 2, "updated_at": "2026-12-09T01:05:00Z"},
+    ]
+    assert classify_github_workflows(select_latest_github_workflows(cancelled_then_passed, sha)) == "green"
+    success_and_stale = [
+        {"id": 18, "workflow_id": 100, "name": "unit", "head_sha": sha, "status": "completed", "conclusion": "success", "run_attempt": 1},
+        {"id": 19, "workflow_id": 200, "name": "docs", "head_sha": sha, "status": "completed", "conclusion": "stale", "run_attempt": 1},
+    ]
+    stale_verdict = classify_github_workflows(select_latest_github_workflows(success_and_stale, sha))
+    assert stale_verdict == "skipped" and verdict_exit_code(stale_verdict) == 2
+    success_and_skipped = [
+        {"id": 20, "workflow_id": 100, "name": "unit", "head_sha": sha, "status": "completed", "conclusion": "success", "run_attempt": 1},
+        {"id": 21, "workflow_id": 200, "name": "optional", "head_sha": sha, "status": "completed", "conclusion": "skipped", "run_attempt": 1},
+    ]
+    assert classify_github_workflows(select_latest_github_workflows(success_and_skipped, sha)) == "green"
+    only_skipped = [
+        {"id": 22, "workflow_id": 200, "name": "optional", "head_sha": sha, "status": "completed", "conclusion": "skipped", "run_attempt": 1},
+    ]
+    assert classify_github_workflows(select_latest_github_workflows(only_skipped, sha)) == "missing"
     checks_run += 1
 
     assert classify_github_workflows([]) == "missing"
@@ -729,13 +936,142 @@ def run_self_check() -> int:
     assert optional_skip == "green" and verdict_exit_code(optional_skip) == 0
     checks_run += 1
 
+    sha2 = "c" * 40
     gh_prs = [
-        {"number": 41, "title": "fix main", "url": "u1", "headRefName": "ci-fix/main", "baseRefName": "main"},
-        {"number": 42, "title": "fix main sha", "url": "u2", "headRefName": "ci-fix/main-abc1234", "baseRefName": "main"},
-        {"number": 43, "title": "maintenance", "url": "u3", "headRefName": "ci-fix/maintenance", "baseRefName": "main"},
+        {
+            "number": 41,
+            "title": "fix main",
+            "url": "u1",
+            "isDraft": False,
+            "headRefName": "ci-fix/main",
+            "headRefOid": sha,
+            "baseRefName": "main",
+            "isCrossRepository": False,
+            "maintainerCanModify": True,
+            "author": {"login": "alice"},
+            "baseRepository": {"nameWithOwner": "acme/app"},
+            "headRepository": {"nameWithOwner": "acme/app"},
+        },
+        {
+            "number": 42,
+            "title": "fix main draft",
+            "url": "u2",
+            "isDraft": True,
+            "headRefName": "ci-fix/main-abc1234",
+            "headRefOid": sha2,
+            "baseRefName": "main",
+            "isCrossRepository": False,
+            "maintainerCanModify": True,
+            "author": {"login": "bob"},
+            "baseRepository": {"nameWithOwner": "acme/app"},
+            "headRepository": {"nameWithOwner": "acme/app"},
+        },
+        {
+            "number": 43,
+            "title": "maintenance",
+            "url": "u3",
+            "isDraft": False,
+            "headRefName": "ci-fix/maintenance",
+            "headRefOid": sha,
+            "baseRefName": "main",
+            "isCrossRepository": False,
+            "baseRepository": {"nameWithOwner": "acme/app"},
+            "headRepository": {"nameWithOwner": "acme/app"},
+        },
+        {
+            "number": 44,
+            "title": "fork main fix",
+            "url": "u4",
+            "isDraft": False,
+            "headRefName": "ci-fix/main-fork",
+            "headRefOid": sha,
+            "baseRefName": "main",
+            "isCrossRepository": True,
+            "maintainerCanModify": True,
+            "baseRepository": {"nameWithOwner": "acme/app"},
+            "headRepository": {"nameWithOwner": "fork/app"},
+        },
+        {
+            "number": 45,
+            "title": "wrong base",
+            "url": "u5",
+            "isDraft": False,
+            "headRefName": "ci-fix/main-rel",
+            "headRefOid": sha,
+            "baseRefName": "release",
+            "isCrossRepository": False,
+            "baseRepository": {"nameWithOwner": "acme/app"},
+            "headRepository": {"nameWithOwner": "acme/app"},
+        },
+        {
+            "number": 46,
+            "title": "deleted fork head repo",
+            "url": "u6",
+            "isDraft": False,
+            "headRefName": "ci-fix/main-ghost",
+            "headRefOid": sha,
+            "baseRefName": "main",
+            "isCrossRepository": False,
+            "baseRepository": {"nameWithOwner": "acme/app"},
+            "headRepository": None,
+        },
     ]
-    hits = [h["number"] for h in match_existing_ci_fix("main", gh_prs, "github")]
-    assert hits == [41, 42], f"unexpected ci-fix PR matches: {hits}"
+    el_default, inel_default = classify_existing_ci_fix("main", gh_prs, "github", target_repo="acme/app")
+    assert el_default == [] and [x["number"] for x in inel_default] == [41, 42, 44, 45, 46]
+    inel_by_id = {x["number"]: x for x in inel_default}
+    assert inel_by_id[41]["ineligible_reasons"] == ["untrusted_head"]
+    assert "draft" in inel_by_id[42]["ineligible_reasons"] and "untrusted_head" in inel_by_id[42]["ineligible_reasons"]
+    assert "cross_repository_fork" in inel_by_id[44]["ineligible_reasons"]
+    assert "base_ref_mismatch" in inel_by_id[45]["ineligible_reasons"]
+    assert "missing_repository_identity" in inel_by_id[46]["ineligible_reasons"]
+
+    el_trusted, inel_trusted = classify_existing_ci_fix(
+        "main",
+        gh_prs,
+        "github",
+        target_repo="acme/app",
+        trusted_heads={41: sha, 44: sha},
+    )
+    assert [x["number"] for x in el_trusted] == [41]
+    assert el_trusted[0]["head_trust"] == "explicit_head_trusted" and el_trusted[0]["sandbox_required"] is False
+    assert [x["number"] for x in inel_trusted] == [42, 44, 45, 46]
+
+    el_trusted_stale, _ = classify_existing_ci_fix(
+        "main",
+        gh_prs,
+        "github",
+        target_repo="acme/app",
+        trusted_heads={41: old_sha},
+    )
+    assert el_trusted_stale == []
+
+    el_sandboxed, inel_sandboxed = classify_existing_ci_fix(
+        "main",
+        gh_prs,
+        "github",
+        target_repo="acme/app",
+        sandboxed=True,
+        include_drafts=True,
+    )
+    assert [x["number"] for x in el_sandboxed] == [41, 42]
+    assert all(x["sandbox_required"] is True and x["head_trust"] == "sandbox_required" for x in el_sandboxed)
+    assert [x["number"] for x in inel_sandboxed] == [44, 45, 46]
+
+    gl_mrs = [
+        {"iid": 71, "title": "fix main", "web_url": "m1", "source_branch": "ci-fix/main-gl", "target_branch": "main", "sha": sha, "target_project_id": 10, "source_project_id": 10, "draft": False, "author": {"username": "alice"}},
+        {"iid": 72, "title": "fork mr", "web_url": "m2", "source_branch": "ci-fix/main-fork", "target_branch": "main", "sha": sha, "target_project_id": 10, "source_project_id": 99, "draft": False},
+        {"iid": 73, "title": "wrong target", "web_url": "m3", "source_branch": "ci-fix/main-rel", "target_branch": "release", "sha": sha, "target_project_id": 10, "source_project_id": 10, "draft": False},
+        {"iid": 74, "title": "missing proj", "web_url": "m4", "source_branch": "ci-fix/main-mp", "target_branch": "main", "sha": sha, "target_project_id": 10, "source_project_id": None, "draft": False},
+    ]
+    gl_el, gl_inel = classify_existing_ci_fix("main", gl_mrs, "gitlab", sandboxed=False, trusted_heads={71: sha, 72: sha})
+    assert [x["iid"] for x in gl_el] == [71] and gl_el[0]["head_trust"] == "explicit_head_trusted"
+    assert [x["iid"] for x in gl_inel] == [72, 73, 74]
+    gl_inel_map = {x["iid"]: x["ineligible_reasons"] for x in gl_inel}
+    assert "cross_repository_fork" in gl_inel_map[72]
+    assert "base_ref_mismatch" in gl_inel_map[73]
+    assert "missing_repository_identity" in gl_inel_map[74]
+    gl_el_sb, _ = classify_existing_ci_fix("main", gl_mrs, "gitlab", sandboxed=True)
+    assert [x["iid"] for x in gl_el_sb] == [71] and gl_el_sb[0]["sandbox_required"] is True
     checks_run += 1
 
     pages = {
@@ -743,7 +1079,7 @@ def run_self_check() -> int:
             "repository": {
                 "pullRequests": {
                     "nodes": [
-                        {"number": i, "title": f"pr {i}", "url": f"u{i}", "headRefName": f"feat/{i}", "baseRefName": "main"}
+                        {"number": i, "title": f"pr {i}", "url": f"u{i}", "headRefName": f"feat/{i}", "baseRefName": "main", "headRefOid": sha, "baseRepository": {"nameWithOwner": "acme/app"}, "headRepository": {"nameWithOwner": "acme/app"}}
                         for i in range(1, 101)
                     ],
                     "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
@@ -754,7 +1090,7 @@ def run_self_check() -> int:
             "repository": {
                 "pullRequests": {
                     "nodes": [
-                        {"number": i, "title": f"pr {i}", "url": f"u{i}", "headRefName": f"feat/{i}", "baseRefName": "main"}
+                        {"number": i, "title": f"pr {i}", "url": f"u{i}", "headRefName": f"feat/{i}", "baseRefName": "main", "headRefOid": sha, "baseRepository": {"nameWithOwner": "acme/app"}, "headRepository": {"nameWithOwner": "acme/app"}}
                         for i in range(101, 201)
                     ],
                     "pageInfo": {"hasNextPage": True, "endCursor": "c2"},
@@ -765,8 +1101,8 @@ def run_self_check() -> int:
             "repository": {
                 "pullRequests": {
                     "nodes": [
-                        {"number": 205, "title": "other", "url": "u205", "headRefName": "ci-fix/maintenance", "baseRefName": "main"},
-                        {"number": 206, "title": "fix main late", "url": "u206", "headRefName": "ci-fix/main-deadbeef", "baseRefName": "main"},
+                        {"number": 205, "title": "other", "url": "u205", "headRefName": "ci-fix/maintenance", "baseRefName": "main", "headRefOid": sha, "baseRepository": {"nameWithOwner": "acme/app"}, "headRepository": {"nameWithOwner": "acme/app"}},
+                        {"number": 206, "title": "fix main late", "url": "u206", "headRefName": "ci-fix/main-deadbeef", "baseRefName": "main", "headRefOid": sha, "baseRepository": {"nameWithOwner": "acme/app"}, "headRepository": {"nameWithOwner": "acme/app"}},
                     ],
                     "pageInfo": {"hasNextPage": False, "endCursor": "c2"},
                 }
@@ -780,9 +1116,15 @@ def run_self_check() -> int:
         return pages[cursor]
 
     paginated_prs = _paginate_github_open_prs(fake_fetch)
-    late_hits = [h["number"] for h in match_existing_ci_fix("main", paginated_prs, "github")]
-    assert seen_requests == [None, "c1", "c2"] and len(paginated_prs) == 202 and late_hits == [206], (
-        f"unexpected paginated ci-fix hits: {seen_requests}, {len(paginated_prs)}, {late_hits}"
+    late_hits, late_ineligible = classify_existing_ci_fix(
+        "main",
+        paginated_prs,
+        "github",
+        target_repo="acme/app",
+        sandboxed=True,
+    )
+    assert seen_requests == [None, "c1", "c2"] and len(paginated_prs) == 202 and [h["number"] for h in late_hits] == [206] and late_ineligible == [], (
+        f"unexpected paginated ci-fix hits: {seen_requests}, {len(paginated_prs)}, {late_hits}, {late_ineligible}"
     )
     _expect_helper_error(
         lambda: _paginate_github_open_prs(
@@ -811,6 +1153,12 @@ def run_self_check() -> int:
     _expect_helper_error(lambda: check_head_sha("abc1234"), "usage", "short SHA rejection")
     _expect_helper_error(lambda: check_head_sha("z" * 40), "usage", "non-hex SHA rejection")
     _expect_helper_error(lambda: check_branch(" "), "usage", "empty branch rejection")
+    _expect_helper_error(lambda: parse_trusted_heads(["missing_colon"]), "usage", "--trust-head missing colon rejection")
+    _expect_helper_error(lambda: parse_trusted_heads(["0:" + sha]), "usage", "--trust-head non-positive id rejection")
+    _expect_helper_error(lambda: parse_trusted_heads(["12:abc1234"]), "usage", "--trust-head short SHA rejection")
+    _expect_helper_error(lambda: parse_trusted_heads(["12:" + ("z" * 40)]), "usage", "--trust-head non-hex SHA rejection")
+    _expect_helper_error(lambda: parse_trusted_heads([f"12:{sha}", f"12:{old_sha}"]), "usage", "--trust-head conflicting SHA rejection")
+    assert parse_trusted_heads([f"12:{sha.upper()}"]) == {12: sha}
     checks_run += 1
 
     print(f"PASS: inspect_branch_ci self-check passed ({checks_run} adversarial test groups)")
@@ -828,6 +1176,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--head-sha", help="Expected full 40- or 64-character hex SHA for the branch head")
     parser.add_argument("--max-lines", default=DEFAULT_MAX_LINES, help=f"Max log lines per failing run (default {DEFAULT_MAX_LINES})")
     parser.add_argument("--timeout", default=DEFAULT_TIMEOUT_S, help=f"Subprocess timeout seconds (default {DEFAULT_TIMEOUT_S:g})")
+    parser.add_argument("--sandboxed", action="store_true", help="Mark execution environment as a credential-free, network-denied process sandbox for ci-fix reuse eligibility")
+    parser.add_argument("--trust-head", action="append", metavar="ID:FULL_HEX_SHA", help="Explicitly trust one open same-repository ci-fix PR/MR at its exact 40- or 64-hex head SHA (repeatable)")
+    parser.add_argument("--include-drafts", action="store_true", help="Treat draft ci-fix PRs/MRs as eligible for reuse")
     parser.add_argument("--json", action="store_true", help="Emit structured JSON output")
     parser.add_argument("--self-check", action="store_true", help="Run offline adversarial invariants and exit")
     return parser
@@ -850,6 +1201,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         max_lines = check_max_lines(args.max_lines)
         timeout_s = check_timeout(args.timeout)
+        trusted_heads = parse_trusted_heads(args.trust_head)
         branch = check_branch(args.branch) if args.branch is not None else resolve_default_branch(timeout_s)
 
         if args.provider == "github":
@@ -859,7 +1211,16 @@ def main(argv: list[str] | None = None) -> int:
                 if args.head_sha is not None
                 else resolve_github_head_sha(repo_slug, args.repo, branch, timeout_s)
             )
-            result = inspect_github_branch(repo_slug, branch, head_sha, max_lines, timeout_s)
+            result = inspect_github_branch(
+                repo_slug,
+                branch,
+                head_sha,
+                max_lines,
+                timeout_s,
+                sandboxed=args.sandboxed,
+                trusted_heads=trusted_heads,
+                include_drafts=args.include_drafts,
+            )
         else:
             host = check_host(args.host)
             project = check_project(args.project)
@@ -868,7 +1229,17 @@ def main(argv: list[str] | None = None) -> int:
                 if args.head_sha is not None
                 else resolve_gitlab_head_sha(host, project, branch, timeout_s)
             )
-            result = inspect_gitlab_branch(host, project, branch, head_sha, max_lines, timeout_s)
+            result = inspect_gitlab_branch(
+                host,
+                project,
+                branch,
+                head_sha,
+                max_lines,
+                timeout_s,
+                sandboxed=args.sandboxed,
+                trusted_heads=trusted_heads,
+                include_drafts=args.include_drafts,
+            )
 
         if args.json:
             print(json.dumps(result, indent=2, sort_keys=True))

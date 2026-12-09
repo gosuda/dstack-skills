@@ -16,7 +16,9 @@ Control options narrow target discovery and concurrency without changing authori
 | `author:<login>` | Pass `--author <login>` (case-insensitive) | All authors |
 | `width:<N>` | Maximum concurrent PR/MR lanes running intake or isolated worktree repair | `4` |
 | `include-drafts` | Pass `--include-drafts` instead of moving drafts to `skipped_drafts` | Off (drafts recorded in `skipped_drafts`) |
-| `include-forks` | Pass `--include-forks` (only valid with `--state open`) when untrusted fork execution runs in a credential-free, network-denied process sandbox | Off (open cross-repo forks move to `skipped_untrusted_forks`) |
+| `sandboxed` | Pass `--sandboxed` (`--state open` only) when untrusted open head execution runs in a credential-free, network-denied process sandbox | Off (unpinned same-repo heads move to `skipped_untrusted_heads`) |
+| `trust-head:<ID>:<SHA>` | Pass `--trust-head <ID>:<FULL_HEX_SHA>` (repeatable, `--state open` only) to explicitly trust a vetted same-repo PR/MR at that exact head SHA | None |
+| `include-forks` | Pass `--include-forks` (requires `--state open` and `--sandboxed`) to include cross-repo fork PRs/MRs inside the process sandbox | Off (cross-repo forks move to `skipped_untrusted_heads`) |
 
 ## Authority and hard bans
 
@@ -31,7 +33,7 @@ Hard bans hold in every mode:
 - Never force-push (`--force` or `--force-with-lease`) or rewrite history.
 - Never merge, close, reopen, approve, toggle draft status, change base branches, or alter credentials.
 - Never recreate or push to a merged PR or MR's deleted head branch.
-- Never execute untrusted cross-repository fork head code (tests, builds, linters, lockfile regenerators, or package scripts) outside a credential-free, network-denied process sandbox (a git worktree is not a process sandbox).
+- Never execute untrusted head code (cross-repository forks or auto-discovered same-repository contributor heads lacking explicit per-head SHA trust via `--trust-head <ID>:<SHA>`) through tests, builds, linters, lockfile regenerators, or package scripts outside a credential-free, network-denied process sandbox (a git worktree is not a process sandbox).
 - Never open an empty follow-up PR/MR when zero code repairs (`fixed` or `fixed-differently`) survive against the current target base commit.
 - Never open a second follow-up PR/MR when `existing_followup_prs` or `existing_followup_mrs` already matches that merged PR/MR, or when `origin/<suggested_followup_branch>` already exists remotely.
 
@@ -44,17 +46,17 @@ Derive the forge provider from the verified repository remote or explicit URL (`
 Run the bundled discovery helper once for the bound repository or project:
 
 ```text
-GitHub: python3 scripts/list-pr-targets.py --provider github --state <open|merged> [--repo OWNER/REPO] [--limit N] [--since ISO] [--base BRANCH] [--author LOGIN] [--include-drafts] [--include-all-open] [--include-forks]
-GitLab: python3 scripts/list-pr-targets.py --provider gitlab --state <open|merged> --host <HOST> --project <GROUP/PROJECT> [--limit N] [--since ISO] [--base BRANCH] [--author LOGIN] [--include-drafts] [--include-all-open] [--include-forks]
+GitHub: python3 scripts/list-pr-targets.py --provider github --state <open|merged> [--repo OWNER/REPO] [--limit N] [--since ISO] [--base BRANCH] [--author LOGIN] [--include-drafts] [--include-all-open] [--sandboxed] [--include-forks] [--trust-head ID:FULL_HEX_SHA]
+GitLab: python3 scripts/list-pr-targets.py --provider gitlab --state <open|merged> --host <HOST> --project <GROUP/PROJECT> [--limit N] [--since ISO] [--base BRANCH] [--author LOGIN] [--include-drafts] [--include-all-open] [--sandboxed] [--include-forks] [--trust-head ID:FULL_HEX_SHA]
 ```
 
 Verify output invariants before proceeding:
 
-- On `open`, require `coverage.complete == true` (unless the human passed a deliberate `--limit`); incomplete pagination fails closed. Cross-repository open fork PRs/MRs are excluded into `skipped_untrusted_forks` by default unless `--include-forks` is explicitly passed alongside a credential-free, network-denied process sandbox.
+- On `open`, require `coverage.complete == true` (unless the human passed a deliberate `--limit`); incomplete pagination fails closed. Both cross-repository open fork PRs/MRs and auto-discovered same-repository contributor heads lacking `--trust-head <ID>:<FULL_HEX_SHA>` or `--sandboxed` are excluded into `skipped_untrusted_heads` by default; cross-repository forks require both `--sandboxed` and `--include-forks` (even if named in `--trust-head`), and `--trust-head` invalidates immediately if the head SHA moves.
 - On `merged`, record `coverage.total_scanned`, `coverage.truncated_by_limit`, and `coverage.stopped_by_since` so the exact scan window is explicit in previews and reports.
 - Inspect `existing_followup_prs` or `existing_followup_mrs` on every merged target and exclude collisions from new follow-up creation unless the human explicitly chooses an existing follow-up PR/MR as an open target.
 
-This step is done when the provider is bound, `actionable_targets`, `skipped_clean`, `skipped_drafts`, `skipped_untrusted_forks`, `execution_waves`, and discovery coverage are recorded.
+This step is done when the provider is bound, `actionable_targets`, `skipped_clean`, `skipped_drafts`, `skipped_untrusted_heads`, `execution_waves`, and discovery coverage are recorded.
 
 ## 2. Run parallel full-census intake and central adjudication
 
@@ -80,7 +82,7 @@ Never run multiple PR/MR repair lanes in the same working directory or git index
 
 Execute lanes according to `execution_waves`:
 
-- Open PR/MR waves: run independent targets across Wave `0` concurrently. Keep stacked PRs serialized by wave so a child PR runs only after its parent PR pushes and re-fetches its updated base. Untrusted cross-repository open fork heads are excluded by default (`skipped_untrusted_forks`); when `--include-forks` (`sandbox_required: true`) is passed, execute fork repairs and tests strictly inside a credential-free, network-denied process sandbox (a git worktree is not a process sandbox), and if `maintainer_can_modify == false` (GitHub) or fork-source push is refused (GitLab), stop code push and stage the repair patch in a reply or hold as `needs-human`. If no sandbox is available for a fork head, return read-only diagnostics and hold as `blocked` without executing fork code.
+- Open PR/MR waves: run independent targets across Wave `0` concurrently. Keep stacked PRs serialized by wave so a child PR runs only after its parent PR pushes and re-fetches its updated base. Both cross-repository fork heads and unpinned same-repository contributor heads without `--trust-head <ID>:<FULL_HEX_SHA>` stay excluded in `skipped_untrusted_heads` unless `--sandboxed` is passed (and cross-repository forks additionally require `--include-forks`). When `--sandboxed` is active, execute untrusted open-head repairs and tests strictly inside a credential-free, network-denied process sandbox (a git worktree is not a process sandbox), and if `maintainer_can_modify == false` (GitHub) or fork-source push is refused (GitLab), stop code push and stage the repair patch in a reply or hold as `needs-human`. If no sandbox or explicit per-head SHA trust covers an open head, return read-only diagnostics and hold as `blocked` without executing its code.
 - Merged PR/MR lanes (Wave `0` concurrent): open a lane only for merged targets that retain at least one `fixed` or `fixed-differently` verdict against current `origin/<base_ref>` and have no open follow-up collision. Create `followup/pr-<N>-review` (GitHub) or `followup/mr-<IID>-review` (GitLab) from the pinned `origin/<base_ref>` 40-hex OID.
 
 Inside each isolated worktree:
@@ -121,7 +123,7 @@ Re-run the full census (`scripts/get-pr-comments` or `scripts/gitlab-mr.py list`
 
 Report the complete accounting ledger:
 
-- Discovery summary: provider, state (`open` or `merged`), filters, `total_scanned`, `truncated_by_limit`, `stopped_by_since`, counts of `actionable_targets`, `skipped_clean`, `skipped_drafts`, and `skipped_untrusted_forks`.
+- Discovery summary: provider, state (`open` or `merged`), filters, `total_scanned`, `truncated_by_limit`, `stopped_by_since`, counts of `actionable_targets`, `skipped_clean`, `skipped_drafts`, and `skipped_untrusted_heads`.
 - Per-target ledger ordered by wave: target ID/URL, state, pinned revision OID, outcome (`repaired`, `followup-opened`, `replied-only`, `skipped-existing-followup`, `held`, `failed`, or `blocked`), follow-up PR/MR URL and branch when created, pushed commit SHA, item verdict counts, reply and resolution receipt IDs/URLs, observed vs intended open set, cross-lane shared-file overlaps, and preserved worktree path if any lane halted locally.
 
 This step is done when every discovered target is accounted for with observed post-write receipts or its concrete blocker.
@@ -135,7 +137,7 @@ This step is done when every discovered target is accounted for with observed po
 | `dependency_cycle` among stacked open PRs | Whole run | Report cyclic PR/MR IDs without dispatching writers |
 | Existing open follow-up (`existing_followup_prs` or remote branch exists) | Affected merged PR lane | Skip duplicate creation, link existing follow-up PR/MR in report |
 | Merged PR finding already fixed on `origin/<base_ref>` | Repair/follow-up skipped for that item | Verdict `replied` or `not-addressing` citing fixing base commit SHA; open zero PR if no code items left |
-| Cross-repo fork head without process sandbox or `maintainer_can_modify == false` | Affected open PR lane | Exclude fork execution (`skipped_untrusted_forks`) or require a credential-free, network-denied process sandbox; stage patch in reply or hold `blocked` / `needs-human` |
+| Open fork or unpinned same-repo head without `--trust-head` or process sandbox, or `maintainer_can_modify == false` | Affected open PR lane | Keep excluded in `skipped_untrusted_heads` unless covered by exact-SHA `--trust-head` (same-repo only) or a credential-free, network-denied process sandbox (`--sandboxed`, plus `--include-forks` for forks); stage patch in reply or hold `blocked` / `needs-human` |
 | Lane verification failure or head move after staging | Affected lane only | Preserve worktree locally, never push/resolve, report failure and continue independent lanes |
 | Shared file modified across two merged-PR follow-ups | Flagged, not silently dropped | Keep 1:1 follow-up PRs and note exact sibling PRs and overlapping paths in both bodies and final report |
 | HTTP 429, abuse signal, wrong account, or auth failure mid-publish | Pool outward writes | Halt all remaining remote writes immediately; report landed receipts vs unpushed worktrees |
