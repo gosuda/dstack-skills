@@ -29,6 +29,8 @@ Each harness reads the immediate children of `skills/`, so keep every skill at `
 
 For batch moves or plugin creation, merger, or retirement, prove that every skill has one owner and every retired plugin contains no remaining authored files; update the catalog and regenerate all distribution surfaces together. [Tony Hoare]
 
+Follow the state transitions and gate guards in [docs/specs/skill-lifecycle.md](docs/specs/skill-lifecycle.md) whenever you add, rename, merge, or retire a skill. [Tony Hoare]
+
 Promote reusable lessons into the existing owning skill first; add a skill only for a distinct job that warrants a deep procedure. [J.R.R. Tolkien]
 
 Update the `dstack-guide` router in the same change whenever you add, rename, retire, or rescope a skill; the routes gate catches dangling mentions but not a missing route. [Tony Hoare]
