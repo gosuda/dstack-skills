@@ -16,6 +16,8 @@ PER_PAGE = 100
 FAILED_CONCLUSIONS = frozenset({"failure", "timed_out", "action_required", "startup_failure"})
 RUNNING_STATUSES = frozenset({"queued", "in_progress", "waiting", "pending", "requested"})
 GITLAB_RUNNING_STATUSES = frozenset({"created", "waiting_for_resource", "preparing", "pending", "running", "scheduled"})
+GITLAB_SKIPPED_STATUSES = frozenset({"canceled", "skipped", "manual"})
+GITLAB_TERMINAL_STATUSES = frozenset({"success", "failed"}) | GITLAB_SKIPPED_STATUSES
 
 
 class HelperError(Exception):
@@ -242,7 +244,7 @@ def select_latest_github_workflows(runs: list[dict], head_sha: str) -> list[dict
         attempt = run.get("run_attempt") if type(run.get("run_attempt")) is int else 1
         updated = run.get("updated_at") if isinstance(run.get("updated_at"), str) else ""
         run_id = run.get("id") if type(run.get("id")) is int else 0
-        rank = (attempt, updated, run_id)
+        rank = (run_id, attempt, updated)
         prev = latest.get(key)
         if prev is None or rank > prev["_rank"]:
             entry = dict(run)
@@ -434,15 +436,21 @@ def classify_gitlab_pipeline(pipeline: dict | None, jobs: list[dict], head_sha: 
         return "unrelated"
     p_status = pipeline.get("status")
     required_jobs = [j for j in jobs if isinstance(j, dict) and j.get("allow_failure") is not True]
-    if p_status == "skipped":
-        return "skipped"
     if any(j.get("status") == "failed" for j in required_jobs) or p_status == "failed":
         return "failed"
-    if p_status in GITLAB_RUNNING_STATUSES or any(j.get("status") in GITLAB_RUNNING_STATUSES for j in required_jobs):
+    if (
+        p_status in GITLAB_RUNNING_STATUSES
+        or any(
+            j.get("status") in GITLAB_RUNNING_STATUSES or j.get("status") not in GITLAB_TERMINAL_STATUSES
+            for j in required_jobs
+        )
+    ):
         return "running"
-    if not jobs:
+    if p_status in GITLAB_SKIPPED_STATUSES or any(j.get("status") in GITLAB_SKIPPED_STATUSES for j in required_jobs):
+        return "skipped"
+    if not jobs or not any(j.get("status") == "success" for j in required_jobs):
         return "missing"
-    if p_status == "success" and any(j.get("status") == "success" for j in required_jobs):
+    if p_status == "success":
         return "green"
     return "missing"
 
@@ -589,6 +597,21 @@ def run_self_check() -> int:
         {"id": 4, "workflow_id": 300, "name": "build", "head_sha": sha, "status": "completed", "conclusion": "failure", "run_attempt": 1, "updated_at": "2026-12-09T01:03:00Z"},
     ]
     assert classify_github_workflows(select_latest_github_workflows(superseded_with_other_fail, sha)) == "failed"
+    older_rerun_vs_newer_fail = [
+        {"id": 100, "workflow_id": 1, "name": "ci", "head_sha": sha, "status": "completed", "conclusion": "success", "run_attempt": 2, "updated_at": "2026-12-09T01:00:00Z"},
+        {"id": 200, "workflow_id": 1, "name": "ci", "head_sha": sha, "status": "completed", "conclusion": "failure", "run_attempt": 1, "updated_at": "2026-12-09T02:00:00Z"},
+    ]
+    assert classify_github_workflows(select_latest_github_workflows(older_rerun_vs_newer_fail, sha)) == "failed"
+    older_fail_rerun_vs_newer_pass = [
+        {"id": 100, "workflow_id": 1, "name": "ci", "head_sha": sha, "status": "completed", "conclusion": "failure", "run_attempt": 2, "updated_at": "2026-12-09T01:00:00Z"},
+        {"id": 200, "workflow_id": 1, "name": "ci", "head_sha": sha, "status": "completed", "conclusion": "success", "run_attempt": 1, "updated_at": "2026-12-09T02:00:00Z"},
+    ]
+    assert classify_github_workflows(select_latest_github_workflows(older_fail_rerun_vs_newer_pass, sha)) == "green"
+    same_run_retry = [
+        {"id": 100, "workflow_id": 1, "name": "ci", "head_sha": sha, "status": "completed", "conclusion": "failure", "run_attempt": 1, "updated_at": "2026-12-09T01:00:00Z"},
+        {"id": 100, "workflow_id": 1, "name": "ci", "head_sha": sha, "status": "completed", "conclusion": "success", "run_attempt": 2, "updated_at": "2026-12-09T01:05:00Z"},
+    ]
+    assert classify_github_workflows(select_latest_github_workflows(same_run_retry, sha)) == "green"
     checks_run += 1
 
     running_and_pass = [
@@ -608,6 +631,19 @@ def run_self_check() -> int:
     assert classify_gitlab_pipeline({"id": 10, "sha": sha, "status": "success"}, [{"id": 1, "status": "success", "allow_failure": False}], sha) == "green"
     assert classify_gitlab_pipeline({"id": 10, "sha": sha, "status": "failed"}, [{"id": 1, "status": "failed", "allow_failure": False}], sha) == "failed"
     assert classify_gitlab_pipeline({"id": 10, "sha": sha, "status": "success"}, [], sha) == "missing"
+    for skipped_state in ("skipped", "canceled", "manual"):
+        verdict = classify_gitlab_pipeline(
+            {"id": 10, "sha": sha, "status": "success"},
+            [{"id": 1, "status": "success", "allow_failure": False}, {"id": 2, "status": skipped_state, "allow_failure": False}],
+            sha,
+        )
+        assert verdict == "skipped" and verdict_exit_code(verdict) == 2, f"required {skipped_state} must block green: {verdict}"
+    optional_skip = classify_gitlab_pipeline(
+        {"id": 10, "sha": sha, "status": "success"},
+        [{"id": 1, "status": "success", "allow_failure": False}, {"id": 2, "status": "skipped", "allow_failure": True}],
+        sha,
+    )
+    assert optional_skip == "green" and verdict_exit_code(optional_skip) == 0
     checks_run += 1
 
     gh_prs = [

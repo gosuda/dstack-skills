@@ -205,6 +205,12 @@ def check_optional_filter(raw: str | None, name: str) -> str | None:
     return val
 
 
+def check_include_all_open(include_all_open: bool, state: str) -> bool:
+    if include_all_open and state != "open":
+        raise HelperError("usage", "--include-all-open is only valid with --state open")
+    return bool(include_all_open)
+
+
 def check_timeout(raw: object) -> float:
     if type(raw) is bool:
         raise HelperError("usage", f"timeout must be a positive number of seconds: {raw!r}")
@@ -465,10 +471,15 @@ def bucket_target(
     actionable: list[dict],
     skipped_clean: list[dict],
     skipped_drafts: list[dict],
+    state: str = "open",
+    include_all_open: bool = False,
 ) -> None:
     if is_draft and not include_drafts:
         skipped_drafts.append(item)
     elif is_act:
+        actionable.append(item)
+    elif state == "open" and include_all_open:
+        item["actionable_reasons"] = ["ci_inspection_pending"]
         actionable.append(item)
     else:
         skipped_clean.append(item)
@@ -564,6 +575,7 @@ def fetch_github_targets(
     author: str | None,
     include_drafts: bool,
     timeout_s: float,
+    include_all_open: bool = False,
 ) -> dict:
     owner, repo_name = repo_slug.split("/")
     gh_state = "OPEN" if state == "open" else "MERGED"
@@ -623,7 +635,17 @@ def fetch_github_targets(
                 is_draft = bool(node.get("isDraft"))
                 is_act, reasons = classify_github_actionable(node, state)
                 item = _normalize_github_target(node, state, reasons)
-                bucket_target(item, is_draft, is_act, include_drafts, actionable, skipped_clean, skipped_drafts)
+                bucket_target(
+                    item,
+                    is_draft,
+                    is_act,
+                    include_drafts,
+                    actionable,
+                    skipped_clean,
+                    skipped_drafts,
+                    state=state,
+                    include_all_open=include_all_open,
+                )
 
             if limit > 0 and total_scanned >= limit:
                 has_more_on_page = idx + 1 < len(nodes)
@@ -652,6 +674,7 @@ def fetch_github_targets(
             "base": base,
             "author": author,
             "include_drafts": include_drafts,
+            "include_all_open": include_all_open,
         },
         "actionable_targets": actionable,
         "skipped_clean": skipped_clean,
@@ -743,6 +766,7 @@ def fetch_gitlab_targets(
     author: str | None,
     include_drafts: bool,
     timeout_s: float,
+    include_all_open: bool = False,
 ) -> dict:
     gl_state = "opened" if state == "open" else "merged"
     actionable: list[dict] = []
@@ -793,7 +817,17 @@ def fetch_gitlab_targets(
                 is_draft = bool(mr.get("draft") or mr.get("work_in_progress"))
                 is_act, reasons = classify_gitlab_actionable(mr, state)
                 item = _normalize_gitlab_target(mr, state, reasons)
-                bucket_target(item, is_draft, is_act, include_drafts, actionable, skipped_clean, skipped_drafts)
+                bucket_target(
+                    item,
+                    is_draft,
+                    is_act,
+                    include_drafts,
+                    actionable,
+                    skipped_clean,
+                    skipped_drafts,
+                    state=state,
+                    include_all_open=include_all_open,
+                )
 
             if limit > 0 and total_scanned >= limit:
                 has_more_on_page = idx + 1 < len(rows)
@@ -825,6 +859,7 @@ def fetch_gitlab_targets(
             "base": base,
             "author": author,
             "include_drafts": include_drafts,
+            "include_all_open": include_all_open,
         },
         "actionable_targets": actionable,
         "skipped_clean": skipped_clean,
@@ -997,6 +1032,8 @@ def run_self_check() -> int:
     _expect_helper_error(lambda: check_repo("bad"), "usage", "repo without slash rejection")
     _expect_helper_error(lambda: parse_iso_timestamp("2026-12-01T10:00:00"), "usage", "naive timestamp rejection")
     _expect_helper_error(lambda: check_limit(-1, "open"), "usage", "negative limit rejection")
+    _expect_helper_error(lambda: check_include_all_open(True, "merged"), "usage", "--include-all-open merged rejection")
+    assert check_include_all_open(True, "open") is True and check_include_all_open(False, "merged") is False
     checks_run += 1
 
     cov_limit = compute_coverage(20, [1], [2], [], truncated_by_limit=True, stopped_by_since=False)
@@ -1025,6 +1062,43 @@ def run_self_check() -> int:
     bucket_target({"id": 1}, is_draft=True, is_act=True, include_drafts=False, actionable=b_act, skipped_clean=b_clean, skipped_drafts=b_drafts)
     bucket_target({"id": 2}, is_draft=True, is_act=True, include_drafts=True, actionable=b_act, skipped_clean=b_clean, skipped_drafts=b_drafts)
     assert [x["id"] for x in b_drafts] == [1] and [x["id"] for x in b_act] == [2] and b_clean == []
+    watch_act: list[dict] = []
+    watch_clean: list[dict] = []
+    watch_drafts: list[dict] = []
+    clean_root = {
+        "id": 50,
+        "base_ref": "main",
+        "head_ref": "feat-clean",
+        "base_repo": "acme/app",
+        "head_repo": "acme/app",
+        "actionable_reasons": [],
+    }
+    clean_draft = {
+        "id": 51,
+        "base_ref": "main",
+        "head_ref": "feat-draft",
+        "base_repo": "acme/app",
+        "head_repo": "acme/app",
+        "actionable_reasons": [],
+    }
+    feedback_child = {
+        "id": 52,
+        "base_ref": "feat-clean",
+        "head_ref": "feat-child",
+        "base_repo": "acme/app",
+        "head_repo": "acme/app",
+        "actionable_reasons": ["unresolved_threads"],
+    }
+    bucket_target(dict(clean_root), is_draft=False, is_act=False, include_drafts=False, actionable=b_act[:0], skipped_clean=watch_clean, skipped_drafts=watch_drafts, state="open", include_all_open=False)
+    assert [x["id"] for x in watch_clean] == [50]
+    bucket_target(clean_root, is_draft=False, is_act=False, include_drafts=False, actionable=watch_act, skipped_clean=watch_clean, skipped_drafts=watch_drafts, state="open", include_all_open=True)
+    bucket_target(clean_draft, is_draft=True, is_act=False, include_drafts=False, actionable=watch_act, skipped_clean=watch_clean, skipped_drafts=watch_drafts, state="open", include_all_open=True)
+    bucket_target(feedback_child, is_draft=False, is_act=True, include_drafts=False, actionable=watch_act, skipped_clean=watch_clean, skipped_drafts=watch_drafts, state="open", include_all_open=True)
+    assert [x["id"] for x in watch_act] == [50, 52]
+    assert clean_root["actionable_reasons"] == ["ci_inspection_pending"]
+    assert [x["id"] for x in watch_drafts] == [51] and clean_draft["actionable_reasons"] == []
+    watch_waves = build_execution_waves(watch_act, "open", "github")
+    assert watch_waves == [{"wave": 0, "target_ids": [50]}, {"wave": 1, "target_ids": [52]}]
     checks_run += 1
 
     print(f"PASS: list-pr-targets self-check passed ({checks_run} adversarial test groups)")
@@ -1044,6 +1118,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--base", help="Filter by target base branch")
     parser.add_argument("--author", help="Filter by author login/username (case-insensitive)")
     parser.add_argument("--include-drafts", action="store_true", help="Include draft PRs/MRs instead of moving to skipped_drafts")
+    parser.add_argument("--include-all-open", action="store_true", help="Keep feedback-free open PRs/MRs in actionable_targets and execution_waves for CI watch")
     parser.add_argument("--timeout", default=DEFAULT_TIMEOUT_S, help=f"Subprocess timeout seconds (default {DEFAULT_TIMEOUT_S:g})")
     parser.add_argument("--self-check", action="store_true", help="Run offline adversarial invariants and exit")
     return parser
@@ -1068,18 +1143,19 @@ def main(argv: list[str] | None = None) -> int:
         _, since_dt = check_since(args.since)
         base = check_optional_filter(args.base, "base")
         author = check_optional_filter(args.author, "author")
+        include_all_open = check_include_all_open(args.include_all_open, args.state)
         timeout_s = check_timeout(args.timeout)
 
         if args.provider == "github":
             repo_slug = resolve_github_repo(args.repo, timeout_s)
             result = fetch_github_targets(
-                repo_slug, args.state, limit, since_dt, base, author, args.include_drafts, timeout_s
+                repo_slug, args.state, limit, since_dt, base, author, args.include_drafts, timeout_s, include_all_open=include_all_open
             )
         else:
             host = check_host(args.host)
             project = check_project(args.project)
             result = fetch_gitlab_targets(
-                host, project, args.state, limit, since_dt, base, author, args.include_drafts, timeout_s
+                host, project, args.state, limit, since_dt, base, author, args.include_drafts, timeout_s, include_all_open=include_all_open
             )
         print(json.dumps(result, indent=2, sort_keys=True))
     except HelperError as err:

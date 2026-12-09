@@ -257,7 +257,8 @@ class Source:
                 paths = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\0") if p]
                 return [p[len(prefix):] for p in paths if p.startswith(prefix)]
             raw = run_git(self.repo, "ls-files", "-z", "-co", "--exclude-standard", binary=True)
-            return [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\0") if p]
+            paths = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\0") if p]
+            return [p for p in paths if self._exists_in_worktree_file(p)]
         out = []
         for dirpath, dirnames, filenames in os.walk(self.repo, followlinks=False):
             dirnames[:] = [d for d in dirnames if d not in PRUNE_DIRS]
