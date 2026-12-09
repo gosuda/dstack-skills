@@ -13,7 +13,7 @@ Use this only for a fork the user wants resolved and applied. Do not use it for 
 
 ## Ground the fork before framing it
 
-Resolve from evidence first with `grep`, `glob`, `read`, or `lsp`. Never ask what a search settles. A fork the code already answers is not a fork: read it, say what it answers, and do not ask.
+Resolve from evidence first by searching and reading the codebase. Never ask what a search settles. A fork the code already answers is not a fork: read it, say what it answers, and do not ask.
 
 ## Frame one single-select per axis
 

@@ -17,7 +17,7 @@ The project working directory (inferred from the current repository when not sup
 
 Work through these in order:
 
-1. Read only live state: recent file mtimes, git log and diffs, plan and state docs, task boards, and re0-memo notes. Never brief from conversation memory alone.
+1. Read only live state: recent file mtimes, git log and diffs, plan and state docs, task boards, and session or memory notes. Never brief from conversation memory alone.
 2. Anchor on the human's last touch (their last message, judgment, or commit, inferred from session history or the most recent commit when not supplied). Keep only the delta after that point.
 3. Compose in decision order: `Needs you` (decisions only the human can give, self-contained without opening another file), `Changed while you were away` (outcomes, not process), and `New words` (terms coined or repurposed since their last touch, one line each with location).
 4. Gloss every project-specific term inline in plain language on first use, even when a glossary section follows.

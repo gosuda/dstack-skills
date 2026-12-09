@@ -16,6 +16,8 @@ What you need before starting:
 - The crate layout (optional). Single crate or a `-sys` crate plus a safe wrapper crate; inferred from the workspace when omitted.
 - The edition (optional). Edition 2024 is assumed, so extern blocks are `unsafe extern` and `no_mangle` is written `#[unsafe(no_mangle)]`.
 
+Load `references/bindgen-cbindgen.md` when configuring advanced `bindgen` builder options, `cbindgen.toml` keys, `cc` or `pkg-config` build-script probes, or FFI safety patterns.
+
 ## Declaring a small surface by hand
 
 For a handful of calls, declare them directly and skip generation:
@@ -162,7 +164,7 @@ This step lands when the generated header exists at the configured path.
 
 ## Linking and proving the boundary
 
-Emit link directives from `build.rs` (`cargo:rustc-link-lib=static=name`, `dylib=name`, or `framework=name` on macOS, plus `cargo:rustc-link-search=` for nonstandard paths). `cargo build` should link without unresolved `-l` errors. Then build the crate, confirm the generated bindings or header exist, and exercise one call across the boundary. The call should return the expected result. When the boundary stays unproven, files already written remain and the report names the failed step with its command output, with version control as the rollback. Full builder options, `cbindgen.toml` keys, `cc`, pkg-config, and safety patterns live in `references/bindgen-cbindgen.md`.
+Emit link directives from `build.rs` (`cargo:rustc-link-lib=static=name`, `dylib=name`, or `framework=name` on macOS, plus `cargo:rustc-link-search=` for nonstandard paths). `cargo build` should link without unresolved `-l` errors. Then build the crate, confirm the generated bindings or header exist, and exercise one call across the boundary. The call should return the expected result. When the boundary stays unproven, files already written remain and the report names the failed step with its command output, with version control as the rollback.
 
 ## What you hand back
 

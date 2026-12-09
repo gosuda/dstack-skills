@@ -1,6 +1,6 @@
 # Shape signals: triage aid for routing
 
-This file used to be a verbatim detector prompt for an old diff-only pass. That pass is gone: simplify now routes each cut to its owning skill. What survives here is the pattern list, repurposed as triage signals. A signal suggests where to look and which owner probably fits; the owning skill decides, using its own contract.
+Shape triage signals for `simplify`. A signal suggests where to look and which owner probably fits; the owning skill decides using its own contract.
 
 ## How to use these signals
 

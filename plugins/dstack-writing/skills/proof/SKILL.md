@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Sharing a markdown document through Proof
 
-Work with one collaborative markdown document on the hosted Proof service through its HTTP API from `Bash`. The local file stays canonical; a Proof link is a share, never a second knowledge store. The durable learning bundle stays the YAML `docs/solutions/` records owned by `compound`.
+Work with one collaborative markdown document on the hosted Proof service through its HTTP API from the shell. The local file stays canonical; a Proof link is a share, never a second knowledge store. The durable learning bundle stays the YAML `docs/solutions/` records owned by `compound`.
 
 ## Provenance
 

@@ -137,7 +137,7 @@ A tree already using `$(MAKE) -C` converts by including the child `.mk` files fr
 | Rebuilds everything | Wrong timestamps or missing `.PHONY` | Check `date`; mark `all` and `clean` phony |
 | Header edit rebuilds nothing | No dependency tracking | Add `-MMD -MP` and `-include $(DEPS)` |
 
-Useful flags: `make -j"$(nproc)"` for parallel builds, `make -O` to synchronize output, `make -n` for a dry run, `make -B` to force rebuild, `make -k` to keep going, `make -p` to print the rule database, `make --warn-undefined-variables` to catch typos. The full variable, function, and special target reference lives in `references/cheatsheet.md`.
+Useful flags: `make -j"$(nproc)"` for parallel builds, `make -O` to synchronize output, `make -n` for a dry run, `make -B` to force rebuild, `make -k` to keep going, `make -p` to print the rule database, `make --warn-undefined-variables` to catch typos. Load `references/cheatsheet.md` when looking up GNU Make built-in variables, functions, or special targets.
 
 Parallel build races come from a missing order only prerequisite or an undeclared generated header. Declare the real dependency and never serialize to hide it. A variable expanding empty is usually `=` against `:=`: `=` defers expansion to use time while `:=` expands at definition, so pick `:=` unless late expansion is the point. `::=` is the POSIX immediate form, available in GNU Make 4.4 and later.
 

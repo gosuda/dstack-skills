@@ -154,7 +154,7 @@ Write `VOICE.md` only when you offered it and the user accepted. Build it from s
 
 Read `references/cta-playbook.md` before starting. It holds the interview options, the archetype decision tree, the recommendation template, the operating principles, and the named failure modes.
 
-1. Interview for five inputs in order, one at a time, skipping any the user already gave: article context, primary objective, audience and relationship, funnel stage, and mechanism preference. Offer 2 to 4 tappable options per question through the question tool, and fall back to free text only when the answer cannot be enumerated. If the user names more than one objective, ask which is primary; competing objectives are the most common cause of CTA failure. Ask about mechanism only when one could legitimately help; for skeptical or repeat-reader audiences, default to none or value-only without asking. Capture any constraint the user volunteers: length, brand voice, no popups, language, formality.
+1. Interview for five inputs in order, one at a time, skipping any the user already gave: article context, primary objective, audience and relationship, funnel stage, and mechanism preference. Offer 2 to 4 discrete options per question, and fall back to free text only when the answer cannot be enumerated. If the user names more than one objective, ask which is primary; competing objectives are the most common cause of CTA failure. Ask about mechanism only when one could legitimately help; for skeptical or repeat-reader audiences, default to none or value-only without asking. Capture any constraint the user volunteers: length, brand voice, no popups, language, formality.
 2. Map the inputs to one archetype with the decision tree.
 3. Compose the recommendation in the playbook's exact structure, and enforce the operating principles while composing.
 4. List 2 to 3 failure modes the user is at risk of, given their inputs, as a contrarian check.
@@ -170,7 +170,7 @@ A hook has one job: make the reader want sentence 2. Read `references/hook-catal
 3. Write two candidates per hook, specific to this article. The two explore different angles (a different anecdote, statistic, or scene), not rewordings of one line.
 4. Apply the quality gates to every candidate. Specific beats abstract: name "Stripe, Shopify, Vercel" instead of "many companies", give a date instead of "recently", and state the actual finding instead of "studies show", or cut the claim. The first sentence must force the second; read each candidate cold, and if you would not read on after sentence 1, rewrite it. Replace any number or quote you cannot cite accurately with a verifiable detail, or cut it.
 5. Run every candidate through the anti-pattern cull and rewrite any match before presenting.
-6. Present in the catalog's output format, ask the user to pick through the question tool, and wait. Do not pick for them.
+6. Present in the catalog's output format, ask the user to pick, and wait. Do not pick for them.
 7. If the user says "more" or "none", write 3 new hooks with different techniques, not new candidates for the same hooks. If the user says "blend 1A and 2B", write one combined hook and check in again before going further.
 8. After the pick, say in one sentence what the hook commits the rest of the article to. A contrarian hook commits paragraphs 2 and 3 to defending the non-consensus claim; a scene opener commits the next section to resolving or deliberately delaying the scene.
 

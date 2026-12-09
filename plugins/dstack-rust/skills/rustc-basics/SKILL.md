@@ -7,7 +7,7 @@ description: 'Use when selecting RUSTFLAGS, configuring Cargo profiles, tuning r
 
 rustc is driven through Cargo profiles and `-C` codegen flags. The right answer is a profile entry or a flag, verified against the installed toolchain, and that is what you hand back: a chat-output recommendation or explanation, never a source edit.
 
-What you need before starting: the goal (build mode, profile tuning, output inspection, binary size, or error triage). The `rustc --version` output and target triple when they cannot be inferred, plus the workspace Cargo.toml profiles and `.cargo/config.toml` when they exist.
+What you need before starting: the goal (build mode, profile tuning, output inspection, binary size, or error triage). Bring `rustc --version` and the target triple when they cannot be inferred, plus the workspace `Cargo.toml` profiles and `.cargo/config.toml` when they exist.
 
 ## Naming the goal and the toolchain
 
@@ -55,7 +55,7 @@ RUSTFLAGS="-C target-cpu=native" cargo build --release
 rustflags = ["-C", "target-cpu=native"]
 ```
 
-`target-cpu=native` ties the binary to the build machine. For a binary that ships elsewhere, recommend a named microarchitecture level such as `x86-64-v3` instead, and warn that a native-tuned binary may fault on older CPUs. The step is done when the flags come with their persistence story.
+`target-cpu=native` ties the binary to the build machine. For a binary that ships elsewhere, recommend a named microarchitecture level such as `x86-64-v3` instead, and warn that a native-tuned binary may fault on older CPUs. Load `references/rustflags-profiles.md` when selecting `-C` flags, configuring profile inheritance or per-package overrides, or setting a linker. The step is done when the flags come with their persistence story.
 
 ## Seeing what the compiler produced
 
@@ -104,4 +104,4 @@ Check every recommended flag with `rustc -C help`, `rustc --print target-list`, 
 
 ## What you hand back
 
-A recommendation report with the profile block, RUSTFLAGS, or inspection commands, each verified against the installed rustc. The full `-C` flag table, profile inheritance, per-package overrides, and linker configuration live in `references/rustflags-profiles.md`.
+A recommendation report with the profile block, RUSTFLAGS, or inspection commands, each verified against the installed rustc.

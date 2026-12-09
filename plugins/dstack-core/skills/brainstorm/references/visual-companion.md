@@ -371,7 +371,7 @@ Use Bun exactly `1.4.0`. The runtime files below use no package dependency.
 5. Author and atomically publish one fresh fragment. Only agent-authored HTML structure may remain raw. Before writing markup, contextually escape every user-, project-, event-, tool-, or file-origin value:
 
    - HTML text: replace `&` with `&amp;`, `<` with `&lt;`, and `>` with `&gt;` in that order.
-   - Double-quoted attribute values: additionally replace `"` with `&quot;` and `'` with `&#39;`.
+   - Double-quoted attribute values: also replace `"` with `&quot;` and `'` with `&#39;`.
    - Never place an external value in a tag name, attribute name, raw CSS, URL, or script. Use agent-authored stable IDs for `data-choice`; display external labels only after text/attribute escaping.
    - Emit no `<style>` element, `style` attribute, script, form, frame, media, or external URL in a fragment. Use only semantic HTML and the shell classes `v-grid`, `v-row`, `v-card`, `v-frame`, `v-choice`, and `v-muted`; the nonce-only CSP rejects fragment-authored style and script execution.
 

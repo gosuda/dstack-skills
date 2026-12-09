@@ -18,7 +18,7 @@ Routing guards apply here:
 
 - A verdict question ("Should we adopt X?") is not taught.
 - A request to document a solved problem for future work is not taught.
-- An idea input is explained as given, with its implications and trade offs. Never expand it into options or a requirements dialogue.
+- An idea input is explained as given, with its implications and trade-offs. Never expand it into options or a requirements dialogue.
 - A diagnostic question ("why is this failing?") is answered in chat rather than taught.
 - Concept versus diff tiebreak: when a phrase names both a concept and a repo path, prefer diff when a ref is supplied and concept otherwise.
 
@@ -50,14 +50,14 @@ Sufficiency criteria per shape:
 
 - Concept: at least one source citation per major claim, or the claim is marked unanchored. Gather from `CORPUS.md` when it exists, or ask once which source to ground in.
 - Diff: the ref resolves to one or more commits. For an empty range (the ref resolves to no commits, for example `main..HEAD` with uncommitted work): say what the ref resolved to, name the nearest real candidate (the working tree, the last commit), and use it only after the user agrees. When the user cannot be asked, use it and state the substitution in the artifact `Subject`.
-- Idea: the idea is stated in the user words. No external sourcing is required.
+- Idea: the idea is stated in the user's words. No external sourcing is required.
 - Recap: the window resolves to repository activity. Do not pre-scan or characterize the window in the main conversation before the artifact is composed. For an empty window: say so, offer to widen it, write no artifact, and end after the user responds. This is a done run, not a failure.
 
 In diff mode, gather silently. Nothing learned while gathering reaches the user until the ordering rule below is satisfied.
 
 ## Offering a check in
 
-Judge whether the material warrants a check in (a substantial change or concept the user is likely to need to recall). Offer it with the blocking question tool, recording the user exact choice as Just the explainer or Quiz me. Only Quiz me enables the prediction and exercise mechanics. Just the explainer skips both but still composes and presents the report. If the warrant test skips the offer, proceed without either mechanic. Do not offer it again after the user declines. In diff mode, word the offer without describing the change content or purpose, so the offer does not pre-leak the reveal.
+Judge whether the material warrants a check in (a substantial change or concept the user is likely to need to recall). Offer it with the blocking question tool, recording the user's exact choice as Just the explainer or Quiz me. Only Quiz me enables the prediction and exercise mechanics. Just the explainer skips both but still composes and presents the report. If the warrant test skips the offer, proceed without either mechanic. Do not offer it again after the user declines. In diff mode, word the offer without describing the change content or purpose, so the offer does not pre-leak the reveal.
 
 ## Holding the reveal under quiz me
 
@@ -65,7 +65,7 @@ With Quiz me selected in diff mode, no interpretive content, explanation, annota
 
 ## Composing and verifying the artifact
 
-Write the artifact to `$RUN_DIR/explainer.html` (or `explainer.md`) before anything else happens with it. Default format is a single self contained HTML file. Voice is personal by default, adapted for another reader on request at unchanged depth. Then establish the checked state:
+Write the artifact to `$RUN_DIR/explainer.html` (or `explainer.md`) before anything else happens with it. Default format is a single self-contained HTML file. Voice is personal by default, adapted for another reader on request at unchanged depth. Then establish the checked state:
 
 - Structural check: the file parses as valid HTML (or valid Markdown); no unresolved template placeholders remain; all internal section anchors resolve.
 - Link check: every external link in the artifact either resolves to a live URL or is marked `[unchecked]` next to the link text.

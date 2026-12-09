@@ -1,6 +1,6 @@
 # Cost signals: triage aid for routing
 
-This file used to be a verbatim detector prompt for an old diff-only pass. That pass is gone: simplify now routes each cut to its owning skill, and no live routee owns standalone performance tuning, so cost concerns ride along with a structural route rather than dispatching on their own. What survives here is the pattern list, repurposed as triage signals that sharpen the owning skill's brief. The owning skill decides, using its own contract.
+Cost triage signals for `simplify`. No live routee owns standalone performance tuning, so cost concerns ride along with a structural route rather than dispatching on their own, sharpening the owning skill's brief. The owning skill decides using its own contract.
 
 ## How to use these signals
 

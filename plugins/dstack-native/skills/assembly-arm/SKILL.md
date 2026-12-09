@@ -109,6 +109,8 @@ SVE exists only where the hardware has it. Guard SVE code and keep a NEON fallba
 
 Apple silicon uses 16 KiB pages and a 128-byte cache line, so `sysconf(_SC_PAGESIZE)` replaces the 4096 assumption. AMX is internal to Apple libraries, so write portable code with Accelerate or Metal instead. Move on once the code states no portability assumption the target contradicts.
 
+Load `references/reference.md` when looking up the condition-code table, wider A64/Thumb instruction list, or NEON intrinsic categories.
+
 ## When it breaks
 
 | Symptom | Fix |
@@ -119,4 +121,4 @@ Apple silicon uses 16 KiB pages and a 128-byte cache line, so `sysconf(_SC_PAGES
 | NEON code fails on Cortex-M | Cortex-M has no NEON and runs Thumb. Rewrite with scalar code or a DSP extension. |
 | SVE build fails on a NEON-only core | SVE needs supporting hardware. Use the guarded fallback from the vectorizing section. |
 
-The finished deliverable is annotated assembly or inline asm with the register roles named, the clobbers justified, and the target stated. The condition-code table, the wider instruction list, and the NEON category reference are in `references/reference.md`.
+The finished deliverable is annotated assembly or inline asm with the register roles named, the clobbers justified, and the target stated.

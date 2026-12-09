@@ -33,13 +33,18 @@ If the push-target state is not `NO_REMOTE_BRANCH`, the branch already has a loc
 
 ## Author the commits, then handle a missing remote
 
-Author with `commit`, following its message conventions, atomicity rules, and staging discipline (not restated here). Two of its behaviors do not carry over. Its default-branch auto-branching never applies, because invocation on this branch is explicit authorization to commit on it. Its reset and branch-deletion rollback never apply, because recovery here never uses hard reset or branch deletion. You are past this point when `commit` reports the tree committed or nothing to commit.
+Author local commits directly on the checked-out branch without creating or switching branches (even when it is the resolved default branch, since invocation here is explicit authorization to commit on it) and without using `git reset --hard` or branch deletion for rollback:
+
+1. Match message style in order: repository conventions already in context, then a clear pattern in recent commits, then conventional commits (`feat`, `fix`, `docs`, `test`, `build`, `ci`, `chore`, `style`, `refactor`, `perf`, `meta`, `license`, `revert`; default to `fix:` over `feat:` when ambiguous unless the user overrides), with an imperative subject naming the outcome rather than a file list.
+2. Split into one concern per commit by mechanism and contract dependency (when one file holds two mechanisms, filter `git diff -- <file>` to one mechanism and stage with `git apply --cached <patch>`), ordering commits so each leaves the tree building. Gate each group with the repository-native typechecker or linter when configured; skip silently when neither is configured.
+3. Stage and commit each group with named files only (`git add <files>`, then `git commit -F <message-file> -- <files>` with the message written to a file outside the repo). Never use `git add -A` or `git add .`, leave foreign staged entries untouched in a shared index, and never include secrets, PII, customer emails, AI attribution, or AI `Co-authored-by` trailers.
+4. Re-read `git status` and confirm each commit hash and subject. You are past this point when `git status` confirms the tree is committed or clean (nothing to commit), with hashes and subjects recorded.
 
 Then run `git remote`. If no remote named `origin` exists, do not push and do not add, invent, or guess one. Report local-only, naming the unpushed commits, and stop.
 
 ## Re-prove the destination, preview the exact push, and wait
 
-Before the preview, run `verification-before-completion` on the tree about to be pushed unless fresh verification evidence for that exact tree already exists in this session; a red result stops before any push and names the failure.
+Before the preview, verify the exact tree about to be pushed unless fresh verification output from after the last relevant edit to that exact tree already exists in this session: run the proving check for the claimed change, read the complete output and unmasked exit status, and confirm the result covers the current snapshot (never rely on a pre-edit run, a partial run, or an indirect check layer); a failed, timed-out, or unverified check stops before any push and names the failure.
 
 Re-run `git config --get-all remote.origin.push` and `git remote get-url --all --push origin` plus the FETCH_URL match. Any custom refspec, unobservable URL, multiple push URLs, or fetch-push divergence means report and stop without pushing. The exact URL match lets the fetch-side tip stand for the push side, but still prove the tips agree. For an existing branch run `git ls-remote origin refs/heads/<current-branch>` and `git ls-remote "$PUSH_URL" refs/heads/<current-branch>`. Each must return one line with the same non-empty SHA, or report the divergence and stop without pushing.
 

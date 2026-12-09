@@ -110,4 +110,6 @@ The `lock` prefix needs a memory destination; a rejection means the destination 
 
 `<xmmintrin.h>` provides SSE, `<emmintrin.h>` SSE2, and `<immintrin.h>` everything through AVX-512. Choosing and writing intrinsics is outside this skill; name the level and stop there.
 
-Hand back annotated assembly or inline asm with register roles, stack alignment stated, and clobbers justified. The full instruction tables, flags register map, conditional jump list, and prologue patterns live in `references/reference.md`.
+Load `references/reference.md` when looking up full instruction tables, the flags register map, conditional jump mnemonics, or prologue patterns.
+
+Hand back annotated assembly or inline asm with register roles, stack alignment stated, and clobbers justified.

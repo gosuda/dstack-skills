@@ -33,7 +33,7 @@ Synthesize what you found into these sections in this exact order, grounding eac
 4. Project structure, annotated: important directories with their evidenced purpose plus unusual layout details. Explain the layout; do not paste an exhaustive tree.
 5. Active development (hotspots + owners): recent high-churn files and contributors where Git evidence exists.
 6. Code health: only evidenced drift, debris, or test gaps. Grade `HIGH` for direct tool evidence, `MEDIUM` for repeated independent signals, `LOW` for an explicitly marked inference.
-7. Getting started: exact runnable commands: commands copied from manifests, CI, build files, or the README. Leave a command out rather than invent one you cannot ground.
+7. Getting started: exact runnable commands copied from manifests, CI, build files, or the README. Leave a command out rather than invent one you cannot ground.
 
 Where sources conflict, present the conflict with file paths or metadata origins and choose no claim without support. Keep useful findings, keep unavailable evidence and anything marked `[INFERENCE]` clearly apart, and never claim completion when a blocking gate failed.
 

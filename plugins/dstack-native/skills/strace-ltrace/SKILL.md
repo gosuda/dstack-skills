@@ -5,7 +5,7 @@ description: 'Use when a binary misbehaves without crashing and the question is 
 
 # strace and ltrace
 
-`strace` (6.19 on the grounding host) prints every system call a process makes with its arguments, return value, and errno. `ltrace` (0.7.91) does the same for calls that go through PLT slots into shared libraries. Together they answer "what did the program ask the system for, and what did it get back" without a debugger or a rebuild, which is the fastest route to a missing file, a refused connection, or a permission error.
+`strace` (6.19) prints every system call a process makes with its arguments, return value, and errno. `ltrace` (0.7.91) does the same for calls that go through PLT slots into shared libraries. Together they answer "what did the program ask the system for, and what did it get back" without a debugger or a rebuild, which is the fastest route to a missing file, a refused connection, or a permission error.
 
 Reach for this when a program exits wrong, hangs, cannot find a file, cannot connect, is killed by a policy, or starts slowly, and the question is which syscall or library call fails. Writes stay reversible and local: only trace output files named with `-o` in the working directory (rollback is deleting them). Attaching to a live process needs ptrace permission and is proposed, not forced. There is no remote mutation. A traced program runs slower, since every traced syscall stops the process twice, and `ltrace` costs more than `strace` because it breakpoints PLT entries. The work is done when the failing call is named with its arguments, return value, and errno, and the report states the cause (missing path, wrong permission, closed descriptor, refused address) and the fix.
 
@@ -64,7 +64,7 @@ When the symptom is slowness, profile with the summary: `strace -c ./myapp` prin
 
 When the failure sits above the syscall layer, trace library calls with `ltrace`. Filters use `+` between symbols and glob patterns: `ltrace -e malloc+free+fopen ./myapp`, `ltrace -e 'pthread_*' ./myapp`, `ltrace -e 'dlopen+dlsym+dlclose' ./myapp`. `-l libfoo.so*` traces every call into one library; `-S` adds syscalls; `-n 2` indents nested calls; `-c` prints a call-count summary; `-p <pid>` attaches; `-s 256` widens strings. Each line reads `malloc(1024) = 0x55a1b2c3d000`. `ltrace` sees only PLT calls, so a statically linked or LTO-inlined call does not appear. The library call and its return value close the question.
 
-Prove the diagnosis by fixing the cause (create the file, open the port, grant the permission) and rerunning the same filtered trace. The failing line no longer appears and the program behaves. Recipes for the common cases live in `references/strace-patterns.md`.
+Prove the diagnosis by fixing the cause (create the file, open the port, grant the permission) and rerunning the same filtered trace. The failing line no longer appears and the program behaves. Load `references/strace-patterns.md` for common `strace` and `ltrace` diagnostic recipes.
 
 ## When the trace lies
 

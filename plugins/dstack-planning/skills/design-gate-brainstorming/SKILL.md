@@ -36,4 +36,4 @@ Self-review the spec against its own acceptance criteria, then dispatch a spec-r
 
 Present the result and ask the user for explicit approval before any implementation. The idea path closes with a summary of the saved design and its confidence tier.
 
-Record the decision as approved, approved-with-changes, or rejected. Nothing implements until approval is recorded, and a rejection or change request means revising the design or recommendation and asking again, never implementing through it. On approval, the idea or architectural document serves as the completed design handoff artifact; the bounded path's approved in-chat design and the spike path's recommendation are themselves the terminal output.
+Record the decision as approved, approved-with-changes, or rejected. Nothing implements until approval is recorded, and a rejection or change request means revising the design or recommendation and asking again, never implementing through it. On approval, the idea or architectural document is the completed design handoff artifact; the bounded path's approved in-chat design and the spike path's recommendation are themselves the terminal output.

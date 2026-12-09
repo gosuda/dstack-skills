@@ -7,13 +7,13 @@ description: 'Use when starting UI work, defining palettes or tokens, fixing AI-
 
 Direction comes before tokens, and tokens come before code. The picked direction is the contract. Restraint is the default, and decoration earns its place only when a named surface goal demands it. Aim for balance, neither maximalism nor minimalism.
 
-This skill runs in one of two modes. Implement mode (the default when unstated) carries a direction through to working UI. Persist mode proposes a system, previews it, and persists it to DESIGN.md only after the user approves. Implement mode is done when one defensible direction lives consistently across palette, typography, spacing, density, and motion, and the audit passes clean. Persist mode is done when the approved system sits in DESIGN.md. All writes stay local to the current project directory, and persist mode additionally writes DESIGN.md, its CLAUDE.md pointers, and preview artifacts. Roll back through version control. Nothing here mutates a remote.
+This skill runs in one of two modes. Implement mode (the default when unstated) carries a direction through to working UI. Persist mode proposes a system, previews it, and persists it to DESIGN.md only after the user approves. Implement mode is done when one defensible direction lives consistently across palette, typography, spacing, density, and motion, and the audit passes clean. Persist mode is done when the approved system sits in DESIGN.md. All writes stay local to the current project directory, and persist mode additionally writes DESIGN.md, its project instruction pointers (AGENTS.md or CLAUDE.md), and preview artifacts. Roll back through version control. Nothing here mutates a remote.
 
 ## Start from the surface and its constraints
 
 Name the surface under design (landing, dashboard, settings, docs, one-screen tool, TUI, CLI, or desktop app) and the runtime in play (vanilla CSS and HTML, React with Tailwind or shadcn, Bubble Tea or Ratatui or Textual, clap or cobra or cmdliner or typer, Tauri or Slint or egui or Iced, Qt or QML). State the primary user and the density target, noting assumptions where the caller supplied neither. Load any existing project context (PRD, brand brief, design tokens, component library, an existing DESIGN.md to extend) when present. In persist mode, read the existing DESIGN.md, tokens, and brand guidance first, and name missing context instead of inventing it. Never infer a design from defaults when the brief or the target surface is missing. Stop and request the missing input instead. Name the runtime before deriving tokens in implement mode, and never implement against an assumed runtime. Stop and ask when it is unidentified.
 
-First, frame the surface. Identify the register first: brand (marketing, landing, campaign, long-form, portfolio, where design is the product) or product (app UI, admin, dashboard, tool, where design serves the product). Use the first match among these cues:
+First, frame the surface by identifying its register: brand (marketing, landing, campaign, long-form, portfolio, where design is the product) or product (app UI, admin, dashboard, tool, where design serves the product). Use the first match among these cues:
 
 | Priority | Cue |
 |---|---|
@@ -23,7 +23,20 @@ First, frame the surface. Identify the register first: brand (marketing, landing
 
 Then capture the surface, primary user, density target, and motion budget in milliseconds, and write one sentence of physical scene (who, where, ambient light, mood) that forces the dark or light decision. Category names alone never force that answer.
 
-**Which reference to load.** The charter below is the whole audit; the reference files carry depth. Load by surface: web or React surfaces, `references/web.md` and `references/react.md`; TUI or CLI surfaces, `references/tui.md` and `references/cli.md`; desktop surfaces (Tauri, Slint, egui, Iced, Qt), `references/desktop.md` and, for Qt, `references/qt.md`; motion questions, `references/motion.md`; direction breadth, `references/diversity.md` and `references/paradigms.md`; any Chinese, Japanese, or Korean content, `references/cjk.md`, then the single-locale file (`references/chinese.md`, `references/japanese.md`, `references/korean.md`); tokens and theming, `references/design-systems.md`; audits and critique, `references/anti-slop.md` for the full tell catalogue plus `references/soul.md`, `references/personas.md`, `references/cognitive-load.md`, `references/interaction-design.md`, and `references/ux-writing.md` as the surface demands. Per-locale files do not backlink; always re-enter through this list.
+The charter below is the whole audit; load a reference file only when the surface needs depth. Per-locale files do not backlink; always re-enter through this list:
+
+| File | Load when |
+|---|---|
+| `references/web.md`, `references/react.md` | Target is a web or React surface |
+| `references/tui.md`, `references/cli.md` | Target is a TUI or CLI surface |
+| `references/desktop.md` | Target is a desktop surface (Tauri, Slint, egui, Iced, Qt) |
+| `references/qt.md` | Target is a Qt or QML desktop surface |
+| `references/motion.md` | Resolving motion budgets, easing, or transition rules |
+| `references/diversity.md`, `references/paradigms.md` | Expanding direction breadth across opposing aesthetic paradigms |
+| `references/cjk.md`, then `references/chinese.md`, `references/japanese.md`, or `references/korean.md` | Surface carries Chinese, Japanese, or Korean content |
+| `references/design-systems.md` | Deriving tokens, theming, or multi-platform token systems |
+| `references/anti-slop.md` | Running the full anti-slop tell catalog |
+| `references/soul.md`, `references/personas.md`, `references/cognitive-load.md`, `references/interaction-design.md`, `references/ux-writing.md` | Auditing craft, audience fit, cognitive load, interaction states, or UI copy |
 
 ## Diverge, then converge on one direction
 
@@ -42,7 +55,7 @@ Give every direction the same fixed shape:
 | Component primitives | Persist mode only: the shared primitives the system will offer |
 | Interaction states | Persist mode only: how those primitives behave across states |
 
-Pick through per-axis single-select questions, one axis each for direction, density, motion budget, and type pair. The recommended option carries `(Recommended)` and sits first, and ticking it accepts the default. Never use multiSelect for axis-with-default override semantics, since it collapses independent decisions into one ambiguous checklist. Reserve multiSelect for additive picks only. Selection is complete when one option is chosen per axis and the picked direction is named.
+Pick through per-axis single-select questions, one axis each for direction, density, motion budget, and type pair. The recommended option carries `(Recommended)` and sits first, and ticking it accepts the default. Never use multi-select for axis-with-default override semantics, since it collapses independent decisions into one ambiguous checklist. Reserve multi-select for additive picks only. Selection is complete when one option is chosen per axis and the picked direction is named.
 
 Derive tokens from the picked direction. Cover color, type, space, radius, shadow, and motion, each as a referenced token, never hardcoded. Pick the color strategy before picking colors:
 
@@ -59,13 +72,13 @@ The 10 percent accent cap belongs to Restrained only. Express tokens in the runt
 
 In implement mode, build against the runtime, hold the cross-surface invariants below on every runtime, and audit the result against the anti-slop charter. The work is done when the implementation references the committed tokens and the audit flags no tell and no invariant violation. When the audit fails, the done condition does not hold. Fix the tell at its source rather than compensating with more decoration. Never present an unaudited or half-implemented direction as done. State which steps are complete and which remain.
 
-In persist mode, produce a preview the user can react to (mockups or a self-contained HTML preview for the target surface) that reflects the proposed tokens, not generic defaults. Present the proposal and preview, request approval, and write nothing to DESIGN.md before approval arrives, since approval is the gate. On approval, persist the system in DESIGN.md (tokens, component primitives, application rules), add CLAUDE.md pointers naming DESIGN.md as the design source of truth, and keep the preview artifacts alongside DESIGN.md. On rejection, revise the system and preview, then re-present, and never persist an unapproved system. When no approval arrives within the session, leave DESIGN.md unchanged and mark produced artifacts unapproved, since they are not the source of truth.
+In persist mode, produce a preview the user can react to (mockups or a self-contained HTML preview for the target surface) that reflects the proposed tokens, not generic defaults. Present the proposal and preview, request approval, and write nothing to DESIGN.md before approval arrives, since approval is the gate. On approval, persist the system in DESIGN.md (tokens, component primitives, application rules), add project instruction pointers (AGENTS.md or CLAUDE.md) naming DESIGN.md as the design source of truth, and keep the preview artifacts alongside DESIGN.md. On rejection, revise the system and preview, then re-present, and never persist an unapproved system. When no approval arrives within the session, leave DESIGN.md unchanged and mark produced artifacts unapproved, since they are not the source of truth.
 
 ## Invariants held on every runtime
 
 - Color is an input, never a default. Derive a custom OKLCH palette from the picked direction, never the default Tailwind, Material, or Bootstrap ramp.
-- The spacing scale is 4/8/12/16/24/32/48/64. Pick a subset matching the density target, commit to it, and hold it. A new value mid-build is a smell.
-- Use at most two type families: display plus text. A third is a smell unless the direction explicitly demands it (for example a mono accent for code).
+- The spacing scale is 4/8/12/16/24/32/48/64. Pick a subset matching the density target, commit to it, and hold it. A new value mid-build signals drift.
+- Use at most two type families: display plus text. A third signals drift unless the direction explicitly demands it (for example a mono accent for code).
 - Budget motion in milliseconds with one easing curve per surface. Name the transitioned properties (for example `transition: opacity 120ms ease, transform 120ms ease`) so layout and paint never animate together. A blanket `transition: all` is forbidden.
 - Put semantic structure before class names: `nav`, `main`, and `article` first, utility classes second. Class soup over weak structure is slop.
 

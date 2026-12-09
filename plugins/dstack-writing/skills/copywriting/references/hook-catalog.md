@@ -76,7 +76,7 @@ If the audience is French, write in French and apply the _attaque journalistique
 
 ## Output format
 
-Present the options in this shape, then ask the user to pick through the question tool.
+Present the options in this shape, then ask the user to pick.
 
 ```markdown
 Working title: [title]

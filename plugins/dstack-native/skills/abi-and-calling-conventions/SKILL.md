@@ -42,4 +42,4 @@ gcc -O2 -S -o - foo.c          # argument moves and .cfi_* directives
 objdump -d -M intel ./a.out    # the same after linking
 ```
 
-The finished answer is a chat reply with the register table row for the named ABI, the stack frame picture, the variadic rule where relevant, and the compiler or disassembler command that confirms the rule on the user toolchain. For the assembly side of each target, use `assembly-x86` or `assembly-arm`. For symbol and relocation views, use `elf-inspection`. For AArch32 Thumb interworking, note that a function pointer to Thumb code carries its low bit set.
+The finished answer is a chat reply with the register table row for the named ABI, the stack frame picture, the variadic rule where relevant, and the compiler or disassembler command that confirms the rule on the user toolchain. Target-specific instruction authoring and ELF symbol or relocation inspection are outside this skill. For AArch32 Thumb interworking, note that a function pointer to Thumb code carries its low bit set.

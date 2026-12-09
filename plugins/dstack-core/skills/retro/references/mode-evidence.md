@@ -1,21 +1,13 @@
 # Mode evidence
 
-Shared rules first, then the five distinct evidence paths.
-
-## Shared rules
-
-- Cite the source behind every finding: transcript excerpt, commit range, issue link, artifact path, named record, or maintainer statement.
-- Standing: confirmed (the evidence states it), inferred (reasonably derived, labeled as such), unverified (no traceable support, downgraded priority, lives under Gaps).
-- Severity: high (blocks progress or understanding of critical behavior), medium (degrades efficiency or correctness), low (minor friction).
-- Rank: severity first; evidence strength breaks ties. Merge duplicates instead of listing near-copies.
-- Recommendation shape: the concrete change, the cost or friction it removes, the evidence behind it.
-- Never: numeric scores or invented metrics, inferred environments, invented telemetry, code treated as proof of motive.
+Apply the shared evidence rules in `SKILL.md`, then follow the routed mode below.
 
 ## environment
 
 - Required: the session transcript or host-specific session store record, inspected directly when diagnosing observable agent-environment friction without inventing telemetry.
 - Optional: environment context, used only if supplied. Never infer it.
 - Friction types: tool-failure, slow-retry, missing-context, state-loss, navigation-overhead, unclear-feedback.
+- The ranked friction candidates are the verdict; no separate breakdown is needed. A verdict is a judgment with evidence, never a score.
 - No artifact supplied: report "No session artifact supplied." and stop.
 - No friction observed: report "No environment friction detected." with zero candidates. Do not fabricate candidates.
 - Skill check: add one skill verdict row per skill the session invoked (runs, keep, fix, or unclear, evidence). Count runs from skill invocations in the transcript, never from the agent's own report.

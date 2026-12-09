@@ -43,7 +43,14 @@ For a GitLab MR read the head pipeline with `glab ci get --merge-request <iid> -
 
 ## When to stop instead
 
-Stop with a report naming exactly what is missing and what was tried, leaving edited files in place for the user to correct (or reverting them to prior state on request): unsupported provider; missing ecosystem commands; a gate failure you fix in code or configuration rather than by disabling the gate, skipping the test, or rerunning flake; a leaked secret, rotated before continuing; a missing rollback; a validation failure naming the file and line, never marking the pipeline verified while it fails. Keep all completed gate configuration on a partial result, but never commit a pipeline missing a blocking gate, a secret boundary, or a rollback. Platform side merge gates (required approvals, unresolved discussions, draft state, project merge policy) are enforced by the forge, not authored here; never treat CI green as merge approval and never bypass those gates from pipeline configuration.
+Stop with a report naming exactly what is missing and what was tried, leaving edited files in place for the user to correct (or reverting them to prior state on request), when any of these conditions occurs:
+
+- Unsupported CI provider or missing ecosystem commands.
+- A gate failure whose fix requires disabling the gate, skipping the test, or rerunning flake rather than fixing code or configuration.
+- A leaked secret (rotate it before continuing) or a missing deployment rollback mechanism.
+- A local validation failure (name the file and line, and never mark the pipeline verified while it fails).
+
+Keep all completed gate configuration on a partial result, but never commit a pipeline missing a blocking gate, a secret boundary, or a rollback. Platform side merge gates (required approvals, unresolved discussions, draft state, project merge policy) are enforced by the forge, not authored here; never treat CI green as merge approval and never bypass those gates from pipeline configuration.
 
 Before handing back, verify every element: all gates present in order, the pipeline running on every PR or MR and push to main, secrets referenced via env vars, deployment carrying a rollback mechanism, and local schema validation passing.
 

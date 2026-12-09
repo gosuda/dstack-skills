@@ -93,6 +93,8 @@ __attribute__((target("avx2,fma")))
 void kernel_avx2(float *dst, const float *a, const float *b, int n) { }
 ```
 
+Load `references/intel-intrinsics-guide.md` when looking up SSE2, AVX2, or FMA intrinsic names, vector types, or feature-guard macros.
+
 ## The ARM kernel and the final choice
 
 5. Write the NEON path for ARM. NEON is baseline on AArch64, so no runtime check is needed there. Move on once the NEON path builds for `aarch64` and the 128-bit vector shape matches.
@@ -123,4 +125,4 @@ void sum4_neon(float *dst, const float *a, const float *b, int n) {
 
 ## What you hand back
 
-The guarded vector kernel with its scalar fallback, the dispatch check, and the measured speedup with the build flags and machine named. The intrinsic lookup tables, type maps, and feature guard reference live in `references/intel-intrinsics-guide.md`.
+The guarded vector kernel with its scalar fallback, the dispatch check, and the measured speedup with the build flags and machine named.

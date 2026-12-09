@@ -12,7 +12,7 @@ Rewriting history is optional and always gated. If a clear annotation already te
 
 ## What you start from
 
-You need the pull request or local branch, its base ref, and the review outcome the human asked for. Both refs must resolve locally, and the working tree must hold no uncommitted changes that could mix into the pull request. History work additionally needs explicit consent to an exact preview. Annotation alone never needs that consent.
+You need the pull request or local branch, its base ref, and the review outcome the human asked for. Both refs must resolve locally, and the working tree must hold no uncommitted changes that could mix into the pull request. History work also needs explicit consent to an exact preview. Annotation alone never needs that consent.
 
 ## Map the change before touching it
 
