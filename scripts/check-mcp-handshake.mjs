@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawn, spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import {
   chmodSync,
   existsSync,
@@ -431,6 +432,7 @@ async function expectRejection(promise, label, checkError) {
 }
 
 async function runSelfTest() {
+  const nonce = () => randomBytes(6).toString("hex");
   const dir = mkdtempSync(join(tmpdir(), "mcp-handshake-self-test-"));
   const mockPath = join(dir, "mock-server.mjs");
   const wrapperHangPidFile = join(dir, "wrapper-hang.pid");
@@ -447,7 +449,7 @@ const mode = process.argv[2];
 const arg1 = process.argv[3];
 const arg2 = process.argv[4];
 if (mode === "crash") {
-  process.stderr.write("mock crash on startup\\n");
+  process.stderr.write((process.env.MOCK_CRASH_NONCE ?? "") + "\\n");
   process.exit(17);
 }
 if (mode === "descendant") {
@@ -474,8 +476,27 @@ if (mode === "descendant") {
     const idx = buf.indexOf("\\n");
     if (idx === -1) return;
     const req = JSON.parse(buf.slice(0, idx));
+    if (
+      req.jsonrpc !== "2.0" ||
+      req.method !== "initialize" ||
+      typeof req.params?.protocolVersion !== "string" ||
+      req.params.protocolVersion.length === 0
+    ) {
+      process.stderr.write("invalid initialize request\\n");
+      process.exit(23);
+    }
     if (mode === "rpc-error") {
       process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: req.id, error: { code: -32601, message: "rejected" } }) + "\\n");
+      return;
+    }
+    if (mode === "bad-result") {
+      process.stdout.write(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          id: req.id,
+          result: { protocolVersion: process.env.MOCK_PROTOCOL_VERSION ?? "bad", serverInfo: {} },
+        }) + "\\n",
+      );
       return;
     }
     const sendOk = () => {
@@ -487,22 +508,45 @@ if (mode === "descendant") {
         jsonrpc: "2.0",
         id: req.id,
         result: {
-          protocolVersion: "2024-11-05",
+          protocolVersion: process.env.MOCK_PROTOCOL_VERSION ?? "",
           serverInfo: {
-            name: "mock-mcp",
+            name: process.env.MOCK_SERVER_NAME ?? "",
             version: JSON.stringify({ cacheDir, entryCount, workDir, workEntryCount }),
           },
         },
       };
       const body = JSON.stringify(res);
       if (mode === "framed") {
-        const header = "Content-Length: " + Buffer.byteLength(body, "utf8") + "\\r\\n\\r\\n";
-        const mid = Math.floor(header.length / 2);
-        process.stdout.write(header.slice(0, mid));
+        const decoyBuf = Buffer.from(
+          JSON.stringify({
+            jsonrpc: "2.0",
+            id: req.id + 98,
+            result: { protocolVersion: "decoy-proto", serverInfo: { name: "decoy-server" } },
+          }),
+          "utf8",
+        );
+        const decoyFrame = Buffer.concat([
+          Buffer.from("Content-Length: " + decoyBuf.length + "\\r\\n\\r\\n", "utf8"),
+          decoyBuf,
+        ]);
+        const bodyBuf = Buffer.from(body, "utf8");
+        const realFrame = Buffer.concat([
+          Buffer.from("Content-Length: " + bodyBuf.length + "\\r\\n\\r\\n", "utf8"),
+          bodyBuf,
+        ]);
+        const combined = Buffer.concat([decoyFrame, realFrame]);
+        const lambdaPos = combined.indexOf(Buffer.from("λ", "utf8"));
+        const c1 = 7;
+        const c2 = decoyFrame.length + 8;
+        const c3 = lambdaPos + 1;
+        process.stdout.write(combined.subarray(0, c1));
         setTimeout(() => {
-          process.stdout.write(header.slice(mid) + body.slice(0, 10));
-          setTimeout(() => process.stdout.write(body.slice(10)), 15);
-        }, 15);
+          process.stdout.write(combined.subarray(c1, c2));
+          setTimeout(() => {
+            process.stdout.write(combined.subarray(c2, c3));
+            setTimeout(() => process.stdout.write(combined.subarray(c3)), 10);
+          }, 10);
+        }, 10);
         return;
       }
       process.stdout.write("banner before json\\n" + body + "\\n");
@@ -522,11 +566,15 @@ if (mode === "descendant") {
   );
 
   try {
+    const ndjsonProto = `proto-${nonce()}`;
+    const ndjsonName = `srv-${nonce()}`;
     const ndjsonRes = await probeServer("self/ndjson", {
       command: process.execPath,
       args: [mockPath, "ndjson"],
+      env: { MOCK_PROTOCOL_VERSION: ndjsonProto, MOCK_SERVER_NAME: ndjsonName },
     });
-    assert(ndjsonRes.serverInfo.name === "mock-mcp", "ndjson server name mismatch");
+    assert(ndjsonRes.protocolVersion === ndjsonProto, "ndjson protocolVersion mismatch");
+    assert(ndjsonRes.serverInfo.name === ndjsonName, "ndjson server name mismatch");
     const envMeta = JSON.parse(ndjsonRes.serverInfo.version);
     assert(typeof envMeta.cacheDir === "string" && envMeta.cacheDir.length > 0, "missing cacheDir");
     assert(envMeta.cacheDir !== process.env.NPM_CONFIG_CACHE, "cacheDir reused parent NPM_CONFIG_CACHE");
@@ -537,11 +585,24 @@ if (mode === "descendant") {
     assert(!existsSync(envMeta.cacheDir), `temp cacheDir ${envMeta.cacheDir} was not cleaned up`);
     assert(!existsSync(envMeta.workDir), `temp workDir ${envMeta.workDir} was not cleaned up`);
 
+    const framedProto = `proto-${nonce()}`;
+    const framedName = `srv-λ-${nonce()}`;
     const framedRes = await probeServer("self/framed", {
       command: process.execPath,
       args: [mockPath, "framed"],
+      env: { MOCK_PROTOCOL_VERSION: framedProto, MOCK_SERVER_NAME: framedName },
     });
-    assert(framedRes.protocolVersion === "2024-11-05", "framed protocolVersion mismatch");
+    assert(framedRes.protocolVersion === framedProto, "framed protocolVersion mismatch");
+    assert(framedRes.serverInfo.name === framedName, "framed UTF-8 server name mismatch");
+
+    await expectRejection(
+      probeServer("self/bad-result", {
+        command: process.execPath,
+        args: [mockPath, "bad-result"],
+        env: { MOCK_PROTOCOL_VERSION: `proto-${nonce()}` },
+      }),
+      "bad-result",
+    );
 
     validateServerConfig("pin/ok", { command: "npx", args: ["-y", "repomix@1.19.0", "--mcp", "--compress"] });
     validateServerConfig("pin/scoped-ok", { command: "/usr/bin/npx", args: ["-p", "@scope/pkg@1.2.3", "bin"] });
@@ -565,12 +626,17 @@ if (mode === "descendant") {
       "rpc-error",
     );
 
+    const crashNonce = `err-${nonce()}`;
     await expectRejection(
-      probeServer("self/crash", { command: process.execPath, args: [mockPath, "crash"] }),
+      probeServer("self/crash", {
+        command: process.execPath,
+        args: [mockPath, "crash"],
+        env: { MOCK_CRASH_NONCE: crashNonce },
+      }),
       "crash",
       (err) => {
         assert(
-          err.message.includes("mock crash on startup"),
+          err.message.includes(crashNonce),
           `crash error dropped child stderr: ${err.message}`,
         );
       },
@@ -593,11 +659,15 @@ if (mode === "descendant") {
     assert(!isPidAlive(hungWrapperPid), `wrapper pid ${hungWrapperPid} remained alive after timeout`);
     assert(!isPidAlive(hungDescendantPid), `descendant pid ${hungDescendantPid} remained alive after timeout`);
 
+    const okProto = `proto-${nonce()}`;
+    const okName = `srv-${nonce()}`;
     const okTreeRes = await probeServer("self/wrapper-ok", {
       command: process.execPath,
       args: [mockPath, "wrapper-ok", wrapperOkPidFile, descendantOkPidFile],
+      env: { MOCK_PROTOCOL_VERSION: okProto, MOCK_SERVER_NAME: okName },
     });
-    assert(okTreeRes.serverInfo.name === "mock-mcp", "wrapper-ok server name mismatch");
+    assert(okTreeRes.protocolVersion === okProto, "wrapper-ok protocolVersion mismatch");
+    assert(okTreeRes.serverInfo.name === okName, "wrapper-ok server name mismatch");
     const okWrapperPid = Number.parseInt(readFileSync(wrapperOkPidFile, "utf8").trim(), 10);
     const okDescendantPid = Number.parseInt(readFileSync(descendantOkPidFile, "utf8").trim(), 10);
     assert(Number.isInteger(okWrapperPid) && okWrapperPid > 0, "wrapper-ok did not record wrapper pid");
@@ -605,6 +675,8 @@ if (mode === "descendant") {
     assert(!isPidAlive(okWrapperPid), `wrapper pid ${okWrapperPid} remained alive after success`);
     assert(!isPidAlive(okDescendantPid), `descendant pid ${okDescendantPid} remained alive after success`);
 
+    const stubName = `stub-${nonce()}`;
+    const stubProto = `proto-${nonce()}`;
     const stubProject = join(dir, "stub-project");
     const pkgDir = join(stubProject, "node_modules", "dstack-local-stub-mcp");
     const binDir = join(stubProject, "node_modules", ".bin");
@@ -635,7 +707,7 @@ process.stdin.on("data", (chunk) => {
   const line = chunk.split("\\n")[0];
   if (!line) return;
   const req = JSON.parse(line);
-  process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: req.id, result: { protocolVersion: "2024-11-05", serverInfo: { name: "local-stub", version: "1.0.0" } } }) + "\\n");
+  process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: req.id, result: { protocolVersion: ${JSON.stringify(stubProto)}, serverInfo: { name: ${JSON.stringify(stubName)}, version: "1.0.0" } } }) + "\\n");
   process.exit(0);
 });
 `,
@@ -657,8 +729,12 @@ process.stdin.on("data", (chunk) => {
       },
       timeout: 5000,
     });
+    const directStubMsg =
+      directStub.status === 0 && directStub.stdout.trim()
+        ? JSON.parse(directStub.stdout.trim())
+        : null;
     assert(
-      directStub.status === 0 && directStub.stdout.includes("local-stub"),
+      directStubMsg?.result?.serverInfo?.name === stubName,
       `local stub prerequisite failed: status=${directStub.status} stderr=${directStub.stderr}`,
     );
 
@@ -688,7 +764,7 @@ process.stdin.on("data", (chunk) => {
     );
     assert(badCli.status === 2, `expected exit 2 on bad CLI combination, got ${badCli.status}`);
 
-    process.stdout.write("check-mcp-handshake self-test: 9/9 cases passed\n");
+    process.stdout.write("check-mcp-handshake self-test: 10/10 cases passed\n");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
