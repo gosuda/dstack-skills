@@ -33,6 +33,62 @@ function assert(condition, message) {
   }
 }
 
+function isExec(path) {
+  try {
+    return (statSync(path).mode & 0o111) !== 0;
+  } catch {
+    return false;
+  }
+}
+
+function walkFiles(dir, prefix = "") {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...walkFiles(full, rel));
+    } else {
+      out.push(rel);
+    }
+  }
+  return out.sort();
+}
+
+function expectedMirrorInventory() {
+  const catalog = loadCatalog();
+  const trackedModes = new Map();
+  const raw = execFileSync("git", ["ls-files", "-sz", "--", "plugins"], {
+    cwd: ROOT,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  for (const rec of raw.split("\0")) {
+    if (!rec) continue;
+    const tab = rec.indexOf("\t");
+    if (tab === -1) continue;
+    trackedModes.set(rec.slice(tab + 1), rec.slice(0, 6));
+  }
+  const relPaths = ["LICENSE", "NOTICE", "README.md", "index.json"];
+  const slugs = [];
+  let sampleExecRel = null;
+  for (const entry of catalog.entries) {
+    for (const slug of skillRows(entry)) {
+      slugs.push(slug);
+      const prefix = `${entry.directory}/skills/${slug}/`;
+      for (const [trackedPath, mode] of trackedModes) {
+        if (!trackedPath.startsWith(prefix)) continue;
+        const rel = `${slug}/${trackedPath.slice(prefix.length)}`;
+        relPaths.push(rel);
+        if (sampleExecRel === null && mode === "100755") {
+          sampleExecRel = rel;
+        }
+      }
+    }
+  }
+  return { slugs: slugs.sort(), relPaths: relPaths.sort(), sampleExecRel };
+}
+
 function runSelfTest() {
   const scriptPath = fileURLToPath(import.meta.url);
   const runCli = (...args) =>
@@ -42,35 +98,36 @@ function runSelfTest() {
     const missingTarget = join(dir, "missing-outline");
     const r1 = runCli("--check", "--target", missingTarget);
     assert(r1.status === 0, `expected status 0 on absent target check, got ${r1.status}`);
-    assert(
-      r1.stdout.includes("outline mirror target absent, skipped"),
-      `unexpected absent check stdout: ${r1.stdout}`,
-    );
+    assert(!existsSync(missingTarget), "absent target check created target directory");
 
     const r2 = runCli("--check", "--require-target", "--target", missingTarget);
     assert(r2.status === 2, `expected status 2 with --require-target on check, got ${r2.status}`);
-    assert(
-      r2.stderr.includes("no outline checkout at"),
-      `unexpected require-target stderr: ${r2.stderr}`,
-    );
+    assert(!existsSync(missingTarget), "--require-target check created target directory");
+    assert(r2.stderr.trim().length > 0, "expected non-empty stderr on missing --require-target");
 
-    const r3 = runCli("--require-target", "--target", missingTarget);
-    assert(r3.status === 2, `expected status 2 with --require-target in write mode, got ${r3.status}`);
-    assert(
-      r3.stderr.includes("no outline checkout at"),
-      `unexpected require-target write stderr: ${r3.stderr}`,
-    );
+    const r3Req = runCli("--require-target", "--target", missingTarget);
+    assert(r3Req.status === 2, `expected status 2 with --require-target write, got ${r3Req.status}`);
+    assert(!existsSync(missingTarget), "--require-target write created target directory");
+    const r3Plain = runCli("--target", missingTarget);
+    assert(r3Plain.status === 2, `expected status 2 writing absent target, got ${r3Plain.status}`);
+    assert(!existsSync(missingTarget), "write to absent target created directory");
 
     const badTarget = join(dir, "bad-target");
-    mkdirSync(badTarget);
-    const r4 = runCli("--check", "--require-target", "--target", badTarget);
-    assert(r4.status === 2, `expected status 2 on invalid target, got ${r4.status}`);
+    const sentinel = join(badTarget, DEST, "sentinel.txt");
+    mkdirSync(dirname(sentinel), { recursive: true });
+    writeFileSync(sentinel, "keep\n");
+    const r4Check = runCli("--check", "--require-target", "--target", badTarget);
+    assert(r4Check.status === 2, `expected status 2 checking unvalidated target, got ${r4Check.status}`);
+    const r4Write = runCli("--target", badTarget);
+    assert(r4Write.status === 2, `expected status 2 writing unvalidated target, got ${r4Write.status}`);
     assert(
-      r4.stderr.includes("does not look like the dstack checkout"),
-      `unexpected invalid target stderr: ${r4.stderr}`,
+      existsSync(sentinel) && readFileSync(sentinel, "utf8") === "keep\n",
+      "unvalidated target modified its sentinel file",
     );
 
+    const expected = expectedMirrorInventory();
     const validTarget = join(dir, "valid-target");
+    const destRoot = join(validTarget, DEST);
     mkdirSync(validTarget);
     writeFileSync(join(validTarget, "manifest.json"), "{}\n");
     mkdirSync(join(validTarget, ".git"));
@@ -79,28 +136,38 @@ function runSelfTest() {
       r5Write.status === 0,
       `expected status 0 syncing valid target, got ${r5Write.status}: ${r5Write.stderr}`,
     );
+    const indexDoc = JSON.parse(readFileSync(join(destRoot, "index.json"), "utf8"));
     assert(
-      /^wrote \d+\/\d+ file\(s\) for \d+ skill\(s\), pruned 0\n$/.test(r5Write.stdout),
-      `unexpected initial sync stdout: ${r5Write.stdout}`,
+      Array.isArray(indexDoc.skills) && indexDoc.skills.length === expected.slugs.length,
+      `index.json skill count mismatch: got ${indexDoc.skills?.length}, expected ${expected.slugs.length}`,
     );
+    const actualFiles = walkFiles(destRoot);
+    assert(
+      actualFiles.length === expected.relPaths.length &&
+        actualFiles.every((rel, i) => rel === expected.relPaths[i]),
+      `mirrored file set mismatch: got ${actualFiles.length}, expected ${expected.relPaths.length}`,
+    );
+    const mirroredSkill = join(destRoot, "brainstorm", "SKILL.md");
+    const sourceSkill = join(ROOT, "plugins", "dstack-core", "skills", "brainstorm", "SKILL.md");
+    assert(
+      Buffer.compare(readFileSync(mirroredSkill), readFileSync(sourceSkill)) === 0,
+      "mirrored brainstorm SKILL.md bytes differ from source",
+    );
+    assert(!isExec(mirroredSkill), "non-executable brainstorm SKILL.md received executable bit");
+    if (expected.sampleExecRel !== null) {
+      assert(
+        isExec(join(destRoot, expected.sampleExecRel)),
+        `executable bit missing on ${expected.sampleExecRel}`,
+      );
+    }
     const r5Check = runCli("--check", "--require-target", "--target", validTarget);
     assert(
       r5Check.status === 0,
       `expected status 0 checking synced target, got ${r5Check.status}: ${r5Check.stderr}`,
     );
-    assert(
-      r5Check.stdout.includes("outline mirror matches"),
-      `unexpected clean check stdout: ${r5Check.stdout}`,
-    );
 
-    const staleRef = join(
-      validTarget,
-      DEST,
-      "brainstorm",
-      "references",
-      "__stale_deleted_probe__.md",
-    );
-    const retiredDir = join(validTarget, DEST, "__retired_slug_probe__");
+    const staleRef = join(destRoot, "brainstorm", "references", "__stale_deleted_probe__.md");
+    const retiredDir = join(destRoot, "__retired_slug_probe__");
     const retiredSkill = join(retiredDir, "SKILL.md");
     mkdirSync(dirname(staleRef), { recursive: true });
     writeFileSync(staleRef, "stale reference\n");
@@ -109,38 +176,48 @@ function runSelfTest() {
     const r6Check = runCli("--check", "--require-target", "--target", validTarget);
     assert(r6Check.status === 1, `expected status 1 on stale extra files, got ${r6Check.status}`);
     assert(
-      r6Check.stderr.includes("2 extra") &&
-        r6Check.stderr.includes("__stale_deleted_probe__.md") &&
-        r6Check.stderr.includes("__retired_slug_probe__/SKILL.md"),
-      `expected stale paths in stderr, got: ${r6Check.stderr}`,
+      existsSync(staleRef) && existsSync(retiredSkill),
+      "--check mutated stale extra files",
     );
     const r6Prune = runCli("--target", validTarget);
     assert(r6Prune.status === 0, `expected status 0 pruning stale files, got ${r6Prune.status}`);
-    assert(
-      r6Prune.stdout.includes("pruned 2"),
-      `expected pruned 2 in stdout, got: ${r6Prune.stdout}`,
-    );
     assert(!existsSync(staleRef), "stale reference was not pruned");
     assert(!existsSync(retiredSkill), "retired slug file was not pruned");
     assert(!existsSync(retiredDir), "empty retired slug directory was not removed");
+    assert(
+      walkFiles(destRoot).length === expected.relPaths.length,
+      "mirrored file count drifted after pruning",
+    );
     const r6After = runCli("--check", "--require-target", "--target", validTarget);
     assert(r6After.status === 0, `expected clean check after prune, got ${r6After.status}`);
 
-    const mirroredSkill = join(validTarget, DEST, "brainstorm", "SKILL.md");
-    writeFileSync(mirroredSkill, `${readFileSync(mirroredSkill, "utf8")}\ndrift\n`);
+    const originalBytes = readFileSync(mirroredSkill);
+    const driftedBytes = Buffer.concat([originalBytes, Buffer.from("\ndrift\n")]);
+    writeFileSync(mirroredSkill, driftedBytes);
     const r7Check = runCli("--check", "--require-target", "--target", validTarget);
     assert(r7Check.status === 1, `expected status 1 on mutated file, got ${r7Check.status}`);
     assert(
-      r7Check.stderr.includes(".devin/skills/brainstorm/SKILL.md"),
-      `expected drifted path in stderr, got: ${r7Check.stderr}`,
+      Buffer.compare(readFileSync(mirroredSkill), driftedBytes) === 0,
+      "--check modified drifted file",
     );
     const r7Repair = runCli("--target", validTarget);
     assert(r7Repair.status === 0, `expected status 0 repairing drift, got ${r7Repair.status}`);
+    assert(
+      Buffer.compare(readFileSync(mirroredSkill), originalBytes) === 0,
+      "sync did not restore original bytes",
+    );
+    chmodSync(mirroredSkill, 0o755);
+    const r7ModeCheck = runCli("--check", "--require-target", "--target", validTarget);
+    assert(r7ModeCheck.status === 1, `expected status 1 on mode drift, got ${r7ModeCheck.status}`);
+    const r7ModeRepair = runCli("--target", validTarget);
+    assert(r7ModeRepair.status === 0, `expected status 0 repairing mode drift, got ${r7ModeRepair.status}`);
+    assert(!isExec(mirroredSkill), "sync did not restore non-executable mode");
     const r7After = runCli("--check", "--require-target", "--target", validTarget);
     assert(r7After.status === 0, `expected clean check after repair, got ${r7After.status}`);
 
-    const r8 = runCli("--self-test", "--check");
-    assert(r8.status === 2, `expected status 2 on --self-test --check, got ${r8.status}`);
+    assert(runCli("--self-test", "--check").status === 2, "expected status 2 on --self-test --check");
+    assert(runCli("--unknown-flag").status === 2, "expected status 2 on --unknown-flag");
+    assert(runCli("--target").status === 2, "expected status 2 on missing --target value");
 
     process.stdout.write("sync-outline-skills self-test: 8/8 cases passed\n");
   } finally {
@@ -297,14 +374,6 @@ const destRoot = join(target, DEST);
 const drifted = [];
 const extra = [];
 let written = 0;
-
-function isExec(path) {
-  try {
-    return (statSync(path).mode & 0o111) !== 0;
-  } catch {
-    return false;
-  }
-}
 
 for (const [relative, spec] of wanted) {
   const path = join(target, relative);
