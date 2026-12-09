@@ -36,7 +36,8 @@ Subagent:
     Once requirements are clear:
     1. Implement exactly what the task specifies. Nothing extra.
     2. Write tests (TDD if the task says so).
-    3. Run the verification command and confirm it passes.
+    3. Run the verification command, confirm it passes, and capture the exact
+       command invocation, numeric exit code, and complete stdout/stderr.
     4. Commit your work. One concern, one commit. Conventional prefix.
        Nothing else in the body is required.
        Never bypass a commit hook (no --no-verify). A failing hook is a blocker: report it with status BLOCKED.
@@ -92,29 +93,57 @@ Subagent:
     - Testing: tests verify real behavior not mocks; TDD evidence if required;
       output pristine, with no stray warnings or noise.
 
-    Fix what you find now, before reporting.
+    Fix what you find now, and re-run verification if you modified code, before
+    reporting.
 
     ## After Review Findings
 
-    If a reviewer finds issues and you fix them, re-run the tests covering the
-    amended code and append the results to your report file. The reviewer will
-    not re-run tests for you; your report is the test evidence.
+    If a reviewer finds issues and you fix them, re-run the verification command
+    and all checks covering the amended code. Append a `post-fix` run entry to
+    the Objective Verification Outputs section of [REPORT_FILE] (or create that
+    section if starting a fresh fix report) with the exact command invocation,
+    numeric exit code, and complete verbatim stdout/stderr. Keep earlier run
+    entries intact, never edit or summarize output, and put any fix note in the
+    narrative section instead. The controller extracts Objective Verification
+    Outputs verbatim into [VERIFICATION_OUTPUTS] for re-review; the new reviewer
+    will not read your narrative report or re-run the suite.
 
     ## Report Format
 
-    Write your full report to [REPORT_FILE]:
+    Write your full report to [REPORT_FILE]. Keep Objective Verification Outputs
+    strictly separate from narrative, self-review, and concerns so the
+    controller can extract that section verbatim as [VERIFICATION_OUTPUTS] without
+    reconstructing evidence or re-running checks.
+
+    ### Objective Verification Outputs
+
+    You MUST record every verification run here (each initial verification
+    command and check, TDD RED and GREEN runs when TDD is required, any failing
+    run if blocked, and every post-fix rerun). Record one entry per command
+    invocation in chronological order, with zero narrative, design rationale, or
+    fix justification:
+    - Run: initial | tdd-red | tdd-green | post-fix (plus commit SHA when committed)
+    - Command: exact command invocation verbatim (note working directory if not [directory])
+    - Exit code: numeric exit status
+    - Output: complete verbatim stdout and stderr (never summarize, paraphrase,
+      or truncate; preserve every warning, skipped check, and failure)
+
+    ### Implementation Narrative
+
     - What you implemented (or attempted, if blocked)
-    - What you tested and the results
-    - TDD evidence (if TDD was required): RED (command, failing output, why
-      the failure was expected) and GREEN (command, passing output)
+    - TDD rationale (if TDD was required): why the RED failure was expected
+      before your change
     - Files changed
     - Self-review findings
     - Concerns
 
-    Then return ONLY (under 15 lines; detail lives in the report file):
+    ### Status Return
+
+    Return ONLY this short summary to the controller (under 15 lines; detail
+    lives in [REPORT_FILE]):
     - Status: DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
     - Commits created (short SHA + subject, including the Op: trailer's op)
-    - One-line test summary (e.g. "14/14 passing, output pristine")
+    - One-line test summary (e.g. "14/14 passing, exit 0, output pristine")
     - Concerns, if any
     - The report file path
 
