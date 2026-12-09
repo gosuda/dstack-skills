@@ -1,6 +1,6 @@
 ---
 name: ci-fix
-description: 'Use when "CI is red", "fix the checks", or "make CI green", one check needs classifying, or a bounded sweep runs. Not for deploys, credentials, or rerun-as-fix. Non-CI bugs: use grill-core.'
+description: 'Use when "CI is red", "fix the checks", or "make CI green" on a PR, branch, or default branch (Main CI), one check needs classifying, or a bounded sweep runs. Not for deploys, credentials, or rerun-as-fix. Non-CI bugs: use grill-core.'
 ---
 
 # CI fix
@@ -30,6 +30,12 @@ Route by the verified forge. GitHub Actions runs go through the bundled script, 
 GitLab MRs go through the MR helper, which is read only (never rerun, retry, cancel, or create a pipeline):
 
 `python "<path-to-skill>/scripts/inspect_mr_checks.py" --host <HOST> --project <GROUP/PROJECT> --mr <IID>` (`--json` for machine output; `--repo` only sets the subprocess working directory).
+
+For default-branch Main CI or target-branch checks outside a PR/MR (both GitHub Actions workflow runs and GitLab branch pipelines), run the head-SHA-bound branch inspector:
+
+`python3 scripts/inspect_branch_ci.py --provider <github|gitlab> [--branch <default>] [--repo OWNER/REPO | --host HOST --project GROUP/PROJECT] --json`
+
+It binds `<branch>` to its remote head SHA (defaulting `--branch` via `git ls-remote --symref origin HEAD`, never stale `origin/HEAD`), supersedes older workflow run attempts on the same SHA, reports existing open `ci-fix/<branch>*` PRs or MRs to prevent duplicates, and exits `0` (`green`), `1` (`failed`), or `2` (`missing`, `running`, `skipped`, or `unrelated`).
 
 The helper binds HOST, project, and MR IID explicitly. It requires an exact positive integer `head_pipeline` ID before querying jobs. Missing IDs, booleans, floats, strings, zero, and negative IDs produce `missing`. It checks the pipeline against the MR head SHA, reads all job pages, and extracts failed-job traces. Each job needs a positive integer ID and a nonempty status; malformed records cannot prove success. Use only the documented flags.
 
@@ -67,7 +73,7 @@ Read only; this mode stops before any write.
 Pushing the fix is an autonomous branch entered only on explicit user ask (for example "push the fix" or "land it on a fix branch"), never self initiated. Before any mutation, preview the failing job, the exact change set, and the target branch `ci-fix/<original-branch>`; the preview names every file path with its full new content, the branch name, and the PR consequence, and the push waits for explicit human approval. The plan approval from fix step 2 doubles as the push approval once the preview is acknowledged.
 
 1. When workflow files must change, keep existing `permissions:` minimal: never broaden token access, never add `pull_request_target`. `git diff` on workflow files touches no permission key outside the previewed set.
-2. Create or update the branch. New branch: `git checkout -b ci-fix/<original-branch>`. Existing branch: show its current commits, confirm reuse with the user, `git checkout ci-fix/<original-branch>`, then `git pull origin <original-branch>`. `git log --oneline -1` shows it carries only the previewed change.
+2. When the failing branch is the resolved default branch (`main` or `master`, Main CI), inspect `existing_ci_fix_prs` / `existing_ci_fix_mrs` from `scripts/inspect_branch_ci.py` first: if an open fix PR/MR already exists for `<default>`, update that branch rather than opening a duplicate; otherwise branch `ci-fix/<default>-<short-sha>` inside an isolated worktree from freshly fetched `origin/<default>`, verify locally, push the `ci-fix/` branch fast-forward only (never direct-push protected `<default>` and never force-push), and open a 1:1 fix PR/MR targeting `<default>` via `--body-file` or `--description-file`. For any non-default PR/feature branch: new branch uses `git checkout -b ci-fix/<original-branch>`, or existing branch checks out after user confirmation and pulls `origin/<original-branch>`. `git log --oneline -1` shows only the previewed change.
 3. Stage only the exact paths in the approved preview with `git add -- <paths>`, then inspect the staged path list and patch; stop when the staged set contains any extra path. Commit `fix: resolve CI failure in <job-name>`, then push `git push -u origin ci-fix/<original-branch>` (plain `git push` once upstream is set). `git diff --cached --name-only` lists only the approved paths, and `git push` success is confirmed by `git rev-parse origin/ci-fix/<original-branch>` showing the pushed SHA.
 4. Watch the new run: `gh run list --branch ci-fix/<original-branch> --limit 1` for the new run id, then `gh run watch <new-run-id> --exit-status`. Re-trigger only failed jobs with `gh run rerun <new-run-id> --failed` when the evidence is infrastructure or a confirmed flake and the user approves; a rerun never substitutes for a deterministic fix. Attempt a rerun only when `gh repo view <owner>/<repo> --json viewerPermission` reports `WRITE`, `MAINTAIN`, or `ADMIN`, because GitHub lets anyone with write permission rerun workflows; with a lower permission, report the rerun as blocked without trying it. When GitHub rejects an attempted rerun, report the exact error as the blocked state and do not retry. `gh run view <new-run-id> --json conclusion` reporting `success` closes the loop. A user instruction to stop watching ends this step: report the last observed state and start no watcher. On GitLab, re-inspect with `inspect_mr_checks.py --host <HOST> --project <GROUP/PROJECT> --mr <IID>` after push, or poll `glab ci get --merge-request <IID> -F json` for the head pipeline, and read failed job logs with `glab ci trace <job> -p <pipeline-id>`; never rerun, retry, or write a pipeline from this skill.
 5. New failures mean repeating from fix step 1 with the new failures as the current set. Stop only when every check in the set is green.

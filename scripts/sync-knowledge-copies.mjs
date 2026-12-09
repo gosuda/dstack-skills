@@ -33,6 +33,26 @@ const PAIRS = [
     "plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py",
     "plugins/dstack-git/skills/gate-and-merge/scripts/gitlab-mr.py",
   ],
+  [
+    "plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py",
+    "plugins/dstack-core/skills/review-fix-loop/scripts/list-pr-targets.py",
+  ],
+  [
+    "plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py",
+    "plugins/dstack-core/skills/autowatch/scripts/list-pr-targets.py",
+  ],
+  [
+    "plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py",
+    "plugins/dstack-core/skills/autowatch/scripts/inspect_branch_ci.py",
+  ],
+  [
+    "plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py",
+    "plugins/dstack-core/skills/review-fix-loop/scripts/inspect_branch_ci.py",
+  ],
+  [
+    "plugins/dstack-core/skills/ci-fix/scripts/inspect_pr_checks.py",
+    "plugins/dstack-git/skills/watch-and-repair-pr/scripts/inspect_pr_checks.py",
+  ],
 
   [
     "plugins/dstack-core/skills/ci-fix/scripts/inspect_mr_checks.py",

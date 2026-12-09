@@ -51,11 +51,11 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | audit-project | Use when the user says "audit my code", "find all the bugs", "review until clean", or "grill my changes". |
 | autopilot | Use when a human has a delivery plan, or an approved one from autoplan or brainstorm, and wants the full chain run under phase gates, including a reply of approved, approve all, run it, or go on right after a plan was presented, or mode:idea to review an idea from four perspectives and execute under the same gates. |
 | autoplan | Use when the user runs /autoplan on a plan or idea. |
-| autowatch | Use when the user explicitly asks for autonomous end-to-end work from request to an open pull request or merge request, or asks to watch an existing open pull request or merge request until decided. |
+| autowatch | Use when the user asks for autonomous end-to-end work from request to an open PR or MR, or asks to watch and iteratively or continuously resolve PR comments, PR CIs, PR conflicts, and Main CI across one PR, all open PRs, or a repository. |
 | brainstorm | Use when capturing or refining notes, a transcript, a brain dump, or an existing idea, or when a concrete visual question is clearer shown in a local browser. |
 | breaking-driven | Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". |
 | catchup | Use when the human returns after a gap, cannot follow the project, asks what happened, wants to recover prior session work and current status before resuming, or wants a visual HTML recap page. |
-| ci-fix | Use when "CI is red", "fix the checks", or "make CI green", one check needs classifying, or a bounded sweep runs. |
+| ci-fix | Use when "CI is red", "fix the checks", or "make CI green" on a PR, branch, or default branch (Main CI), one check needs classifying, or a bounded sweep runs. |
 | clarify | Use when the user says "clarify", "what is ambiguous here", or when a prompt or spec reads as under-specified before planning. |
 | commit | Use when asked to commit working-tree changes as typed atomic local commits. |
 | commit-push-pr | Use when asked to commit and push a feature branch, with or without a pull request or merge request. |
@@ -73,7 +73,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | from-first-principle | Use when a user wants to rebuild a design, organization, or API from primitives, or prune a design or codebase until only primitives remain as a first-principles map. |
 | fromzero | Use when replacing a greenfield attempt with a clean pad of verified requirements. |
 | generalize | Use when asked to derive the general rule a request carries as examples instead of a stated rule, then bound it. |
-| grill-core | Use when diagnosing an unknown failure, traceback, or recurring fault class, repairing a known local defect or failing verifier at its root, or adjudicating one batch of local findings, audit-tool output, or GitHub PR and GitLab MR comments. |
+| grill-core | Use when diagnosing an unknown failure, traceback, or recurring fault class, repairing a known local defect or failing verifier at its root, adjudicating a single PR/MR or local feedback batch, or auto-fetching open or merged PRs and MRs to resolve in parallel (merged via follow-up PRs). |
 | ground-latest | Use when starting or scaffolding a codebase or service, migrating, refactoring, or picking language, framework, or dependency, or latest, LTS, or modern way. |
 | guillotine | Use when dead, duplicate, superseded, or generated residue must leave more than one artifact class of a repo or subsystem, preserving behavior. |
 | handoff | Use when work reaches a session boundary or the user asks to hand off, delegate, or get a clipboard-ready prompt. |
@@ -95,7 +95,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | research | Use when researching a named library, framework, SDK, API, or service, or finding a migration guide. |
 | retro | Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back, or an existing system needs its unexplained rationale recovered. |
 | review | Use when asked to review a named diff, pull request, merge request, code changes, snippet, or branch for bugs, regressions, tests, standards, or a deep multi-pass audit (standard or depth mode). |
-| review-fix-loop | Use when review and repair must repeat to an evidenced end state, locally or across one or more GitHub PRs or GitLab MRs, or the user says resolve new review findings, fix failing CIs, or loop until green across all open PRs. |
+| review-fix-loop | Use when review and repair must repeat iteratively or continuously until green across local diffs, open GitHub PRs or GitLab MRs (comments, CIs, conflicts), Main CI, or auto-followup PRs for merged PRs. |
 | security-review | Use when changes touch auth, parsing, dependencies, network, or pre-release, or a diff or baseline needs regression review, or the user asks for a security review, vulnerability audit, or OWASP review of a supplied file, diff, or component, covering injection, XSS, auth, or crypto, with high-confidence findings only (mode: confirmed), or an API, configuration schema, cryptographic interface, authentication surface, or library design is audited for misuse resistance or footguns at a caller-named target (mode: edges, inline or delegated specialist). |
 | setup-repo | Use when the user asks to set up a repository: deterministic gitignore, repository-native pre-commit hooks, or REVIEW.md and CONTRIBUTE.md rules that enforce anti-slop, anti-spaghetti, and offensive-minimalism defaults. |
 | show-me | Use when asked to show/diagram: comparison table, data record, metric card, stepper, mockup, numeric chart, interactive explainer. |

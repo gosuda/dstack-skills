@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `addyosmani/agent-skills` (MIT).
 - `developer-pricing` in `dstack-marketing`, adapted from
   `jonathimer/devmarketing-skills` (MIT).
+- Parallel open and merged PR/MR resolution (`parallel:open` and
+  `parallel:merged` via 1:1 auto-followup PRs/MRs) across `grill-core` and
+  `review-fix-loop`, backed by `scripts/list-pr-targets.py` for target
+  discovery and stacked execution-wave ordering.
+- Continuous iterative auto-watch and auto-resolution for PR comments, PR CIs,
+  PR merge conflicts, and default-branch Main CI (via 1:1 `ci-fix/` PRs/MRs)
+  across `autowatch`, `watch-and-repair-pr`, `ci-fix`, and `review-fix-loop`,
+  backed by `scripts/inspect_branch_ci.py` and conflict signals in
+  `scripts/list-pr-targets.py`.
 
 ### Changed
 - Reduced the catalog from 309 to 273 skills and from 22 to 20 plugins: folded

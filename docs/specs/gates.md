@@ -70,7 +70,7 @@ the tree is mid-edit. Any other invocation processes every skill the catalog rea
 
 ### sync-knowledge-copies.mjs
 
-Mirrors authored canonical source files into destination skills as byte-identical copies with executable permissions preserved so standalone and plugin installs keep working without cross-skill path traversal. Covers runtime review/CI helpers (canonical grill-core review scripts and ci-fix inspect_mr_checks.py mirrored into consuming skill bundles across `dstack-core`, `dstack-git`, `dstack-run`, and `dstack-infra`).
+Mirrors authored canonical source files into destination skills as byte-identical copies with executable permissions preserved so standalone and plugin installs keep working without cross-skill path traversal. Covers runtime review/CI helpers (canonical `grill-core` review scripts, including `list-pr-targets.py` mirrored to `autowatch` and `review-fix-loop`, plus `ci-fix` `inspect_pr_checks.py`, `inspect_mr_checks.py`, and `inspect_branch_ci.py` mirrored into consuming skill bundles across `dstack-core`, `dstack-git`, `dstack-run`, and `dstack-infra`).
 
 Direction is strictly one-way: canonical sources are authored and never overwritten; destinations are generated mirrors. Default mode writes missing or drifted destinations with exact source bytes and preserves source permissions (`chmod` matching source mode). `--check` reports missing or drifted files and exits 1 without writing, which is how the pre-commit hook runs it.
 
@@ -380,10 +380,13 @@ Compile-, syntax-, and self-checks shipped skill executables before commit. This
 
 It compiles every tracked Python file under `plugins/` and `scripts/`. It runs `bash -n`
 on every tracked shell script under `plugins/`. A file counts as shell when it carries a shell
-shebang or a `.sh` suffix. It runs each shipped `--self-check`. A missing heavyweight
-import prints a skip, not a failure. The torch self-check is
-`plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py` with skip
-exit 2. It holds the E4M3 to BF16 conversion against an independent float oracle. Both
+shebang or a `.sh` suffix. It runs each shipped `--self-check`, covering
+`plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py` and
+`plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py` (both required to pass)
+plus `plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py` (skip
+exit 2 when heavyweight imports are absent). A missing heavyweight
+import prints a skip only for entries declaring a skip exit code, never a failure.
+The torch self-check holds the E4M3 to BF16 conversion against an independent float oracle. Both
 reference snippets must carry each constant in `FP8_CONSTANTS`. The pinned pairs come from
 the hardware verified run: zero, one flushed subnormal, one, two, and both NaN signs. E4M3
 subnormals are representable in BF16. The taught kernels flush them by design. The oracle
