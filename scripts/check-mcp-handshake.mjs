@@ -13,7 +13,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT, loadCatalog } from "./plugin-surfaces.mjs";
 
@@ -38,6 +38,7 @@ const INITIALIZE_REQUEST = `${JSON.stringify({
     clientInfo: { name: "dstack-mcp-handshake", version: "1.0.0" },
   },
 })}\n`;
+const activeProbes = new Set();
 
 function usage() {
   process.stderr.write(
@@ -179,16 +180,20 @@ function readProcStateAndGroup(pid) {
 }
 
 function isPidAlive(pid) {
-  try {
-    process.kill(pid, 0);
-  } catch (err) {
-    return err?.code !== "ESRCH";
-  }
+  const canSignal = () => {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch (err) {
+      return err?.code !== "ESRCH";
+    }
+  };
+  if (!canSignal()) return false;
   const info = readProcStateAndGroup(pid);
-  if (info !== null && (info.state === "Z" || info.state === "X")) {
-    return false;
+  if (info === null) {
+    return canSignal();
   }
-  return true;
+  return info.state !== "Z" && info.state !== "X";
 }
 
 function isGroupAlive(pgid) {
@@ -268,29 +273,60 @@ async function terminateProcessTree(child) {
 export async function probeServer(label, config, timeoutMs = DEFAULT_TIMEOUT_MS) {
   validateServerConfig(label, config);
   const sandboxDir = mkdtempSync(join(tmpdir(), "mcp-handshake-"));
-  const cacheDir = join(sandboxDir, "cache");
-  const workDir = join(sandboxDir, "work");
-  mkdirSync(cacheDir);
-  mkdirSync(workDir);
-  const child = spawn(config.command, config.args, {
-    cwd: workDir,
-    detached: process.platform !== "win32",
-    stdio: ["pipe", "pipe", "pipe"],
-    env: {
-      ...process.env,
-      ...(config.env ?? {}),
-      npm_config_cache: cacheDir,
-      NPM_CONFIG_CACHE: cacheDir,
-      XDG_CACHE_HOME: cacheDir,
+  let cleanupPromise = null;
+  const entry = {
+    child: null,
+    abort: () => {},
+    cleanup: () => {
+      if (cleanupPromise === null) {
+        cleanupPromise = (async () => {
+          try {
+            if (entry.child !== null) {
+              if (entry.child.stdin?.writable) {
+                try {
+                  entry.child.stdin.end();
+                } catch {
+                }
+              }
+              await terminateProcessTree(entry.child);
+            }
+          } finally {
+            try {
+              rmSync(sandboxDir, { recursive: true, force: true });
+            } finally {
+              activeProbes.delete(entry);
+            }
+          }
+        })();
+      }
+      return cleanupPromise;
     },
-  });
-  const bufferRef = { buf: Buffer.alloc(0) };
-  let stderrTail = "";
-  child.stdin.on("error", () => {});
-  child.stderr.on("data", (chunk) => {
-    stderrTail = (stderrTail + chunk.toString("utf8")).slice(-4096);
-  });
+  };
+  activeProbes.add(entry);
   try {
+    const cacheDir = join(sandboxDir, "cache");
+    const workDir = join(sandboxDir, "work");
+    mkdirSync(cacheDir);
+    mkdirSync(workDir);
+    const child = spawn(config.command, config.args, {
+      cwd: workDir,
+      detached: process.platform !== "win32",
+      stdio: ["pipe", "pipe", "pipe"],
+      env: {
+        ...process.env,
+        ...(config.env ?? {}),
+        npm_config_cache: cacheDir,
+        NPM_CONFIG_CACHE: cacheDir,
+        XDG_CACHE_HOME: cacheDir,
+      },
+    });
+    entry.child = child;
+    const bufferRef = { buf: Buffer.alloc(0) };
+    let stderrTail = "";
+    child.stdin.on("error", () => {});
+    child.stderr.on("data", (chunk) => {
+      stderrTail = (stderrTail + chunk.toString("utf8")).slice(-4096);
+    });
     return await new Promise((resolveResult, rejectResult) => {
       let settled = false;
       const timer = setTimeout(() => {
@@ -307,6 +343,7 @@ export async function probeServer(label, config, timeoutMs = DEFAULT_TIMEOUT_MS)
         if (err) rejectResult(err);
         else resolveResult(value);
       }
+      entry.abort = (err) => finish(err ?? new Error(`${label}: aborted`));
       child.on("error", (err) => {
         finish(new Error(`${label}: failed to spawn ${config.command}: ${err.message}`));
       });
@@ -363,14 +400,7 @@ export async function probeServer(label, config, timeoutMs = DEFAULT_TIMEOUT_MS)
       child.stdin.write(INITIALIZE_REQUEST);
     });
   } finally {
-    if (child.stdin.writable) {
-      try {
-        child.stdin.end();
-      } catch {
-      }
-    }
-    await terminateProcessTree(child);
-    rmSync(sandboxDir, { recursive: true, force: true });
+    await entry.cleanup();
   }
 }
 
@@ -442,7 +472,7 @@ async function runSelfTest() {
   writeFileSync(
     mockPath,
     `import { spawn } from "node:child_process";
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const mode = process.argv[2];
@@ -454,7 +484,11 @@ if (mode === "crash") {
 }
 if (mode === "descendant") {
   process.on("SIGTERM", () => {});
-  writeFileSync(arg1, String(process.pid));
+  if (arg1 === "-") {
+    process.stdout.write(String(process.pid) + "\\n");
+  } else {
+    writeFileSync(arg1, String(process.pid));
+  }
   setInterval(() => {}, 10000);
 } else if (mode === "wrapper-hang") {
   writeFileSync(arg1, String(process.pid));
@@ -462,6 +496,50 @@ if (mode === "descendant") {
     stdio: "ignore",
   });
   setInterval(() => {}, 10000);
+} else if (mode === "hang-ready") {
+  const grandchild = spawn(process.execPath, [fileURLToPath(import.meta.url), "descendant", "-"], {
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+  let grandchildOut = "";
+  let grandchildPid = null;
+  let initReceived = false;
+  let readyWritten = false;
+  const maybeWriteReady = () => {
+    if (readyWritten || !initReceived || grandchildPid === null) return;
+    readyWritten = true;
+    const tmpReady = arg1 + ".tmp";
+    writeFileSync(
+      tmpReady,
+      JSON.stringify({
+        serverPid: process.pid,
+        grandchildPid,
+        cacheDir: process.env.XDG_CACHE_HOME ?? "",
+      }),
+    );
+    renameSync(tmpReady, arg1);
+  };
+  grandchild.stdout.setEncoding("utf8");
+  grandchild.stdout.on("data", (chunk) => {
+    grandchildOut += chunk;
+    const line = grandchildOut.split("\\n")[0].trim();
+    if (/^\\d+$/.test(line)) {
+      grandchildPid = Number.parseInt(line, 10);
+      maybeWriteReady();
+    }
+  });
+  let stdinBuf = "";
+  process.stdin.setEncoding("utf8");
+  process.stdin.on("data", (chunk) => {
+    stdinBuf += chunk;
+    if (stdinBuf.includes("\\n")) {
+      initReceived = true;
+      maybeWriteReady();
+    }
+  });
+  setInterval(() => {}, 10000);
+} else if (mode === "mark-started") {
+  writeFileSync(arg1, String(process.pid));
+  process.exit(0);
 } else {
   if (mode === "wrapper-ok") {
     writeFileSync(arg1, String(process.pid));
@@ -764,7 +842,137 @@ process.stdin.on("data", (chunk) => {
     );
     assert(badCli.status === 2, `expected exit 2 on bad CLI combination, got ${badCli.status}`);
 
-    process.stdout.write("check-mcp-handshake self-test: 10/10 cases passed\n");
+    const testCliInterrupt = async (signal, expectedCode) => {
+      const caseDir = join(dir, `interrupt-${signal.toLowerCase()}`);
+      mkdirSync(caseDir, { recursive: true });
+      const readyFile = join(caseDir, "ready.json");
+      const afterAbortFile = join(caseDir, "after-abort.pid");
+      const mcpFile = join(caseDir, "mcp.json");
+      writeFileSync(
+        mcpFile,
+        JSON.stringify({
+          mcpServers: {
+            slow: {
+              command: process.execPath,
+              args: [mockPath, "hang-ready", readyFile],
+            },
+            afterAbort: {
+              command: process.execPath,
+              args: [mockPath, "mark-started", afterAbortFile],
+            },
+          },
+        }),
+      );
+      const cli = spawn(
+        process.execPath,
+        [fileURLToPath(import.meta.url), "--mcp-file", mcpFile, "--timeout", "30000"],
+        { stdio: ["ignore", "pipe", "pipe"] },
+      );
+      let cliStdout = "";
+      let cliStderr = "";
+      cli.stdout.on("data", (chunk) => {
+        cliStdout += chunk.toString("utf8");
+      });
+      cli.stderr.on("data", (chunk) => {
+        cliStderr += chunk.toString("utf8");
+      });
+      let closed = false;
+      let exitCode = null;
+      let exitSignal = null;
+      const closePromise = new Promise((resolveClose) => {
+        cli.once("close", (code, sig) => {
+          closed = true;
+          exitCode = code;
+          exitSignal = sig;
+          resolveClose();
+        });
+      });
+      let serverPid = null;
+      let grandchildPid = null;
+      let sandboxDir = null;
+      try {
+        const readyDeadline = Date.now() + 10000;
+        while (!existsSync(readyFile) && !closed && Date.now() < readyDeadline) {
+          await new Promise((r) => setTimeout(r, 20));
+        }
+        assert(
+          existsSync(readyFile),
+          `${signal}: stub server did not write readiness file (closed=${closed} code=${exitCode} signal=${exitSignal} stdout=${cliStdout} stderr=${cliStderr})`,
+        );
+        const ready = JSON.parse(readFileSync(readyFile, "utf8"));
+        serverPid = ready.serverPid;
+        grandchildPid = ready.grandchildPid;
+        const cacheDir = ready.cacheDir;
+        assert(Number.isInteger(serverPid) && serverPid > 0, `${signal}: invalid serverPid`);
+        assert(Number.isInteger(grandchildPid) && grandchildPid > 0, `${signal}: invalid grandchildPid`);
+        assert(typeof cacheDir === "string" && cacheDir.length > 0, `${signal}: missing cacheDir`);
+        sandboxDir = dirname(cacheDir);
+        assert(
+          basename(sandboxDir).startsWith("mcp-handshake-"),
+          `${signal}: unexpected sandboxDir ${sandboxDir}`,
+        );
+        assert(isPidAlive(serverPid), `${signal}: server pid ${serverPid} not alive before signal`);
+        assert(isPidAlive(grandchildPid), `${signal}: grandchild pid ${grandchildPid} not alive before signal`);
+        assert(existsSync(sandboxDir), `${signal}: sandboxDir ${sandboxDir} missing before signal`);
+
+        cli.kill(signal);
+        const exitTimer = setTimeout(() => {
+          if (!closed) {
+            try {
+              cli.kill("SIGKILL");
+            } catch {
+            }
+          }
+        }, 10000);
+        await closePromise;
+        clearTimeout(exitTimer);
+
+        const failures = [];
+        if (exitCode !== expectedCode || exitSignal !== null) {
+          failures.push(`expected exit ${expectedCode} (signal null), got ${exitCode} (signal ${exitSignal})`);
+        }
+        if (isPidAlive(serverPid)) {
+          failures.push(`server pid ${serverPid} remained alive after ${signal}`);
+        }
+        if (isPidAlive(grandchildPid)) {
+          failures.push(`grandchild pid ${grandchildPid} remained alive after ${signal}`);
+        }
+        if (existsSync(sandboxDir)) {
+          failures.push(`sandboxDir ${sandboxDir} remained after ${signal}`);
+        }
+        if (existsSync(afterAbortFile)) {
+          failures.push(`subsequent server started after ${signal}`);
+        }
+        assert(
+          failures.length === 0,
+          `${signal} interrupt cleanup failed: ${failures.join("; ")} (stdout=${cliStdout} stderr=${cliStderr})`,
+        );
+      } finally {
+        if (!closed) {
+          try {
+            cli.kill("SIGKILL");
+          } catch {
+          }
+          await closePromise;
+        }
+        for (const pid of [grandchildPid, serverPid]) {
+          if (Number.isInteger(pid) && pid > 0 && isPidAlive(pid)) {
+            try {
+              process.kill(pid, "SIGKILL");
+            } catch {
+            }
+          }
+        }
+        if (sandboxDir && basename(sandboxDir).startsWith("mcp-handshake-")) {
+          rmSync(sandboxDir, { recursive: true, force: true });
+        }
+      }
+    };
+
+    await testCliInterrupt("SIGINT", 130);
+    await testCliInterrupt("SIGTERM", 143);
+
+    process.stdout.write("check-mcp-handshake self-test: 12/12 cases passed\n");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -797,40 +1005,72 @@ async function main() {
     }
   }
 
-  const targets = collectManifestTargets(mcpFile);
-  const failures = [];
-  let checked = 0;
-  for (const target of targets) {
-    let servers;
-    try {
-      servers = parseManifestServers(target.pluginId, target.path);
-    } catch (err) {
-      failures.push(err.message);
-      continue;
+  let shuttingDown = false;
+  let shutdownPromise = null;
+  const handleSignal = (signal, code) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    for (const entry of activeProbes) {
+      entry.abort(new Error(`interrupted by ${signal}`));
     }
-    for (const server of servers) {
-      checked += 1;
+    shutdownPromise = (async () => {
+      await Promise.allSettled([...activeProbes].map((entry) => entry.cleanup()));
+      process.exit(code);
+    })();
+  };
+  const onSigint = () => handleSignal("SIGINT", 130);
+  const onSigterm = () => handleSignal("SIGTERM", 143);
+  process.on("SIGINT", onSigint);
+  process.on("SIGTERM", onSigterm);
+
+  try {
+    const targets = collectManifestTargets(mcpFile);
+    const failures = [];
+    let checked = 0;
+    for (const target of targets) {
+      if (shuttingDown) break;
+      let servers;
       try {
-        const res = await probeServer(server.label, server.config, timeoutMs);
-        const versionSuffix =
-          typeof res.serverInfo.version === "string" && res.serverInfo.version.length > 0
-            ? ` ${res.serverInfo.version}`
-            : "";
-        process.stdout.write(
-          `ok ${res.label}: ${res.serverInfo.name}${versionSuffix} (protocol ${res.protocolVersion})\n`,
-        );
+        servers = parseManifestServers(target.pluginId, target.path);
       } catch (err) {
         failures.push(err.message);
+        continue;
+      }
+      for (const server of servers) {
+        if (shuttingDown) break;
+        checked += 1;
+        try {
+          const res = await probeServer(server.label, server.config, timeoutMs);
+          if (shuttingDown) break;
+          const versionSuffix =
+            typeof res.serverInfo.version === "string" && res.serverInfo.version.length > 0
+              ? ` ${res.serverInfo.version}`
+              : "";
+          process.stdout.write(
+            `ok ${res.label}: ${res.serverInfo.name}${versionSuffix} (protocol ${res.protocolVersion})\n`,
+          );
+        } catch (err) {
+          if (shuttingDown) break;
+          failures.push(err.message);
+        }
       }
     }
-  }
 
-  if (failures.length > 0) {
-    for (const failure of failures) {
-      process.stderr.write(`fail ${failure}\n`);
+    if (shuttingDown) {
+      await shutdownPromise;
+      return;
     }
-    process.stderr.write(`${failures.length}/${checked || 1} MCP handshake probe(s) failed\n`);
-    process.exit(1);
+
+    if (failures.length > 0) {
+      for (const failure of failures) {
+        process.stderr.write(`fail ${failure}\n`);
+      }
+      process.stderr.write(`${failures.length}/${checked || 1} MCP handshake probe(s) failed\n`);
+      process.exit(1);
+    }
+  } finally {
+    process.off("SIGINT", onSigint);
+    process.off("SIGTERM", onSigterm);
   }
 }
 
