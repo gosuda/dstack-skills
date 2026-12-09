@@ -2,7 +2,7 @@
 
 Git workflows for commits, branches, GitHub pull requests, GitLab merge requests, review feedback, and issues.
 
-13 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+12 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -53,7 +53,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-git:<name>` 
 | modernize | Use when a human explicitly asks whether an aging pull request should still land, whether an old PR should be rebased, or whether a stale branch should be revived. |
 | post-merge-cleanup | Use when a landed merge, release, or completed change needs its cleanup surface reconciled. |
 | propose-issue | Use when the user asks to propose an issue, file or open a bug report, or turn a reported defect into a tracked issue. |
-| resolve-merge-conflicts | Use when a merge, rebase, cherry-pick, or stash pop stops on conflicts. |
 | triage | Use when issues or external pull requests must move through a category and state machine with verification, grilling, and agent-ready briefs. |
 | watch-and-repair-pr | Use when a human or autowatch invokes a watcher cycle (or continuous loop) that iteratively fixes PR comments, failing PR CIs, and merge conflicts, pushes repairs, replies, and resolves threads on one PR or MR own branch until clean or blocked. |
 | worktree | Use when work needs an isolated git worktree: new work, an existing ref, a gated feature workspace, a manifest-tracked loop run, or a candidate patch captured without touching the current checkout. |
