@@ -35,7 +35,7 @@ allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 ```
 
-`allow-panic-in-tests` exempts `panic!` in test functions and `#[cfg(test)]` code from `clippy::panic`, so the failing-test pattern in `SKILL.md` step 6 (`panic!("Unmet: criterion purpose")`) compiles under deny-warnings. `allow-unwrap-in-tests` and `allow-expect-in-tests` do the same for `unwrap_used` and `expect_used`, which the `[lints]` table above sets to deny and warn. The `[lints]` table accepts only `level` and `priority`; it cannot scope a lint to test targets, so these exemptions live in `clippy.toml`.
+`allow-panic-in-tests` exempts `panic!` in test functions and `#[cfg(test)]` code from `clippy::panic`, so the failing-test pattern in `SKILL.md` (`panic!("Unmet: criterion purpose")`) compiles under deny-warnings. `allow-unwrap-in-tests` and `allow-expect-in-tests` do the same for `unwrap_used` and `expect_used`, which the `[lints]` table above sets to deny and warn. The `[lints]` table accepts only `level` and `priority`; it cannot scope a lint to test targets, so these exemptions live in `clippy.toml`.
 
 ## rustfmt.toml
 
@@ -76,5 +76,5 @@ pub enum RequestError {
 ## Notes
 
 - Deny-warnings under `#[cfg(test)]` is a source-level crate attribute, not a `[lints]` entry: `#![cfg_attr(test, deny(warnings))]` in the crate root. The config-merge step does not edit source files, so this is guidance the project applies separately. "No-ignored-tests" has no standard enforcement in Rust tooling (no clippy or rustc lint flags `#[ignore]`); do not promise it.
-- The test runner is whatever the project already uses. `cargo test` is the built-in default; `cargo-nextest` is a separately installed third-party runner that must be verified as configured before use, not assumed as a default. This matches `SKILL.md` step 4, which says to infer the framework only from existing manifest dependencies or tests.
-- The failing-test pattern in `SKILL.md` step 6 writes `panic!("Unmet: criterion purpose")`, which `clippy::panic` flags once deny-warnings is on. The `clippy.toml` above sets `allow-panic-in-tests = true` (with `allow-unwrap-in-tests` and `allow-expect-in-tests`) so the strict config does not reject the very failing tests this skill installs. An equivalent source-level escape hatch is `#[cfg_attr(test, allow(clippy::panic, clippy::unwrap_used, clippy::expect_used))]` at the crate root.
+- The test runner is whatever the project already uses. `cargo test` is the built-in default; `cargo-nextest` is a separately installed third-party runner that must be verified as configured before use, not assumed as a default. This matches `SKILL.md`'s rule to infer the framework only from existing manifest dependencies, configuration, or existing tests.
+- The failing-test pattern in `SKILL.md` (`Write one failing test per criterion, commit atomically, verify once`) writes `panic!("Unmet: criterion purpose")`, which `clippy::panic` flags once deny-warnings is on. The `clippy.toml` above sets `allow-panic-in-tests = true` (with `allow-unwrap-in-tests` and `allow-expect-in-tests`) so the strict config does not reject the very failing tests this skill installs. An equivalent source-level escape hatch is `#[cfg_attr(test, allow(clippy::panic, clippy::unwrap_used, clippy::expect_used))]` at the crate root.

@@ -1,13 +1,13 @@
 ---
 name: optimize-extremely
-description: 'Use when a named subsystem must be made as fast as possible through a measured-floor campaign. Not for a single bottleneck fix: use optimize. Not for read-only analysis: use fastopt or fastopt-extreme.'
+description: 'Use when a named subsystem must be made as fast as possible through a measured-floor campaign. Not for a single bottleneck fix: use optimize. Not for read-only analysis: use fastopt.'
 ---
 
 # Optimize extremely
 
 This skill runs a measured-floor campaign against a named subsystem: every hot unit gets rebuilt against a justified floor with a proven win, and every cold unit gets graded before the run counts as complete. Work one target at a time in ranked order inside the authorized scope. Half rebuilt is the forbidden state. Finish a target or revert it. Scope equals the ask: never escalate a named target into a repository-wide campaign, and never widen a bare invocation into repository-wide work without explicit opt-in.
 
-This skill replaces the historical `extremely-optimize` spelling. The old slug is a provenance name only. No alias survives. A single bottleneck fix belongs to `optimize`, and read-only analysis belongs to `fastopt` or `fastopt-extreme`. Naming a peer never executes its procedure.
+This skill replaces the historical `extremely-optimize` spelling. The old slug is a provenance name only. No alias survives. A single bottleneck fix belongs to `optimize`, and read-only analysis belongs to `fastopt`. Naming a peer never executes its procedure.
 
 Everything here is reversible and local. The write surface is exactly the VCS-tracked source-target set shown before mutation, plus `.outline/optimize/<target/>`. Rollback is version control. There is no remote mutation, no credentials, no paid services, no deployment, and no inferred repository-wide scope. One winning concern lands per atomic commit. Non-wins are reverted. Residue is deleted.
 

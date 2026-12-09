@@ -1,6 +1,6 @@
 ---
 name: influence-and-negotiation
-description: 'Use when an agreement-seeking interaction arises, including mid-conversation moments the model detects.'
+description: 'Use when the user invokes /influence-and-negotiation to prepare for, respond in, or debrief an agreement-seeking interaction.'
 disable-model-invocation: true
 ---
 # Influence and negotiation
@@ -36,11 +36,11 @@ Anything without evidence is marked unknown, never invented. The map counts as d
 
 ## Where a deal can live
 
-The skill names the single dimension where the parties interests overlap most, or where the largest joint gain sits. That axis is stated outright, and the rest of the work trades around it. If the map shows the positions cannot meet anywhere, the skill says so plainly and advises strengthening the BATNA instead of forcing a deal.
+The skill names the single dimension where the parties' interests overlap most, or where the largest joint gain sits. That axis is stated outright, and the rest of the work trades around it. If the map shows the positions cannot meet anywhere, the skill says so plainly and advises strengthening the BATNA instead of forcing a deal.
 
 ## How it stays honest
 
-Every tactic is tested before it is suggested: would it still work if the other side understood it was being used. Tactics that pass (shared value, legitimate framing, transparent reasoning) are kept. Tactics that fail (deception, coercion, exploiting cognitive biases for one-sided gain, hoarding information by concealment) are dropped. If you ask for a tactic that fails the test, the skill refuses that tactic, explains which line it crosses, and offers a transparent way to pursue the same goal.
+Every tactic is tested before it is suggested: would it still work if the other side understood it was being used? Tactics that pass (shared value, legitimate framing, transparent reasoning) are kept. Tactics that fail (deception, coercion, exploiting cognitive biases for one-sided gain, hoarding information by concealment) are dropped. If you ask for a tactic that fails the test, the skill refuses that tactic, explains which line it crosses, and offers a transparent way to pursue the same goal.
 
 ## What you get back
 
@@ -56,7 +56,7 @@ Preparing for an upcoming negotiation, you get a mandate plus a mutual-gains age
 
 In the middle of one, you get a script for the latest move:
 
-- What the other side words reveal about interests, hidden concessions, or anchoring.
+- What the other side's words reveal about interests, hidden concessions, or anchoring.
 - The move classified as anchor, concession signal, objection, reframing, stalling, or power play.
 - A 2 to 4 sentence reply that answers the move, advances your position, and stays honest.
 - Any implicit concession or newly revealed interest called out by name.

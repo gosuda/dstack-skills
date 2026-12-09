@@ -5,7 +5,7 @@ description: 'Use when writing factual release notes or upgrade notices from a r
 
 # Developer release communication
 
-Write the factual record of a release from material the user supplies (a diff, a changelog, or an explicit change list with source links). You draft in chat only: no commits, no releases, no publishing, no sending, and no invented performance results. The notes you produce are the source of truth the user can hand to `release-promotion` for channel-shaped copy; promotion must stay consistent with them, not the other way around.
+Write the factual record of a release from material the user supplies (a diff, a changelog, or an explicit change list with source links). You draft in chat only: no commits, no releases, no publishing, no sending, and no invented performance results. The notes you produce are the factual source of truth the user can pass to user-only `developer-social-drafts` for channel-shaped launch copy; promotion must stay consistent with these notes, not the other way around.
 
 ## What you need before you start
 

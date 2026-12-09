@@ -25,9 +25,11 @@ After a non-fast-forward rejection, fetch and rebase or ask; do not use a force 
 
 Author each skill once at `plugins/<plugin>/skills/<slug>/SKILL.md`; its directory determines its owner, with no separate membership registry, second tree, or per-plugin copy. [Tony Hoare]
 
-Each harness reads the immediate children of `skills/`, so keep every skill at `skills/<slug>/`; Cursor additionally walks deeper levels, which would load a nested skill there alone and break cross-harness parity. [Tony Hoare]
+Each harness reads the immediate children of `skills/`, so keep every skill at `skills/<slug>/`; Cursor also walks deeper levels, which would load a nested skill there alone and break cross-harness parity. [Tony Hoare]
 
 For batch moves or plugin creation, merger, or retirement, prove that every skill has one owner and every retired plugin contains no remaining authored files; update the catalog and regenerate all distribution surfaces together. [Tony Hoare]
+
+Follow the state transitions and gate guards in [docs/specs/skill-lifecycle.md](docs/specs/skill-lifecycle.md) whenever you add, rename, merge, or retire a skill. [Tony Hoare]
 
 Promote reusable lessons into the existing owning skill first; add a skill only for a distinct job that warrants a deep procedure. [J.R.R. Tolkien]
 
@@ -67,9 +69,9 @@ In the root `README.md`, leave only these spans to the generator: the plugin tab
 
 Change generated output through its generator or catalog input, regenerate with `just render`, and commit input and output together. [Tony Hoare]
 
-Declare only harness components that defaults do not resolve: Kimi needs `skills`, and Codex, Grok, and omp need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
+Declare only harness components that defaults do not resolve: Kimi needs `skills` and inline `mcpServers`, and Claude Code, Codex, Grok, Antigravity, and omp need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion`, currently `2.1.25`, whose authored literal lives in this file. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion`, currently `2.2.0`, whose authored literal lives in this file. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 

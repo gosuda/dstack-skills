@@ -9,11 +9,18 @@ You rebuild an approved reference surface from scratch (no peeking at its source
 
 ## Get permission first
 
-This work starts with one harness ask or question call confirming the reconstruction is authorized. State the reference surface and the authorized scope in that call. Prose consent, invocation consent, a prior run's consent, and anything discovered after the run starts do not count as approval. If approval never arrives, stop before touching anything and write a blocked receipt naming the missing approval. You write only to named local reconstruction artifacts, never to a remote, and version control is your rollback. If the scope drifts after approval, end the run.
+This work starts with one blocking user confirmation prompt verifying the reconstruction is authorized. State the reference surface and the authorized scope in that call. Prose consent, invocation consent, a prior run's consent, and anything discovered after the run starts do not count as approval. If approval never arrives, stop before touching anything and write a blocked receipt naming the missing approval. You write only to named local reconstruction artifacts, never to a remote, and version control is your rollback. If the scope drifts after approval, end the run.
 
 ## Freeze what counts as done
 
-Before any reconstruction, name and freeze four things: the viewport set (for example 375px mobile, 768px tablet, 1440px desktop), the timeline set (the animation or interaction sequences you will measure, such as page load, hover transitions, scroll effects), the per-gate tolerances (static: pixel-difference percentage or visual-regression threshold; motion: timing deviation in milliseconds and property delta; responsive: layout shift at each breakpoint), and the round cap (the maximum rebuild-and-measure cycles before the run ends at its bound). Nothing gets built until all four are fixed.
+Before any reconstruction, name and freeze four things:
+
+- The viewport set (for example 375px mobile, 768px tablet, 1440px desktop).
+- The timeline set (the animation or interaction sequences you will measure, such as page load, hover transitions, scroll effects).
+- The per-gate tolerances (static: pixel-difference percentage or visual-regression threshold; motion: timing deviation in milliseconds and property delta; responsive: layout shift at each breakpoint).
+- The round cap (the maximum rebuild-and-measure cycles before the run ends at its bound).
+
+Nothing gets built until all four are fixed.
 
 ## Capture the reference, then rebuild without its source
 

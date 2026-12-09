@@ -18,7 +18,7 @@ Do not use a visual probe for product goals, scope boundaries, success criteria,
 
 Ask once at the decision point. Do not enable a session-wide mode.
 
-Use the platform's blocking question tool for the opt-in when available (`AskUserQuestion`, `request_user_input`, `ask_user`, or equivalent). Use plain chat only when no interactive question tool exists or the tool errors. The opt-in has two options:
+Use the host's blocking question tool for the opt-in when available. Use plain chat only when no interactive question tool exists or the tool errors. The opt-in has two options:
 
 - Visual sketch: create rough options in a local browser
 - Text description: keep the decision in chat
@@ -71,7 +71,7 @@ The helper creates `screens/` and `state/`, serves the newest `.html` file in `s
 
 If the helper path is unavailable or the platform cannot display a local URL cleanly, say so briefly and use the text path. Do not build a custom event system or long-lived server to compensate.
 
-## Launch Mode by Platform
+## Launch mode by platform
 
 The server is the same everywhere; only the launch mode changes.
 
@@ -125,4 +125,4 @@ Use OS temp by default because visual probes are disposable scratch:
     display-info.json
 ```
 
-Use `.context/dstack/brainstorm-visual/<run-id>/` only when the user explicitly wants to inspect, preserve, or curate the sketches after the session. For software brainstorms, the final requirements doc in `docs/plans/` is the durable artifact. From the universal (non-software) route, do not write a requirements-only plan under `docs/plans/` (draft the next artifact directly in conversation per `universal-brainstorming.md`).
+Use `.context/dstack/brainstorm-visual/<run-id>/` only when the user explicitly wants to inspect, preserve, or curate the sketches after the session. For software brainstorms, the final origin record in `plans/` is the durable artifact; for non-software brainstorms, draft the next artifact directly in conversation.

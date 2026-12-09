@@ -113,18 +113,6 @@
       "category": "Security"
     },
     {
-      "name": "dstack-fuzzing",
-      "source": {
-        "source": "local",
-        "path": "./plugins/dstack-fuzzing"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_USE"
-      },
-      "category": "Security"
-    },
-    {
       "name": "dstack-research",
       "source": {
         "source": "local",
@@ -183,18 +171,6 @@
         "authentication": "ON_USE"
       },
       "category": "Writing"
-    },
-    {
-      "name": "dstack-visual",
-      "source": {
-        "source": "local",
-        "path": "./plugins/dstack-visual"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_USE"
-      },
-      "category": "Design"
     },
     {
       "name": "dstack-design",

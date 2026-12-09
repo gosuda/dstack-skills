@@ -104,7 +104,7 @@ thread apply all bt full
 set scheduler-locking on            # only the current thread runs while stepping
 ```
 
-Know each thread state before naming a cause. Deadlock cycles and race reports belong to `concurrency-debugging`, which this skill hands off to once single thread state is read.
+Know each thread state before naming a cause. Deadlock cycle analysis across mutexes and TSan/Helgrind race reports are outside this skill; stop once single-thread state and per-thread backtraces are read.
 
 ## Walk backward when forward misses
 
@@ -150,7 +150,7 @@ set pagination off
 set confirm off
 ```
 
-The full command cheatsheet lives in `references/cheatsheet.md`. Pretty printers and the Python API live in `references/scripting.md`.
+Load `references/cheatsheet.md` when looking up additional GDB commands or shortcuts. Load `references/scripting.md` when configuring pretty-printers or writing GDB Python scripts.
 
 ## When GDB fights back
 

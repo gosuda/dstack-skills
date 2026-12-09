@@ -1,3 +1,3 @@
 interface:
   display_name: "Resolve"
-  short_description: "Use when local feedback needs adjudication, or the user explicitly chooses analyze, reception, summary, interactive, or autonomous mode for one feedback batch."
+  short_description: "Use when resolving local review feedback (analyze or reception), an audit-tool report batch, or mode-driven GitHub PR or GitLab MR feedback batches (summary, interactive, autonomous, parallel:open, or parallel:merged via follow-up PRs)."

@@ -7,7 +7,7 @@ description: 'Use when one issue or PR is too large for a worker and partitions 
 
 One issue or pull request is too large or too entangled for a single worker, yet its whole writable surface splits cleanly into pieces no two workers need to touch at once. This skill turns that issue into a small production line: partition the work into disjoint write sets, run one isolated worker per set, union their diffs mechanically, and have a fresh reviewer approve the result. It is the sole generator of production task DAGs, and it works only on the local machine: named local run artifacts and declared target write sets, with the pre-run checkpoint as rollback. Nothing here reaches a remote or makes an irreversible change.
 
-For genuinely independent parallel tasks that share no issue and no writable surface, use parallel-launch instead.
+Genuinely independent parallel tasks that share no issue and no writable surface belong outside this skill (`parallel-launch`).
 
 ## What you need before starting
 

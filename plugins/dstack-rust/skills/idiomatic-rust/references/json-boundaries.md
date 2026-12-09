@@ -1,4 +1,4 @@
-# JSON Boundaries: Representations, Tagged Enums, and Lossless Decodes
+# JSON boundaries: representations, tagged enums, and lossless decodes
 
 Changing how a value looks on the wire is not a formatting choice. List every role the representation plays before touching it.
 

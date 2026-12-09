@@ -5,11 +5,11 @@ description: 'Use when tracking heap allocations on Linux with heaptrack: alloca
 
 # heaptrack
 
-heaptrack (1.5.0 on the grounding host) intercepts `malloc`, `free`, `realloc`, and the C++ allocation operators through `LD_PRELOAD` or injection, records a backtrace per allocation, and compresses the trace to one file. `heaptrack_print` reads that file into four rankings: most calls, peak consumption, most temporary allocations, and leaks. It needs no rebuild and runs far faster than Valgrind's Massif.
+heaptrack (1.5.0) intercepts `malloc`, `free`, `realloc`, and the C++ allocation operators through `LD_PRELOAD` or injection, records a backtrace per allocation, and compresses the trace to one file. `heaptrack_print` reads that file into four rankings: most calls, peak consumption, most temporary allocations, and leaks. It needs no rebuild and runs far faster than Valgrind's Massif.
 
 ## When this is the right tool
 
-Reach for heaptrack when a program uses too much memory, allocates too often, or leaks, and you need the allocating call stacks, or when two builds must be compared for allocation behavior. On a platform without heaptrack, Valgrind's Massif answers the same heap questions at a much higher slowdown. When the only question is leaks with no profiling cost, LeakSanitizer (see `sanitizers`) is the cheaper path. Heap errors (overruns, use-after-free) are never a heaptrack job.
+Reach for heaptrack when a program uses too much memory, allocates too often, or leaks, and you need the allocating call stacks, or when two builds must be compared for allocation behavior. On a platform without heaptrack, Valgrind's Massif answers the same heap questions at a much higher slowdown. When the only question is leaks with no profiling cost, LeakSanitizer is the cheaper path. Heap errors (overruns, use-after-free) are never a heaptrack job.
 
 Everything heaptrack writes is reversible local state: data files (`heaptrack.<prog>.<pid>.zst`, or the `-o` target you name), `heaptrack_print` output files, and the test binary in the working directory. Rolling back is deleting them. It never mutates anything remote. The one cost to name up front is slowdown: the traced program runs slower while every allocation is unwound and logged.
 
@@ -52,4 +52,4 @@ Everything heaptrack writes is reversible local state: data files (`heaptrack.<p
 
 ## What you hand back
 
-An allocation report with the summary block, the top stacks by peak, by call count, and by temporary allocations, the leak records, the flamegraph path when one was drawn, the per-stack deltas when two runs were compared, and the data file paths. A finished report always names the top call stacks by peak bytes, by call count, and by temporary allocations, lists the leak records with their stacks, and, for a comparison, the per-stack delta between the two runs.
+An allocation report with the summary block, the top call stacks by peak bytes, by call count, and by temporary allocations, the leak records with their stacks, the flamegraph path when one was drawn, the per-stack deltas between the two runs when compared, and the data file paths.

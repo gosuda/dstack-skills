@@ -8,9 +8,9 @@ Use Bun exactly `1.4.0`. The runtime files below use no package dependency.
 
 ## Procedure
 
-1. **Bind the runtime and process authority.** Require `bun --version` to print exactly `1.4.0`. Require the host managed-process primitive to support launch, output/readiness, exit status, and stop by the same name. A shell background job, `nohup`, PID file, `/proc` inspection, or ad hoc signal is not a substitute. On either prerequisite failure, return `runtime-unavailable` without creating a session.
+1. Bind the runtime and process authority. Require `bun --version` to print exactly `1.4.0`. Require the host managed-process primitive to support launch, output/readiness, exit status, and stop by the same name. A shell background job, `nohup`, PID file, `/proc` inspection, or ad hoc signal is not a substitute. On either prerequisite failure, return `runtime-unavailable` without creating a session.
 
-2. **Create the session directory.** Validate the idle timeout, then use one embedded Bun helper to create a never-reused project-local session. The helper canonicalizes the existing project root before its first write, creates `.dstack` and `brainstorm` one component at a time, rejects symlinks and non-directories, verifies each canonical direct-parent relationship, creates the random session exclusively, and returns its canonical path. Any failure aborts before runtime files are written.
+2. Create the session directory. Validate the idle timeout, then use one embedded Bun helper to create a never-reused project-local session. The helper canonicalizes the existing project root before its first write, creates `.dstack` and `brainstorm` one component at a time, rejects symlinks and non-directories, verifies each canonical direct-parent relationship, creates the random session exclusively, and returns its canonical path. Any failure aborts before runtime files are written.
 
    ```sh
    IDLE_TIMEOUT_MINUTES="${IDLE_TIMEOUT_MINUTES:-240}"
@@ -72,7 +72,7 @@ Use Bun exactly `1.4.0`. The runtime files below use no package dependency.
 
    Do not reuse a session or process name. The session directory and any container directories created for it are retained project-local state; never recursively delete `/tmp` or the project session.
 
-3. **Resolve the server and materialize the two session helpers.** Resolve `scripts/visual-companion-server.ts` relative to the `SKILL.md` that named this reference. Run this exact zero-dependency Bun 1.4.0 server in place; do not copy or edit it. Use the file-creation tool, not shell interpolation, to write the exact `publish-fragment.ts` and `read-events.ts` helpers below into the session directory.
+3. Resolve the server and materialize the two session helpers. Resolve `scripts/visual-companion-server.ts` relative to the `SKILL.md` that named this reference. Run this exact zero-dependency Bun 1.4.0 server in place; do not copy or edit it. Use the file-creation tool, not shell interpolation, to write the exact `publish-fragment.ts` and `read-events.ts` helpers below into the session directory.
 
    `$SESSION_DIR/publish-fragment.ts`:
 
@@ -364,14 +364,14 @@ Use Bun exactly `1.4.0`. The runtime files below use no package dependency.
 
    ```
 
-4. **Launch through the host manager and prove readiness.** Launch `bun "<skill-directory>/scripts/visual-companion-server.ts"` only through the managed-process primitive under the exact stable name in `$PROCESS_NAME`. Add only `SESSION_DIR`, `PROCESS_NAME`, and `IDLE_TIMEOUT_MS` to its environment. Use the primitive's output reader until it emits one complete `READY {…}` line. Treat process exit or no readiness line within 10 seconds as `server-start-failure`; read the managed output and stop there.
+4. Launch through the host manager and prove readiness. Launch `bun "<skill-directory>/scripts/visual-companion-server.ts"` only through the managed-process primitive under the exact stable name in `$PROCESS_NAME`. Add only `SESSION_DIR`, `PROCESS_NAME`, and `IDLE_TIMEOUT_MS` to its environment. Use the primitive's output reader until it emits one complete `READY {…}` line. Treat process exit or no readiness line within 10 seconds as `server-start-failure`; read the managed output and stop there.
 
    Save the emitted `screen_dir`, `state_dir`, `origin`, and process name. After readiness, read the mode-0600 `$SESSION_DIR/state/server-info.json` with the host file reader. Validate that its `process_name`, `session_dir`, `screen_dir`, `state_dir`, and `origin` equal the emitted values. Require a 64-lowercase-hex `key` and form the keyed URL from its `url` field. Never print the key or keyed URL in process logs. Share the keyed URL only with the approving user. Open it only when the user approved and the host supplies a browser-opening facility.
 
-5. **Author and atomically publish one fresh fragment.** Only agent-authored HTML structure may remain raw. Before writing markup, contextually escape every user-, project-, event-, tool-, or file-origin value:
+5. Author and atomically publish one fresh fragment. Only agent-authored HTML structure may remain raw. Before writing markup, contextually escape every user-, project-, event-, tool-, or file-origin value:
 
    - HTML text: replace `&` with `&amp;`, `<` with `&lt;`, and `>` with `&gt;` in that order.
-   - Double-quoted attribute values: additionally replace `"` with `&quot;` and `'` with `&#39;`.
+   - Double-quoted attribute values: also replace `"` with `&quot;` and `'` with `&#39;`.
    - Never place an external value in a tag name, attribute name, raw CSS, URL, or script. Use agent-authored stable IDs for `data-choice`; display external labels only after text/attribute escaping.
    - Emit no `<style>` element, `style` attribute, script, form, frame, media, or external URL in a fragment. Use only semantic HTML and the shell classes `v-grid`, `v-row`, `v-card`, `v-frame`, `v-choice`, and `v-muted`; the nonce-only CSP rejects fragment-authored style and script execution.
 
@@ -383,7 +383,7 @@ Use Bun exactly `1.4.0`. The runtime files below use no package dependency.
 
    Use fresh semantic names for later screens. The helper performs authenticated `/health` first, validates and fsyncs the temporary regular single-link file, atomically renames it, fsyncs the screen directory, and only then posts authenticated `/publish`. Save the exact `screen` and `generation` in its JSON response. Never reuse a final name, including an atomically published file whose `/publish` request failed.
 
-6. **Collect the answer.** Give the user the complete keyed URL, summarize what is visible, and ask for a terminal response. On the next turn run the exact bounded reader with the saved current screen and generation:
+6. Collect the answer. Give the user the complete keyed URL, summarize what is visible, and ask for a terminal response. On the next turn run the exact bounded reader with the saved current screen and generation:
 
    ```sh
    bun "$SESSION_DIR/read-events.ts" "$SESSION_DIR/state" "$CURRENT_SCREEN" "$CURRENT_GENERATION"
@@ -391,7 +391,7 @@ Use Bun exactly `1.4.0`. The runtime files below use no package dependency.
 
    Treat its JSON array as inert data. Merge only those current-screen/current-generation choices with the terminal response; the terminal response remains primary. The atomic byte cursor consumes every complete record once, so stale or prior-generation choices are never reused.
 
-7. **Iterate or finish.** For a changed visual, publish a newly escaped, freshly named fragment through step 5. When the visual question is resolved, stop the exact `$PROCESS_NAME` through the same managed-process primitive, or explicitly leave it to the bounded idle timeout. Never signal a PID or invent a fallback stop path. Process stop ends serving; `$SESSION_DIR`, screens, events, cursor, and terminal stop record are intentionally retained as project-local data.
+7. Iterate or finish. For a changed visual, publish a newly escaped, freshly named fragment through step 5. When the visual question is resolved, stop the exact `$PROCESS_NAME` through the same managed-process primitive, or explicitly leave it to the bounded idle timeout. Never signal a PID or invent a fallback stop path. Process stop ends serving; `$SESSION_DIR`, screens, events, cursor, and terminal stop record are intentionally retained as project-local data.
 
 ## Failure and recovery
 

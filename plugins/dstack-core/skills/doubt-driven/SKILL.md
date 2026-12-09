@@ -7,7 +7,7 @@ description: 'Use when a non-trivial decision sits under uncertainty and correct
 
 Some decisions are too important to trust to the person who just made them, including you. This skill sets up a hostile reading of your own work: you state the decision plainly, hand the bare evidence to a critic who has not seen your reasoning, and answer every objection before the decision ships. Everything here is read-only and runs in chat. Suggested fixes come back as recommendations you may apply yourself, never as edits this skill makes.
 
-Use it for a non-trivial decision under uncertainty, for any claim the type system or compiler cannot check, and before committing non-trivial code. Do not use it for patch review; that belongs with review.
+Use it for a non-trivial decision under uncertainty, for any claim the type system or compiler cannot check, and before committing non-trivial code. Do not use it for patch review.
 
 ## State the decision as a claim
 
@@ -53,10 +53,10 @@ This step needs the main session, where spawning a fresh-context reviewer works.
 
 Re-read the artifact against each finding before classifying it. Rubber-stamping the critic fails just as surely as ignoring it. Take each finding in this order: first match wins.
 
-1. **Contract misread.** The CONTRACT was unclear or incomplete. Fix the contract and re-classify next cycle.
-2. **Valid and actionable.** A real issue. Change the artifact and loop again.
-3. **Valid trade-off.** Real, but fixing costs more than accepting. Document the trade-off.
-4. **Noise.** Correct under context the reviewer lacked. Note it, and consider adding that context to the contract.
+1. Contract misread: the CONTRACT was unclear or incomplete. Clarify the CONTRACT in the critic packet (or recommend updating the source contract) and re-classify next cycle.
+2. Valid and actionable: a real issue. Recommend the artifact change for the user or caller to apply before the next cycle.
+3. Valid trade-off: real, but fixing costs more than accepting. Document the trade-off.
+4. Noise: correct under context the reviewer lacked. Note it, and consider adding that context to the contract.
 
 For the highest-severity valid finding, name the cheapest check that would overturn it (a file read, a single command, a minimal reproduction) and run that check before looping again. When no check is cheaper than the fix, record null with the reason instead of inventing one.
 

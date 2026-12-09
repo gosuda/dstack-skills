@@ -2,7 +2,7 @@
 
 DStack workflows for Rust development: cargo, async, FFI, cross-compilation, debugging, and unsafe review.
 
-10 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+9 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -47,7 +47,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-rust:<name>`
 | cargo-workflows | Use when managing Cargo workspaces, feature flags, build scripts, CI caching, dependency auditing, or Cargo.lock with Rust. |
 | idiomatic-rust | Use when writing, reviewing, or refactoring Rust code. |
 | rust-async-internals | Use when understanding the Rust Future poll model, Pin and Unpin, tokio scheduling, async stack traces, waker leaks, or select!/join! behavior. |
-| rust-build-times | Use when profiling slow Rust builds with cargo --timings, configuring sccache, selecting the Cranelift dev backend, splitting a workspace for parallelism, or tuning LTO and the linker. |
 | rust-cross | Use when building Rust binaries for a different target architecture or OS, using cross or cargo-zigbuild, configuring .cargo/config.toml, or targeting embedded bare-metal. |
 | rust-debugging | Use when debugging Rust binaries with GDB or LLDB, enabling pretty-printers, interpreting panics and backtraces, debugging async with tokio-console, or stepping through no_std code. |
 | rust-ffi | Use when calling C libraries from Rust, generating bindings with bindgen, exporting Rust functions to C with cbindgen, writing safe wrappers over unsafe FFI, or linking system libraries. |

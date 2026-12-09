@@ -7,7 +7,7 @@ description: 'Use when designing a long-form marketing or developer content piec
 
 You design the editorial brief a long form piece is written from, before anyone drafts it. The brief fixes one reader in one situation getting one useful outcome, maps every usable piece of evidence to its source, and derives the structure from the material rather than from a formula. No publishable article comes out of this skill by default.
 
-Drafting the full article, publishing, or distributing it is out of scope. Hand the approved brief to `developer-content` when the piece is a developer content package; otherwise hand it to the writing owner the user names.
+Drafting the full article, publishing, or distributing it is out of scope. The user may invoke user-only `developer-content` with the approved brief when the piece is a developer content package, or pass it to another writing owner they name.
 
 ## What the brief is built from
 

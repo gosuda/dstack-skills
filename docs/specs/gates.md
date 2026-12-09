@@ -70,7 +70,7 @@ the tree is mid-edit. Any other invocation processes every skill the catalog rea
 
 ### sync-knowledge-copies.mjs
 
-Mirrors authored canonical source files into destination skills as byte-identical copies with executable permissions preserved so standalone and plugin installs keep working without cross-skill path traversal. Covers both knowledge contracts (such as compound schemas and concepts mirrored into autolearn) and runtime review/CI helpers (canonical resolve review scripts and ci-fix inspect_mr_checks.py mirrored into consuming skill bundles across `dstack-core`, `dstack-git`, `dstack-review`, `dstack-run`, and `dstack-infra`).
+Mirrors authored canonical source files into destination skills as byte-identical copies with executable permissions preserved so standalone and plugin installs keep working without cross-skill path traversal. Covers runtime review/CI helpers (canonical `grill-core` review scripts, including `list-pr-targets.py` mirrored to `autowatch` and `review-fix-loop`, plus `ci-fix` `inspect_pr_checks.py`, `inspect_mr_checks.py`, and `inspect_branch_ci.py` mirrored into consuming skill bundles across `dstack-core`, `dstack-git`, `dstack-run`, and `dstack-infra`).
 
 Direction is strictly one-way: canonical sources are authored and never overwritten; destinations are generated mirrors. Default mode writes missing or drifted destinations with exact source bytes and preserves source permissions (`chmod` matching source mode). `--check` reports missing or drifted files and exits 1 without writing, which is how the pre-commit hook runs it.
 
@@ -150,14 +150,13 @@ The mirror carries exactly the files `git ls-files` tracks under each skill dire
 generated `agents/openai.yaml`, with executable bits preserved. A recursive copy was rejected because
 `plugins/.gitignore` excludes eval and workspace directories that exist locally, and re-encoding
 those patterns would be a second model of the ignore rules. Beside the slug directories it writes
+`LICENSE`, `NOTICE`, a `README.md` naming the source, and an `index.json` recording which plugin each
+slug came from, since flattening drops that.
 
 Devin does not read `agents/openai.yaml`. The mirror keeps it so each skill directory stays
 byte identical to its source. An exclusion list drifts when a second per-host manifest
 appears. Root files sit beside the slug directories. Agent Skills discovery ignores plain
 files there.
-
-`LICENSE`, `NOTICE`, a `README.md` naming the source, and an `index.json` recording which plugin each
-slug came from, since flattening drops that.
 
 The run prunes: anything under `.devin/skills/` that the plugin tree no longer carries is deleted.
 Deletion never leaves that prefix. Because the run prunes, the target is validated first and must
@@ -222,12 +221,12 @@ this script holds the invariants no renderer can restate.
 | All seven registries exist, list exactly as many plugins as the catalog, and every source starts with `./plugins/` (`../plugins/` for Kimi) | `missing registry`, `N plugins, catalog has M`, or `source is not a repository path` |
 
 The name-parity rule exists because Codex resolves a plugin's namespace from the dotdir manifest list
-alone. Five manifests with different names load one plugin's components under another's namespace,
+alone. Seven dotdir manifests with different names load one plugin's components under another's namespace,
 and nothing else reports it.
 
 Retired surfaces stay listed because each one regrew at least once from a generator that outlived its purpose.
 
-Passing output: `plugin surfaces ok: 22 plugins, 305 skills`.
+Passing output: `plugin surfaces ok: 20 plugins, 276 skills`.
 
 ### check-skill-routes.mjs
 
@@ -324,7 +323,7 @@ walk that would change its scope silently.
 
 The inventory is the 92 byte-identical fate assets (78 cards, 12 houses,
 `INTERPRETATION_GUIDE.md`, `TECHNICAL_CONTEXT_LENSES.md`) pinned in
-`plugins/dstack-core/skills/let-fate-decide/references/SOURCE-MAP.md` ("Files to copy
+`plugins/dstack-planning/skills/let-fate-decide/references/SOURCE-MAP.md` ("Files to copy
 byte-identically") from `trailofbits/skills` at `2be6433b39e009cd2b6fd3be1895f6b1faa5af9a`,
 loaded via standard library `runpy` from the skill's public `expected_asset_files()`
 (`scripts/draw.py`). It is an exact path set, not a directory or suffix exclusion, so a new
@@ -381,10 +380,13 @@ Compile-, syntax-, and self-checks shipped skill executables before commit. This
 
 It compiles every tracked Python file under `plugins/` and `scripts/`. It runs `bash -n`
 on every tracked shell script under `plugins/`. A file counts as shell when it carries a shell
-shebang or a `.sh` suffix. It runs each shipped `--self-check`. A missing heavyweight
-import prints a skip, not a failure. The torch self-check is
-`plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py` with skip
-exit 2. It holds the E4M3 to BF16 conversion against an independent float oracle. Both
+shebang or a `.sh` suffix. It runs each shipped `--self-check`, covering
+`plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py` and
+`plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py` (both required to pass)
+plus `plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py` (skip
+exit 2 when heavyweight imports are absent). A missing heavyweight
+import prints a skip only for entries declaring a skip exit code, never a failure.
+The torch self-check holds the E4M3 to BF16 conversion against an independent float oracle. Both
 reference snippets must carry each constant in `FP8_CONSTANTS`. The pinned pairs come from
 the hardware verified run: zero, one flushed subnormal, one, two, and both NaN signs. E4M3
 subnormals are representable in BF16. The taught kernels flush them by design. The oracle
@@ -400,7 +402,7 @@ The catalog is the only identity ledger.
 No source is published to a package registry.
 Every source is a repository-relative path.
 
-Seven harness lanes share one catalog entry.
+Seven registry-backed harness lanes share one catalog entry.
 Each lane owns one root registry and one manifest per plugin.
 Hermes owns no registry file.
 Install one Hermes plugin with `hermes plugins install <repo>/plugins/<id>`.
@@ -448,6 +450,7 @@ Diverged names load one plugin's components under another plugin's namespace.
 | Cursor | Carry identity only. | Cursor discovers `skills/` and the dotless `mcp.json` by default. |
 | Grok | Omit `skills`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | Grok defaults to the dotted `.mcp.json`. |
 | Kimi | Always declare `skills: "./skills"`. Inline the `mcpServers` map from `mcp.json`. Carry name only in `author`. | Without `skills` Kimi loads zero skills from `skills/`. Kimi's schema strips the non-standard `alwaysLoad` key instead of erroring. Kimi's `readAuthor` accepts no `url` field. |
+| Antigravity | Omit `skills`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | Skills default to `skills/`. |
 | omp | Omit `skills` and `outputStyles`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | omp reads `.omp-plugin/plugin.json` before `.claude-plugin/plugin.json`, and a declared `mcpServers` replaces the dotted `.mcp.json` default. omp has no output-style component. |
 | Hermes `plugin.yaml` | Skip the harness dotdirs. Express every scalar as a JSON string. | A root Agent Plugins `plugin.json` flips Codex and Cursor into the retired portable format. YAML reads a JSON string as a double-quoted scalar. |
 
@@ -524,7 +527,7 @@ Nothing else records membership; the directory is the registry.
 
 Adding a plugin: append an entry to `catalog/plugins.json` with the next `index`, an `id` in the
 shared name grammar, and `directory` equal to `plugins/<id>`. Create at least one skill under it, run
-`just render` to write its five manifests, README, LICENSE, and NOTICE and to extend every registry
+`just render` to write its seven dotdir manifests, Hermes files, README, LICENSE, and NOTICE and to extend every registry
 and the root README table, then `just check`.
 
 Changing doctrine: edit `system-prompt-baseline.md`, run `python3 scripts/sync-baseline.py`, confirm

@@ -1,11 +1,12 @@
 ---
 name: show-me-your-work
 description: 'Use when the user invokes it to append a structured decision record to an append-only TSV log, ending with an Attention section for reviewers. Not for an ephemeral visual: use show-me.'
+disable-model-invocation: true
 ---
 
 # Show me your work
 
-You keep an auditable trail for unattended work by appending one structured decision record at a time to an append only TSV log, closing with an Attention section that tells a reviewer what needs eyes. For an ephemeral chat visual, use show-me instead. This skill only writes the named local artifacts; a manual revert of the appended row is the rollback.
+You keep an auditable trail for unattended work by appending one structured decision record at a time to an append-only TSV log, then closing with an Attention section in chat that tells a reviewer what needs eyes. Ephemeral chat visuals belong outside this skill (`show-me`). This skill only writes the named local TSV log; a manual revert of the appended row is the rollback.
 
 A decision here means a deliberate choice made without direct human guidance that produces artifacts, code, documentation, or non trivial state changes. Routine implementation, style fixes, and unchanged scope do not qualify, and you record nothing for those.
 
@@ -27,8 +28,8 @@ Steps 1 through 4 prepare the row, step 5 writes it, step 6 flags the reviewer. 
 2. Mint the decision ID. When `log_path` uses a sequence counter at `.decision-counter`, read the current integer N and increment it. Otherwise generate a UNIX timestamp based ID.
 3. Gather the eleven fields: `timestamp` (ISO 8601 UTC), `session`, `decision_id`, `context` (task plus context inputs combined), `decision`, `rationale`, `alternatives`, `consequences`, `evidence` (file paths, command outputs, or transcript references), `reviewer` (as supplied, or `pending`), `status` (always `pending` on write).
 4. Validate before appending. Stop without writing when any of `decision`, `rationale`, or `evidence` is empty, or when `log_path` points outside the project tree.
-5. Append one tab separated row. Write the eleven fields in this order: timestamp, session, decision_id, context, decision, rationale, alternatives, consequences, evidence, reviewer, status. When `log_path` does not yet exist, create it first with this header line: `timestamp\tsession\tdecision_id\tcontext\tdecision\trationale\talternatives\tconsequences\tevidence\treviewer\tstatus`.
-6. Flag the reviewer. Append a blank line and a section titled `## Attention` with the one line summary: "Decision [decision_id] by [session] requires reviewer review." The reviewer named there matches the row's reviewer field.
+5. Append one tab-separated row to `log_path`. Write only the eleven fields in this order: `timestamp`, `session`, `decision_id`, `context`, `decision`, `rationale`, `alternatives`, `consequences`, `evidence`, `reviewer`, `status`. When `log_path` does not yet exist, create it first with this header line: `timestamp\tsession\tdecision_id\tcontext\tdecision\trationale\talternatives\tconsequences\tevidence\treviewer\tstatus`. Keep `log_path` strictly valid 11-column TSV; never append Markdown headings or blank lines to `log_path`.
+6. Flag the reviewer in chat or alongside the handoff response. Emit a section titled `## Attention` with the one-line summary: "Decision [decision_id] by [session] requires reviewer review." The reviewer named there matches the row's `reviewer` field.
 
 ## When the write fails
 
@@ -39,4 +40,4 @@ Steps 1 through 4 prepare the row, step 5 writes it, step 6 flags the reviewer. 
 
 ## What you hand back
 
-The appended TSV row at `log_path` with all eleven fields in order, followed by the blank line and `## Attention` section. The record counts as complete only once both the row and the Attention section are written.
+The appended 11-column TSV row at `log_path` with all eleven fields in order, plus the `## Attention` section emitted in chat or alongside the handoff response. The record counts as complete only once the valid TSV row is written to `log_path` and the `## Attention` section is emitted.

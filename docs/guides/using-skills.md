@@ -11,7 +11,7 @@ Type the skill's name before a request, in the form your harness uses:
 | Cursor | Type `/` and pick the skill by name | `/todos-update`, `/minimap`, `/ast-grep`, `/diamond-task`, `/mutual-sync` |
 | omp | `/skill:<slug>`; plugin skills load under their bare slug | `/skill:todos-update`, `/skill:minimap`, `/skill:ast-grep`, `/skill:diamond-task`, `/skill:mutual-sync` |
 
-Grok and Kimi load the same skill tree; each harness's own documentation gives its explicit-invocation form. Hermes Agent loads a plugin's skills as `<plugin>:<slug>`, for example `skill_view("dstack-writing:humanizer-korean-plain")`. The guides in this directory write a step as `/skill:<slug>` when the harness does not matter.
+Grok and Kimi load the same skill tree; each harness's own documentation gives its explicit-invocation form. Hermes Agent loads a plugin's skills as `<plugin>:<slug>`, for example `skill_view("dstack-writing:humanizer-plain")`. The guides in this directory write a step as `/skill:<slug>` when the harness does not matter.
 
 Names are exact: `todos-update` loads one skill, and a near miss loads nothing.
 
@@ -47,8 +47,6 @@ Most descriptions end with a `Not for ...` clause that names the narrower skill.
 
 `todos-update` resyncs a task list that drifted from the tree. `todos-enhance` sharpens tasks that read as vague headings. Each names the other as out of scope, so a stale list calls for the first and a coarse list calls for the second.
 
-`unslop` cleans AI tells from prose.
-
 ## Prove a gap
 
 When no skill fits, run `skill-gap-finder`. It names the owning skill or writes a missing-skill brief that proves the gap. It never invokes the match; you decide what to do with the answer.
@@ -73,7 +71,7 @@ gh skill install gosuda/dstack-skills plugins/dstack-core/skills/askme \
   --agent <agent> --scope user
 ```
 
-`<agent>` is `claude-code`, `codex`, `cursor`, `grok`, or `kimi-cli`.
+`<agent>` is `claude-code`, `codex`, `cursor`, `grok`, `kimi-cli`, or `antigravity`.
 
 Prefer this when one trigger is all you need from a large plugin.
 

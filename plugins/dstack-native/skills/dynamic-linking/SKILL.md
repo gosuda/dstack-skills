@@ -7,7 +7,7 @@ description: 'Use when debugging shared library load failures, setting RPATH or 
 
 Linux starts a dynamically linked program through `ld.so`, which finds each needed shared library at startup, or on demand when the program calls `dlopen`. Reach for this skill when a launch dies with `cannot open shared object file` or `symbol lookup error`, when you are versioning a library with a soname, when a binary needs an embedded search path, or when you want to load a plugin or interpose a function with `LD_PRELOAD`. Static archives are out of scope.
 
-Tell me which binary fails or which library you are building, where the library is supposed to live, and whether the install has to be relocatable — that choice decides between `$ORIGIN`, RUNPATH, and system registration. Everything here stays local: the skill writes built `.so` files, symlinks, and source, plus `/etc/ld.so.cache` when `ldconfig` runs, and `ldconfig` needs root. Environment variables and loader flags never leave the session. If you need to undo, revert in version control, delete the symlinks you created, and re-run `ldconfig`.
+Tell me which binary fails or which library you are building, where the library is supposed to live, and whether the install has to be relocatable; that choice decides between `$ORIGIN`, RUNPATH, and system registration. Everything here stays local: the skill writes built `.so` files, symlinks, and source, plus `/etc/ld.so.cache` when `ldconfig` runs, and `ldconfig` needs root. Environment variables and loader flags never leave the session. If you need to undo, revert in version control, delete the symlinks you created, and re-run `ldconfig`.
 
 ## Build a library the loader can track
 
@@ -116,7 +116,7 @@ gcc -shared -fPIC -fvisibility=hidden -Wl,--version-script=mylib.map \
     mylib.c -o libmylib.so
 ```
 
-`nm -D --defined-only libmylib.so` should list exactly the public API and nothing else. Non-PIC objects fail here with `relocation R_X86_64_32 against .rodata` — recompile that object with `-fPIC`.
+`nm -D --defined-only libmylib.so` should list exactly the public API and nothing else. Non-PIC objects fail here with `relocation R_X86_64_32 against .rodata`; recompile that object with `-fPIC`.
 
 ## When loading still fails
 
@@ -127,6 +127,6 @@ gcc -shared -fPIC -fvisibility=hidden -Wl,--version-script=mylib.map \
 | `relocation R_X86_64_32 against .rodata` | Non-PIC code in a shared object | Compile that object with `-fPIC` |
 | `version 'GLIBC_2.xx' not found` | Built on a newer glibc than the runtime | Build on the older host or link statically |
 
-A few traps survive the table. When `ldd` still shows `not found` despite a correct RUNPATH, the dependency of a dependency needs its own RUNPATH — trace with `LD_DEBUG=libs` and fix the library that records the path, not the top binary. When `chrpath` refuses a longer path, it cannot grow the existing string: rebuild with the right `-Wl,-rpath` or use `patchelf --set-rpath`. Without root there is no `ldconfig`, so ship the RUNPATH inside the binary and skip system-wide registration.
+A few traps survive the table. When `ldd` still shows `not found` despite a correct RUNPATH, the dependency of a dependency needs its own RUNPATH; trace with `LD_DEBUG=libs` and fix the library that records the path, not the top binary. When `chrpath` refuses a longer path, it cannot grow the existing string: rebuild with the right `-Wl,-rpath` or use `patchelf --set-rpath`. Without root there is no `ldconfig`, so ship the RUNPATH inside the binary and skip system-wide registration. Load `references/ld-rpath-soname.md` when debugging complex `ld.so` search-order cases, `$ORIGIN` relocatable trees, or linker version scripts.
 
-Show the running binary or loaded plugin with its evidence: the `ldd` output, the `SONAME` and RUNPATH lines from `readelf -d`, or the interposition trace. Longer background on search paths, `$ORIGIN`, and version scripts lives in `references/ld-rpath-soname.md`.
+Show the running binary or loaded plugin with its evidence: the `ldd` output, the `SONAME` and RUNPATH lines from `readelf -d`, or the interposition trace.

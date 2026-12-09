@@ -33,7 +33,7 @@ Every issue carries:
 }
 ```
 
-Use `?` for `line` only when whole-file drift has no exact stale line. Prefer an exact `file:line` from `search`, `git grep -n`, codegraph output, or a read range.
+Use `?` for `line` only when whole-file drift has no exact stale line. Prefer an exact `file:line` from file search, `git grep -n`, codegraph output, or a read range.
 
 ## Taxonomy
 
@@ -85,7 +85,7 @@ git grep -n -- '<modulePath>' README.md CHANGELOG.md docs/ '*.md'
 git grep -nE 'from ["'"''][^"'"'']+["'"'']|require\(["'"''][^"'"'']+["'"'']\)' -- README.md docs/ '*.md'
 ```
 
-Prefer DStack `search` when operating inside the harness; the command lines are portable fallback recipes for a shell-only environment.
+Prefer the host's native search capability when available; the command lines are portable fallback recipes for a shell-only environment.
 
 ### Public export extraction fallback
 

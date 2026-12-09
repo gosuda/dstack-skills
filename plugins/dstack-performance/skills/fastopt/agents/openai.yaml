@@ -1,3 +1,3 @@
 interface:
   display_name: "Fastopt"
-  short_description: "Use when a suspected hot path needs read-only hypotheses and benchmark designs, without waiting for benchmarks and without a code change."
+  short_description: "Use when a suspected hot path or named code region needs read-only optimization hypotheses, benchmark designs, and complexity-neutral cold simplifications without waiting for benchmarks or changing code."

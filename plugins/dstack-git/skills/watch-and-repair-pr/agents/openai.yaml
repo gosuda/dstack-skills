@@ -1,3 +1,3 @@
 interface:
   display_name: "Watch And Repair PR"
-  short_description: "Use when a human or autowatch explicitly invokes one watcher cycle that fixes, replies, resolves, and pushes review feedback on the open pull request or merge request own branch and waits for every expected review until the request is clean or blocked."
+  short_description: "Use when a human or autowatch invokes a watcher cycle (or continuous loop) that iteratively fixes PR comments, failing PR CIs, and merge conflicts, pushes repairs, replies, and resolves threads on one PR or MR own branch until clean or blocked."

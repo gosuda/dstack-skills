@@ -5,6 +5,80 @@ All notable changes to Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-09
+### Added
+- `security-model` in `dstack-security`, adapted from `getsentry/skills` and
+  `openai/codex-security` (Apache-2.0).
+- `accessibility-engineering` in `dstack-design`, adapted from
+  `addyosmani/agent-skills` (MIT).
+- `developer-pricing` in `dstack-marketing`, adapted from
+  `jonathimer/devmarketing-skills` (MIT).
+- Parallel open and merged PR/MR resolution (`parallel:open` and
+  `parallel:merged` via 1:1 auto-followup PRs/MRs) across `resolve`,
+  `resolve-pr-comments`, `grill-core`, and `review-fix-loop`, backed by
+  `scripts/list-pr-targets.py` for target discovery and stacked
+  execution-wave ordering.
+- Continuous iterative auto-watch and auto-resolution for PR comments, PR CIs,
+  PR merge conflicts, and default-branch Main CI (via 1:1 `ci-fix/` PRs/MRs)
+  across `autowatch`, `watch-and-repair-pr`, `ci-fix`, and `review-fix-loop`,
+  backed by `scripts/inspect_branch_ci.py` and conflict signals in
+  `scripts/list-pr-targets.py`.
+
+### Changed
+- Reduced the catalog from 309 to 276 skills and from 22 to 20 plugins: folded
+  35 skills across 28 families into 25 existing survivors and three unified targets
+  (`memories`, `humanizer-plain`, `humanizer-ste`, for a net drop of 32), retained
+  `fix`, `resolve`, and `resolve-pr-comments` as thin routing entrypoints into
+  `grill-core`, purged 4 obsolete orphan skills, and imported 3 new skills.
+- Retired `dstack-fuzzing` and `dstack-visual`, and moved 7 skills to their
+  owning domain plugins (`fuzzing` to `dstack-security`; `compile-3d-workflow`,
+  `design-gate-brainstorming`, and `let-fate-decide` to `dstack-planning`;
+  `review` to `dstack-core`; `enforce-workflow-constraints` to `dstack-run`;
+  `first-load-byte-reduction` to `dstack-performance`).
+- Aligned `disable-model-invocation: true` boundaries, marked user-only skill
+  pointers in `dstack-guide` and `show-me`, and tightened the `taste` trigger.
+- Refreshed upstream adaptations across surviving skills, audited
+  `licenses/NOTICE`, and corrected `proof` attribution.
+- Deduplicated output-style preambles against `system-prompt-baseline.md`
+  (`cascade-dedup`), cleaned authored docs, and verified external harness
+  carrier alignment with `just sync-carriers-check`.
+- Polished all 276 skills for plain speech, active voice, and
+  tool-neutral prose.
+- Updated `scripts/check-voice.py` for moved `let-fate-decide` and pruned
+  3 redundant self-tests across `check-voice.py` and `check-carriers.py`, and
+  linked `docs/specs/skill-lifecycle.md` from `CONTRIBUTING.md`.
+
+### Removed
+- Purged 4 obsolete skills: `browser-qa` (`dstack-testing`),
+  `decoded-memo-retention` (`dstack-performance`), `issue-triage` (`dstack-git`),
+  and `watch-for-harness-mode` (`dstack-run`).
+- Removed orphaned `docs/README.md`.
+- Removed all `keep-the-why` residue across `retro` (`rationale` mode), `compound` (`mode:interview`, `legacy-keep-why-v0`, `retire_when`, and `workaround`/`incident`/`constraint` rationale types), and `licenses/NOTICE`.
+
+### Skill disposition summary
+
+| Skill(s) | Action | Target or plugin |
+|---|---|---|
+| `fix`, `resolve`, `resolve-pr-comments` | Routed | `grill-core` (`dstack-core`) |
+| `memory-clean`, `memory-update` | Folded | `memories` (`dstack-knowledge`) |
+| `humanizer-plain-english`, `humaniseur-fr`, `humanizer-korean-plain` | Folded | `humanizer-plain` (`dstack-writing`) |
+| `humanizer-simple-english-asd-ste100`, `humanizer-korean-ste` | Folded | `humanizer-ste` (`dstack-writing`) |
+| `code-review` | Folded | `review` (`dstack-core`) |
+| `fuzzing-dictionary`, `fuzzing-obstacles`, `libfuzzer` | Folded | `fuzzing` (`dstack-security`) |
+| `pr-review-canvas`, `pr-walkthrough` | Folded | `visual-diff-review` (`dstack-review`) |
+| `autolearn`, `autoplan-and-autopilot`, `code-simplification`, `leave-only-first-principle`, `recall`, `workflows-driven` | Folded | `compound`, `autopilot`, `simplify`, `from-first-principle`, `catchup`, `parallel-launch` (`dstack-core`) |
+| `learning-retrospective`, `marketing-assumption-grill`, `rust-build-times`, `workflow-capacity-audit` | Folded | `retro`, `askme`, `reduce-compile-time`, `reduce-ci-time` (`dstack-core`) |
+| `artifact-arena`, `cross-lens-converge` | Folded | `bakeoff`, `prism` (`dstack-planning`) |
+| `competitive-content`, `release-promotion` | Folded | `offer-page-brief`, `developer-social-drafts` (`dstack-marketing`) |
+| `commit-push-main`, `control-ui`, `fastopt-extreme` | Folded | `commit-push-current` (`dstack-git`), `browser-testing` (`dstack-testing`), `fastopt` (`dstack-performance`) |
+| `nodejs-graceful-shutdown`, `typescript-type-hardening` | Folded | `nodejs-service-foundations`, `typescript-best-practices` (`dstack-typescript`) |
+| `retune`, `vulnerability-triage-brocards`, `workflow-from-chats` | Folded | `model-retuning` (`dstack-skills`), `triage-security-finding` (`dstack-security`), `workflow-evidence-mining` (`dstack-knowledge`) |
+| `browser-qa`, `decoded-memo-retention`, `issue-triage`, `watch-for-harness-mode` | Purged | Retired from catalog |
+| `fuzzing` | Moved | `dstack-fuzzing` to `dstack-security` |
+| `compile-3d-workflow`, `design-gate-brainstorming`, `let-fate-decide` | Moved | `dstack-visual`, `dstack-design`, `dstack-core` to `dstack-planning` |
+| `review`, `enforce-workflow-constraints`, `first-load-byte-reduction` | Moved | `dstack-core`, `dstack-run`, `dstack-performance` |
+| `security-model`, `accessibility-engineering`, `developer-pricing` | Imported | `dstack-security`, `dstack-design`, `dstack-marketing` |
+
 ## [2.1.25] - 2026-12-07
 ### Added
 - `sloplint` in dstack-core: run the sloplint linter, read its exit status

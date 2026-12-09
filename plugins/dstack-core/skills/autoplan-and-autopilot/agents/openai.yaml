@@ -1,3 +1,0 @@
-interface:
-  display_name: "Autoplan And Autopilot"
-  short_description: "Use when the user invokes /autoplan-and-autopilot on an idea or plan to review across four perspectives, derive a task ledger, present the amended plan, and execute under verified phase gates; the invocation approves local, reversible work."

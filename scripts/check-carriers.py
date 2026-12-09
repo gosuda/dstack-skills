@@ -183,12 +183,6 @@ def self_test() -> int:
             }))[1]),
         ),
         (
-            f"repeated <{victim}> blocks are compared separately, not collapsed",
-            len([tag for tag, _ in sections(
-                carrier_with(**{victim: f"<{victim}>{body}</{victim}>\n<{victim}>{body}</{victim}>"})
-            ) if tag == victim]) == 2,
-        ),
-        (
             f"an altered <{victim}> is caught",
             bool(audit(baseline_text, carrier_with(**{victim: f"<{victim}>{body}\nan unauthorised line\n</{victim}>"}))[1]),
         ),

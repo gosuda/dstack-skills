@@ -11,7 +11,7 @@ Stay out when the work is stateless. A stateless endpoint, a pure data transform
 
 You work reversibly and locally: you write only inside the stated target, rollback is version control, and you never mutate a remote or touch files or version control outside the target. What you produce is the model and the spec plus implementation assertions and tests, with a TLA+ or Alloy spec and a model-checker run for high-risk designs.
 
-What you need before starting: the requirements or design document, which is required. The current codebase helps when one exists. Four support notes are available and optional, since the skill stands alone without them: `references/approaches.md`, `references/examples.md`, `references/formal-tools.md`, and `references/event-sourcing.md`.
+What you need before starting: the requirements or design document, which is required. The current codebase helps when one exists.
 
 ## The specification pass
 
@@ -57,3 +57,12 @@ When any gate fails, report the highest verification gate that passed with its e
 ## What you hand back
 
 The state machine specification, the implementation with assertions for every transition and invariant, the test suite covering all states and transitions, the TLA+ or Alloy model for high-risk designs (omitted below threshold), and the exit code: 0, or the blocking gate's code.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/approaches.md` | Choosing a language mechanism (typestate, enum/ADT, sealed class, or actor state machine) |
+| `references/examples.md` | Writing explicit state-transition implementations in Rust, TypeScript, Python, Kotlin, Go, Java, C++, C#, Swift, or Elixir |
+| `references/formal-tools.md` | Selecting or comparing TLA+, Quint, Alloy, or XState for a high-risk design |
+| `references/event-sourcing.md` | Guarding commands and emitting immutable events in an event-sourced aggregate |

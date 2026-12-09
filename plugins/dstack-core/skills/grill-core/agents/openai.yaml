@@ -1,3 +1,3 @@
 interface:
   display_name: "Grill Core"
-  short_description: "Use when the cause is unknown, including a pasted traceback or compiler error nobody can explain yet, the fault recurs as a class, or a review comment needs a root-design repair rather than a patch."
+  short_description: "Use when diagnosing an unknown failure, traceback, or recurring fault class, executing root-cause repairs routed from fix, resolve, or resolve-pr-comments, adjudicating a single PR/MR or local feedback batch, or auto-fetching open or merged PRs and MRs to resolve in parallel (merged via follow-up PRs)."

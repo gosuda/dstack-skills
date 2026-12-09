@@ -2,7 +2,7 @@
 
 DStack workflows for reviewing diffs, branches, and implementations against their specs.
 
-7 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+6 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -48,9 +48,8 @@ Each row states when to reach for the skill. Invoke one as `/dstack-review:<name
 | no-hide | Use when the user asks to detect clever-concealment patterns that obscure real code structure. |
 | perspective-complete-review | Use when one named review viewpoint must run fix cycles until a fresh reviewer finds nothing. |
 | pr-impact-quiz | Use when the user invokes this skill to generate targeted questions proving the author understands the change's codebase effect. |
-| review | Use when asked to review a pull request or merge request, examine code changes, find bugs, or audit a branch, in standard or depth mode. |
 | show-review | Use when the user wants a per-finding visual walk through a diff, PR, or MR. |
-| visual-diff-review | Use when asked to review a diff and produce a 7-section visual page. |
+| visual-diff-review | Use when asked to review a diff as a 7-section visual page, a risk-first PR canvas or localhost HTML review, or a zoomable PR walkthrough map. |
 
 ## Workflows
 

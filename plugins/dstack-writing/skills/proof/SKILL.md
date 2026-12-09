@@ -1,15 +1,16 @@
 ---
 name: proof
 description: 'Use when asked to publish, read, comment on, suggest to, or pull a Proof collaborative markdown document. Not for proofreading, math proofs, or test evidence.'
+disable-model-invocation: true
 ---
 
 # Sharing a markdown document through Proof
 
-Work with one collaborative markdown document on the hosted Proof service through its HTTP API from `Bash`. The local file stays canonical; a Proof link is a share, never a second knowledge store. The durable learning bundle stays the YAML `docs/solutions/` records owned by `compound`.
+Work with one collaborative markdown document on the hosted Proof service through its HTTP API from the shell. The local file stays canonical; a Proof link is a share, never a second knowledge store. The durable learning bundle stays the YAML `docs/solutions/` records owned by `compound`.
 
 ## Provenance
 
-Adapted from `EveryInc/compound-engineering-plugin` pinned `fbd794b329f5b65d0ea00a5e6487336c385ff2be`: `skills/ce-proof/SKILL.md` plus `references/api.md` and `references/workflows.md`. Recipes conform to API v3 as documented at https://www.proofeditor.ai/agent-docs and the pinned reference. Outward mutating writes are never pre-verified with live writes. Identity `ai:compound-engineering` and display name `Compound Engineering` are kept as wire defaults; a caller may pass a distinct sub-agent identity pair when that agent owns the doc. No trademark SVG is reused as branding.
+Adapted from `EveryInc/compound-engineering-plugin` pinned `fbd794f329f5b65d0ea00a5e6487336c385ff2be`: `skills/ce-proof/SKILL.md` plus `references/api.md` and `references/workflows.md`. Recipes conform to API v3 as documented at https://www.proofeditor.ai/agent-docs and the pinned reference. Outward mutating writes are never pre-verified with live writes. Identity `ai:compound-engineering` and display name `Compound Engineering` are kept as wire defaults; a caller may pass a distinct sub-agent identity pair when that agent owns the doc. No trademark SVG is reused as branding.
 
 ## Pick the operation
 
@@ -22,7 +23,7 @@ Choose the narrowest operation for the request:
 - `title`: set the title only when asked.
 - `delete`: only to finish an explicitly ephemeral scratch doc or on an explicit user cleanup ask.
 
-This skill owns the share, read, review, edit, and pull plumbing. Durable learning belongs to `compound` and `autolearn`, local doc authoring to `docs-writing`, and PR bodies to their own flow. It publishes source-file bytes and never hand-writes the shared body.
+This skill owns the share, read, review, edit, and pull plumbing. Durable learning belongs to `compound`, local doc authoring to `docs-writing`, and PR bodies to their own flow. It publishes source-file bytes and never hand-writes the shared body.
 
 ## Approval gates
 

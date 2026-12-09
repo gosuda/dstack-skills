@@ -29,11 +29,10 @@ When a reference arrives as a bare name or description with no locator, stop and
 
 ## Mode brief: a portable snapshot under 6,144 bytes
 
-Print the source receipt first: session or harness kind, canonical project identity, short session handle, source timestamp, and computed age (treat future or invalid timestamps as unknown age). Warn visibly about work older than seven days, and disclose it when policy withholds newer matching work and this is only the newest visible source.
-Write the brief to the supplied destination path when one is given, otherwise under `.handoff/handoffs/` or to stdout, then close with this line:
+Print the source receipt first: explicit generation date, a staleness warning noting that claims may have drifted since generation, session or harness kind, canonical project identity, short session handle, source timestamp, and computed age (treat future or invalid timestamps as unknown age). Warn visibly about work older than seven days, and disclose it when policy withholds newer matching work and this is only the newest visible source.
 Then build one UTF-8 brief of at most 6,144 bytes with typed sections for the source receipt, goal and scope, active files, the task/decision/blocker graph, decisions with rationale, evidence, the next action, and `Where it stopped`. Filter out raw transcript, tool output, command dumps, JSON and CLI walls, system reminders, repeated material, and long token runs; keep conclusions in order. Reserve at least one quarter of the budget for `Where it stopped`, which holds the final substantive noise-filtered exchanges or the death-point facts. When truncation is needed, end that section with `[cut for handoff budget]` and put nothing after the marker; never emit an empty heading. Emit no brief until its byte count fits and every required section is nonempty.
 
-Write the brief under `.handoff/handoffs/` or emit it to stdout, then close with this line:
+Write the brief to the supplied destination path when one is given, otherwise under `.handoff/handoffs/` or to stdout, then close with this line:
 
 `Continue from this compact context; do not re-derive completed work.`
 
@@ -45,7 +44,7 @@ Name the task in one sentence, noting the inference source when the user gave on
 
 Assemble the prompt from portable anchors only: repo owner and name, product or module names, issue or PR URLs, branch names, public symbols, command names, config keys, exact error text, docs titles, and search terms. Include no absolute, home-directory, checkout, or repo-relative paths unless the user explicitly requested them; a drafted line containing a filesystem path gets rewritten as a portable anchor before copying, or dropped with a noted omission when it cannot be rewritten. Any drafted claim not checked against the repo, issue, PR, or docs gets removed or marked unverified, never presented as reviewed fact.
 
-The first instruction to the receiving agent is review-and-assess, not a work order: the agent owns that review and decides whether the task is still real, stale, already solved, over-scoped, or better handled differently. State constraints, non-goals, validation expectations, and the desired output shape; require a re-check of live repo, GitHub, and CI state; and ban pushing, merging, closing issues or PRs, labeling, or posting without explicit request. When naming where the next session resumes, prefer an addressable compaction-surviving thread (a comment permalink on the tracked issue or review) over a chat-only relay, and cite the thread handle rather than paraphrasing it. Fill every template field below or mark it as needing user input:
+The first instruction to the receiving agent is review-and-assess, not a work order: the agent owns that review and decides whether the task is still real, stale, already solved, over-scoped, or better handled differently. State constraints, non-goals, validation expectations, and the desired output shape; require a re-check of live repo, issue/PR, and CI state; and ban pushing, merging, closing issues or PRs, labeling, or posting without explicit request. When naming where the next session resumes, prefer an addressable compaction-surviving thread (a comment permalink on the tracked issue or review) over a chat-only relay, and cite the thread handle rather than paraphrasing it. Fill every template field below or mark it as needing user input:
 
 ```text
 I want to discuss and possibly work on: <short task title>
@@ -81,3 +80,9 @@ Output:
 ```
 
 Copy the full prompt with a temp file or pipe, never inline shell quoting. On macOS use `pbcopy`; otherwise use the platform clipboard tool (`wl-copy`, `xclip`, `clip.exe`). When none is available, print the prompt and state that clipboard copy was unavailable. Confirm tersely with the task title only; do not paste the full prompt unless the user asks.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/resume.md` | Deciding whether an existing `.handoff/continuity/` set is resumable or requires starting fresh |

@@ -2,7 +2,7 @@
 
 DStack workflows for writing, changing, and simplifying code.
 
-5 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+4 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -47,7 +47,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-code:<name>`
 | ast-grep | Use when asked to run AST-based structural search, lint, or rewrite of code when regex is too fragile. |
 | deps-upgrade | Use when dependency upgrades need batching for CVEs, a major release, forced compatibility, a scheduled or vulnerability-triggered sweep. |
 | dimensional-analysis | Use when code mixes units, fixed-point precisions, scaling factors, rates, prices, shares, or conversions. |
-| first-load-byte-reduction | Use when a first screen needs lower transfer bytes without visual or behavioral change. |
 | slicing-code-context | Use when an exact symbol, path, entrypoint, or line range can bound a focused code question or patch proposal under a fixed source budget. |
 
 ## Workflows

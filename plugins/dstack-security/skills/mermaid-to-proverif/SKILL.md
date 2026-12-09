@@ -20,9 +20,9 @@ Parse the Mermaid `sequenceDiagram` into an abstract syntax tree. Extract every 
 
 ## Declare primitives, channels, and the attacker
 
-Define the Dolev-Yao cryptographic model from the keywords found above. This stage sets the primitive vocabulary the message mapping below translates into, so free form Mermaid labels become valid ProVerif constructs.
+Define the Dolev-Yao cryptographic model from the keywords found above. This stage sets the primitive vocabulary the message mapping below translates into, so free-form Mermaid labels become valid ProVerif constructs.
 
-Declare types: `key`, `bitstring`, and any protocol specific types the labels reference.
+Declare types: `key`, `bitstring`, and any protocol-specific types the labels reference.
 
 Declare constructors for each cryptographic operation the diagram uses:
 
@@ -30,11 +30,11 @@ Declare constructors for each cryptographic operation the diagram uses:
 |---|---|
 | `encrypt` | `fun enc(bitstring, key): bitstring` |
 | `pk` | `fun pk(key): key` |
-| `sk` | `fun sk(key): key` (or `free` for long term keys) |
+| `sk` | `fun sk(key): key` (or `free` for long-term keys) |
 | `sign` | `fun sign(bitstring, key): bitstring` |
 | `hash` | `fun hash(bitstring): bitstring` |
 | `sharedkey` | `fun sharedkey(key, key): key` (or a KDF) |
-| `dh` | `fun dh(key, key): key` (Diffie Hellman combine) |
+| `dh` | `fun dh(key, key): key` (Diffie-Hellman combine) |
 
 Declare destructors for the inverse operations:
 
@@ -49,30 +49,34 @@ Define channels: a public `channel c` for messages on public networks (the Dolev
 
 ## Map messages to processes and events
 
-Represent each participant as a `let p = ...` process in ProVerif. Map each actor declaration to `new p:name;`.
+Represent each participant as a `let p = ...` process in ProVerif. Map each actor declaration to `new p: bitstring;`.
 
 Convert each message into process actions using the primitives above:
 
 * A plaintext message `A->>B: m` over a public channel becomes `out(c, m)` in A and `in(c, x: bitstring)` in B.
 * An encrypted message `A->>B: encrypt(m, k)` becomes `out(c, enc(m, k))` and `in(c, x: bitstring); let m = dec(x, k)`.
 * A signed message `A->>B: sign(m, sk_A)` becomes `out(c, sign(m, sk_A))` and `in(c, x: bitstring); let m = getmsg(x, pk(sk_A))`.
-* A hashed message becomes `out(c, hash(m))` with no destructor (hash is one way).
-* A Diffie Hellman exchange maps to two `out`/`in` pairs for the public values plus a `sharedkey` or `dh` computation on each side.
+* A hashed message becomes `out(c, hash(m))` with no destructor (hash is one-way).
+* A Diffie-Hellman exchange maps to two `out`/`in` pairs for the public values plus a `sharedkey` or `dh` computation on each side.
 
 Emit `event(e_sent(A, m))` before each `out` and `event(e_received(B, m))` after each `in`, preserving the message order from the parse. These events anchor the reachability and authentication queries below.
 
-Write the `.pv` model file. Prefix it with a `(* ADAPTED FROM: Trail of Bits mermaid-to-proverif skill; CC-BY-SA-4.0; https://github.com/trailofbits/skills *)` comment block and a `(* ASSUMPTIONS: <list of assumptions> *)` block derived from the diagram annotations or human supplied constraints.
+Write the `.pv` model file prefixed with `(* ASSUMPTIONS: <list of assumptions> *)` derived from the diagram annotations or human-supplied constraints. Keep generated `.pv` models free of upstream license headers so user models stay unencumbered.
 
 ## Append reachability and security queries
 
-Append one reachability query `query event(e_start) ... event(e_end) ...` for each end to end message sequence before any security query, so reachability is established before security results are trusted.
+Append typed reachability queries with bound variables (ProVerif rejects `_` wildcards in queries) for each end-to-end message sequence before any security query; ProVerif reports a reachable event as `RESULT not event(...) is false`, and `is true` means a structural bug must be fixed before trusting security results:
 
-Then append security queries for the requested properties:
+```proverif
+query b: bitstring, m: bitstring; event(e_received(b, m)).
+```
 
-* `secrecy`: `query secret ~m.;` per sensitive message variable `m`.
-* `authentication`: `query event(e_received(A,m)) ==> event(e_sent(B,m)).` per message variable `m`.
-* `replay`: `query not event(replay_attempted).` per identified vulnerable transition.
-* `forward_secrecy`: `query secret ~m. @weak_agree ...` per session key derived variable.
+Then append security queries for the requested properties using valid ProVerif syntax:
+
+* `secrecy`: declare a private witness `free private_m: bitstring [private].`, output `out(c, enc(private_m, session_key))` after deriving the key, and query `query attacker(private_m).` (since `event(...) ==> attacker(...)` is invalid in ProVerif).
+* `authentication`: `query a: bitstring, b: bitstring, m: bitstring; event(e_received(b, m)) ==> event(e_sent(a, m)).` (keeping sender `A` and receiver `B` consistent with the process events above).
+* `replay`: strengthen to injective correspondence `query a: bitstring, b: bitstring, m: bitstring; inj-event(e_received(b, m)) ==> inj-event(e_sent(a, m)).`.
+* `forward_secrecy`: add a post-session key compromise in the main process `(phase 1; out(c, sk_A); out(c, sk_B))` alongside a private witness `free fs_witness: bitstring [private].` encrypted under the derived session key and query `query attacker(fs_witness).`.
 
 ## Execute ProVerif and write the report
 

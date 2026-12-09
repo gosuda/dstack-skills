@@ -67,23 +67,24 @@ Version gated syntax stays available by version: `private $helper = "pattern"` m
 
 Reviewing an existing rule, migrating from legacy YARA, CRX module rules, DEX module rules, structural pivots when strings fail, and rationalizations to reject live in `references/branches.md` and apply on those branches only.
 
-## Validating syntax, lint, atoms, and corpora
+## Validating syntax, format, atoms, and corpora
 
 Run the checks in this order:
 
 ```
 yr check rule.yar
-yr fmt -w rule.yar
+yr fmt --check rule.yar
 ```
 
-Fix every error at its reported line. Treat `yr check --relaxed-re-syntax` as a diagnostic: fix the regex, then verify clean without relaxed mode. Both commands pass before moving on.
+Fix every error at its reported line (`yr fmt -w rule.yar` applies formatting fixes). Treat `yr check --relaxed-re-syntax` as a diagnostic: fix the regex, then verify clean without relaxed mode. Both commands pass before moving on.
 
-```
-uv run yara_lint.py rule.yar
-uv run atom_analyzer.py rule.yar
-```
+Audit every string and condition line by hand against the atom, bounding, and ordering criteria above:
 
-These catch mechanical faults: short strings, false positive prone substrings, unbounded quantifiers, expensive terms ahead of cheap ones. Report findings by code (E002, W009) so each one stays lookable up. Aim judgment where scripts cannot reach: whether the strings identify this family, and whether the condition can fire on generic strings alone. Move on once both scripts ran and every finding is reported by code.
+- Reject any string under 4 bytes, repeated-byte sequences (`0000`, `9090`), speculative `nocase` or `wide`, or standalone common API names and Windows system paths.
+- Confirm every regex is anchored to a 4+ byte literal prefix with bounded quantifiers (`.{0,30}`, never `.*`), fixed byte patterns use hex instead of regex, and loops over `#a` carry a `filesize <` bound.
+- Confirm cheap checks short-circuit first (`filesize <`, endianness-verified magic bytes, grouped strings, modules last) in under 5 lines, and judge whether the strings identify this specific family rather than generic code.
+
+Move on once `yr check`, `yr fmt --check`, and the manual atom and structure review all pass.
 
 ```
 time yr scan -s rule.yar corpus/
@@ -91,14 +92,14 @@ time yr scan -s rule.yar corpus/
 
 Match all target samples. Coverage under 50% of known variants runs too narrow. Then scan the goodware corpus with zero matches required. One or two goodware hits mean investigate and tighten. Three to five mean find different indicators. Six or more mean start over. The corpus step is done when the rule matches every target sample and zero goodware, or the gap is reported with its cause.
 
-Close by reporting each category on its own: syntax and format pass or fail with line numbers; linter findings by code; atom quality per string; positive sample match count and timing; goodware match count; validations skipped plus the reason. Partial results stay partial: report performed and unperformed validations separately. The run is done when every category above is reported on its own.
+Close by reporting each category on its own: syntax and format pass or fail with line numbers; manual lint and atom quality findings per string; positive sample match count and timing; goodware match count; validations skipped plus the reason. Partial results stay partial: report performed and unperformed validations separately. The run is done when every category above is reported on its own.
 
 | Failure | Detection | Recovery |
 |---|---|---|
 | Syntax error | `yr check` reports line and message | Fix at the reported line; re-run until clean |
 | Format inconsistency | `yr fmt --check` reports deviation | Run `yr fmt -w` |
-| Linter defect | `yara_lint.py` emits a code (E/W) | Fix per the code description; re-run |
-| Atom weakness | `atom_analyzer.py` flags short or FP prone strings | Replace or enrich flagged strings; re-run |
+| Lint or structure defect | Manual audit finds unanchored regex, unbounded quantifier, unguarded loop, or expensive terms before cheap ones | Anchor regex to 4+ bytes, bound quantifiers, add `filesize` guard, reorder cheap checks first; re-run `yr check` |
+| Atom weakness | Manual string audit flags under-4-byte strings, repeated bytes, speculative `nocase`/`wide`, or common API/system strings | Replace, lengthen, or add family-specific context to flagged strings; re-check against goodware |
 | False positive on goodware | `yr scan` matches a clean file | 1-2: investigate and tighten or add an exclusion. 3-5: find different indicators. 6+: restart with different strings. |
 | Too narrow | Under 50% of known variants match | Broaden the condition or add variant strings; re-validate against goodware |
 | Performance regression | `time yr scan` shows excessive time | Anchor regex to a 4+ byte literal; bound all quantifiers; prefer hex; add a filesize guard to loops |

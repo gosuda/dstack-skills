@@ -1,3 +1,3 @@
 interface:
   display_name: "Autowatch"
-  short_description: "Use when the user explicitly asks for autonomous end-to-end work from request to an open pull request or merge request, or asks to watch an existing open pull request or merge request until decided."
+  short_description: "Use when the user asks for autonomous end-to-end work from request to an open PR or MR, or asks to watch and iteratively or continuously resolve PR comments, PR CIs, PR conflicts, and Main CI across one PR, all open PRs, or a repository."

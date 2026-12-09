@@ -14,7 +14,7 @@ You need five things before starting, all required: the watch surface state (a r
 
 ## Reading once and deciding whether to page
 
-Work the steps in order. You take one snapshot, never a running watch. For continuous observation without paging, use watch-for instead.
+Work the steps in order. You take one snapshot, never a running watch; continuous observation without paging (`watch-for`) is out of scope here.
 
 1. Read the current state of the watch surface. You are done with this step when the state is read or the surface is reported unreachable.
 2. Compare what you observed against the severity rules and classify it into exactly one severity level. You are done when the observation sits in one level or the classification is reported as ambiguous.

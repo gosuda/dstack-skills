@@ -108,6 +108,8 @@ x86 is TSO: stores drain in order, so plain Acquire and Release compile to plain
 
 When TSan reports a race, one side of the pair is not atomic or the edge is missing, so name the two accesses, then supply the release and acquire pair that orders them. When a test passes but the reasoning is unclear, the ordering may be right by luck of the architecture: write the edge as a comment and re-derive it rather than weakening blindly. When weakening SeqCst breaks a stress test, restore SeqCst, because the code needed the total order.
 
+Load `references/cpp-memory-ordering.md` when you need the happens-before diagram, CAS variant details, or a lock-free stack sketch.
+
 ## What you hand back
 
-A per-site ordering review: each atomic operation, the edge it creates or needs, the chosen ordering, and the platform cost note where relevant. The happens-before diagram, the CAS variants, and the lock-free stack sketch live in `references/cpp-memory-ordering.md`.
+A per-site ordering review: each atomic operation, the edge it creates or needs, the chosen ordering, and the platform cost note where relevant.

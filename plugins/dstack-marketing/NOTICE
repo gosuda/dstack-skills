@@ -9,42 +9,30 @@ EveryInc/compound-engineering-plugin
 Source: https://github.com/EveryInc/compound-engineering-plugin/tree/a1f601f17137f648be439965f8fdd9123303de5d
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Every
-Local adaptations: autolearn, autopilot, brainstorm, changed-route-browser-testing, commit,
+Local adaptations: autopilot, brainstorm, changed-route-browser-testing, commit,
   compound, diff-scoped-browser-qa, doc-review, document-collaboration, explainer-artifact,
-  feedback-sweep, model-retuning, optimize, plan, pov, product-signal-pulse,
-  recorded-feedback-analysis, release-promotion, resolve, review, simplify,
+  feedback-sweep, grill-core, model-retuning, optimize, plan, pov, product-signal-pulse,
+  recorded-feedback-analysis, developer-social-drafts, review, simplify,
   strategy, subagent-driven, work, worktree, xcode-simulator-testing
 
-EveryInc/compound-knowledge-plugin
-Source: https://github.com/EveryInc/compound-knowledge-plugin/tree/766942e9eaee5204adbfe180f1d0651ffecf2575/plugins/compound-knowledge
-License: MIT (https://opensource.org/licenses/MIT)
-Copyright: Copyright (c) 2026 Every, Inc.
-Local adaptations: knowledge-refresh, plan, readiness-assessment
-
 EveryInc/compound-engineering-plugin — reviewed current source
-Source: https://github.com/EveryInc/compound-engineering-plugin/tree/fbd794f329f5b65d0ea00a5e6487336c385ff2be
+Source: https://github.com/EveryInc/compound-engineering-plugin/tree/ae7c28d916447db080e7ad173e8a5778ac4eb39a
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Every
-Local adaptations: compound, autolearn, plan
-Scope: `plugins/dstack-core/skills/compound/SKILL.md` (ce-compound + keep-why rationale folds), `plugins/dstack-core/skills/autolearn/SKILL.md` (ce-compound-refresh merge), `plugins/dstack-core/skills/plans/SKILL.md` (selective ce-plan insertions). No new skill. keep-why MIT attribution + nine adaptation names preserved; keep-why-setup-wizard body unavailable, not ported.
+Local adaptations: brainstorm, compound, plan, proof, retro, review
+Scope: `plugins/dstack-core/skills/brainstorm/SKILL.md` (ce-brainstorm updates), `plugins/dstack-core/skills/compound/SKILL.md` (ce-compound, ce-compound-refresh, and symbol/line-count grounding), `plugins/dstack-core/skills/plans/SKILL.md` (selective ce-plan insertions), `plugins/dstack-writing/skills/proof/SKILL.md` (ce-proof adaptation), `plugins/dstack-core/skills/retro/SKILL.md` (ce-retro session-store friction updates), `plugins/dstack-core/skills/review/SKILL.md` (ce-code-review selective updates).
 
 Jia-Ethan/github-solution-research
-Source: https://github.com/Jia-Ethan/github-solution-research
+Source: https://github.com/Jia-Ethan/github-solution-research/tree/97a319fcfd3f9b68976690e04f3b511d6171a300
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Jia-Ethan
 Local adaptations: github-solution-research
-
-Leonxlnx/unlazy
-Source: https://github.com/Leonxlnx/unlazy/tree/ed9e8d2b5919698cf2c54bda270d507e10b69617
-License: MIT (https://opensource.org/licenses/MIT)
-Copyright: Copyright (c) 2026 Leonxlnx
-Local adaptations: gate-file-completion
 
 LilMGenius/paperthin
 Source: https://github.com/LilMGenius/paperthin/tree/3bca079a51bcfff5dafb53d1d7f9f523d66ee317
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 LilMGenius
-Local adaptations: autolearn, catchup, askme, clean-and-true, commit, cross-lens-converge,
+Local adaptations: catchup, askme, clean-and-true, commit, compound,
   cross-run-playbook, cycle-memo, debloat-respect-richness, decision-rationale-gaps, deslop,
   evaluation-leakage-audit, fresh-reader-review, generalize, guardrail-carve-run,
   land-contribution, mutual-sync, next-best-action,
@@ -56,24 +44,24 @@ WhatIfWeDigDeeper/agent-skills
 Source: https://github.com/WhatIfWeDigDeeper/agent-skills
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 What If We Dig Deeper
-Local adaptations: autolearn
+Local adaptations: compound
 
 addyosmani/agent-skills
 Source: https://github.com/addyosmani/agent-skills/tree/d2c37ef6225dd8726cdd369a8030307f48592d26
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Addy Osmani
-Local adaptations: api-and-interface-design, browser-testing, ci-cd, code-simplification,
+Local adaptations: api-and-interface-design, browser-testing, ci-cd, simplify,
   constraint-driven-development, context-engineering, deprecate-and-migrate, docs-and-adrs,
   doubt-driven, frontend-ui-engineering, git-workflow-and-versioning,
   incremental-implementation, askme, observability, orchestration-patterns, plan,
   security-hardening, shipping, skill-gap-finder, source-driven, spec-driven
 
 addyosmani/agent-skills (reviewed current-source selective adaptations)
-Source: https://github.com/addyosmani/agent-skills/tree/aeac41d4d005999432bb7312f7ff06383a91d59d
+Source: https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Addy Osmani
-Local adaptations: askme, grill-core, ideate-multiple-agents, optimize, review, tests-practices (formerly tdd)
-Scope: `plugins/dstack-core/skills/askme/SKILL.md`, `plugins/dstack-core/skills/grill-core/SKILL.md` (debugging fold), `plugins/dstack-planning/skills/ideate-multiple-agents/SKILL.md`, `plugins/dstack-performance/skills/optimize/SKILL.md`, `plugins/dstack-review/skills/review/SKILL.md`, `plugins/dstack-core/skills/tests-practices/SKILL.md`. `brainstorm` excluded — ideation adaptation belongs to `ideate-multiple-agents` only.
+Local adaptations: accessibility-engineering, askme, constraint-driven, grill-core, ideate-multiple-agents, optimize, review, tests-practices (formerly tdd)
+Scope: `plugins/dstack-design/skills/accessibility-engineering/`, `plugins/dstack-core/skills/askme/SKILL.md`, `plugins/dstack-core/skills/constraint-driven/SKILL.md` (`Checked by` CLI criteria), `plugins/dstack-core/skills/grill-core/SKILL.md` (debugging fold), `plugins/dstack-planning/skills/ideate-multiple-agents/SKILL.md`, `plugins/dstack-performance/skills/optimize/SKILL.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/tests-practices/SKILL.md`. `brainstorm` excluded — ideation adaptation belongs to `ideate-multiple-agents` only.
 
 agent-sh
 Source: https://github.com/agent-sh
@@ -93,22 +81,22 @@ Copyright: Copyright (c) 2026 Cobus Greyling and contributors
 Local adaptations: append-run-log, audit-loop-scaffold,
   changelog-updates, ci-fix, corroborate-by-independent-reruns, dependency-sweeper,
   diagnose-loop-health, enforce-workflow-constraints, gate-proposed-change, goal-init,
-  worktree, issue-triage, negotiate-run-budget, post-merge-cleanup, propose-external-change,
+  worktree, negotiate-run-budget, post-merge-cleanup, propose-external-change,
   punishing-practices, repo-health-triage, thin-repo-pulse, watch-and-repair-pr
 
 cursor/plugins
 Source: https://github.com/cursor/plugins/tree/68836ddaf5697224520f1847d90cdb90ca8babaa/pstack
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Lauren Tan
-Local adaptations: artifact-arena, automate-me, blast-radius, check-agent-compatibility,
-  cli-for-agents, cloud-task-orchestrator, continual-learning, control-cli, control-ui,
+Local adaptations: bakeoff, automate-me, blast-radius, check-agent-compatibility,
+  cli-for-agents, cloud-task-orchestrator, continual-learning, control-cli, browser-testing,
   create-learning-path, create-plugin-scaffold, create-verification-skill, cursor-sdk,
-  docs-canvas, figure-it-out, resolve, how, interrogate, learning-retrospective,
+  docs-canvas, figure-it-out, grill-core, how, interrogate, retro,
   maintain-verification-skill, make-bot-ui, make-pr-easy-to-review, new-branch-and-pr,
-  no-comments, paced-explanation, pr-review-canvas, principles, why, recall, reflect,
+  no-comments, paced-explanation, visual-diff-review, principles, why, catchup, reflect,
   reproduce-and-fix-issues, review-and-ship, review-plugin-submission, run-smoke-tests,
   show-me-your-work, swarm, technical-writing, typescript-best-practices, verify-this,
-  weekly-review, workflow-from-chats, x-api-mcp-guide
+  weekly-review, workflow-evidence-mining, x-api-mcp-guide
 
 evilmartians/agent-skills
 Source: https://github.com/evilmartians/agent-skills/tree/a2a83b280a2c5b9a6176c5934298fad0224bbce4
@@ -127,7 +115,7 @@ garrytan/gstack
 Source: https://github.com/garrytan/gstack/tree/07b59e396c6be5a86619a43151cb9ed62a15ae69
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Garry Tan
-Local adaptations: autoplan, browse, browser-cookie-store, browser-qa, canary-deploy,
+Local adaptations: autoplan, browse, browser-cookie-store, canary-deploy,
   deployment-setup, design, design-variants, developer-experience-review, docs-update,
   docs-writing, engineering-retrospective, idea-to-design, ios-build-cleanup, ios-build-fix,
   ios-visual-review, issue-intake, markdown-to-pdf, merge-and-deploy, plan,
@@ -135,11 +123,11 @@ Local adaptations: autoplan, browse, browser-cookie-store, browser-qa, canary-de
   toolchain-health, web-design-review, workspace-unfreeze
 
 garrytan/gstack (reviewed upstream-port additions)
-Source: https://github.com/garrytan/gstack/tree/4729f4752ba6aa6524f52fa49f51c28779a3ea24
+Source: https://github.com/garrytan/gstack/tree/97706b2d0cbf4bbb19d0309c53f45fee711c2d27
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Garry Tan
-Local adaptations: modernize, plans-complete, grill-core
-Scope: `plugins/dstack-git/skills/modernize/SKILL.md`, `plugins/dstack-core/skills/plans-complete/SKILL.md`, insertion into surviving `plugins/dstack-core/skills/grill-core/SKILL.md` (prior `odin-planning/plan-complete` and `odin-code/strike-the-root` paths superseded; strike-the-root folds, no shadow copy)
+Local adaptations: autoplan, grill-core, modernize, plans-complete, reduce-ci-time, retro, review
+Scope: `plugins/dstack-core/skills/autoplan/SKILL.md` (baseline check and consolidated approval gate), `plugins/dstack-core/skills/grill-core/SKILL.md`, `plugins/dstack-git/skills/modernize/SKILL.md`, `plugins/dstack-core/skills/plans-complete/SKILL.md`, `plugins/dstack-core/skills/reduce-ci-time/SKILL.md` (ci-audit waste indicators), `plugins/dstack-core/skills/retro/SKILL.md` (rework hotspot indicators), `plugins/dstack-core/skills/review/SKILL.md` (selective review checks and sizing) (prior `odin-planning/plan-complete` and `odin-code/strike-the-root` paths superseded; strike-the-root folds, no shadow copy)
 The MODERNIZE / REWORK / CLOSE verdict names are credited as ideas-not-text from tstack at https://github.com/t3dotgg/tstack, `skills/modernize`, revision `7de017b3`. No tstack sentence copied, no tstack file distributed, so tstack MIT text not bundled.
 
 humanlayer/skills
@@ -152,7 +140,7 @@ jonathimer/devmarketing-skills
 Source: https://github.com/jonathimer/devmarketing-skills/tree/500b44b532202928792a34ce80f349aafe2537
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Jonathan Reimer
-Local adaptations: competitive-content, competitive-intelligence, developer-advocacy, developer-audience-context, developer-champion-programs, developer-community, developer-community-posting, developer-content, developer-discovery-surfaces, developer-docs-led-growth, developer-lifecycle-messaging, developer-listening, developer-publishing, developer-release-communication, developer-search, developer-social-drafts, developer-utility-growth, developer-video, open-source-adoption
+Local adaptations: developer-pricing (adapted from usage-based-pricing and free-tier-strategy), offer-page-brief, competitive-intelligence, developer-advocacy, developer-audience-context, developer-champion-programs, developer-community, developer-community-posting, developer-content, developer-discovery-surfaces, developer-docs-led-growth, developer-lifecycle-messaging, developer-listening, developer-publishing, developer-release-communication, developer-search, developer-social-drafts, developer-utility-growth, developer-video, open-source-adoption
 Note: upstream commit message says 33 skills; pinned tree/README enumerate 34. Fictional example-apitest.md used for shape only.
 
 mattpocock/skills
@@ -169,7 +157,7 @@ Local adaptations: agent-environment-retrospective, answer-stub-questionnaire, a
   writing-fragments, writing-shape
 
 mattpocock/skills — reviewed current source
-Source: https://github.com/mattpocock/skills/tree/59db609eb1e18aaf59b63284d0e52255aff0c63c
+Source: https://github.com/mattpocock/skills/tree/9169c92c5e536f285f006f878095963b4afc675e
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Matt Pocock
 Reviewed source paths:
@@ -180,9 +168,15 @@ Reviewed source paths:
   skills/engineering/improve-codebase-architecture/HTML-REPORT.md
   skills/engineering/ask-matt/SKILL.md
   skills/engineering/ask-matt/PHASE-BOUNDARIES.md
+  skills/productivity/grilling/SKILL.md
+  skills/productivity/handoff/SKILL.md
+  skills/in-progress/setup-ts-deep-modules/SKILL.md
 Local adaptation:
   architect — current-source incorporation of portable deepening and YAGNI-scoped survey behavior (`plugins/dstack-core/skills/architect/SKILL.md`)
+  askme — hold frontier questions while lookup subagents are in flight (`plugins/dstack-core/skills/askme/SKILL.md`)
   dstack-guide: router shape adapted from ask-matt (a main flow with on-ramps, stances, and a phase-boundary choice of continue, delegate, or hand off) over dstack skills; no upstream sentence copied (`plugins/dstack-core/skills/dstack-guide/SKILL.md`)
+  handoff — generation date and staleness warning on `brief` outputs (`plugins/dstack-core/skills/handoff/SKILL.md`)
+  typescript-best-practices — flag `import type` deep imports bypassing module entry points (`plugins/dstack-typescript/skills/typescript-best-practices/SKILL.md`)
 ODIN-authored (not Pocock): plans-complete — new completion/readiness owner grounded in settled ODIN plan + four PlanCompletion reviews; current Matt source has no plan-complete path. resolve-merge-conflicts retained as historical provenance only; current revision removed it.
 
 mblode/agent-skills
@@ -200,32 +194,24 @@ Copyright: Copyright (c) 2026 Matteo Collina
 Local adaptations: agents-md, diataxis-docs-authoring, eslint-to-biome-migration,
   fastify-inject-testing, fastify-production-hardening, fastify-schema-first-service,
   github-gh-cli-operations, node-core-contribution-cycle, node-internals-diagnosis,
-  nodejs-graceful-shutdown, nodejs-hanging-test-diagnosis, nodejs-service-foundations,
+  nodejs-hanging-test-diagnosis, nodejs-service-foundations,
   nodejs-stream-pipeline, oauth2-flow-implementation, skill-benchmark,
-  snippet-image-rendering, typescript-type-hardening
+  snippet-image-rendering, typescript-best-practices
 
 nicobailon/visual-explainer
-Source: https://github.com/nicobailon/visual-explainer/tree/7163c3e10660912e0b89e1af465db9f387282b88
+Source: https://github.com/nicobailon/visual-explainer/tree/916b21212eac7ed002d00ef5dd12695099775521
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Nico Bailon
-Local adaptations: lockstep-version-guard, quick-spec-render, visual-diagram,
+Local adaptations: lockstep-version-guard, quick-spec-render, show-me, visual-diagram,
   visual-diff-review, verify-both-ways, plan, catchup, presentation-creator
 
 obra/superpowers
-Source: https://github.com/obra/superpowers/tree/b36e0829c6d0140e93cfef2ca599b1b07d4a7797
+Source: https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Jesse Vincent
 Local adaptations: cost-reduction, design-gate-brainstorming, finish-branch-menu,
-  harness-port-guide, instruction-phrasing-microtest, worktree, resolve, subagent-driven,
+  harness-port-guide, instruction-phrasing-microtest, worktree, grill-core, subagent-driven,
   test-migration-coverage-gate, brainstorm
-
-oliver-zehentleitner/keep-the-why
-Source: https://github.com/oliver-zehentleitner/keep-the-why/tree/c01597a506efa24652d7ecb9e18b6a8ccc97b175
-License: MIT (https://opensource.org/licenses/MIT)
-Copyright: Copyright (c) 2026 Oliver Zehentleitner, https://about.me/oliver-zehentleitner
-Local adaptations: keep-why-autostart-examples, keep-why-continuous-capture, keep-why-interview,
-  keep-why-maintenance, keep-why-repo-structure, keep-why-repo-trust-boundary,
-  keep-why-retrospective, keep-why-schema-migration, keep-why-setup-wizard
 
 openclaw/agent-skills
 Source: https://github.com/openclaw/agent-skills/tree/ae75f60e8d454f1cf44ec4613e10ec9ea7f2ade7
@@ -239,39 +225,18 @@ Source: https://github.com/samber/cc-skills/tree/f9953962e135235137628ea92d06ea0
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Samuel Berthe
 Local adaptations: chrome-extension, conventional-git, copywriting,
-  copywriting-tone-of-voice-creator, deep-research, frontend-design-deslop, humaniseur-fr,
-  humanizer-simple-english-asd-ste100, influence-and-negotiation, linkedin-ghostwriting,
+  copywriting-tone-of-voice-creator, deep-research, frontend-design-deslop, humanizer-plain,
+  humanizer-ste, influence-and-negotiation, linkedin-ghostwriting,
   press-release-writer, promql-cli, site-launch-checklist, writing-for-agents,
   snyk-agent-scan-compliance, substack-ghostwriting, technical-article-writer,
   training-report
-
-tt-a1i/archify
-Source: https://github.com/tt-a1i/archify/tree/b36d79fdbc3aec3728744341485a7e79f03c0071
-License: MIT (https://opensource.org/licenses/MIT)
-Copyright: Copyright (c) 2026 tt-a1i (Archify); Copyright (c) 2025 Cocoon AI (original
-  architecture-diagram-generator)
-Local adaptations: visual-diagram
-
-vshulcz/deja-vu
-Source: https://github.com/vshulcz/deja-vu/tree/6f766fd4716edcaf24662c794368e420e5058f47
-License: MIT (https://opensource.org/licenses/MIT)
-Copyright: Copyright (c) 2026 Vladislav Shulcz
-Local adaptations: history-forget, history-health, history-notes, history-recall,
-  history-source-registry, history-sync
-
-warpdotdev/client-release-agent-oss
-Source: https://github.com/warpdotdev/client-release-agent-oss/tree/9c1394804c5148820a9bab6c01802fde4330d725
-License: MIT (https://opensource.org/licenses/MIT)
-Copyright: Copyright (c) 2026 client-release-agent-oss contributors
-Local adaptations: cherrypick-to-release, cut-new-release-candidate, post-daily-new-issues,
-  post-release-status, respond-to-slack-thread, setup-release-tooling
 
 warpdotdev/common-skills
 Source: https://github.com/warpdotdev/common-skills/tree/f589e224907eda566c13755529f59db563090d14
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Denver Technologies, Inc.
 Local adaptations: brand-authority, check-impl-against-spec, council, cross-critique,
-  pr-walkthrough, readout, reproduce-bug-report, resolve, saga, skill-doctor,
+  visual-diff-review, readout, reproduce-bug-report, grill-core, saga, skill-doctor,
   spec-driven-implementation, subagent-survey-research, validate-changes-match-specs,
   write-feature-docs, create-pull-request, write-product-spec
 
@@ -318,7 +283,7 @@ Local adaptations: abi-and-calling-conventions, adc-dac-baremetal, af-xdp, apple
   os-dev-scratch, peripherals-from-datasheet, pgo, protocol-analysis,
   qemu-embedded-simulation, qemu-for-kernel-development, qemu-kvm, rdma-verbs,
   resource-optimization-lowend, reverse-engineering, riscv-privileged, rust-async-internals,
-  rust-build-times, rust-cross, rust-debugging, rust-ffi, rust-no-std, rust-profiling,
+  reduce-compile-time, rust-cross, rust-debugging, rust-ffi, rust-no-std, rust-profiling,
   rust-security, rust-unsafe, rustc-basics, sanitizers, simd-intrinsics,
   spi-i2c-baremetal, static-analysis, stm32-baremetal, strace-ltrace, timers-pwm-baremetal,
   triton-lang, uart-serial-baremetal, valgrind, verilog-basics-for-lowlevel,
@@ -343,7 +308,7 @@ ztemerbekov/a1-marketing-skills
 Source: https://github.com/ztemerbekov/a1-marketing-skills/tree/8adddbaf6e18ed4fa03480a2cb30d4339e5fda2d
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Zinnur Temerbekov
-Local adaptations: content-evidence-brief, marketing-assumption-grill, marketing-behavior-audit, marketing-decision-map, offer-page-brief
+Local adaptations: content-evidence-brief, askme, marketing-behavior-audit, marketing-decision-map, offer-page-brief
 Derivative note: per pinned A1 spec, a1-grill adapts Pocock grilling (1495d014303e041c51c29f9e442485ba06f5878d) and a1-wayfinder adapts Pocock wayfinding (38d62e71ed01fc05d5ae63b0807172e9546049d5). Behavioral rebuild only; no A1 footer/icons/manifests/evals copied. Pocock provenance also covered by existing mattpocock/skills NOTICE entry.
 
 ast-grep catalog
@@ -377,15 +342,16 @@ SOFTWARE.
 Apache-2.0-licensed works
 
 getsentry/skills
-Source: https://github.com/getsentry/skills/tree/c2f99a5b04b4cd992ec3022d7c2c3e23e938d241
+Source: https://github.com/getsentry/skills/tree/a582c51ee29d0f35e6ac321340796f77d43da733
 License: Apache-2.0 (https://www.apache.org/licenses/LICENSE-2.0)
 Copyright: Copyright 2025 Functional Software, Inc. dba Sentry
 Local adaptations: agents-md, blog-writing-guide, brand-guidelines, claude-settings-audit,
-  security-review, create-branch, django-access-review, django-perf-review,
+  security-model, security-review, create-branch, django-access-review, django-perf-review,
   doc-coauthoring, document-api-endpoint, eligibility-batch-organizer, gh-review-requests,
   gha-security-review, infrastructure-mentor, create-pull-request, presentation-creator,
   prompt-optimizer, publish-pr, skill-scanner, skill-writer, typing-exclusion-worker,
   work-records-summary
+Note: `security-model` (`plugins/dstack-security/skills/security-model/`) adapts Sentry's `security-model`, which itself derives from `define-security-policy` and `resolve-security-md` in `openai/codex-security` (Apache-2.0); `security-review` (`plugins/dstack-core/skills/security-review/SKILL.md`) selectively adapts `consuming-policy.md`.
 
 apollographql/rust-best-practices
 Source: https://github.com/apollographql/rust-best-practices/tree/b26fa6f15253cd0da6a41b99f09c33caf1708f6c
@@ -425,8 +391,8 @@ Copyright 2016-2026 The Apache Software Foundation
 Apache Groovy
 Copyright 2003-2026 The Apache Software Foundation
 
-Local adaptations: resolve (one-batch audit-finding route), review (three-pass correctness/security/conventions merge), review-fix-loop, supply-chain-risk-auditor (dependency-audit enrichment), workflow-capacity-audit, license-compliance-audit (folded into security-review)
-Scope: `plugins/dstack-core/skills/resolve/SKILL.md`, `plugins/dstack-review/skills/review/SKILL.md`, `plugins/dstack-core/skills/review-fix-loop/SKILL.md`, `plugins/dstack-security/skills/supply-chain-risk-auditor/SKILL.md`, `plugins/dstack-infra/skills/workflow-capacity-audit/SKILL.md`, `plugins/dstack-core/skills/security-review/SKILL.md` (license-compliance-audit fold). No Magpie scripts bundled; Magpie vetted-ops/ASF-config/external-reviewer machinery rejected.
+Local adaptations: grill-core (one-batch audit-finding route), review (three-pass correctness/security/conventions merge), review-fix-loop, supply-chain-risk-auditor (dependency-audit enrichment), reduce-ci-time (audit-only capacity audit), license-compliance-audit (folded into security-review)
+Scope: `plugins/dstack-core/skills/grill-core/references/audit-report-batch.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/review-fix-loop/SKILL.md`, `plugins/dstack-security/skills/supply-chain-risk-auditor/SKILL.md`, `plugins/dstack-core/skills/reduce-ci-time/references/audit-only.md`, `plugins/dstack-core/skills/security-review/SKILL.md` (license-compliance-audit fold). No Magpie scripts bundled; Magpie vetted-ops/ASF-config/external-reviewer machinery rejected.
 
 The Apache License, Version 2.0 applies to the preceding works. The full license is included in this
 distribution as LICENSE and is also available at https://www.apache.org/licenses/LICENSE-2.0.
@@ -446,8 +412,8 @@ Local adaptations: sanitizers, agentic-actions-injection-audit, atheris,
   devcontainer-setup, diagramming-code, security-review, dimensional-analysis, dwarf-expert,
   entropy-assisted-planning, project-findings-onto-graph, firebase-apk-scanner,
   function-audit-context-analyzer, fuzz-harness-writing, fuzzing-coverage-analysis,
-  fuzzing-dictionary, fuzzing-obstacles, git-cleanup, github-backlog-triage,
-  goal-prompt-drafting, insecure-default-discovery, libafl, libfuzzer,
+  fuzzing, git-cleanup, github-backlog-triage,
+  goal-prompt-drafting, insecure-default-discovery, libafl,
   mermaid-to-proverif, model-challenge, modern-cpp-practices, modern-python,
   mutation-campaign-configuration, mutation-triage-genotoxic, open-source-license-selection,
   open-source-readiness-audit, oss-fuzz, prepare-repository-for-public-release,
@@ -458,16 +424,16 @@ Local adaptations: sanitizers, agentic-actions-injection-audit, atheris,
   smart-contract-secure-workflow, spec-to-code-compliance, supply-chain-risk-auditor,
   testing-handbook-generator, token-integration-analyzer, trailmark-audit-augmentation,
   trailmark-code-graph, trailmark-finding-triage, trailmark-review-gate,
-  vector-forge, vulnerability-triage-brocards,
+  vector-forge, triage-security-finding,
   writing-lean-proofs, wycheproof, yara-rule-authoring, zeroize-audit
 
 trailofbits/skills (current-revision adaptations)
-Source: https://github.com/trailofbits/skills/tree/2be6433b39e009cd2b6fd3be1895f6b1faa5af9a
+Source: https://github.com/trailofbits/skills/tree/149d7b21f4067765b82e67029730b42d228ef4b4
 License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/legalcode)
 Copyright: Made by Trail of Bits
-Scope delimitation: the historical d1f1575… row records adaptations made for ODIN 2.0 and covers only its own Local adaptations line (including prior project-findings-onto-graph work at that revision). Current 2be6433… entry covers only: (a) rebuilt entry-point-analyzer and variant-hunt modes, (b) restored /fix security-proof matrix, (c) let-fate-decide port — and no other project-findings-onto-graph, /fix, or Trail-derived material. Neither entry re-attributes the other's work; review-fix-loop attributed to neither Trail entry.
-Local adaptations (scope group 1, security, substantially rewritten): project-findings-onto-graph entry-point-analyzer mode, variant-hunt mode, restored /fix security-sensitive repair-proof material. Dalcom Skills destinations: plugins/dstack-security/skills/project-findings-onto-graph/SKILL.md, plugins/dstack-core/skills/fix/SKILL.md (historical code-improver stays on d1f1575...). Upstream source paths for project-findings-onto-graph: plugins/entry-point-analyzer/skills/entry-point-analyzer/SKILL.md, plugins/variant-analysis/skills/variant-analysis/SKILL.md.
-Local adaptations (scope group 2, let-fate-decide port): let-fate-decide (plugins/dstack-core/skills/let-fate-decide/; SKILL.md, scripts/draw.py stdlib replacement, agents/draw.md, references/SOURCE-MAP.md; 92-file corpus: 78 cards + 12 houses + 2 references, byte-identical to the pinned source). Upstream plugin author named upstream as Scott Arciszewski; version 1.2.6. Modifications: dstack-core home, stdlib python3 instead of uv, always-on fail-closed asset verification, isolated test-only --seed, dropped --legacy, no bundled trademark (trail-of-bits-mark.svg excluded per Section 2(b)(2)). Patent and trademark rights are not licensed; upstream trail-of-bits-mark.svg is explicitly excluded and must not be copied, recolored, or used as branding.
+Scope delimitation: the historical d1f1575… row records adaptations made for ODIN 2.0 and covers only its own Local adaptations line (including prior project-findings-onto-graph work at that revision). Current 149d7b21… entry covers only: (a) rebuilt entry-point-analyzer and variant-hunt modes, (b) restored security-proof matrix (now folded from `fix` into `grill-core`), (c) let-fate-decide port, (d) selective updates to `mermaid-to-proverif` (`plugins/dstack-security/skills/mermaid-to-proverif/SKILL.md`) and `zeroize-audit` (`plugins/dstack-security/skills/zeroize-audit/SKILL.md`) — and no other project-findings-onto-graph, `grill-core`, or Trail-derived material. Neither entry re-attributes the other's work; review-fix-loop attributed to neither Trail entry.
+Local adaptations (scope group 1, security, substantially rewritten): project-findings-onto-graph entry-point-analyzer mode, variant-hunt mode, restored security-sensitive repair-proof material in combined `grill-core` (distributed under CC-BY-SA-4.0, retaining MIT and Apache-2.0 notices above). Dalcom Skills destinations: plugins/dstack-security/skills/project-findings-onto-graph/SKILL.md, plugins/dstack-core/skills/grill-core/SKILL.md and plugins/dstack-core/skills/grill-core/references/security-proof-matrix.md (historical code-improver stays on d1f1575...). Upstream source paths for project-findings-onto-graph: plugins/entry-point-analyzer/skills/entry-point-analyzer/SKILL.md, plugins/variant-analysis/skills/variant-analysis/SKILL.md.
+Local adaptations (scope group 2, let-fate-decide port): let-fate-decide (plugins/dstack-planning/skills/let-fate-decide/; SKILL.md, scripts/draw.py stdlib replacement, agents/draw.md, references/SOURCE-MAP.md; 92-file corpus: 78 cards + 12 houses + 2 references, byte-identical to the pinned source). Upstream plugin author named upstream as Scott Arciszewski; version 1.2.6. Modifications: dstack-planning home, stdlib python3 instead of uv, always-on fail-closed asset verification, isolated test-only --seed, dropped --legacy, no bundled trademark (trail-of-bits-mark.svg excluded per Section 2(b)(2)). Patent and trademark rights are not licensed; upstream trail-of-bits-mark.svg is explicitly excluded and must not be copied, recolored, or used as branding.
 Distributed under CC-BY-SA-4.0. No Trail sponsorship or endorsement implied. No Trail of Bits logo, mark, brand color, or marketplace metadata is included.
 
 The preceding material is attributed to Trail of Bits and was modified for Dalcom Skills. It is
@@ -486,22 +452,6 @@ Local adaptations: c-hardening-baseline (the C rules only; the C++ prescriptions
 The Creative Commons Attribution 4.0 International license applies to the preceding work. The full
 license text is available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
-Sources without an explicit license
-
-The following pinned revisions contain no explicit license file. They are acknowledged for source
-identity only. This acknowledgement does not grant or imply permission to copy, modify, or
-distribute their material.
-
-anthropics/skills
-Source: https://github.com/anthropics/skills/tree/53048666b05b4799081517d00e09e0a2dd688678/skills/claude-api/shared/prompt-audit.md
-License: NOASSERTION
-Local adaptations: prompt-optimizer
-
-coleam00/excalidraw-diagram-skill
-Source: https://github.com/coleam00/excalidraw-diagram-skill/tree/8646fcc9f74f38539c6cdb4c969723336a96ddcd
-License: NOASSERTION
-Local adaptations: visual-argument-diagram
-
 Referenced standards and design notes
 
 The following works informed skills in this repository as reference material only. No text,
@@ -515,8 +465,8 @@ Summary consulted: https://en.wikipedia.org/wiki/Simplified_Technical_English (r
   CC-BY-SA-4.0)
 Rights: ASD-STE100 and its dictionary are owned by ASD. No ASD logo, dictionary, or standard text
   is included.
-Informed: humanizer-korean-ste, humanizer-simple-english-asd-ste100
-Design notes for humanizer-korean-ste:
+Informed: humanizer-ste
+Design notes for humanizer-ste (Korean pack):
 - The skill is an unofficial Korean profile. STE is defined for English and ships an English
   dictionary of approved words, so no Korean output can claim STE conformance; the skill forbids
   that claim.
@@ -550,8 +500,8 @@ Sources consulted: https://en.wikipedia.org/wiki/Plain_English (revision 1379560
   (https://www.plainenglish.co.uk/free-guides); Digital.gov, Writing for understanding and Test
   for understanding (https://digital.gov/guides/plain-language/); Australian Government Style
   Manual, Plain language and word choice; checked 2026-10-30
-Informed: humanizer-korean-plain, humanizer-plain-english
-Design notes for humanizer-korean-plain:
+Informed: humanizer-plain
+Design notes for humanizer-plain (Korean pack):
 - The reader test (a reader unfamiliar with the topic understands on first reading) follows the
   plain English definition of language that is easy to understand regardless of familiarity with
   the topic, and Gowers' standard that the reader should apprehend the meaning readily and
@@ -580,7 +530,7 @@ Design notes for humanizer-korean-plain:
 Signs of AI writing
 Source: https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing (revision 1382688615,
   CC-BY-SA-4.0; checked 2026-10-30)
-Informed: humanizer-korean-plain, humanizer-korean-ste, unslop
+Informed: humanizer-plain, humanizer-ste, unslop
 Design notes:
 - The Korean machine-style catalog groups patterns by the structures that recur in Korean model
   output and machine translation (translationese particles, nominalization with light verbs,
@@ -597,6 +547,6 @@ Design notes:
 Korean orthography and honorifics
 Source: National Institute of Korean Language, Korean language norms
   (https://www.korean.go.kr/kornorms/main/main.do; checked 2026-10-30)
-Informed: humanizer-korean-plain, humanizer-korean-ste
+Informed: humanizer-plain, humanizer-ste
 Design notes: spacing, spelling, and honorific judgments (including honorifics applied to objects
   and doubled honorifics) follow the published norms.

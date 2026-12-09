@@ -1,6 +1,6 @@
 ---
 name: sync-docs
-description: 'Use when a behavioral diff may have left docs or CHANGELOG stale, or when tidy targets stale code comments. Applies only safe fixes. Not for steering a document toward a target state you name: use writing-for-agents for agent-read documents or docs-writing for others. Not for roadmap drift: use drift-detect.'
+description: 'Use when a behavioral diff may have left docs or CHANGELOG stale. Applies only safe fixes. Not for steering a document toward a target state you name: use writing-for-agents for agent-read documents or docs-writing for others. Not for roadmap drift: use drift-detect.'
 ---
 
 # Sync docs
@@ -27,7 +27,7 @@ With no scope given, use `recent` in `report` mode and say so in the first line.
 
 Stop before doing anything if there is no diff or the scope is empty. Report the resolved base and scope rather than inventing drift. If the base ref is ambiguous, list the candidate refs and ask. When the user expects PR readiness, refuse an ambiguous review scope outright.
 
-In DStack tool mode, use `bash` only for git commands. Use `find`, `search`, `read`, `lsp`, `ast_grep`, and `edit` for everything else.
+Use shell commands only for git inspection; use file-discovery, search, read, symbol, structural-search, and edit capabilities directly for everything else.
 
 ## Finding what changed in code
 
@@ -59,3 +59,10 @@ Sort the final report by severity, then file path.
 A JSON fix ledger with `opCell`, `scope`, `base`, `changedCode`, `relatedDocs`, `fixesApplied`, and `flagged`. Every edit records `file`, `line`, `type`, `before`, `after`, and its evidence source. Every flag-only item records `reasonFlagOnly`. You are done when safe fixes are applied or explicitly unavailable, and all remaining drift is flagged with file:line evidence and reasons. A clean report with no edits is valid only after the diff-to-doc mapping and taxonomy pass actually ran.
 
 If some coupling terms resolve and others do not, report what resolved and flag the rest. Never widen scope to compensate for missing evidence. Reverting means restoring every edited file to its pre-edit content. The ledger before/after pairs make that possible.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/doc-issues.md` | Classifying drift severity and certainty or applying the safe-fix versus flag-only taxonomy |
+| `references/detection-recipes.md` | Extracting manifest versions or running fallback git search commands for docs and changelog evidence |

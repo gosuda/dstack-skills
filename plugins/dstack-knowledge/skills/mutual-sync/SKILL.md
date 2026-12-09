@@ -1,6 +1,6 @@
 ---
 name: mutual-sync
-description: 'Use when the user and agent may hold different pictures of current state after a gap, sync request, or exposed stale claim. Not for persistence: use memory-update.'
+description: 'Use when the user and agent may hold different pictures of current state after a gap, sync request, or exposed stale claim. Not for durable memory persistence.'
 ---
 
 # Reaching shared context
@@ -23,7 +23,7 @@ Decide without asking which situation you are in:
 
 ## Bounding the topic
 
-Keep the sync to the named or inferable topic. If a bare invocation has no inferable topic, present one blocking single-select question with two or three candidate scopes and stop until one is selected. If scope stays unselected, return `blocked — scope not selected` with the proposed scopes, and inspect nothing beyond what you needed to propose them.
+Keep the sync to the named or inferable topic. If a bare invocation has no inferable topic, present one blocking single-select question with two or three candidate scopes and stop until one is selected. If scope stays unselected, return `blocked: scope not selected` with the proposed scopes, and inspect nothing beyond what you needed to propose them.
 
 ## Grounding each claim
 
@@ -37,7 +37,7 @@ Ask at most three targeted questions, and only where the user is the likely auth
 
 ## Arbitrating fairly
 
-Decide repository-verifiable claims by inspected code and history, correcting stale user beliefs and wrong agent assumptions on equal terms with `file:line` evidence. Treat user statements about intent or inaccessible external state as `[user-attested]`, not independently verified. If a claim stays disputed after evidence is shown, record the dissent and its owner rather than forcing consensus. If a proposed action would mutate anything, stop before it and return `blocked — requested action exceeds read-only authority`, naming the target and action.
+Decide repository-verifiable claims by inspected code and history, correcting stale user beliefs and wrong agent assumptions on equal terms with `file:line` evidence. Treat user statements about intent or inaccessible external state as `[user-attested]`, not independently verified. If a claim stays disputed after evidence is shown, record the dissent and its owner rather than forcing consensus. If a proposed action would mutate anything, stop before it and return `blocked: requested action exceeds read-only authority`, naming the target and action.
 
 ## Writing the ledger
 
@@ -53,10 +53,10 @@ Every claim appears under exactly one section.
 
 ## Confirming, then offering persistence
 
-Present one blocking choice: `Shared context confirmed (Recommended)` or `Corrections needed`. If corrections arrive, update the claim set, re-ground only the affected claims, re-emit the complete ledger, and ask again. If the same dispute repeats without new evidence, return `non-converged — shared context not confirmed` with the latest complete ledger; rechecks still touch only affected claims.
+Present one blocking choice: `Shared context confirmed (Recommended)` or `Corrections needed`. If corrections arrive, update the claim set, re-ground only the affected claims, re-emit the complete ledger, and ask again. If the same dispute repeats without new evidence, return `non-converged: shared context not confirmed` with the latest complete ledger; rechecks still touch only affected claims.
 
 After confirmation, offer persistence once. This procedure itself neither writes a persistence artifact nor performs the separate action. That offer, or the end of the procedure, closes the run.
 
 ## What you return
 
-One in-chat markdown ledger with **Agreed facts**, **Corrected beliefs**, and **Open assumptions**, followed by either `confirmed — shared context established`, `blocked — <reason>`, or `non-converged — shared context not confirmed`. Evidence labels stay attached to every claim.
+One in-chat markdown ledger with **Agreed facts**, **Corrected beliefs**, and **Open assumptions**, followed by either `confirmed: shared context established`, `blocked: <reason>`, or `non-converged: shared context not confirmed`. Evidence labels stay attached to every claim.

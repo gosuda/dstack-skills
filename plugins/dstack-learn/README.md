@@ -1,8 +1,8 @@
 # DStack Learn
 
-DStack workflows for teaching, explaining, drilling, and onboarding.
+DStack workflows for teaching, explaining, and onboarding.
 
-8 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
+7 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -47,7 +47,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-learn:<name>
 | capstone | Use when the learner is ready to apply cleared concepts in a real project. |
 | explain-concept | Use when a concept needs making clear rather than practising: explain simply, why does this exist, draw it, or simplify for a beginner. |
 | explainer-artifact | Use when asked to create an explainer document for a concept, diff, idea, or work recap. |
-| learning-retrospective | Use when asked to review learning progress after a milestone. |
 | map-corpus | Use when the user points to a study-material folder and asks to make it teachable. |
 | onboard | Use when the user asks for onboarding, orientation, a repository tour, or where to start. |
 | teach | Use when the user wants a course, a learning workspace, or ongoing teaching across sessions, with cited lessons and retention-gated advancement. |

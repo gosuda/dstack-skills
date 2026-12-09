@@ -12,14 +12,14 @@ Install the base plugins, then invoke skills by name:
 
 `dstack-guide` answers with one route: which skills, in which order, what each step does, and what must
 exist first. It recommends and runs none of it.
-309 skills in 22 plugins.
+276 skills in 20 plugins.
 
 ## Why use it
 
 - Skills are organized by working domain; install `dstack-core` and `dstack-code`, then add only the domains you use.
 - One authored tree serves eight agents through fixed manifests, so skills do not drift between copies.
 - Skills ship as reviewable Markdown with named triggers; nothing is fetched from a package registry at install time beyond the repository itself.
-- `dstack-core` includes six output styles and four MCP server configurations; `dstack-guide` routes you to the right skill when you do not know the name.
+- `dstack-core` includes six output styles and one MCP server configuration (`repomix`); `dstack-guide` routes you to the right skill when you do not know the name.
 - The maintenance scripts are dependency-free Node ESM and standard-library Python; `just check` runs every tree gate.
 
 ## Quick start
@@ -36,12 +36,12 @@ Run `claude plugin list` to verify; both entries show enabled:
 
 ```text
 ❯ dstack-code@dstack
-  Version: 2.1.25
+  Version: 2.2.0
   Scope: user
   Status: ✔ enabled
 
 ❯ dstack-core@dstack
-  Version: 2.1.25
+  Version: 2.2.0
   Scope: user
   Status: ✔ enabled
 ```
@@ -186,22 +186,21 @@ sentence in its `description` field.
 | dstack-planning | Productivity | dstack-learn | Productivity |
 | dstack-code | Coding | dstack-skills | Productivity |
 | dstack-review | Coding | dstack-writing | Writing |
-| dstack-testing | Coding | dstack-visual | Design |
-| dstack-git | Coding | dstack-design | Design |
-| dstack-run | Coding | dstack-typescript | Coding |
-| dstack-infra | Infrastructure | dstack-native | Coding |
-| dstack-security | Security | dstack-rust | Coding |
-| dstack-fuzzing | Security | dstack-performance | Coding |
+| dstack-testing | Coding | dstack-design | Design |
+| dstack-git | Coding | dstack-typescript | Coding |
+| dstack-run | Coding | dstack-native | Coding |
+| dstack-infra | Infrastructure | dstack-rust | Coding |
+| dstack-security | Security | dstack-performance | Coding |
 | dstack-research | Research | dstack-marketing | Marketing |
 
 `catalog/plugins.json` is the identity ledger: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every
-marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.1.25, held in
+marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.0, held in
 `catalog/plugins.json`; the `"2"` at the top of `.kimi-plugin/marketplace.json`
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.
 
-The largest plugins are `dstack-core` at 90, `dstack-marketing` at 28, and `dstack-run` at 20.
+The largest plugins are `dstack-core` at 81, `dstack-marketing` at 26, and `dstack-planning` at 21.
 
 ## Output styles
 
@@ -231,7 +230,7 @@ just check        # every gate
 just verify       # every gate plus Agent Skills validation
 ```
 
-`.pre-commit-config.yaml` is the gate list. `docs/specs/gates.md` explains what each generator
+`.pre-commit-config.yaml` is the gate list. [docs/specs/gates.md](docs/specs/gates.md) explains what each generator
 writes, what each gate proves, and how to read a failure.
 
 ### Contributing

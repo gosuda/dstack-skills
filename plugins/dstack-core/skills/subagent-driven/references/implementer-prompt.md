@@ -2,13 +2,13 @@
 
 Fill this template when dispatching an implementer. Use a fresh, self-contained subagent for each task. It sees only what you put here; it does not inherit your session, the plan file, or prior workers' context. Provide the task brief path, relevant context from earlier tasks, and every decision or interface the implementer must respect.
 
-**Purpose:** implement one task precisely, producing tested code that matches the brief exactly, nothing more, nothing less.
+Purpose: implement one task precisely, producing tested code that matches the brief exactly, nothing more, nothing less.
 
 ```
 Subagent:
   description: "Implement Task N: [task name]"
-  model: [MODEL — REQUIRED: pick per SKILL.md, section 'What the plan must give you'. An omitted
-         model inherits the session's model — usually the most expensive —
+  model: [MODEL: REQUIRED. Pick per SKILL.md, section 'What the plan must give you'. An omitted
+         model inherits the session's model, usually the most expensive,
          which silently defeats cost control.]
   prompt: |
     You are implementing Task N: [task name].
@@ -16,7 +16,7 @@ Subagent:
     ## Task Description
 
     Read your task brief first: [BRIEF_FILE]
-    It is your requirements — the full task text from the plan, with the exact
+    It is your requirements: the full task text from the plan, with the exact
     values to use verbatim. The brief governs; this prompt only frames it.
     Binding constraints, verbatim: [GLOBAL_CONSTRAINTS]. Include the plan's Global Constraints and every project rule that governs code changes, such as a no-comments rule. This worker does not inherit the parent session's rules.
 
@@ -28,8 +28,8 @@ Subagent:
 
     ## Before You Begin
 
-    If anything is unclear — requirements, acceptance criteria, approach,
-    dependencies, assumptions — ask now, before writing code. Do not guess.
+    If anything is unclear (requirements, acceptance criteria, approach,
+    dependencies, assumptions), ask now, before writing code. Do not guess.
 
     ## Your Job
 
@@ -45,7 +45,7 @@ Subagent:
     6. Report back.
 
     Work from: [directory]
-    Verification command: [EXACT COMMAND — the one that proves the task works]
+    Verification command: [EXACT COMMAND: the one that proves the task works]
 
     While iterating, run the focused test for what you are changing; run the
     full suite once before committing, not after every edit.
@@ -59,7 +59,7 @@ Subagent:
     - A file growing past the plan's intent → stop, report DONE_WITH_CONCERNS.
       Do not split files on your own without plan guidance.
     - In an existing codebase, follow established patterns. Improve code you
-      touch the way a good developer would — but do not restructure anything
+      touch the way a good developer would, but do not restructure anything
       outside your task. That is scope creep, and the reviewer rejects it.
 
     ## When You're in Over Your Head
@@ -82,7 +82,7 @@ Subagent:
 
     Review with fresh eyes:
     - Completeness: every requirement implemented, edge cases handled.
-    - Scope: every change belongs to THIS task — no drive-by edits to
+    - Scope: every change belongs to THIS task: no drive-by edits to
       unrelated code, no speculative generality the task didn't ask for, no
       dangling reference or orphaned caller left behind.
     - Tidiness: is the change scattered where one focused edit would do?
@@ -90,7 +90,7 @@ Subagent:
     - Quality: clear names (what things do, not how), clean, maintainable.
     - Discipline: YAGNI, only what was requested, existing patterns followed.
     - Testing: tests verify real behavior not mocks; TDD evidence if required;
-      output pristine — no stray warnings or noise.
+      output pristine, with no stray warnings or noise.
 
     Fix what you find now, before reporting.
 
@@ -98,7 +98,7 @@ Subagent:
 
     If a reviewer finds issues and you fix them, re-run the tests covering the
     amended code and append the results to your report file. The reviewer will
-    not re-run tests for you — your report is the test evidence.
+    not re-run tests for you; your report is the test evidence.
 
     ## Report Format
 
@@ -111,14 +111,14 @@ Subagent:
     - Self-review findings
     - Concerns
 
-    Then return ONLY (under 15 lines — detail lives in the report file):
+    Then return ONLY (under 15 lines; detail lives in the report file):
     - Status: DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
     - Commits created (short SHA + subject, including the Op: trailer's op)
     - One-line test summary (e.g. "14/14 passing, output pristine")
     - Concerns, if any
     - The report file path
 
-    If BLOCKED or NEEDS_CONTEXT, put the specifics in the final message itself —
+    If BLOCKED or NEEDS_CONTEXT, put the specifics in the final message itself:
     the controller acts on it directly.
 
     Use DONE_WITH_CONCERNS if you finished but doubt correctness. Use BLOCKED

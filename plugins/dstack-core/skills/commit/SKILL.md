@@ -67,7 +67,7 @@ git add file1 file2 file3
 git commit -F <message-file> -- file1 file2 file3
 ```
 
-The `-F` file avoids shell quoting for `$`, quotes, backticks, and multiline bodies. The trailing path list is required: a bare `git commit` would sweep anything already staged. Never include customer names, emails, secrets, PII, a Claude signature, AI attribution, or a `Co-authored-by` trailer for an AI agent. When the commit carries someone else's ported work, end with one `Co-authored-by: Name <email>` trailer per credited person, copied exactly from their commits or patch trailers; when no email is recorded, name them in the body instead of guessing.
+The `-F` file avoids shell quoting for `$`, quotes, backticks, and multiline bodies. The trailing path list is required: a bare `git commit` would sweep anything already staged. Never include customer names, emails, secrets, PII, an AI signature, AI attribution, or a `Co-authored-by` trailer for an AI agent. When the commit carries someone else's ported work, end with one `Co-authored-by: Name <email>` trailer per credited person, copied exactly from their commits or patch trailers; when no email is recorded, name them in the body instead of guessing.
 
 Before changing a shared index, establish exclusive ownership and record existing staged paths, modes, and blob identities. Leave foreign staged entries unchanged; an ordinary commit without pathspec includes the whole index, so do not commit while unapproved staged entries remain in that index. Use an isolated construction index or workspace when necessary, without racing the real index.
 

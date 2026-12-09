@@ -27,7 +27,7 @@ Read the description and the diff, then map what the change touches: the primary
 - Each question demands a concrete answer. Anything answerable with yes, no, or "I checked" fails the bar and is rewritten or dropped.
 - The three questions probe different impact axes: call-site behavior, data invariants, backward compatibility (or the target-branch compatibility probe when GitLab MR context is present).
 
-When the draft questions are generic, redundant, or yes-or-no answerable, stop. Do not present them. The run is non-converged and the done bar below does not hold.
+When the draft questions are generic, redundant, or yes-or-no answerable, stop. Do not present them. The run is non-converged and the completion bar does not hold.
 
 ## What you hand back
 

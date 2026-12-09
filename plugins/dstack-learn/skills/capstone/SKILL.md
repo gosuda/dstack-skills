@@ -12,7 +12,7 @@ You write one file only: `capstone-<slug>.md` at the workspace root, with `<slug
 
 ## Collecting what the learner can already do
 
-Read `PROGRESS.md` at the workspace root and collect the cleared concepts. A concept counts as cleared only when its independent rung passed with no hints. If `PROGRESS.md` does not exist, ask once what the learner can already do without help, treat the answer as the cleared set, and do not ask again. If there are no cleared concepts and no usable answer, stop and report that a capstone cannot be sized. Write nothing and invent no syllabus.
+Collect the cleared concepts directly from the learner or from course workspace records (such as `./learning-records/` or completed lesson records). A concept counts as cleared only when the learner demonstrated it independently with no hints. If no workspace records exist, ask once what the learner can already do without help, treat the answer as the cleared set, and do not ask again. If there are no cleared concepts and no usable answer, stop and report that a capstone cannot be sized. Write nothing and invent no syllabus.
 
 You also need the domain or goal the project serves. Take it from the invocation argument when the argument carries it, otherwise ask once.
 

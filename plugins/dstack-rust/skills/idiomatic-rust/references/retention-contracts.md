@@ -1,4 +1,4 @@
-# Retention Contracts: Admission, Ownership, and Retained Memory
+# Retention contracts: admission, ownership, and retained memory
 
 A cap on serialized work or on an admission budget says nothing about how much decoded heap stays alive. State retention bounds in terms of owning handles and the lifetimes they cover, never in terms of budgets alone.
 

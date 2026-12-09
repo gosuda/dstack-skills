@@ -1,6 +1,6 @@
 ---
 name: taste
-description: 'Use when asking "overkill?", "elegant?", "audit", or "taste-test this", or setting a taste register. Not for tasks that require source or remote-system changes.'
+description: 'Use when asking "overkill?", "elegant?", "taste audit", "audit this for taste", or "taste-test this", or setting a taste register. Not for tasks that require source or remote-system changes.'
 ---
 
 # Taste
@@ -11,7 +11,7 @@ This is a judgment register for telling slop from overkill. Slop is centroid AI 
 
 Detect the mode from the user's phrasing. An explicit `/taste audit` or `/taste anchor` always wins over the guess.
 
-- Wording like `overkill?`, `elegant?`, `audit`, `taste-test this`, or `judge this` means audit mode: judge one artifact now.
+- Wording like `overkill?`, `elegant?`, `taste audit`, `audit this for taste`, `taste-test this`, or `judge this` means audit mode: judge one artifact now.
 - Wording like `taste anchor`, `taste mode`, `taste register`, or an upcoming stretch of fresh work means anchor mode: hold the register across responses.
 - Anything else defaults to audit mode, which is cheaper to run and commits to no standing behavior.
 

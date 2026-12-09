@@ -36,7 +36,7 @@ A `Cannot select` fatal error names an IR operation and type. Choose one of thre
 
 ## Check the ABI for soft-float and calling-convention faults
 
-For wrong soft-float or calling-convention behavior, check the ABI in the triple (`gnueabi` versus `gnueabihf`) and the float ABI flag passed to `clang`. The target's calling convention lives in TableGen (`CC_AArch64`, `CC_X86_64`) and is selected by the triple, so the triple and float ABI must match what the linked objects use. For the ABI rules themselves, use `abi-and-calling-conventions`.
+For wrong soft-float or calling-convention behavior, check the ABI in the triple (`gnueabi` versus `gnueabihf`) and the float ABI flag passed to `clang`. The target's calling convention lives in TableGen (`CC_AArch64`, `CC_X86_64`) and is selected by the triple, so the triple and float ABI must match what the linked objects use. Register-level calling-convention authoring and cross-ISA ABI lookups are outside this skill; verify only that the LLVM target triple and float ABI flag match across linked objects.
 
 ## Treat spill-heavy output as register pressure, not a backend defect
 

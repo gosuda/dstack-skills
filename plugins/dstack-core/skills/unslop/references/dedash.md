@@ -1,4 +1,4 @@
-# Dedash mode — grammatical-role classification
+# Dedash mode: grammatical-role classification
 
 ## Role classes
 

@@ -20,7 +20,7 @@ Concrete VS prompt template for design context:
 ```
 Generate 4 distinct visual directions for <surface>.
 For each, name 1-2 taste anchors and rate the probability you would have generated this direction WITHOUT this prompt (0.0 to 1.0).
-Rank by probability descending. The highest-probability direction is the centroid — drop it. The lowest-probability survivor is often the most useful.
+Rank by probability descending. The highest-probability direction is the centroid; drop it. The lowest-probability survivor is often the most useful.
 ```
 
 The sampling rule above resolves a question reviewers raise: "rank descending" plus "lowest is most useful" sounds contradictory if read as "drop the bottom of the ranked list." It is not, drop the **top** (the centroid), keep everything below it, and within the survivors the bottom often holds the strongest direction. High probability == high suspicion. The verbalized probability is not calibrated, but the *ordering* is informative, that is what the technique exploits.

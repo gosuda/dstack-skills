@@ -26,7 +26,7 @@ Documentation commits always go on a feature branch. In local commit mode on the
 - Delivery mode: `local commit` or `reviewable PR`.
 - Change set: the commit or time range the user gives; otherwise the commits ahead of the base branch; otherwise the last 24 hours.
 - Repositories: the source repo and, when docs live separately, the documentation repo and its remote.
-- Documentation: everything discovered in the project, including README, ARCHITECTURE, CONTRIBUTING, CLAUDE.md, CHANGELOG, VERSION, and TODOS when present.
+- Documentation: everything discovered in the project, including README, ARCHITECTURE, CONTRIBUTING, AGENTS.md, CLAUDE.md, CHANGELOG, VERSION, and TODOS when present.
 
 Resolve the base branch, current branch, and change set. In PR mode, also identify the documentation repo's remote, base branch, and proposed head branch, without creating or pushing anything yet.
 
@@ -68,7 +68,7 @@ Keep every existing entry and its order. Use narrow exact-match edits; never reg
 ## Reconcile the set
 
 - Feature lists, commands, components, project structure, versions, and cross-references agree across documents. Auto-fix proven factual mismatches; route narrative contradictions through the ask class.
-- Every document is reachable from README or CLAUDE.md. Report any that are not.
+- Every document is reachable from README, AGENTS.md, or CLAUDE.md. Report any that are not.
 - TODOS: move only clearly completed items to the completed section with version and date. Ask about items whose referenced files changed substantially. Surface meaningful TODO, FIXME, HACK, and XXX comments added by the source changes and ask whether to record them.
 - VERSION: check it against its branch diff and against CHANGELOG. Never bump without explicit approval; offer patch, minor, or skip, and recommend skip for documentation-only changes.
 

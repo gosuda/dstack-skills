@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: 'Use when asked to show/diagram: comparison table, data record, metric card, stepper, mockup, numeric chart, interactive explainer. Modes: widget/chart/explainer. Not for audits: use show-me-your-work.'
+description: 'Use when asked to show/diagram: comparison table, data record, metric card, stepper, mockup, numeric chart, interactive explainer. Modes: widget/chart/explainer. Not for persistent decision-log audits.'
 ---
 
 # Show me
@@ -15,7 +15,7 @@ Reach for this skill when the user says "show this", "show me", or "diagram this
 
 Hand off instead when the real need is elsewhere:
 
-- An auditable decision trail for unattended work belongs to show-me-your-work.
+- An auditable decision trail for unattended work belongs to user-only show-me-your-work (name it for the user to invoke).
 - A standalone interactive sketch rather than an explainer belongs to prototype.
 - Teaching a concept with explanation and examples belongs to explain-concept.
 - Walking review findings one at a time belongs to show-review.
@@ -58,7 +58,7 @@ A diagram or code view just needs a final read. Does the rendered view carry the
 
 A widget or chart fragment must be well-formed HTML with no unclosed tags and all text content present. Widgets carry no script elements and no event handlers beyond structural attributes. A chart permits exactly one script, its inline SVG or Canvas renderer.
 
-An explainer gets a real functional test. Parse the HTML with a DOM library (jsdom or equivalent) and confirm every control has an event handler pointing at a defined function, every handler touches only declared state variables, and at least two simulated state transitions produce a visible change. Never ship an explainer with a dead control. Fix the control or narrow the explainer scope until everything works.
+An explainer gets a real functional test. Parse the HTML with a DOM library (jsdom or equivalent) and confirm every control has an event handler pointing at a defined function, every handler touches only declared state variables, at least two simulated state transitions produce a visible change, and any unanswered interactive control or question stays recorded as unchosen rather than treated as an accepted default. Never ship an explainer with a dead control. Fix the control or narrow the explainer scope until everything works.
 
 If validation fails, regenerate once from the same pattern specification and re-validate. A second failure ends the run with a named error, not a third attempt and not a different pattern: `malformed-html` for broken structure, or `NON_CONVERGED` (chart mode) carrying the underlying failure class.
 

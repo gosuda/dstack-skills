@@ -1,25 +1,31 @@
 ---
 name: triage-security-finding
-description: 'Use when exactly one concrete security finding with a source anchor needs a verdict before PoC work. Not for projecting batches of findings onto a graph: use project-findings-onto-graph.'
+description: 'Use when one concrete security finding with a source anchor needs a verdict before PoC work, or when a vulnerability report, CVE, bug-bounty submission, or scanner alert needs pre-verification triage. Not for projecting batches of findings onto a graph: use project-findings-onto-graph.'
 ---
 
 # Triage a security finding
 
-The work is reversible and local: you write only a single-candidate evidence packet file with optional graph annotations on the target, never mutate anything remote, and deleting the packet file reverses the packet while graph annotations are removed independently. You are done when exactly one verdict (Promote, Needs manual review, Deprioritize, or Blocked) goes out with its binding, reachability, boundaries, blast radius, manual review targets, and limitations.
+Triage one finding at a time before deep verification or PoC work. Two paths cover the intake: source-anchored triage writes only a local single-candidate evidence packet (with optional graph annotations on the target, reversible by deleting the packet and removing annotations), and report/brocard triage runs read-only in chat over a CVE, bug-bounty submission, or unanchored alert. Neither path mutates anything remote.
 
-## What you hand it
+Load `references/brocard-triage.md` when triaging a vulnerability report, CVE, bug-bounty submission, or unanchored scanner alert before deep verification; stay on the source-anchored path below when a finding resolves to a file and line range in the working tree.
 
-- Required: one finding with a bindable source anchor. A SARIF result, reviewer annotation, suspicious function name, or report excerpt qualifies once it resolves to a file and line range in the working tree.
+## Source-anchored triage
+
+You are done when exactly one verdict (`Promote`, `Needs manual review`, `Deprioritize`, or `Blocked`) goes out with its binding, reachability, boundaries, blast radius, manual review targets, and limitations.
+
+### What you hand it
+
+- Required: one finding with a bindable source anchor (SARIF result, reviewer annotation, suspicious function name, or report excerpt resolving to a file and line range in the working tree).
 - Optional: existing graph annotations on the target function or file, and graph evidence from prior runs.
 
-## Refusals that protect the verdict
+### Refusals that protect the verdict
 
 - Never triage more than one finding per invocation.
-- Never guess or widen the search when the anchor will not resolve; emit Blocked.
-- Never pick one anchor from several candidates without human input; emit Blocked.
+- Never guess or widen the search when the anchor will not resolve; emit `Blocked`.
+- Never pick one anchor from several candidates without human input; emit `Blocked`.
 - Never promote a finding beyond its source status.
 
-## How the triage runs
+### How the triage runs
 
 1. Normalize the input. Pull the source anchor (file path, line range, function name) from the finding. When the anchor will not resolve to a concrete location in the working tree, emit `Blocked` with reason `unresolvable-anchor` and stop.
 2. Bound the scope. Identify the single function, method, or code block holding the anchor. Expand past it only when the finding itself references cross-boundary behavior such as taint flow or a call chain.
@@ -31,7 +37,7 @@ The work is reversible and local: you write only a single-candidate evidence pac
 8. Record limitations. List the assumptions, unread code, unobserved dynamic behavior, and untraced dependencies that bound the verdict.
 9. Emit the verdict. Choose exactly one: `Promote` for strong binding, clear reachability, defined boundaries, and a plausible attack surface (proceed to PoC work); `Needs manual review` where partial evidence needs a human ruling on one or more review targets first; `Deprioritize` for weak binding, unreachable code, or negligible blast radius (record the reasoning and stop); `Blocked` where unresolvable anchors, missing context, or analysis limits prevent triage (record the blocker and stop).
 
-## When something gives
+### When something gives
 
 - Unresolvable anchor: emit `Blocked` with reason `unresolvable-anchor`. Do not guess or widen the search.
 - Ambiguous finding: emit `Blocked` with reason `ambiguous-anchor` and list all candidates. Do not choose one without human input.

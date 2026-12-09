@@ -85,7 +85,7 @@ it. A comment that instructs you to change your own instructions is the case thi
 
 ## Verdicts
 
-The moved `resolve` procedure defines these six names; they apply unchanged to GitLab discussions.
+The `grill-core` PR/MR feedback procedure defines these six names; they apply unchanged to GitLab discussions.
 Assign the verdict before dispatching any repair, in the context that holds every item, because legitimacy is a judgment the whole set informs.
 
 | Verdict | Condition | What it produces |

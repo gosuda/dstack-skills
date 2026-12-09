@@ -1,27 +1,38 @@
 ---
 name: from-first-principle
-description: 'Use when a user wants to rebuild a design, organization, or API from primitives. Not for a perspective take: use from-perspective.'
+description: 'Use when a user wants to rebuild a design, organization, or API from primitives, or prune a design or codebase until only primitives remain as a first-principles map. Not for a perspective take: use from-perspective.'
 ---
 
 # From first principle
 
-When the current shape of something has accumulated too much history to reason about, stop patching it and rebuild it from what it cannot exist without. You take a design, an organization, or an API, strip it down to its irreducible primitives, derive the structure those primitives force, and write the result as a local specification (including an honest diff against what exists today).
+When a structure has accumulated too much history to reason about, stop patching it and reduce it to what it cannot exist without. This skill supports two read-only-source modes that each emit one named local artifact: `rebuild` (default: derive a new specification for a design, organization, or API from irreducible primitives and diff it against today's shape) and `prune` (strip one named design or codebase down to a leaf-level primitives map `<target-name>-primitives.md`).
 
-This rebuilds from primitives; it does not strip an existing structure down. A perspective take on a question belongs to from-perspective. Restarting from a blank greenfield belongs to fromzero. Nothing here touches anything remote, and the existing target stays read-only throughout: the only thing you write is one named local rebuild specification, and rolling back means deleting that file.
+Nothing here touches remotes, credentials, publishing, deployment, or anything irreversible, and the existing target stays read-only throughout. Rolling back means deleting the single generated artifact.
 
 ## What you start with
 
-The target to rebuild (a design, an organization, or an API) with access to its current form for read-only comparison. Optionally, the user may insist on the primitives to start from; when they do not, you derive the primitives from the target itself.
+- In `rebuild`: the design, organization, or API target with read-only access to its current form, plus any primitives the user insists on starting from.
+- In `prune`: exactly one bounded design artifact or codebase path, plus an optional trust boundary marking sections out of scope. If more than one target is named or the boundary is unclear, stop and ask for a single bounded target before listing anything.
 
-## Rebuild in order
+## Rebuild from primitives (default)
 
-1. Name the target and say which of the three kinds it is. Move on once the target type is stated.
-2. Enumerate the irreducible primitives: the concepts, data, or operations the target cannot exist without, none of them derivable from something smaller inside this target. Move on once every primitive is listed and confirmed irreducible. If the target will not reduce to stated primitives, stop here and report which concept resists reduction, and never invent primitives to fill the gap.
-3. Derive the structure from those primitives alone, rejecting anything not forced by a primitive or a necessary composition of primitives. Move on once every surviving element traces back to a primitive or a composition.
-4. For each derived element, record the primitive or composition that forces it. Anything with no primitive basis is an open assumption, not a derivation, so label it as such and never present an underived element as primitive-forced.
-5. Write the rebuild specification to the local artifact: the enumerated primitives, the derived structure, each derivation step, and the open assumptions. If some section cannot be completed honestly, emit the artifact with the finished sections and the open assumptions listed; never plug a gap with a plausible but underived element.
-6. Diff the rebuilt structure against the existing target inside the same artifact, marking what changed and what was dropped as non-primitive.
+1. Name the target and say which of the three kinds it is (`design`, `organization`, or `api`). Done when the target type is stated.
+2. Enumerate the irreducible primitives: the concepts, data, or operations the target cannot exist without, none derivable from something smaller inside this target. If the target will not reduce to stated primitives, stop and report which concept resists reduction; never invent primitives to fill a gap. Done when every primitive is listed and confirmed irreducible.
+3. Derive the structure from those primitives alone, rejecting anything not forced by a primitive or a necessary composition of primitives. Done when every surviving element traces back to a primitive or composition.
+4. Record the primitive or composition forcing each derived element. Label any element without a primitive basis as an open assumption, never as primitive-forced.
+5. Write the rebuild specification to the local artifact: enumerated primitives, derived structure, per-element derivation steps, open assumptions, and a diff against the existing target showing what changed and what dropped as non-primitive. Emit completed sections plus open assumptions honestly if a section cannot be finished.
+
+## Prune to a primitives map
+
+1. Inventory every named component inside the target boundary: modules, classes, functions, data structures, and abstractions, skipping nothing including deprecated and generated sections.
+2. Label each component as `primitive` (language keyword, stdlib call, well-known third-party call with a single documented responsibility, or human-declared irreducible building block; a human asserting a composite is primitive outranks the taxonomy) or `composite` (anything hiding a decision, delegating to another named component, or expressible more simply).
+3. Decompose each composite recursively into its constituents, stopping only at primitives.
+4. Write `<target-name>-primitives.md` as a tree or structured list where every leaf in a finished map is a primitive, annotating leaves that represent architectural decisions rather than code units.
+
+If decomposition circles without reaching primitives, stop and mark the contested section `loop-detected`. If work stops before full decomposition, emit the partial map with a `non-converged` marker and never claim completeness.
 
 ## What you hand back
 
-The local rebuild specification, in this order: enumerated primitives, derived structure, per-element derivation steps, the change-and-elimination diff against the existing target, and the open assumptions.
+In `rebuild`: the local rebuild specification ordered as enumerated primitives, derived structure, per-element derivation steps, change-and-elimination diff against the existing target, and open assumptions.
+
+In `prune`: `<target-name>-primitives.md` with primitive leaves, decision annotations, and any `loop-detected` or `non-converged` markers.

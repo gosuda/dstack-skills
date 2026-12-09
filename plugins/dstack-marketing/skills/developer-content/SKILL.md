@@ -24,7 +24,7 @@ Work through these in order:
 1. Fix audience, goal, and mode, then state prerequisites including imports, versions, and setup, complete enough that a reader matching them can start.
 2. Build the outline with progressive complexity: concept, minimal working example, real variation, errors, tradeoffs, next steps. Each section names what the reader can do after it.
 3. Prepare runnable examples with exact inputs, expected output, error handling, and troubleshooting for the likeliest failures. Every example carries its inputs, its expected output, and at least one failure path.
-4. Mark every code block verified (ran against the stated versions) or unverified (not run, with what would verify it stated beside it). No block goes unmarked, and an unverified block keeps its visible status rather than being quietly kept.
+4. Mark every code block verified (ran against the stated versions) or unverified (not run, with what would verify it stated beside it). No block goes unmarked, and an unverified block stays only with its visible status.
 5. Attach sources for every factual claim. Fictional case studies are forbidden, and no multiplier or speedup claim stands without measurement behind it.
 6. Submit the package to technical-accuracy review as a checklist the author runs: versions, imports, outputs, errors, links, each ending in pass or a flagged item.
 

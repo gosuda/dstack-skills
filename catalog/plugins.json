@@ -1,6 +1,6 @@
 {
   "schema": "odin-plugin-catalog/v1",
-  "releaseVersion": "2.1.25",
+  "releaseVersion": "2.2.0",
   "marketplace_name": "dstack",
   "owner": {
     "name": "gosuda",
@@ -146,21 +146,6 @@
     },
     {
       "index": 10,
-      "id": "dstack-fuzzing",
-      "display_name": "DStack Fuzzing",
-      "description": "DStack workflows for fuzz harnesses, fuzzer setup, sanitizers, and coverage analysis.",
-      "category": "Security",
-      "tags": [
-        "dstack",
-        "dalcom",
-        "agent-skills",
-        "fuzzing"
-      ],
-      "homepage": "https://github.com/gosuda/dstack-skills",
-      "directory": "plugins/dstack-fuzzing"
-    },
-    {
-      "index": 11,
       "id": "dstack-research",
       "display_name": "DStack Research",
       "description": "DStack workflows for source-backed investigation, verification, and design rationale.",
@@ -175,7 +160,7 @@
       "directory": "plugins/dstack-research"
     },
     {
-      "index": 12,
+      "index": 11,
       "id": "dstack-knowledge",
       "display_name": "DStack Knowledge",
       "description": "DStack workflows for memory, session continuity, decision records, and retrospectives.",
@@ -190,10 +175,10 @@
       "directory": "plugins/dstack-knowledge"
     },
     {
-      "index": 13,
+      "index": 12,
       "id": "dstack-learn",
       "display_name": "DStack Learn",
-      "description": "DStack workflows for teaching, explaining, drilling, and onboarding.",
+      "description": "DStack workflows for teaching, explaining, and onboarding.",
       "category": "Productivity",
       "tags": [
         "dstack",
@@ -205,7 +190,7 @@
       "directory": "plugins/dstack-learn"
     },
     {
-      "index": 14,
+      "index": 13,
       "id": "dstack-skills",
       "display_name": "DStack Skills",
       "description": "DStack workflows for authoring, auditing, benchmarking, and publishing agent skills.",
@@ -220,7 +205,7 @@
       "directory": "plugins/dstack-skills"
     },
     {
-      "index": 15,
+      "index": 14,
       "id": "dstack-writing",
       "display_name": "DStack Writing",
       "description": "DStack workflows for documentation, editorial prose, and copy.",
@@ -235,22 +220,7 @@
       "directory": "plugins/dstack-writing"
     },
     {
-      "index": 16,
-      "id": "dstack-visual",
-      "display_name": "DStack Visual",
-      "description": "DStack workflows for diagrams, decks, canvases, and visual explainers.",
-      "category": "Design",
-      "tags": [
-        "dstack",
-        "dalcom",
-        "agent-skills",
-        "visual"
-      ],
-      "homepage": "https://github.com/gosuda/dstack-skills",
-      "directory": "plugins/dstack-visual"
-    },
-    {
-      "index": 17,
+      "index": 15,
       "id": "dstack-design",
       "display_name": "DStack Design",
       "description": "DStack workflows for interface design, prototypes, and visual fidelity.",
@@ -265,7 +235,7 @@
       "directory": "plugins/dstack-design"
     },
     {
-      "index": 18,
+      "index": 16,
       "id": "dstack-typescript",
       "display_name": "DStack TypeScript",
       "description": "DStack workflows for modern TypeScript development.",
@@ -280,7 +250,7 @@
       "directory": "plugins/dstack-typescript"
     },
     {
-      "index": 19,
+      "index": 17,
       "id": "dstack-native",
       "display_name": "DStack Native",
       "description": "DStack workflows for native systems, toolchains, and performance.",
@@ -295,7 +265,7 @@
       "directory": "plugins/dstack-native"
     },
     {
-      "index": 20,
+      "index": 18,
       "id": "dstack-rust",
       "display_name": "DStack Rust",
       "description": "DStack workflows for Rust development: cargo, async, FFI, cross-compilation, debugging, and unsafe review.",
@@ -310,7 +280,7 @@
       "directory": "plugins/dstack-rust"
     },
     {
-      "index": 21,
+      "index": 19,
       "id": "dstack-performance",
       "display_name": "DStack Performance",
       "description": "DStack workflows for measured performance: hardware kernels, profilers, byte budgets, and optimization proof.",
@@ -325,7 +295,7 @@
       "directory": "plugins/dstack-performance"
     },
     {
-      "index": 22,
+      "index": 20,
       "id": "dstack-marketing",
       "display_name": "DStack Marketing",
       "description": "DStack workflows for marketing and viral growth, from audience research to opportunity scouting.",

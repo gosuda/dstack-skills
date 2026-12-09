@@ -2,7 +2,7 @@
 
 DStack workflows for executing plans, orchestrating subagents, and bounded autonomous loops.
 
-20 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+19 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -45,10 +45,10 @@ Each row states when to reach for the skill. Invoke one as `/dstack-run:<name>` 
 | Skill | Trigger |
 |---|---|
 | append-run-log | Use when a completed agent run must be recorded as durable, queryable evidence. |
-| artifact-arena | Use when asked to run /artifact-arena to generate and judge competing artifact implementations. |
 | cybernetic-loop | Use when the caller supplies a falsifiable out-of-happy-path invariant and a finite budget. |
 | diagnose-loop-health | Use when a configured loop misbehaves, produces unexpected results, or its setup soundness is questioned. |
 | diamond-task | Use when one issue or PR is too large for a worker and partitions into disjoint write sets. |
+| enforce-workflow-constraints | Use when any bounded workflow starts or reaches an action, path, proposal, or merge boundary. |
 | feedback-sweep | Use when asked to /feedback-sweep [setup\|reconfigure] [mode:non-interactive]. |
 | figure-it-out | Use when non-trivial work should run a matched playbook to verified real-surface completion, or a bespoke workflow when none fits. |
 | goal-prompt-drafting | Use when asked to draft copy-ready /goal objectives for long-running agents. |
@@ -61,7 +61,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-run:<name>` 
 | show-me-your-work | Use when the user invokes it to append a structured decision record to an append-only TSV log, ending with an Attention section for reviewers. |
 | size-the-run | Use when a run could be over- or under-powered, before dispatching a subagent, or the user asks how hard to think about a task. |
 | watch-for | Use when monitoring a file, log, endpoint, or artifact for drift or errors, or polling a target until a predicate holds. |
-| watch-for-harness-mode | Use when a proven watch pattern should become a reusable harness artifact with configurable inputs. |
 | watch-for-structured | Use when the user wants to classify a surface state and page an on-call API when triggered. |
 | wizard | Use when a human must perform steps only they can, such as provisioning infrastructure, entering credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. |
 

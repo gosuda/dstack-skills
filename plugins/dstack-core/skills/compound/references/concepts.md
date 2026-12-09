@@ -1,6 +1,6 @@
 # `CONCEPTS.md` vocabulary contract
 
-Owner: `compound`. `autolearn` carries a generator-owned byte-identical copy of this file. The glossary at the operating repo root is shared; this contract is its single maintenance discipline.
+Owner: `compound`. The glossary at the operating repo root is shared; this contract is its single maintenance discipline.
 
 `CONCEPTS.md` defines words with codebase-specific meanings. It is a shared reference that `docs/solutions/` and project instructions can cite without redefining those words. Terms enter through accretion or seeding. Create the file only when the first qualifying entry exists; never scaffold an empty file.
 
@@ -35,13 +35,13 @@ Cross-references between entries within the file are fine. When an entry leans o
 
 ## Organization
 
-Cluster concepts by domain relationship: entities with their states, processes with their stages. A flat list is fine while small; reshape as it grows. When relationships carry load (ownership, cardinality, cross-entry lifecycle), capture them in a short `## Relationships` section near the top. Skip that section when entries stand alone.
+Cluster concepts by domain relationship: entities with their states, processes with their stages, capturing inter-concept relationships (ownership, cardinality, cross-entry lifecycle) rather than isolated glossary blurbs. A flat list is fine while small; reshape as it grows, adding a short `## Relationships` section near the top whenever relationships carry load. Skip that section only when entries truly stand alone.
 
 Tail section `## Flagged ambiguities` records settled distinctions in one line each: `*'account' had been used for both Customer and User; these are distinct.*`
 
 ## Reconciliation
 
-1. Locate the file (`fd -g 'CONCEPTS.md' --max-depth 2` or equivalent). Absent plus a qualifying term: create it. Absent plus nothing: write nothing.
+1. Locate `CONCEPTS.md` at or near the repository root. Absent plus a qualifying term: create it. Absent plus nothing: write nothing.
 2. Search the term and its synonyms (`git grep -ni '<term>' CONCEPTS.md` or equivalent). A hit is the concept: refresh on drift, never duplicate.
 3. Add a genuinely new term in the right cluster per the shape above.
 4. Read the file back and confirm no duplicate or near-duplicate heading landed.

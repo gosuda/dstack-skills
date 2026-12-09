@@ -1,6 +1,6 @@
 ---
 name: prism
-description: 'Use when one reviewer angle is insufficient or the user suspects a direction is tunnel-visioned or inherited its framing. Modes: artifact, direction. Not for source or remote-system changes.'
+description: 'Use when one reviewer angle is insufficient because failure modes are heterogeneous, a claim needs cross-lens pressure before shipping, or a direction seems tunnel-visioned or inherited. Modes: artifact, direction. Not for source or remote-system changes.'
 ---
 
 # Prism
@@ -15,7 +15,7 @@ It is read-only. It writes nothing and rolls back nothing, makes no remote chang
 |---|---|
 | Target (required) | The artifact to review, or the direction of work to stress test (plan, approach, or framing) |
 | Mode | `artifact` (default, for reviewing a concrete artifact) or `direction` (for asking whether current work is tunnel-visioned or inherited its framing) |
-| Lenses or viewpoints | Review lenses in artifact mode, distinct viewpoints in direction mode (opposing assumption, adjacent domain, historical failure mode, resource constraint, user-population segment). Optional. If omitted, they are derived from the target genuinely distinct failure modes |
+| Lenses or viewpoints | Review lenses in artifact mode, distinct viewpoints in direction mode (opposing assumption, adjacent domain, historical failure mode, resource constraint, user-population segment). Optional. If omitted, they are derived from the target's genuinely distinct failure modes |
 | Context | Background material that may inform the reads without constraining them to a single frame. Optional and used only when available and attributable. Nothing missing is invented |
 | Decision | A decision the review must inform. Optional |
 | Read count | Between 2 and 5, default 3. Optional. The same model may serve all reads, since the point is framing blind spots rather than cross-model truth |
@@ -24,9 +24,9 @@ It is read-only. It writes nothing and rolls back nothing, makes no remote chang
 
 The skill reads the target end to end before picking lenses. In direction mode that means the direction statement with its surrounding context. Supplied context counts as evidence only when available and attributable.
 
-It then picks two to five lenses, each covering a distinct failure mode. Proposals testing the same failure mode are merged, and the artifact determines the count rather than a fixed default. In direction mode the viewpoints must be distinct (such as opposing assumption, adjacent domain, historical failure mode, resource constraint, or user-population segment), and no read may copy or restate another. If two distinct lenses or reads cannot be found, it returns `blocked: independent lenses unavailable`, reports the single read with its classification, explains why a multi-lens verdict would be false precision, and never pads the set with variations of one viewpoint.
+It then picks two to five lenses, each covering a distinct failure mode. Supplied candidate failure modes are trusted input and deduplicated so two lenses never test the same failure mode; give every lens one load-bearing reason it would reject or weaken the claim, and drop any lens lacking one before running rather than talking it into agreement. In direction mode the viewpoints must be distinct (such as opposing assumption, adjacent domain, historical failure mode, resource constraint, or user-population segment), and no read may copy or restate another. If two distinct lenses or reads cannot be found, it returns `blocked: independent lenses unavailable`, reports the single read with its classification, explains why a multi-lens verdict would be false precision, and never pads the set with variations of one viewpoint.
 
-Next it strips the framing down to the underlying goal, constraints, and known facts. In artifact mode that means restating the bare review question in neutral terms that drop the session loaded vocabulary (keeping a term denotation when load-bearing, dropping the framing that points at one answer). In direction mode that means removing leading, suggestive, and conclusory language from the direction statement while preserving the decision substance. If artifact-mode framing cannot be separated, the skill reports that and stops instead of fanning out a still-loaded question. In direction mode it proceeds with the original statement and notes which bait elements could not be removed.
+Next it strips the framing down to the underlying goal, constraints, and known facts. In artifact mode that means restating the bare review question in neutral terms that drop the session-loaded vocabulary (keeping a term's denotation when load-bearing, dropping the framing that points at one answer). In direction mode that means removing leading, suggestive, and conclusory language from the direction statement while preserving the decision substance. If artifact-mode framing cannot be separated, the skill reports that and stops instead of fanning out a still-loaded question. In direction mode it proceeds with the original statement and notes which bait elements could not be removed.
 
 It then fans out 2 to 5 fresh zero-context reads of the stripped question or direction, default 3, each evaluated independently through one lens. A read that refuses or returns empty is reported as a divergence lead, never retried with re-primed prompts.
 
@@ -51,7 +51,7 @@ Reads sharing an underlying assumption, evidence source, or structural concern a
 
 Order follows the mode. Artifact mode reports incompatible divergence, then compatible divergence, then convergence. Direction mode reports ambiguous clusters first, then incompatible, then compatible, then convergent, ordering within each cluster by relevance to the core claim. Convergence is labeled reassurance, never proof. In direction mode, convergent reads are noted as confirming the framing was inherited, not chosen. No consensus, agreement, majority, or weight wording is used for the reads collectively. Any such sentence is rewritten with per-read or per-cluster attribution.
 
-The report closes with one decisive resolving question whose answer would settle the deepest disagreement. Under full convergence it states the shared verdict and marks the question `none (no lens conflict)`. Unresolved disagreement is returned as conflicting verdicts plus the single resolving question, which counts as a valid partial result. A partial run otherwise returns every read obtained with its classification, never a fabricated read or an upgraded proof claim.
+The report closes with one decisive resolving question whose answer would settle the most disagreements (or, if none settles more than one, the highest-stakes disagreement; if nothing disagrees while some lenses are `unclear`, the question that lets undecided lenses reach a verdict). Never manufacture disagreement to look thorough. Under full convergence it states the shared verdict and marks the question `none (no lens conflict)`. Unresolved disagreement is returned as conflicting verdicts plus the single resolving question, which counts as a valid partial result. A partial run otherwise returns every read obtained with its classification, never a fabricated read or an upgraded proof claim.
 
 The report carries these sections in this order, in chat:
 

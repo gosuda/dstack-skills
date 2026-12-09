@@ -11,8 +11,8 @@
 
 ## Milestones
 
-1. {milestone} — concepts: {comma-separated}
-2. {milestone} — concepts: {comma-separated}
+1. {milestone} (concepts: {comma-separated})
+2. {milestone} (concepts: {comma-separated})
 
 ## Concepts exercised
 

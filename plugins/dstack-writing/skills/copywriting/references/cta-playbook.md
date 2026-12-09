@@ -4,7 +4,7 @@ Read this in cta mode before the interview. It holds the interview options, the 
 
 ## Interview options
 
-Ask in this order, one question at a time, and skip any input the user already gave. Offer the options as tappable choices.
+Ask in this order, one question at a time, and skip any input the user already gave. Offer the options as discrete choices.
 
 | Input | Options |
 |---|---|

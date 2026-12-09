@@ -41,4 +41,4 @@ At most one edit or one artifact is ever in flight. Verify the action in the fie
 
 ## Report so the next step is obvious
 
-Reply in chat with the field, its one-fact evidence, the action executed, files touched, the rollback path, the verification result, and the next action for that field. Darkfield additionally leaves the one newcomer-doc artifact. One diagnosis and one first action per invocation.
+Reply in chat with the field, its one-fact evidence, the action executed, files touched, the rollback path, the verification result, and the next action for that field. Darkfield also leaves the one newcomer-doc artifact. One diagnosis and one first action per invocation.

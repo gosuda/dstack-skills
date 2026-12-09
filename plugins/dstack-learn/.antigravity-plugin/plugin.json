@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "dstack-learn",
   "displayName": "DStack Learn",
-  "version": "2.1.25",
-  "description": "DStack workflows for teaching, explaining, drilling, and onboarding.",
+  "version": "2.2.0",
+  "description": "DStack workflows for teaching, explaining, and onboarding.",
   "author": {
     "name": "gosuda",
     "url": "https://github.com/gosuda"

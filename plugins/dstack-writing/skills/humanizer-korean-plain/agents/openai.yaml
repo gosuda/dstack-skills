@@ -1,3 +1,0 @@
-interface:
-  display_name: "Humanizer Korean Plain"
-  short_description: "Use when Korean prose reads as machine-generated (기계 문체), machine-translated (번역투), or bureaucratic (행정 문체) and must be rewritten as plain, natural Korean without changing its meaning."

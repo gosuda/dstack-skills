@@ -1,40 +1,39 @@
 ---
 name: workflow-evidence-mining
-description: 'Use when authorized workflow history may contain a repeated process worth extracting and replay-testing. Produces a contradiction-tested workflow mined from authorized history.'
+description: 'Use when mining authorized chat or workflow history for repeated processes (mode: replay-verified) or workflow preferences (mode: preferences). Produces a report in chat with no source or remote changes.'
 disable-model-invocation: true
 ---
 
-# Mining a workflow out of past history
+# Mining workflows and preferences from history
 
-You turn repeated past successes into a workflow you can trust. You read only the history the user authorized, look for a process that succeeded at least three times independently, try to break it against the rest of the record, and replay it once on a fresh instance before calling it done.
+Turn authorized workflow or chat history into a verified workflow or preference profile in chat only. Read only history the user authorizes, and perform zero file, VCS, credential, paid, published, deployed, or remote mutation.
 
-You never change anything outside this reading. No file, VCS, credential, paid, published, deployed, or remote mutation. The authorized corpus is your whole world, and the pass cap bounds how long you keep looking.
+Choose the mode from the request:
 
-## Freezing the scope
+- `mode: replay-verified` (default): extract a process that succeeded independently at least three times, test it for contradictions, and replay it on a fresh instance.
+- `mode: preferences`: mine recent authorized chat sessions for recurring workflow preferences and propose named workflow artifacts where evidence is strong.
 
-Start by pinning down the two things that bound the run:
+## Mining replay-verified workflows (`mode: replay-verified`)
 
-- The authorized corpus: the workflow history you are allowed to read.
-- The pass cap: the maximum number of extraction-replay cycles before you declare insufficient evidence.
+Pin and record two bounds before extraction begins: the authorized workflow-history corpus and the pass cap (maximum extraction-replay cycles before declaring insufficient evidence).
 
-Freeze both and record them before any extraction begins.
+Work candidates in order:
 
-## Mining, testing, then replaying
+1. Hunt the authorized history for repeated processes with at least three independent high-confidence success instances, listing each candidate with its supporting instances.
+2. Extract each candidate's recurring steps, inputs, outputs, decision points, and stop conditions.
+3. Search the corpus for instances contradicting any step or decision point; reconcile revisions where coherent, or kill the candidate on structural contradiction.
+4. Replay each survivor on a fresh instance from the corpus and confirm it reproduces the success path; failed replay kills the workflow.
 
-Work the candidates in this order:
+Stop classes: `contradicted` (irreconcilable contradiction), `insufficient` (fewer than three independent high-confidence successes), `blocked` (pass cap reached before any survivor), or `extracted` (survived three successes plus fresh replay).
 
-1. Hunt the authorized history for repeated processes. A candidate counts only with at least three independent high-confidence success instances behind it. List each candidate with its supporting instances.
-2. Extract the candidate by naming the steps, inputs, outputs, decision points, and stop conditions that recur across the supporting instances, and document them.
-3. Try to break it. Search the corpus for instances that contradict any step or decision point. If a contradiction can be reconciled, revise the workflow to account for it. If it is structural, kill the candidate.
-4. Replay a survivor on a fresh instance from the corpus and confirm it reproduces the success path. A replay that fails kills the workflow.
+Hand back the mined workflow (steps, inputs, outputs, decision points, stop conditions), supporting instances, contradiction-test results, replay result, and terminal classification.
 
-## Knowing when to stop
+## Mining workflow preferences from chats (`mode: preferences`)
 
-- A contradiction you cannot reconcile ends the candidate (terminal class `contradicted`).
-- History holding fewer than three independent high-confidence successes for every candidate ends the run (terminal class `insufficient`).
-- Hitting the pass cap before anything survives ends the run (terminal class `blocked`).
-- A workflow that survives three successes and the fresh replay is terminal class `extracted`.
+Require a readable chat history source or path, plus optional filters (time window, topic filter, named agent or session identifier). If no readable chat source exists, report the exact error and stop without proceeding.
 
-## What you hand back
+1. Enumerate chat sessions matching the scope and extract recurring intent patterns, explicit preference statements, tool-use frequencies, and rejected suggestions. If none turn up, report zero preferences found and never fabricate patterns.
+2. Classify every extracted signal into `Automation`, `Prompting`, `Tooling`, `Routing`, or `Escalation`, then synthesize a preference profile flagging low-confidence signals and excluding uncorroborated single-instance claims. List explicit gaps if synthesis is partial.
+3. For high-confidence preferences only, propose named workflow artifacts specifying `trigger`, `inputs`, `steps`, and `done criterion`; omit proposals when evidence is weak rather than inventing them.
 
-The mined workflow: its named steps, inputs, outputs, decision points, stop conditions, the supporting instances, the contradiction-test results, and the replay result, plus the terminal classification (`extracted`, `contradicted`, `insufficient`, or `blocked`).
+Hand back in order: extracted preference signals with source citations, synthesized preference profile with confidence ratings, and proposed workflow artifacts (when supported).

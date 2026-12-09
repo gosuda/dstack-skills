@@ -150,7 +150,7 @@ machine: it mutates a consumer cache outside this repository, so no gate here ru
 
 ## Manifest name parity
 
-Codex resolves a plugin's namespace from the dotdir manifest list only, never from a root file. If the five dotdir manifests under one plugin carry different names, Codex namespaces the plugin under one name and loads its components under another. With no root manifests, every plugin resolves through `.codex-plugin/plugin.json`, first in `DISCOVERABLE_PLUGIN_MANIFEST_PATHS`, in Legacy format.
+Codex resolves a plugin's namespace from the dotdir manifest list only, never from a root file. If the seven dotdir manifests under one plugin carry different names, Codex namespaces the plugin under one name and loads its components under another. With no root manifests, every plugin resolves through `.codex-plugin/plugin.json`, first in `DISCOVERABLE_PLUGIN_MANIFEST_PATHS`, in Legacy format.
 
 `check-plugin-surfaces` asserts the parity. The assertion is mutation-verified: changing one
 plugin's `.claude-plugin/plugin.json` name produced exactly one `name differs` error, and

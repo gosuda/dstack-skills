@@ -1,8 +1,8 @@
-# Performance Engineering
+# Performance engineering
 
 Performance optimization requires empirical measurement. Speculative optimizations introduce architectural complexity without guaranteed latency or throughput gains. Profile before modifying code, and verify each change against reproducible baselines.
 
-## Empirical Measurement and Profiling
+## Empirical measurement and profiling
 
 Establish reproducible measurement practices before altering code structures:
 
@@ -13,7 +13,7 @@ Establish reproducible measurement practices before altering code structures:
   - Linux and Unix targets: `cargo-flamegraph`, driving `perf` or `dtrace`.
   - macOS targets: `samply`, an interactive sampling profiler with browser-based timeline inspection.
 
-## Profiling with Flamegraph
+## Profiling with flamegraph
 
 `cargo-flamegraph` samples program execution and generates SVG flamegraphs showing CPU utilization across the call stack.
 
@@ -45,7 +45,7 @@ cargo flamegraph --bench benchmark_name -- --bench
 cargo flamegraph --example workflow_example
 ```
 
-### Interpreting Flamegraphs
+### Interpreting flamegraphs
 
 - Vertical axis (Y-axis): represents call stack depth. The entry point of the thread sits at the bottom, and called functions stack upward toward leaf executions at the top.
 - Horizontal axis (X-axis): represents sample proportion across the total execution time. The width of a box is proportional to the CPU time spent in that function and its callees. Functions are sorted alphabetically rather than chronologically.
@@ -54,11 +54,11 @@ cargo flamegraph --example workflow_example
   - Broad top plateaus indicate leaf functions consuming significant CPU cycles directly.
   - Wide mid-stack blocks indicate excessive coordination overhead, repetitive formatting, serialization loops, or intermediate allocations.
 
-## Ownership, Borrowing, and Allocation
+## Ownership, borrowing, and allocation
 
 Unnecessary allocations and deep clones degrade cache locality and increase allocator lock contention. For foundational borrowing idioms and lint detection, see [Coding Styles and Idioms](./coding-styles-and-idioms.md) and [Clippy and Linting Discipline](./clippy-and-linting.md).
 
-### When Ownership Transfer is Appropriate
+### When ownership transfer is appropriate
 
 Pass data by value when:
 
@@ -88,7 +88,7 @@ Pass data by value when:
 - Cloning cheap reference-counted handles (`Arc<T>`, `Rc<T>`), where the operation only increments an atomic or non-atomic counter.
 - Distributing handles across client connection pools.
 
-### When to Avoid Ownership Transfer
+### When to avoid ownership transfer
 
 - Accept borrowed slices (`&[T]`, `&str`) in public APIs instead of owned containers (`Vec<T>`, `String`) when data is only read.
 - Iterate over collections by reference (`&collection`) instead of cloning the collection.
@@ -114,11 +114,11 @@ fn sanitize_identifier(input: &str) -> Cow<'_, str> {
 }
 ```
 
-## Stack and Heap Memory Management
+## Stack and heap memory management
 
 Stack allocation provides constant-time allocation and cache locality. Heap allocation provides flexible lifecycles and arbitrary sizing at the cost of allocator overhead and pointer indirection.
 
-### Allocation Guidelines
+### Allocation guidelines
 
 - Place small, fixed-size data structures on the stack.
 - Avoid transferring large types (>512 bytes) by value across call boundaries. Passing large structures by value generates multi-word memory copies across stack frames. Pass them by reference (`&T`, `&mut T`).
@@ -135,14 +135,14 @@ Stack allocation provides constant-time allocation and cache locality. Heap allo
   ```
 - Use small-vector optimization libraries (`smallvec`, `arrayvec`) when collections contain few elements in the common case, remaining stack-allocated until capacity thresholds spill to the heap.
 
-### Function Inlining Strategy
+### Function inlining strategy
 
 - Inlining within a single crate is determined automatically by compiler optimization passes.
 - Functions called across crate boundaries cannot be inlined unless marked with `#[inline]` or compiled with Link-Time Optimization (LTO).
 - Apply `#[inline]` to small, performance-critical accessor functions and generic abstractions across crate boundaries.
 - Avoid speculative `#[inline(always)]` annotations without profiling proof; forcing inlining can bloat code size, causing instruction cache misses.
 
-## Zero-Cost Abstractions and Iterators
+## Zero-cost abstractions and iterators
 
 Rust iterators are evaluated lazily and compile into tight loops equivalent to or faster than manual indexing:
 

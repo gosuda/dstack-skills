@@ -8,9 +8,7 @@ disable-model-invocation: true
 
 You send a selected code diff to an independent external reviewer, Codex or Gemini or both, and return structured findings with exact locations and confidence where supported. When both reviewers run, you also summarize where they agree and disagree. The run is complete when each selected reviewer has returned findings on the complete diff or is explicitly reported unavailable, with empty and oversized scopes handled before anything is sent.
 
-This skill changes nothing locally. The only mutation is sending data to an external reviewer, which cannot be undone once the user confirms it, so there is no rollback; unconfirmed or unattended sends are out of scope, and so is mutating source.
-
-Sending the diff costs money through a paid API and moves code outside the local environment, so it needs explicit human invocation. Before credentials, data-at-rest changes, paid actions, publishing, deployment, remote bulk mutation, or irreversible deletion enter the picture, you preview the target and consequence and proceed only with approval.
+This skill changes nothing in the local repository. Sending the diff costs money through a paid external API and moves code outside the local environment, so it runs only on explicit human invocation after preview approval and has no rollback once sent. Unconfirmed sends, unattended sends, and source mutations are out of scope.
 
 ## What you send
 
@@ -22,11 +20,11 @@ Then validate scope. An empty diff means stop and report that there is nothing t
 
 ## Confirming the send
 
-Before anything leaves the local environment, present a preview: which reviewer or reviewers will run, what diff content will be sent, and the fact that this is a paid external action with data leaving locally. Proceed only on explicit confirmation. When the user declines, nothing is sent.
+Before anything leaves the local environment, present a single preview naming which reviewer or reviewers will run, the exact diff scope that will be sent, the sandbox or execution mode, and the fact that this is a paid external send with code leaving the local machine. Proceed only on explicit user approval. When the user declines, stop and send nothing.
 
 ## Running the reviewers
 
-Invoke each selected reviewer. Codex runs in a read-only sandboxed environment; collect its structured findings response. Gemini headless invocation may auto-approve extension tool calls, so the invocation itself needs explicit user authorization; collect its structured findings response. Never substitute one reviewer for another without user approval: when a reviewer is unavailable or returns an error, report that reviewer explicitly. When one reviewer succeeds and the other fails, include the findings you have and note the failure. When both are unavailable, report both and stop.
+Invoke each selected reviewer without mutating local source files. Codex runs in a read-only sandboxed environment; Gemini runs read-only with no tool auto-approval outside the user's confirmed invocation. Collect each reviewer's structured findings response. Never substitute one reviewer for another without user approval: when a reviewer is unavailable or returns an error, report that reviewer explicitly. When one reviewer succeeds and the other fails, include the findings you have and note the failure. When both are unavailable, report both and stop.
 
 When more than one reviewer ran, synthesize: list the agreements (both reviewers flag the same issue) alongside the per-reviewer findings behind them, and the disagreements (one flags what the other does not). A single-reviewer run skips this step.
 

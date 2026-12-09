@@ -7,7 +7,7 @@ Copy this template to `docs/solutions/rationale/<slug>.md`, where `<slug>` is a 
 schema: odin-learning/v1
 record_kind: rationale
 date: [YYYY-MM-DD]
-type: [pattern | caveat | reference | decision | concept | fix | lesson | workaround | incident | constraint]
+type: [pattern | caveat | reference | decision | concept | fix | lesson]
 confidence: [high | medium | low]
 source: [session context, PR, issue, or codebase area]
 tags:
@@ -15,7 +15,6 @@ tags:
   - [keyword-two]
 status: [active]
 evidence: [observed | corroborated | single-source | unknown]
-retire_when: [condition that should trigger a revisit, or delete this line]
 ---
 
 # [Invariant statement: reusable mechanism that must always or never hold, never an incident retelling]

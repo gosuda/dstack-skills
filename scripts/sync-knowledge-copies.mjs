@@ -14,58 +14,44 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 const PAIRS = [
   [
-    "plugins/dstack-core/skills/compound/references/schema.md",
-    "plugins/dstack-core/skills/autolearn/references/schema.md",
-  ],
-  [
-    "plugins/dstack-core/skills/compound/references/concepts.md",
-    "plugins/dstack-core/skills/autolearn/references/concepts.md",
-  ],
-  [
-    "plugins/dstack-core/skills/compound/scripts/validate-record.py",
-    "plugins/dstack-core/skills/autolearn/scripts/validate-record.py",
-  ],
-
-  [
-    "plugins/dstack-core/skills/resolve/scripts/get-pr-comments",
-    "plugins/dstack-core/skills/resolve-pr-comments/scripts/get-pr-comments",
-  ],
-  [
-    "plugins/dstack-core/skills/resolve/scripts/get-thread-for-comment",
-    "plugins/dstack-core/skills/resolve-pr-comments/scripts/get-thread-for-comment",
-  ],
-  [
-    "plugins/dstack-core/skills/resolve/scripts/reply-to-pr-thread",
-    "plugins/dstack-core/skills/resolve-pr-comments/scripts/reply-to-pr-thread",
-  ],
-  [
-    "plugins/dstack-core/skills/resolve/scripts/resolve-pr-thread",
-    "plugins/dstack-core/skills/resolve-pr-comments/scripts/resolve-pr-thread",
-  ],
-  [
-    "plugins/dstack-core/skills/resolve/scripts/gitlab-mr.py",
-    "plugins/dstack-core/skills/resolve-pr-comments/scripts/gitlab-mr.py",
-  ],
-
-  [
-    "plugins/dstack-core/skills/resolve/scripts/get-pr-comments",
+    "plugins/dstack-core/skills/grill-core/scripts/get-pr-comments",
     "plugins/dstack-git/skills/gate-and-merge/scripts/get-pr-comments",
   ],
   [
-    "plugins/dstack-core/skills/resolve/scripts/get-thread-for-comment",
+    "plugins/dstack-core/skills/grill-core/scripts/get-thread-for-comment",
     "plugins/dstack-git/skills/gate-and-merge/scripts/get-thread-for-comment",
   ],
   [
-    "plugins/dstack-core/skills/resolve/scripts/reply-to-pr-thread",
+    "plugins/dstack-core/skills/grill-core/scripts/reply-to-pr-thread",
     "plugins/dstack-git/skills/gate-and-merge/scripts/reply-to-pr-thread",
   ],
   [
-    "plugins/dstack-core/skills/resolve/scripts/resolve-pr-thread",
+    "plugins/dstack-core/skills/grill-core/scripts/resolve-pr-thread",
     "plugins/dstack-git/skills/gate-and-merge/scripts/resolve-pr-thread",
   ],
   [
-    "plugins/dstack-core/skills/resolve/scripts/gitlab-mr.py",
+    "plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py",
     "plugins/dstack-git/skills/gate-and-merge/scripts/gitlab-mr.py",
+  ],
+  [
+    "plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py",
+    "plugins/dstack-core/skills/review-fix-loop/scripts/list-pr-targets.py",
+  ],
+  [
+    "plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py",
+    "plugins/dstack-core/skills/autowatch/scripts/list-pr-targets.py",
+  ],
+  [
+    "plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py",
+    "plugins/dstack-core/skills/autowatch/scripts/inspect_branch_ci.py",
+  ],
+  [
+    "plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py",
+    "plugins/dstack-core/skills/review-fix-loop/scripts/inspect_branch_ci.py",
+  ],
+  [
+    "plugins/dstack-core/skills/ci-fix/scripts/inspect_pr_checks.py",
+    "plugins/dstack-git/skills/watch-and-repair-pr/scripts/inspect_pr_checks.py",
   ],
 
   [
@@ -78,7 +64,7 @@ const PAIRS = [
   ],
   [
     "plugins/dstack-core/skills/ci-fix/scripts/inspect_mr_checks.py",
-    "plugins/dstack-core/skills/resolve-pr-comments/scripts/inspect_mr_checks.py",
+    "plugins/dstack-core/skills/grill-core/scripts/inspect_mr_checks.py",
   ],
   [
     "plugins/dstack-core/skills/ci-fix/scripts/inspect_mr_checks.py",
@@ -108,8 +94,8 @@ const PAIRS = [
   ],
 
   [
-    "plugins/dstack-core/skills/resolve/scripts/gitlab-mr.py",
-    "plugins/dstack-review/skills/review/scripts/gitlab-mr.py",
+    "plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py",
+    "plugins/dstack-core/skills/review/scripts/gitlab-mr.py",
   ],
 ];
 

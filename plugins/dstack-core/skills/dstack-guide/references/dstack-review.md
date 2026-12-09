@@ -4,6 +4,6 @@ DStack workflows for reviewing diffs, branches, and implementations against thei
 
 ## Routes
 
-- Everyday diff review is core `/skill:code-review`. A deeper pull request or merge request review with standard and depth modes: `/skill:review`.
-- To see the findings: `/skill:show-review` walks through them one by one; `/skill:visual-diff-review` builds a seven-section visual page.
+- Diff, branch, pull request, or merge request review (standard and depth modes): core `/skill:review`.
+- To see the findings: `/skill:show-review` walks through them one by one; `/skill:visual-diff-review` builds a seven-section visual page, risk-first PR canvas, or zoomable PR map.
 - Adversarial passes: `/skill:interrogate` (user only) across models, `/skill:perspective-complete-review` (user only) for one viewpoint until a fresh reviewer finds nothing, `/skill:no-hide` for clever concealment. `/skill:pr-impact-quiz` (user only) checks that the author understands the change.

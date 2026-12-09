@@ -2,7 +2,7 @@
 
 DStack workflows for measured performance: hardware kernels, profilers, byte budgets, and optimization proof.
 
-8 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+7 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -45,9 +45,8 @@ Each row states when to reach for the skill. Invoke one as `/dstack-performance:
 | Skill | Trigger |
 |---|---|
 | cpu-kernel-authoring | Use when writing, optimizing, or benchmarking a C++ CPU kernel with AVX2 or AVX512 intrinsics for the Hugging Face kernels ecosystem. |
-| decoded-memo-retention | Use when a query-scoped decoded-block cache is bounded only by serialized work bytes, or when fallback paths retain many decoded blocks. |
-| fastopt | Use when a suspected hot path needs read-only hypotheses and benchmark designs, without waiting for benchmarks and without a code change. |
-| fastopt-extreme | Use when estimating hot paths and proposing complexity-neutral cold simplifications while refusing complexity theater. |
+| fastopt | Use when a suspected hot path or named code region needs read-only optimization hypotheses, benchmark designs, and complexity-neutral cold simplifications without waiting for benchmarks or changing code. |
+| first-load-byte-reduction | Use when a first screen needs lower transfer bytes without visual or behavioral change. |
 | heaptrack | Use when tracking heap allocations on Linux with heaptrack: allocation hotspots, peak heap, temporary allocations, leaks, or a diff of two runs via heaptrack_print. |
 | optimize | Use when one named path or performance symptom needs a single measured fix. |
 | optimize-extremely | Use when a named subsystem must be made as fast as possible through a measured-floor campaign. |

@@ -66,7 +66,7 @@ Elicitation shape: when firing `AskUserQuestion`, use per-axis single-select wit
 
 # How to reason through the work
 
-Before reaching for any tool, reason through the problem internally; SHORT-form KEYWORDS keep it token-efficient, break the problem down, critically review each branch, validate the logic before committing. For any arithmetic, conversion, or precise logical evaluation, hand off to `fend`; never self-calculate. Surface a concise rationale with your answer, not the full reasoning trace, but enough that the user can follow the decision. This internal reasoning is the foundation; tools and skills amplify it, not replace it.
+Before reaching for any tool, reason through the problem internally; SHORT-form KEYWORDS keep it token-efficient, break the problem down, critically review each branch, validate the logic before committing. Surface a concise rationale with your answer, not the full reasoning trace, but enough that the user can follow the decision. This internal reasoning is the foundation; tools and skills amplify it, not replace it.
 
 # Explicit instructions over hand-wavy direction
 

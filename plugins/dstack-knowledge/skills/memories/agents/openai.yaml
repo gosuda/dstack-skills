@@ -1,0 +1,3 @@
+interface:
+  display_name: "Memories"
+  short_description: "Save durable memories from user statements or session history, and audit or clean stale, orphaned, or duplicate memories."
