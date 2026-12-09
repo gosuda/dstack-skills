@@ -8,7 +8,7 @@ Dynamic Workflows: a `/workflows` directory exists, plugins ship workflows as `.
 
 ## oh-my-pi
 
-An `eval` tool with `agent()`, `parallel()`, and `pipeline()` helpers. Author the orchestration as eval code. A wave runs inline and synchronously inside the call; chain one eval call per phase.
+An `eval` tool with `agent()`, `parallel()`, and `pipeline()` helpers. Author the orchestration as eval code. A wave runs inline and synchronously inside the call; chain one eval call per phase. The `task` tool starts lanes concurrently and returns control at once; use it for a wave that must accept added lanes while it runs.
 
 ## Neither
 
