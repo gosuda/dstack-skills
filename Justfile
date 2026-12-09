@@ -30,3 +30,7 @@ sync-carriers:
 
 sync-carriers-check:
     python3 scripts/sync-carriers.py --check
+
+# Probe first-run fresh-cache MCP server startup handshakes (opt-in; requires network for npx).
+check-mcp:
+    node scripts/check-mcp-handshake.mjs
