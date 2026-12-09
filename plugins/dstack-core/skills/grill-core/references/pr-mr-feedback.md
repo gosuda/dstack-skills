@@ -1,6 +1,6 @@
 # Single-batch PR, MR, and feedback adjudication
 
-Load this when handling a single batch of feedback: local review feedback in `analyze`, `reception`, `summary`, `interactive`, or `autonomous` mode, or GitHub PR or GitLab MR review threads, top-level comments, and review bodies on one named PR or MR.
+Load this when handling a single batch of feedback: local review feedback in `analyze`, `reception`, `summary`, `interactive`, or `autonomous` mode, or GitHub PR or GitLab MR review threads, top-level comments, and review bodies on one named PR or MR. For auto-fetching and resolving all open PRs/MRs or merged PRs/MRs (via auto-followup PRs/MRs) in parallel, load `references/parallel-pr-resolve.md` instead.
 
 This workflow runs one batch to closeout, then stops. It does not manage repeated review rounds, convergence across batches, multi-PR or MR dependency scheduling, merge conflicts, or merge policy. Feedback arriving after closeout is a new batch input, not an extension of this one.
 
@@ -23,7 +23,7 @@ Derive the provider from the verified request URL or repository remote, never by
 - GitHub: bind owner, repository, PR number, `OPEN` state, full 40-hex head OID and ref, base repository with ref and OID, and the code revision read for judgment. Full node IDs are the identity. For targeted comment/thread URLs, map via `scripts/get-thread-for-comment PR_NUMBER COMMENT_NODE_ID [OWNER/REPO]`.
 - GitLab (including self-managed hosts): bind host, project path `GROUP/PROJECT`, MR IID (project-scoped, never a GitHub node ID), `opened` state, full head OID, source and target projects on forks, source and target branches, and code revision. Never assume `gitlab.com` for a self-managed host. Map targeted note URLs via `python3 scripts/gitlab-mr.py --host <host> --project <GROUP/PROJECT> --mr <IID> thread --note <NOTE_ID>`. Check head-pipeline matching with `python3 scripts/inspect_mr_checks.py --host <host> --project <GROUP/PROJECT> --mr <IID> --json`.
 
-Confirm the working checkout equals the recorded head with `git rev-parse HEAD`. A blank target resolves from the current branch. A merged or closed PR or MR is not an active fix branch: report its state and stop without recreating its head or opening a follow-up. For an unavailable target, investigate paginated all-state results, remote ref, registered worktree, and recovery objects read-only, distinguishing observed absence from inaccessible evidence.
+Confirm the working checkout equals the recorded head with `git rev-parse HEAD`. A blank target resolves from the current branch. A merged or closed PR or MR is not an active fix branch in single-PR mode: report its state and stop without recreating its head or opening an unrequested follow-up (merged-PR auto-followup belongs to `references/parallel-pr-resolve.md`). For an unavailable target, investigate paginated all-state results, remote ref, registered worktree, and recovery objects read-only, distinguishing observed absence from inaccessible evidence.
 
 ## 2. Enumerate the complete batch before judging
 
@@ -87,7 +87,7 @@ Report one record per item in order (item and thread/discussion IDs, file and an
 |---|---|
 | Empty input or empty action view with complete census | Report no actionable comments and change nothing. |
 | Incomplete pages or missing census | Report the exact missing surface; never claim zero items. |
-| Target merged or closed | Report state and stop without recreating head. |
+| Target merged or closed (single-PR mode) | Report state and stop without recreating head or opening an unrequested follow-up (route explicit merged-PR auto-followup batches to `references/parallel-pr-resolve.md`). |
 | Inaccessible code | Mark `needs-human` with access failure; never guess a verdict. |
 | Identity unmapped or forge ambiguous | Stop affected scope and report; never swap GitHub node IDs and GitLab IDs. |
 | Remote unauthenticated or no remote | Stop without attempting login or credential setup. |
