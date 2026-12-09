@@ -30,3 +30,6 @@ sync-carriers:
 
 sync-carriers-check:
     python3 scripts/sync-carriers.py --check
+
+check-mcp:
+    node scripts/check-mcp-handshake.mjs
