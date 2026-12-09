@@ -8,13 +8,13 @@ When no chain in the table fits, run `/skill:dstack-guide` with your situation: 
 
 | Workflow | Chain | When not to use it |
 |---|---|---|
-| Clarify an ambiguous request, then plan (usually inside harness plan mode) | `/skill:askme` → `/skill:plans` or `/skill:autoplan` → `/skill:todo-add` → `/skill:todos-enhance` | The request already states sharp acceptance criteria and fits one session. |
-| Plan a build that outgrows one session (usually when working without plan mode) | `/skill:wayfinder` → `/skill:todo-add` → `/skill:todos-update` | One agent finishes the work in one session with no handoff. |
+| Clarify an ambiguous request, then plan (usually inside harness plan mode) | `/skill:askme` → `/skill:plans` or `/skill:autoplan` → `/skill:todos` (`add`, `enhance`) | The request already states sharp acceptance criteria and fits one session. |
+| Plan a build that outgrows one session (usually when working without plan mode) | `/skill:wayfinder` → `/skill:todos` (`add`, `update`) | One agent finishes the work in one session with no handoff. |
 | Execute an approved plan with subagents | `/skill:subagent-driven` → `/skill:verification-before-completion` | The plan fits one agent, and delegation costs more than it saves. |
 | Fan out independent work | `/skill:parallel-launch` → `/skill:do-it-now`, or `/skill:diamond-task` when one change is too large to split by worker | The tasks share mutable state or must run in a strict order. |
 | Re-derive a bloated module from scratch | `/skill:minimalism-driven` ↔ `/skill:breaking-driven` → `/skill:refactor-break-compat` → `/skill:architect` | A focused patch fixes the defect without touching the structure. |
 | Ground unfamiliar or outdated stack assumptions against current official sources before writing code | `/skill:research` → `/skill:ground-latest` → `/skill:source-driven` | You already know the stack and its current version. |
-| Match an implementation against every edge case of a written specification | `/skill:exhaustive` → `/skill:validation-first-driven` → `/skill:tests-purge-unneeded` | No contract exists yet, as in an early exploratory spike. |
+| Match an implementation against every edge case of a written specification | `/skill:askme` (`coverage` mode) → `/skill:type-driven` (`state-machine` mode) → `/skill:tests-purge-unneeded` | No contract exists yet, as in an early exploratory spike. |
 | Run a clean documentation pass | `/skill:good-readme` → `/skill:docs-writing` → `/skill:sync-docs` → `/skill:unslop` → `/skill:purge-slop-docs` | One file changed and no index or guide points at it. |
 | Author a new skill | `/skill:skill-gap-finder` → `/skill:writing-for-agents` → `/skill:unslop` → `/skill:humanizer-ste` → `/skill:taste` | The skill index already holds a skill that covers the job. |
 
@@ -33,7 +33,7 @@ claude plugin install dstack-knowledge@dstack
 
 In Claude Code, invoke workflow steps using each plugin's verified namespace:
 
-- Clarify, plan, and refine: `/dstack-core:askme` → `/dstack-core:plans` → `/dstack-core:todo-add` → `/dstack-core:todos-enhance`
+- Clarify, plan, and refine: `/dstack-core:askme` → `/dstack-core:plans` → `/dstack-core:todos` (`add`, `enhance`)
 - Map structure and options: `/dstack-planning:minimap`
 - Structural AST edits: `/dstack-code:ast-grep`
 - Execute with subagents: `/dstack-core:subagent-driven` → `/dstack-core:verification-before-completion`

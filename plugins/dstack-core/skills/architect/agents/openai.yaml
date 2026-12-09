@@ -1,3 +1,3 @@
 interface:
   display_name: "Architect"
-  short_description: "Use when non-trivial code needs a design, codebase architecture needs improving through survey and deepening, or one module needs targeted interface narrowing, seams, or testability."
+  short_description: "Use when non-trivial code needs a design, codebase architecture needs improving through survey and deepening, one module needs interface narrowing, seams, or testability, abstractions need classifying as useful, bad, or busy (one shallow level), a raw surface needs a leak-audited boundary specification, or code complexity needs qualitative ranking before metrics."

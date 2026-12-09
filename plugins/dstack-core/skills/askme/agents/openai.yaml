@@ -1,3 +1,3 @@
 interface:
   display_name: "Askme"
-  short_description: "Use when eliciting intent/scope/referents or gating long/bundled/high-stakes/hard-to-undo work: exhaustive/collaborative/adversarial/grill/gate/batch/interview/proposal/pairing."
+  short_description: "Use when eliciting intent/scope/referents or gating long/bundled/high-stakes/hard-to-undo work (exhaustive/collaborative/adversarial/grill/gate/batch/interview/proposal/pairing), scanning a stated prompt or spec for ambiguity (scan), auditing coverage or missing cases across state/decision/requirement/behavior space (coverage), or deriving a bounded rule from examples (generalize)."

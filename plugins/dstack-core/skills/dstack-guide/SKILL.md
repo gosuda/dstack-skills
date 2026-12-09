@@ -24,9 +24,9 @@ Spell each invocation the way the user's harness does: `/dstack-core:<slug>` in 
 Most work runs along this line, and the author of these skills runs it as a loop: plan a slice, finish it, ship it, then plan the next slice.
 
 1. Ground the stack when versions or libraries matter. `/skill:ground-latest` picks the current stable or LTS choice before code is written, `/skill:research` reads a named library's documentation, and `/skill:source-driven` keeps framework code tied to that documentation while you write it.
-2. Clarify in plan mode. `/skill:askme` interviews you until scope, referents, and acceptance criteria are settled; `/skill:exhaustive` enumerates every cell of a state, decision, requirement, or behavior space in a single pass. `/skill:architect` designs a non-trivial unit or surveys a codebase for its weakest module. `/skill:clarify` lists what is ambiguous in a written request, `/skill:decide` resolves a fork and applies the choice, and `/skill:generalize` states the rule a set of examples implies.
+2. Clarify in plan mode. `/skill:askme` interviews you until scope, referents, and acceptance criteria are settled, and runs read-only `scan` (ambiguity scan on a written request), `coverage` (single-pass state, decision, requirement, or behavior enumeration), and `generalize` (rule inference from examples) modes. `/skill:architect` designs a non-trivial unit, surveys a codebase for its weakest module, or runs read-only abstraction classification (`classify`), boundary specification (`boundary-spec`), and qualitative complexity ranking (`complexity`). `/skill:decide` resolves a fork and applies the choice.
 3. Plan. `/skill:plans` writes a plan that keeps every outcome and constraint, and `/skill:autoplan` reviews a plan or idea from four perspectives and stops at an approval gate. Use `/skill:spec-driven` when requirements are unclear or the change crosses modules, and `/skill:wayfinder` when the work cannot fit one session and must be charted as decision tickets first.
-4. Turn the approved plan into tasks. `/skill:todos-update` resyncs the task list with the plan and the tree, `/skill:todos-enhance` sharpens tasks that read as headings, and `/skill:todo-add` records one new requirement in the plan and the task list together; a message that starts with `TODO ADD:` fires it.
+4. Turn the approved plan into tasks. `/skill:todos` runs `add` (records one new requirement in the plan and task list together; a message starting with `TODO ADD:` triggers it), `enhance` (sharpens tasks that read as headings), and `update` (resyncs the task list with the plan and the tree).
 5. Execute. Every route here except `/skill:autopilot` with `mode:idea` needs a plan from step 3 or the task list from step 4 first.
    - `/skill:autopilot` runs execute, simplify, review, finalize, and report under gates. It starts on plan-mode approval, a written approval (including a reply of approved, approve all, run it, or go on after the plan was presented), a plan subject passed in the invocation, or a request whose every item names a location and the expected change.
    - With only an idea and no plan, `/skill:autopilot` with `mode:idea` reviews it from four perspectives, presents the amended plan, then runs the same gates. Approving the amended plan covers local, reversible work; a push or any other outward act still waits for your explicit word.
@@ -53,23 +53,23 @@ Situations that create work and then join the main flow.
 - Review feedback arrived: for GitHub PR or GitLab MR review threads, top-level comments, review bodies, or comment URLs, `/skill:resolve-pr-comments`; for local review (`analyze` or `reception`), an audit-tool report batch, or mode-driven PR/MR triage (`summary`, `interactive`, `autonomous`), `/skill:resolve` (both handle single targets or `parallel:open` / `parallel:merged` follow-up PRs in one pass through `/skill:grill-core`). To repeat review and repair across rounds until green (local diffs, open PRs/MRs, Main CI, or merged follow-ups), `/skill:review-fix-loop`; to watch one PR on its own branch under a standing review grant, `/skill:watch-and-repair-pr` in dstack-git (or `/skill:autowatch` repo-wide). Stopped git merge, rebase, cherry-pick, or stash-pop conflicts belong to `/skill:resolve-merge-conflicts`.
 - You want an audit rather than a fix: `/skill:audit-project` for bugs, `/skill:security-review` for security.
 - A repository is new to you or to the agent: `/skill:explore` maps it, `/skill:inits` records its costly conventions in AGENTS.md, `/skill:setup-repo` adds gitignore rules, hooks, and review rules, and `/skill:strict-validation-setup` sets up strict gates.
-- You are rebuilding or porting a codebase: `/skill:breaking-driven` with `/skill:refactor-break-compat`, then `/skill:wayfinder` when the rebuild cannot fit one session. `/skill:fromzero` replaces an attempt from a clean pad and needs that attempt committed first.
+- You are rebuilding or porting a codebase: `/skill:breaking-driven` (`rederive` mode by default, `reset` to replace a committed greenfield attempt from a clean pad, or `rescue` to diagnose one subsystem by field color and land one clean replacement) with `/skill:refactor-break-compat`, then `/skill:wayfinder` when the rebuild cannot fit one session.
 - A dependency or version problem: `/skill:ground-latest` with `/skill:deps-upgrade` from dstack-code.
 - A pipeline or a build that costs too much time: `/skill:reduce-ci-time` tunes or audits pipeline wall time, capacity, and required-check safety from provider measurements, `/skill:reduce-compile-time` cuts build time from the tool's timing report.
 
 ## Stances
 
-A stance changes how a step is done, not what it does. Stack it in the same message as the step, the way the author writes `/skill:architect /skill:abstract-well` or `/skill:minimalism-driven /skill:breaking-driven`. You can also compound compatible workflow skills on one line, such as `/skill:autopilot /skill:askme` to clarify requirements with autonomous execution or `/skill:review /skill:security-review`, while keeping every human approval gate intact.
+A stance changes how a step is done, not what it does. Stack it in the same message as the step, the way the author writes `/skill:architect /skill:minimalism-driven` or `/skill:minimalism-driven /skill:breaking-driven`. You can also compound compatible workflow skills on one line, such as `/skill:autopilot /skill:askme` to clarify requirements with autonomous execution or `/skill:review /skill:security-review`, while keeping every human approval gate intact.
 
 | Stance | Skills |
 |---|---|
-| Less code | `/skill:minimalism-driven`, `/skill:necessary-work`, `/skill:no-comments` |
-| Replace instead of patch | `/skill:offensive-driven`, `/skill:breaking-driven` with `/skill:refactor-break-compat`, `/skill:fromzero`, `/skill:to-greenfield` |
+| Less code | `/skill:minimalism-driven` (`code`, read-only `scope`, `comments`) |
+| Replace instead of patch | `/skill:offensive-driven`, `/skill:breaking-driven` (`rederive`, `reset`, `rescue`) with `/skill:refactor-break-compat` |
 | Rebuild from primitives | `/skill:from-first-principle` |
-| Correct by construction | `/skill:type-driven`, `/skill:contract-driven`, `/skill:proof-driven`, `/skill:validation-first-driven`, `/skill:constraint-driven` |
-| Tests | `/skill:tests-practices`, `/skill:tests-adversarial`, `/skill:exhaustive` |
+| Correct by construction | `/skill:type-driven` (`types`, `boundary`, `state-machine`), `/skill:proof-driven` (`properties`, `constraints`) |
+| Tests | `/skill:tests-practices`, `/skill:tests-adversarial`, `/skill:askme` (`coverage` mode) |
 | Evidence before claims | `/skill:no-excuses`, `/skill:doubt-driven`, `/skill:source-driven` |
-| Abstraction shape | `/skill:tasty-abstraction`, `/skill:abstract-well`, `/skill:complexity-grill` |
+| Abstraction shape | `/skill:architect` (read-only `classify`, `boundary-spec`, `complexity`) |
 
 ## Codebase health
 

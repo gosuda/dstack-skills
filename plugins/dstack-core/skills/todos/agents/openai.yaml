@@ -1,0 +1,3 @@
+interface:
+  display_name: "Todos"
+  short_description: "Use when a message contains `TODO ADD: <requirement>`, tasks are too vague, read as headings, or need to be sophisticated, or the user asks to update todos, resync the task list, say what to do next, or reconcile plan-and-tree drift."

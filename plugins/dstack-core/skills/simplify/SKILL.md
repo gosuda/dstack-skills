@@ -28,8 +28,8 @@ This step is done when the scope, mode, consumer contract, and invariant checks 
 Each scope belongs to one owner with disjoint write sets:
 
 - Module interior, file set, or dependency slice shrinking inside its consumer contract (including dead code, unused imports/settings, and shallow layers): handle directly here.
-- An addition still taking shape before adding a helper, wrapper, config key, or dependency: `minimalism-driven`.
-- Weight carried by explanatory comments (excluding legal notices, tool directives, and public docs without another home): `no-comments`.
+- An addition still taking shape before adding a helper, wrapper, config key, or dependency: `minimalism-driven` (`code` mode).
+- Weight carried by explanatory comments (excluding legal notices, tool directives, and public docs without another home): `minimalism-driven` (`comments` mode).
 - Collapsing modules, crates, or dependency-graph layout on an approved direction (explicit human invocation only): `architecture-simplification`.
 - Residue spread across multiple artifact classes (code, docs, tests, config, workflows, generated sources) with the boundary unchanged: `guillotine`.
 - Removing a consumer-facing surface, compat shim, adapter, or version gate on explicit recorded yes: `refactor-break-compat`.

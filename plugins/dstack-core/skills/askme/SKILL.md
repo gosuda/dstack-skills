@@ -1,17 +1,17 @@
 ---
 name: askme
-description: 'Use when eliciting intent/scope/referents or gating long/bundled/high-stakes/hard-to-undo work: exhaustive/collaborative/adversarial/grill/gate/batch/interview/proposal/pairing. Grill me and grill batches select evidence-backed, chat-only grill mode. Not for scanning a stated request: use clarify. Not for one fork by default: use decide.'
+description: 'Use when eliciting intent/scope/referents or gating long/bundled/high-stakes/hard-to-undo work (exhaustive/collaborative/adversarial/grill/gate/batch/interview/proposal/pairing), scanning a stated prompt or spec for ambiguity (scan), auditing coverage or missing cases across state/decision/requirement/behavior space (coverage), or deriving a bounded rule from examples (generalize). Grill me and grill batches select evidence-backed, chat-only grill mode. Not for one fork by default: use decide.'
 ---
 
 # Ask me
 
-Askme is elicitation, not execution. It draws out what the user actually wants before anything gets built: intent, scope, referents, and the decisions hiding inside a bundled or high-stakes instruction. Nine modes cover nine elicitation postures, and routing to the right one is the first half of the job. The second half is asking good questions and knowing when to stop. Answers here never authorize implementation. Silence never counts as confirmation, and a question that times out or is skipped stays open: it is never a yes, a no, or a rejection.
+Askme is elicitation and read-only analysis, not execution. It draws out what the user actually wants before anything gets built: intent, scope, referents, ambiguity in stated tasks, coverage gaps, general rules behind examples, and the decisions hiding inside a bundled or high-stakes instruction. Twelve modes cover nine interactive elicitation postures and three read-only analysis modes (`scan`, `coverage`, `generalize`), and routing to the right one is the first half of the job. The second half is asking good questions, resolving facts before asking, and knowing when to stop. Answers here never authorize implementation. Silence never counts as confirmation, and a question that times out or is skipped stays open: it is never a yes, a no, or a rejection.
 
-The neighbors stay distinct. A request to scan a stated task or conversation for ambiguity or gaps belongs to clarify, unless it specifically asks to grill requirements or assumptions. An ordinary request to resolve one fork belongs to decide; an explicitly selected askme mode still wins over that automatic routing, so adversarial remains available to walk one fork at a time without implementing.
+The neighbors stay distinct. Scanning a stated task, prompt, or conversation for ambiguity or gaps runs in `scan` mode, unless it specifically asks to grill requirements or assumptions. Proving coverage or enumerating missing cases across a state, decision, requirement, or behavior space runs in `coverage` mode (distinct from `exhaustive` interactive intent discovery). Deriving a bounded rule from positive/negative examples or a data drop runs in `generalize` mode; bare ambiguity without examples stays in `scan` or interactive elicitation. An ordinary request to resolve one fork and apply it belongs to decide; an explicitly selected askme mode still wins over that automatic routing, so adversarial remains available to walk one fork at a time without implementing.
 
 ## Choosing the mode
 
-An explicit mode argument always wins, even over words inside the material being examined. Keep that mode until the user changes it. `mode:batch` followed by "grill me" still runs neutral batch. An explicit `mode:scan` is not executable: explain that independent ambiguity scanning belongs to clarify and do not run a duplicate scan here. If the caller supplies several conflicting explicit modes without saying which governs, ask one mode-selector question and start neither procedure. Never resolve that conflict by argument order or by assuming a default.
+An explicit mode argument always wins, even over words inside the material being examined. Keep that mode until the user changes it. `mode:batch` followed by "grill me" still runs neutral batch, and `mode:scan`, `mode:coverage`, or `mode:generalize` runs the corresponding read-only analysis protocol without implementing (`mode:exhaustive` runs interactive wide intent search, distinct from `mode:coverage`). If the caller supplies several conflicting explicit modes without saying which governs, ask one mode-selector question and start neither procedure. Never resolve that conflict by argument order or by assuming a default.
 
 Without an explicit mode, listen for these selectors in the user's operative request (not in quoted examples or in the material under review), preferring the specific grill phrasing over the generic adversarial or neutral-batch phrasing:
 
@@ -22,7 +22,10 @@ Without an explicit mode, listen for these selectors in the user's operative req
 | "batch ask me", "clarify the design space", or neutral multi-fork elicitation | batch |
 | "help me refine", "walk through with me", "let's brainstorm", "share tips" | collaborative |
 | "interview me", "define requirements", "choose between options" | interview |
-| Handed-over material with no sufficiently formed ask | proposal |
+| "clarify", "what is ambiguous here", or a stated prompt, spec, or task reading as under-specified before planning | scan (read-only; load `references/scan-ambiguity.md`) |
+| "prove coverage", "exhaustive coverage", "coverage audit", "find missing cases", or enumerating a supplied state, decision, requirement, or behavior space | coverage (read-only; load `references/coverage-enumeration.md`) |
+| Examples supplied instead of a stated rule ("do it like this", "fix these the same way", positive/negative cases, or a pasted data drop needing rule/intent induction) | generalize (read-only; load `references/rule-generalization.md`) |
+| Handed-over material with no sufficiently formed ask and no example-set rule induction | proposal |
 | Long, bundled, high-stakes, or hard-to-undo instruction; ambiguous scope or referents; a request to verify understanding | gate |
 | Underspecified request seeking interactive intent discovery, with no other qualifier | exhaustive, the default |
 
@@ -130,6 +133,24 @@ Grill stops honestly rather than succeeding falsely: an empty ready frontier cau
 
 Pairing is an explicitly selected persistent posture, never auto-detected. While active, meaningful forks return to elicitation until the user disengages ("go ahead on your own", "full autonomy", "you drive", "/duet off", or similar). Settled picks survive disengagement as load-bearing decisions. On rubber-stamping (two consecutive unengaged accepts) or answer fatigue, coarsen: ask fewer, bigger-stakes questions and raise the fork threshold. This mode elicits only; it executes nothing and authorizes no irreversible action. It reuses the batch frontier, preview, dependency, and harness-mapping rules.
 
+## Scanning a stated request for ambiguity: scan
+
+Load `references/scan-ambiguity.md` whenever `scan` mode runs. Scan is strictly read-only and emits chat text only, changing no file, credential, deployment, or remote state.
+
+Select one target by precedence (explicit argument, recent user task/spec, open conversation), paraphrase it first so a mismatch outranks all other findings, resolve repo/environment facts into `auto` before asking, sort findings into four MECE tiers (`auto`, `gated`, `manual`, `fyi`), emit the report (plus fenced `clarify-findings/v1` YAML on request), ask only `manual` tier via single-select (at most 4 per fire), re-scan once after overrides, and list any settled project-specific terms as `CONCEPTS.md` candidates in chat without writing files.
+
+## Algorithmic coverage enumeration: coverage
+
+Load `references/coverage-enumeration.md` whenever `coverage` mode runs. Coverage is strictly read-only and non-implementing: it reads target sources without mutating code, configs, VCS, or remotes, and emits the manifest in chat.
+
+Unlike `exhaustive` interactive intent search, `coverage` is single-pass algorithmic enumeration over one bounded target space (`State space`, `Decision space`, `Requirement space`, or `Behavior surface`). Discover every cell with tools, check each cell with an executable check or explicit reasoned argument (never saved-output pins, mock echoes, or source-text assertions), classify all cells as `covered`, `gap`, or `deferred` with tally `covered: N, gap: M, deferred: K, total: T`, assert zero wildcard catch-alls for code state spaces, sort gaps in dependency order, and emit text or fenced `exhaustive-manifest/v1` YAML on request.
+
+## Deriving bounded rules from examples: generalize
+
+Load `references/rule-generalization.md` whenever `generalize` mode runs. Generalize is strictly read-only and non-implementing: it states and bounds the rule carried by examples or a data drop and stops without applying it.
+
+Gather positive and negative or rejected cases (treating a data drop with no stated ask as all-positive cases yielding an inferred intent proposal), extract observable attributes (invariant vs incidental), write 2 to 4 narrow-to-broad weighted rival rules that reproduce all positives and exclude all negatives, resolve a real discriminator item from evidence first (asking at most one single-select probe only when evidence cannot settle), bound the rule with explicit exclusions and nearest excluded neighbor, and emit the contract (or fenced `generalization/v1` YAML on request).
+
 ## Changing gear mid-session
 
 Promote from collaborative toward adversarial when any of these fire: ambiguity cardinality of at least 2 valid architectural decisions surfacing from a single user message; the user referencing "the function" or "that file" without a concrete path; the user describing a goal without a verifiable done signal. These signals are guidance, not hard rules, and the user can always override the mode by argument.
@@ -151,9 +172,20 @@ If the harness exposes only single-question prompts, fire them sequentially in d
 | proposal | The user replies yes, correction, or adjust |
 | gate | No read signal and the gate stopped, or the restatement was paraphrased and context-checked, every fork resolved or its one question answered, and no action started prematurely |
 | pairing | Disengagement with the retained pick set recorded, or a blocking unknown reported |
+| scan | Every readable span checked, zero open `manual` findings remain (or zero existed), and re-scan after overrides adds no new `manual` finding |
+| coverage | Every cell in the bounded space classified `covered`, `gap`, or `deferred` with tally, zero wildcard catch-alls hold for code state spaces, and re-enumeration adds no new unclassified cell |
+| generalize | Case set recorded, surviving rule bounded with nearest excluded neighbor, and discriminator probe resolved or emitted open without applying the rule |
 
 Never proceed on non-trivial changes without visible hypotheses (exhaustive, batch), completed fork resolution (adversarial, batch, grill), or a passed gate. A refusal to answer or a non-converging exchange ends with discharged questions and open ambiguity recorded, never with intent pretended confirmed. For multi-step instructions, verify the read for the whole before beginning any part.
 
 ## What each mode leaves behind
 
-Every mode except interview and gate leaves chat output only. Exhaustive, adversarial, and batch emit the hypothesis block once before the first fire, the batched question sets, and a terminal intent summary stating the consolidated direction, assumptions, and discharged questions; batch also ends on the user's confirmation of shared understanding. Grill emits the decision ledger (ids, prerequisites, states), concrete counterexamples with recommended verdicts, the frontier question sets, and a terminal summary of agreed scope, answers, discharges, factual corrections, and nonblocking caveats; it writes no files and implements nothing. Interview emits the presented decision log, then writes the approved record to `DECISION-LOG.md` or a user-named file. Proposal emits the one-line intent proposal, the next-step sketch, and the confirm/correct/adjust prompt. Gate emits nothing when no read signal is present or context resolves every fork; when a genuine fork survives, it emits exactly one specific clarifying question anchored to the restated understanding.
+Every mode except interview and gate leaves chat output only. Exhaustive, adversarial, and batch emit the hypothesis block once before the first fire, the batched question sets, and a terminal intent summary stating the consolidated direction, assumptions, and discharged questions; batch also ends on the user's confirmation of shared understanding. Grill emits the decision ledger (ids, prerequisites, states), concrete counterexamples with recommended verdicts, the frontier question sets, and a terminal summary of agreed scope, answers, discharges, factual corrections, and nonblocking caveats; it writes no files and implements nothing. Interview emits the presented decision log, then writes the approved record to `DECISION-LOG.md` or a user-named file. Proposal emits the one-line intent proposal, the next-step sketch, and the confirm/correct/adjust prompt. Gate emits nothing when no read signal is present or context resolves every fork; when a genuine fork survives, it emits exactly one specific clarifying question anchored to the restated understanding. Scan emits the paraphrase-checked four-tier MECE report (or fenced `clarify-findings/v1` YAML on request) plus `CONCEPTS.md` candidates without writing files. Coverage emits the named space, classified cells, `covered/gap/deferred` tally, wildcard catch-all check, and dependency-ordered gaps (or fenced `exhaustive-manifest/v1` YAML on request). Generalize emits the positive/negative case set, surviving rule, invariant and discarded incidental attributes, boundary with nearest excluded neighbor, and probe resolution (plus inferred intent proposal for data drops, or fenced `generalization/v1` YAML on request) without applying the rule.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/scan-ambiguity.md` | Running `scan` mode to audit a stated prompt, spec, or task for ambiguity (`clarify-findings/v1`) |
+| `references/coverage-enumeration.md` | Running `coverage` mode to enumerate a bounded state, decision, requirement, or behavior space (`exhaustive-manifest/v1`) |
+| `references/rule-generalization.md` | Running `generalize` mode to derive and bound a rule from examples or a data drop (`generalization/v1`) |

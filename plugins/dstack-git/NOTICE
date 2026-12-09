@@ -34,11 +34,11 @@ License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 LilMGenius
 Local adaptations: catchup, askme, clean-and-true, commit, compound,
   cross-run-playbook, cycle-memo, debloat-respect-richness, decision-rationale-gaps, deslop,
-  evaluation-leakage-audit, fresh-reader-review, generalize, guardrail-carve-run,
+  evaluation-leakage-audit, fresh-reader-review, guardrail-carve-run,
   land-contribution, mutual-sync, next-best-action,
   post-change-check-gate, prism, release-gate, reorder, reorder-respect-deliberate,
   restart-keeping-lessons, rewrite-clean-v0, rewrite-denoise-v0, seed-casebook,
-  size-the-run, ssotize-audit-fold, todos-update, unslop, upgrade-catalog, verify-both-ways
+  size-the-run, ssotize-audit-fold, todos, unslop, upgrade-catalog, verify-both-ways
 
 WhatIfWeDigDeeper/agent-skills
 Source: https://github.com/WhatIfWeDigDeeper/agent-skills
@@ -60,8 +60,8 @@ addyosmani/agent-skills (reviewed current-source selective adaptations)
 Source: https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2025 Addy Osmani
-Local adaptations: accessibility-engineering, askme, constraint-driven, grill-core, ideate-multiple-agents, optimize, review, tests-practices (formerly tdd)
-Scope: `plugins/dstack-design/skills/accessibility-engineering/`, `plugins/dstack-core/skills/askme/SKILL.md`, `plugins/dstack-core/skills/constraint-driven/SKILL.md` (`Checked by` CLI criteria), `plugins/dstack-core/skills/grill-core/SKILL.md` (debugging fold), `plugins/dstack-planning/skills/ideate-multiple-agents/SKILL.md`, `plugins/dstack-performance/skills/optimize/SKILL.md`, `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/tests-practices/SKILL.md`. `brainstorm` excluded — ideation adaptation belongs to `ideate-multiple-agents` only.
+Local adaptations: accessibility-engineering, askme, grill-core, ideate-multiple-agents, optimize, proof-driven, review, tests-practices (formerly tdd)
+Scope: `plugins/dstack-design/skills/accessibility-engineering/`, `plugins/dstack-core/skills/askme/SKILL.md`, `plugins/dstack-core/skills/grill-core/SKILL.md` (debugging fold), `plugins/dstack-planning/skills/ideate-multiple-agents/SKILL.md`, `plugins/dstack-performance/skills/optimize/SKILL.md`, `plugins/dstack-core/skills/proof-driven/SKILL.md` (`Checked by` CLI criteria), `plugins/dstack-core/skills/review/SKILL.md`, `plugins/dstack-core/skills/tests-practices/SKILL.md`. `brainstorm` excluded — ideation adaptation belongs to `ideate-multiple-agents` only.
 
 agent-sh
 Source: https://github.com/agent-sh
@@ -93,7 +93,7 @@ Local adaptations: bakeoff, automate-me, blast-radius, check-agent-compatibility
   create-learning-path, create-plugin-scaffold, create-verification-skill, cursor-sdk,
   docs-canvas, figure-it-out, grill-core, how, interrogate, retro,
   maintain-verification-skill, make-bot-ui, make-pr-easy-to-review, new-branch-and-pr,
-  no-comments, paced-explanation, visual-diff-review, principles, why, catchup, reflect,
+  minimalism-driven (comments mode; references/no-comments.md), paced-explanation, visual-diff-review, principles, why, catchup, reflect,
   reproduce-and-fix-issues, review-and-ship, review-plugin-submission, run-smoke-tests,
   show-me-your-work, swarm, technical-writing, typescript-best-practices, verify-this,
   weekly-review, workflow-evidence-mining, x-api-mcp-guide

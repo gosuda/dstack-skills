@@ -1,13 +1,23 @@
 ---
 name: breaking-driven
-description: 'Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". Not for untracked data or changes without VCS rollback.'
+description: 'Use when bloated code needs clean re-derivation ("this module is bloated", "break it and rebuild", rederive mode), replacing a committed greenfield attempt with a clean pad of verified requirements (reset mode), or diagnosing one troubled subsystem ("greenfield this", "rescue this codebase", or a dark, red, blue, or brown field) to land one corrective action (rescue mode). Not for rebuilding from primitives: use from-first-principle. Not for specs, untracked data without VCS rollback, or remote or irreversible changes.'
 ---
 
 # Breaking-driven development
 
-Some modules are past patching: layers of accretion, duplicated branches, indirection that no longer serves any caller. This skill rebuilds such a module from its consumer contract instead of refactoring its structure, so the accretion cannot reproduce itself under fresh names. It runs on one target at a time, deletes everything the contract does not require, and commits each target atomically with its essential behaviors tested.
+Replace a broken or overgrown codebase state instead of patching around it: cleanly re-derive a bloated module from its consumer contract (`rederive`, default), replace a committed greenfield attempt with a clean pad of verified requirements (`reset`), or diagnose one troubled subsystem by field color and land its first reversible local action (`rescue`).
 
-It works only where version control can undo it: every mutation touches VCS-tracked targets, the exact set is shown before anything is deleted, and nothing is pushed anywhere. There is no remote mutation in this skill. Before the first deletion, the target paths must have no uncommitted changes; if they do, stop and report those paths, because reverting to the last green commit would also discard them.
+It works only where version control can undo it: every mutation stays local inside VCS-tracked targets (or undo-recoverable edits), and nothing is pushed anywhere. There is no remote mutation in this skill. In `rederive`, every deleted path is tracked and its exact set is shown before deletion, and target paths must have no uncommitted changes before the first deletion (if they do, stop and report those paths, because reverting to the last green commit would also discard them).
+
+## Choose the mode
+
+| Mode | Trigger | Scope and gate |
+|---|---|---|
+| `rederive` (default) | Bloated module needs demolition and contract re-derivation ("this module is bloated", "break it and rebuild") | Follow `Name the target` through `What you hand back` below |
+| `reset` | Explicit human request to replace a committed greenfield attempt with a clean pad of proven requirements | Clean working tree plus committed VCS attempt required; load `references/reset-and-rescue.md` |
+| `rescue` | "greenfield this", "rescue this codebase", a named field (`red`, `dark`, `blue`, `brown`), or subsystem diagnosis | One subsystem per run; read-only diagnosis, then one local action; load `references/reset-and-rescue.md` |
+
+When the request is ambiguous across `rederive`, `reset`, and `rescue`, stop and clarify before touching files. Sections `Name the target` through `What you hand back` below govern `rederive`.
 
 ## Name the target
 
@@ -61,3 +71,9 @@ Delete the old implementation and every surface reachable only from it. Do not w
 ## What you hand back
 
 Each target produces a clean demolition: consumer contract restated, replacement derived from it, every old behavior classified essential or residue, residue deleted, essential behaviors tested, target committed atomically with the verifier green. A repo-wide campaign produces one such commit per target in ranked order.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/reset-and-rescue.md` | Replacing a committed greenfield attempt (`reset` mode) or diagnosing and fixing one troubled subsystem by field color (`rescue` mode) |

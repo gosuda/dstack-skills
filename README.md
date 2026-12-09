@@ -12,7 +12,7 @@ Install the base plugins, then invoke skills by name:
 
 `dstack-guide` answers with one route: which skills, in which order, what each step does, and what must
 exist first. It recommends and runs none of it.
-276 skills in 20 plugins.
+261 skills in 20 plugins.
 
 ## Why use it
 
@@ -36,12 +36,12 @@ Run `claude plugin list` to verify; both entries show enabled:
 
 ```text
 ❯ dstack-code@dstack
-  Version: 2.2.3
+  Version: 2.2.4
   Scope: user
   Status: ✔ enabled
 
 ❯ dstack-core@dstack
-  Version: 2.2.3
+  Version: 2.2.4
   Scope: user
   Status: ✔ enabled
 ```
@@ -195,12 +195,12 @@ sentence in its `description` field.
 
 `catalog/plugins.json` is the identity ledger: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every
-marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.3, held in
+marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.4, held in
 `catalog/plugins.json`; the `"2"` at the top of `.kimi-plugin/marketplace.json`
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.
 
-The largest plugins are `dstack-core` at 82, `dstack-marketing` at 26, and `dstack-planning` at 21.
+The largest plugins are `dstack-core` at 67, `dstack-marketing` at 26, and `dstack-planning` at 21.
 
 ## Output styles
 

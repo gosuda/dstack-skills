@@ -5,6 +5,26 @@ All notable changes to Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.4] - 2026-12-09
+### Changed
+- Reduced the catalog from 276 to 261 skills across 20 plugins (`dstack-core` from 82 to 67, net drop 15): folded 16 skills across 6 families into 1 unified target (`todos`) and 6 existing survivors (`architect`, `breaking-driven`, `minimalism-driven`, `type-driven`, `proof-driven`, `askme`) (#36).
+- Replaced `todo-add`, `todos-enhance`, and `todos-update` with `todos` (`add`, `enhance`, `update` modes; `TODO ADD:` triggers `add`) (#36).
+- Folded `abstract-well`, `tasty-abstraction`, and `complexity-grill` into read-only `classify`, `boundary-spec`, and `complexity` modes under `architect`; folded `fromzero` and `to-greenfield` into `reset` and `rescue` modes under `breaking-driven` while keeping `refactor-break-compat` distinct; folded `necessary-work` (read-only `scope` mode) and `no-comments` (`comments` mode) into `minimalism-driven` (#36).
+- Folded `contract-driven` (`boundary` mode) and `validation-first-driven` (`state-machine` mode) into `type-driven`, folded `constraint-driven` (`constraints` mode) into `proof-driven`, and folded `clarify` (`scan` mode), `exhaustive` (`coverage` mode), and `generalize` (`generalize` mode) into read-only modes under `askme` while keeping `decide` distinct (#36).
+- Updated cross-references in `dstack-guide`, `simplify` (and `references/quality.md`), `writing-tla-plus-specs`, `articulate`, `docs/guides/using-skills.md`, `docs/guides/workflows.md`, and `licenses/NOTICE`, and bumped `releaseVersion` to `2.2.4` across `catalog/plugins.json`, `CONTRIBUTING.md`, `README.md`, and generated surfaces (#36).
+
+### Skill disposition summary
+
+| Skill(s) | Action | Target or plugin |
+|---|---|---|
+| `todo-add`, `todos-enhance`, `todos-update` | Folded | `todos` (`add`, `enhance`, `update` modes; `dstack-core`) |
+| `abstract-well`, `tasty-abstraction`, `complexity-grill` | Folded | `architect` (`classify`, `boundary-spec`, `complexity` modes; `dstack-core`) |
+| `fromzero`, `to-greenfield` | Folded | `breaking-driven` (`reset`, `rescue` modes; `dstack-core`) |
+| `necessary-work`, `no-comments` | Folded | `minimalism-driven` (`scope`, `comments` modes; `dstack-core`) |
+| `contract-driven`, `validation-first-driven` | Folded | `type-driven` (`boundary`, `state-machine` modes; `dstack-core`) |
+| `constraint-driven` | Folded | `proof-driven` (`constraints` mode; `dstack-core`) |
+| `clarify`, `exhaustive`, `generalize` | Folded | `askme` (`scan`, `coverage`, `generalize` modes; `dstack-core`) |
+
 ## [2.2.3] - 2026-12-09
 ### Changed
 - Added a `Fresh-context reviewer` guard in `system-prompt-baseline.md` requiring a new read-only subagent per review, stripped author claims and reasoning, two-axis isolation reporting (`parent-turn` and `host-instructions`), and retry-once-then-`not run` behavior (#12).

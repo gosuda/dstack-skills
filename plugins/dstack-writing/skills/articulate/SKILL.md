@@ -39,6 +39,6 @@ The completed statement, followed only when needed by `Unresolved:` and the rema
 
 - Intent or requirements still need discovering: use `askme`.
 - Several candidate ideas are wanted: use `ideate-multiple-agents`.
-- A reusable rule must be inferred from examples: use `generalize`.
+- A reusable rule must be inferred from examples: use `askme` (`generalize` mode).
 - An external concept must be taught: out of scope.
 - The meaning is already complete and only voice or polish changes: use `unslop`.

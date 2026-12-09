@@ -1,15 +1,15 @@
 ---
 name: architect
-description: 'Use when non-trivial code needs a design, codebase architecture needs improving through survey and deepening, or one module needs targeted interface narrowing, seams, or testability. Not for rendered visual artifacts, deploy, or irreversible changes.'
+description: 'Use when non-trivial code needs a design, codebase architecture needs improving through survey and deepening, one module needs interface narrowing, seams, or testability, abstractions need classifying as useful, bad, or busy (one shallow level), a raw surface needs a leak-audited boundary specification, or code complexity needs qualitative ranking before metrics. Not for rendered visual artifacts, deploy, or irreversible changes.'
 ---
 
 # Architect
 
-Design work before code: sketch a new unit cleanly, survey a grown codebase for shallow modules and deepen the best candidate, or narrow one module's interface until it earns its keep. Read-only until the request clearly allows edits, and then only inside the named files. Nothing here rewrites history, touches credentials or payment, publishes, deploys, or reaches a remote.
+Design work before code: sketch a new unit cleanly, survey a grown codebase for shallow modules and deepen the best candidate, narrow one module's interface until it earns its keep, or run a read-only abstraction critique, boundary specification, or qualitative complexity ranking. Design and restructuring stay read-only until the request clearly allows edits, and then only inside the named files; `classify`, `boundary-spec`, and `complexity` are always strictly read-only and chat-only with zero disk or VCS writes. Nothing here rewrites history, touches credentials or payment, publishes, deploys, or reaches a remote.
 
 ## When this fits, and when to walk away
 
-Reach for this skill when the design is non-trivial and under-specified: a new code unit with real callers and failure paths, a codebase with suspected pass-through modules, a seam that needs placing, or code that resists testing. Say `no-design-needed` and change nothing when the request is trivial or already fully specified. Ask which branch applies when the request does not distinguish designing something new, surveying what exists, or fixing one named module.
+Reach for this skill when the design is non-trivial and under-specified: a new code unit with real callers and failure paths, a codebase with suspected pass-through modules, a seam that needs placing, code that resists testing, wrappers to classify as `useful`, `bad`, or `busy`, a raw surface needing a leak-audited boundary spec, or complexity needing qualitative ranking before metrics. Say `no-design-needed` and change nothing when the request is trivial or already fully specified. Ask which branch applies when the request does not distinguish designing something new, surveying what exists, fixing one named module, classifying abstractions, specifying a collapsed boundary, or ranking complexity.
 
 ## Words used here
 
@@ -69,6 +69,16 @@ Choose package tiers from owner and change-reason boundaries with navigation and
 
 Wire the boundary check into the repo's own verification: use the existing checker and config where one exists (merge the rules in and say what was added, never overwrite blindly), add the narrowest static boundary check the language supports where none exists, and fold it into the same umbrella command that already runs typecheck or tests. Prove the check bites on the real tree: run it clean, introduce a temporary deep import, observe it fail on the entry-point rule, revert, and run clean again. If the violation does not fail, the wiring is wrong, so fix it before finishing. One interface-hiding rule set covers how to import; layering rules cover which packages may depend on which.
 
+## Abstraction critique, boundary specs, and complexity ranking (read-only)
+
+These three modes stay strictly read-only and chat-only regardless of edit permissions elsewhere: zero disk writes, zero VCS changes, and zero credential, paid, published, deployed, or remote mutations. If any edit or mutation is attempted, stop and report `read-only-breach` with zero partial mutation retained. Load `references/abstraction-critique.md` for the full mode rules:
+
+| Mode | Trigger | Output in chat only |
+|---|---|---|
+| `classify` | Classify wrappers, helpers, or layers as `useful`, `bad`, `busy`, or `unclassified` | Same-caller, same-task cooked-vs-raw table plus at most one shallow level |
+| `boundary-spec` | Collapse a complex raw surface into a simpler interface with documented leaks | Boundary spec, escape-hatch map, leak inventory, and usage contract (all-or-nothing) |
+| `complexity` | Identify and rank complexity sources qualitatively before metrics | Effort-ranked root causes across the 7 lenses, with metrics only as confirmation footnotes |
+
 ## When to stop instead of pushing through
 
 - `blocked`: code, callers, tests, glossary, decision records, or required behavioral evidence cannot be read; report what is missing and stop.
@@ -83,10 +93,11 @@ Wire the boundary check into the repo's own verification: use the existing check
 - `missing-dependency-treatment`: an external dependency cannot be classified; treat it as `true-external` with an injected port.
 - `incomplete-survey`: the scan scope or recent-change evidence is insufficient; report the missing evidence, not a whole-codebase conclusion.
 - `partial-result`: return the finished survey or analysis with unresolved decisions listed, and do not claim implementation or proof is complete.
+- `read-only-breach`: an edit or mutation was attempted during `classify`, `boundary-spec`, or `complexity`; stop, report the breach, and retain zero partial mutation.
 
 ## What gets handed back
 
-Hand back, in the reply rather than a file unless the user asks for one, a design package with the bounded scope; the usage surface or candidate findings with the smallest visual; competing sketches or the targeted-module recommendation; depth, deletion-test, seam, adapter, dependency, and testability findings; the chosen design and rejected alternatives; implementation sequence, failure paths, migration, and proof requirements; changed-file bounds and rollback; and one terminal label: `done`, `no-design-needed`, `no-candidate`, `blocked`, `blocked-by-decision`, `failed-edit`, `non-converged-interface`, or `partial-result`.
+Hand back, in the reply rather than a file unless the user asks for one, a design package with the bounded scope; the usage surface or candidate findings with the smallest visual; competing sketches or the targeted-module recommendation; depth, deletion-test, seam, adapter, dependency, and testability findings; the chosen design and rejected alternatives; implementation sequence, failure paths, migration, and proof requirements; changed-file bounds and rollback; and one terminal label: `done`, `no-design-needed`, `no-candidate`, `blocked`, `blocked-by-decision`, `failed-edit`, `non-converged-interface`, `read-only-breach`, or `partial-result`. When running `classify`, `boundary-spec`, or `complexity`, return only the chat output defined in `references/abstraction-critique.md`.
 
 Record only material that a future reader needs to reuse or avoid repeating the work: established domain terms in the local glossary, and a decision record only when the rejection reason is load-bearing. Never invent a mandatory report or log for its own sake.
 
@@ -98,3 +109,4 @@ Record only material that a future reader needs to reuse or avoid repeating the 
 | `references/deepening.md` | Deepening a chosen module and classifying its dependencies |
 | `references/interface-design.md` | Comparing radically different interface alternatives for a module |
 | `references/language-anchors.md` | Anchoring module boundary rules and visibility enforcement in a specific language |
+| `references/abstraction-critique.md` | Classifying abstractions (`classify`), specifying a leak-audited collapsed boundary (`boundary-spec`), or ranking complexity qualitatively before metrics (`complexity`) |

@@ -1,3 +1,3 @@
 interface:
   display_name: "Type Driven"
-  short_description: "Use when modeling a domain, encoding a state machine, hardening APIs, making invalid states unrepresentable, or parsing instead of validating."
+  short_description: "Use when modeling domains to make invalid states unbuildable (types default), enforcing PRE/POST/INV boundary contracts or moving guards (boundary mode), or specifying lifecycle/protocol state machines and temporal properties (state-machine mode)."
