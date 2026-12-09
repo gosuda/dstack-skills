@@ -169,11 +169,13 @@ recovers a committed file. A resync recovers the rest.
 | Condition | Result |
 |---|---|
 | Target absent, `--check` | `outline mirror target absent, skipped`, exit 0, so the hook passes on a machine without the checkout |
+| Target absent, `--check --require-target` | Exit 2, failing closed when a caller or CI job requires the checkout to be present |
 | Target absent, write mode | Exit 2 |
 | Target present but not the outline checkout | Exit 2 |
 | Two plugins claim one slug | Exit 1; the flat mirror needs one directory per slug |
 | A skill's `SKILL.md` is untracked | Exit 1; add the file to git first |
 | Drift under `--check` | Exit 1, listing up to 20 paths |
+| `--self-test` | Exercises absent-target skip, `--require-target` fail-closed exit, target validation, stale-file pruning, and byte-drift detection in a temporary directory; exit 0 on pass |
 
 Commit the mirror in the outline repository, in its own commit. Never edit it in place; the next run
 reverts the edit.
@@ -509,7 +511,7 @@ needs another location takes it as an argument. It must not add a third copy of 
 | `sync-knowledge-copies.mjs` | Written, or matched under `--check` | Drift under `--check`, or an unreadable file | Bad arguments |
 | `render-plugin-surfaces.mjs` | Written, or matched | Drift under `--check`; catalog failed to load | |
 | `sync-baseline.py` | Clean | Drift; also after repairing in write mode | Canonical file or two-`<role>` layout missing |
-| `sync-outline-skills.mjs` | Written, or matched, or target absent under `--check` | Slug collision, untracked `SKILL.md`, or drift | Bad arguments or an unusable target |
+| `sync-outline-skills.mjs` | Written, matched, self-test passed, or target absent under `--check` without `--require-target` | Slug collision, untracked `SKILL.md`, drift, or self-test failure | Bad arguments, an unusable target, or target absent under write mode or `--require-target` |
 | `render-skill-index.mjs` | Written, or matched under `--check` | Drift | |
 | `sync-carriers.py` | Written, in sync, skipped missing, or self-test passed | Would change, audit failure, not a file, or self-test failure | Bad arguments |
 | `check-plugin-surfaces.mjs` | Clean | Any invariant broken | |

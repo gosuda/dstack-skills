@@ -1,35 +1,172 @@
 #!/usr/bin/env node
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ROOT, loadCatalog, skillRows } from "./plugin-surfaces.mjs";
 
 const DEST = ".devin/skills";
 const DEFAULT_TARGET = join(ROOT, "..", "dstack");
 
 function usage() {
-  process.stderr.write("usage: node scripts/sync-outline-skills.mjs [--check] [--target <path>]\n");
+  process.stderr.write(
+    "usage: node scripts/sync-outline-skills.mjs [--check] [--require-target] [--target <path>] | --self-test\n",
+  );
   process.exit(2);
 }
 
+function assert(condition, message) {
+  if (!condition) {
+    process.stderr.write(`sync-outline-skills self-test: ${message}\n`);
+    process.exit(1);
+  }
+}
+
+function runSelfTest() {
+  const scriptPath = fileURLToPath(import.meta.url);
+  const runCli = (...args) =>
+    spawnSync(process.execPath, [scriptPath, ...args], { encoding: "utf8" });
+  const dir = mkdtempSync(join(tmpdir(), "sync-outline-self-test-"));
+  try {
+    const missingTarget = join(dir, "missing-outline");
+    const r1 = runCli("--check", "--target", missingTarget);
+    assert(r1.status === 0, `expected status 0 on absent target check, got ${r1.status}`);
+    assert(
+      r1.stdout.includes("outline mirror target absent, skipped"),
+      `unexpected absent check stdout: ${r1.stdout}`,
+    );
+
+    const r2 = runCli("--check", "--require-target", "--target", missingTarget);
+    assert(r2.status === 2, `expected status 2 with --require-target on check, got ${r2.status}`);
+    assert(
+      r2.stderr.includes("no outline checkout at"),
+      `unexpected require-target stderr: ${r2.stderr}`,
+    );
+
+    const r3 = runCli("--require-target", "--target", missingTarget);
+    assert(r3.status === 2, `expected status 2 with --require-target in write mode, got ${r3.status}`);
+    assert(
+      r3.stderr.includes("no outline checkout at"),
+      `unexpected require-target write stderr: ${r3.stderr}`,
+    );
+
+    const badTarget = join(dir, "bad-target");
+    mkdirSync(badTarget);
+    const r4 = runCli("--check", "--require-target", "--target", badTarget);
+    assert(r4.status === 2, `expected status 2 on invalid target, got ${r4.status}`);
+    assert(
+      r4.stderr.includes("does not look like the dstack checkout"),
+      `unexpected invalid target stderr: ${r4.stderr}`,
+    );
+
+    const validTarget = join(dir, "valid-target");
+    mkdirSync(validTarget);
+    writeFileSync(join(validTarget, "manifest.json"), "{}\n");
+    mkdirSync(join(validTarget, ".git"));
+    const r5Write = runCli("--target", validTarget);
+    assert(
+      r5Write.status === 0,
+      `expected status 0 syncing valid target, got ${r5Write.status}: ${r5Write.stderr}`,
+    );
+    assert(
+      /^wrote \d+\/\d+ file\(s\) for \d+ skill\(s\), pruned 0\n$/.test(r5Write.stdout),
+      `unexpected initial sync stdout: ${r5Write.stdout}`,
+    );
+    const r5Check = runCli("--check", "--require-target", "--target", validTarget);
+    assert(
+      r5Check.status === 0,
+      `expected status 0 checking synced target, got ${r5Check.status}: ${r5Check.stderr}`,
+    );
+    assert(
+      r5Check.stdout.includes("outline mirror matches"),
+      `unexpected clean check stdout: ${r5Check.stdout}`,
+    );
+
+    const staleRef = join(
+      validTarget,
+      DEST,
+      "brainstorm",
+      "references",
+      "__stale_deleted_probe__.md",
+    );
+    const retiredDir = join(validTarget, DEST, "__retired_slug_probe__");
+    const retiredSkill = join(retiredDir, "SKILL.md");
+    mkdirSync(dirname(staleRef), { recursive: true });
+    writeFileSync(staleRef, "stale reference\n");
+    mkdirSync(retiredDir, { recursive: true });
+    writeFileSync(retiredSkill, "retired skill\n");
+    const r6Check = runCli("--check", "--require-target", "--target", validTarget);
+    assert(r6Check.status === 1, `expected status 1 on stale extra files, got ${r6Check.status}`);
+    assert(
+      r6Check.stderr.includes("2 extra") &&
+        r6Check.stderr.includes("__stale_deleted_probe__.md") &&
+        r6Check.stderr.includes("__retired_slug_probe__/SKILL.md"),
+      `expected stale paths in stderr, got: ${r6Check.stderr}`,
+    );
+    const r6Prune = runCli("--target", validTarget);
+    assert(r6Prune.status === 0, `expected status 0 pruning stale files, got ${r6Prune.status}`);
+    assert(
+      r6Prune.stdout.includes("pruned 2"),
+      `expected pruned 2 in stdout, got: ${r6Prune.stdout}`,
+    );
+    assert(!existsSync(staleRef), "stale reference was not pruned");
+    assert(!existsSync(retiredSkill), "retired slug file was not pruned");
+    assert(!existsSync(retiredDir), "empty retired slug directory was not removed");
+    const r6After = runCli("--check", "--require-target", "--target", validTarget);
+    assert(r6After.status === 0, `expected clean check after prune, got ${r6After.status}`);
+
+    const mirroredSkill = join(validTarget, DEST, "brainstorm", "SKILL.md");
+    writeFileSync(mirroredSkill, `${readFileSync(mirroredSkill, "utf8")}\ndrift\n`);
+    const r7Check = runCli("--check", "--require-target", "--target", validTarget);
+    assert(r7Check.status === 1, `expected status 1 on mutated file, got ${r7Check.status}`);
+    assert(
+      r7Check.stderr.includes(".devin/skills/brainstorm/SKILL.md"),
+      `expected drifted path in stderr, got: ${r7Check.stderr}`,
+    );
+    const r7Repair = runCli("--target", validTarget);
+    assert(r7Repair.status === 0, `expected status 0 repairing drift, got ${r7Repair.status}`);
+    const r7After = runCli("--check", "--require-target", "--target", validTarget);
+    assert(r7After.status === 0, `expected clean check after repair, got ${r7After.status}`);
+
+    const r8 = runCli("--self-test", "--check");
+    assert(r8.status === 2, `expected status 2 on --self-test --check, got ${r8.status}`);
+
+    process.stdout.write("sync-outline-skills self-test: 8/8 cases passed\n");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const argv = process.argv.slice(2);
+if (argv.includes("--self-test")) {
+  if (argv.length !== 1) usage();
+  runSelfTest();
+  process.exit(0);
+}
+
 let check = false;
+let requireTarget = false;
 let targetArg = null;
-for (let i = 2; i < process.argv.length; i += 1) {
-  const arg = process.argv[i];
+for (let i = 0; i < argv.length; i += 1) {
+  const arg = argv[i];
   if (arg === "--check") {
     check = true;
+  } else if (arg === "--require-target") {
+    requireTarget = true;
   } else if (arg === "--target") {
-    if (i + 1 >= process.argv.length) usage();
-    targetArg = process.argv[i + 1];
+    if (i + 1 >= argv.length) usage();
+    targetArg = argv[i + 1];
     i += 1;
   } else {
     usage();
@@ -39,7 +176,7 @@ for (let i = 2; i < process.argv.length; i += 1) {
 const target = resolve(targetArg ?? DEFAULT_TARGET);
 
 if (!existsSync(target)) {
-  if (check) {
+  if (check && !requireTarget) {
     process.stdout.write("outline mirror target absent, skipped\n");
     process.exit(0);
   }
