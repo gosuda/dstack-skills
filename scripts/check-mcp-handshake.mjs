@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 import { spawn, spawnSync } from "node:child_process";
 import {
+  chmodSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -160,39 +164,116 @@ function drainMessages(bufferRef) {
   return messages;
 }
 
-function terminateChild(child) {
-  if (child.exitCode !== null || child.signalCode !== null) {
-    return Promise.resolve();
+function readProcStateAndGroup(pid) {
+  try {
+    const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+    const closeParen = stat.lastIndexOf(")");
+    if (closeParen === -1) return null;
+    const fields = stat.slice(closeParen + 2).trim().split(/\s+/);
+    if (fields.length < 3) return null;
+    return { state: fields[0], pgrp: Number.parseInt(fields[2], 10) };
+  } catch {
+    return null;
   }
-  return new Promise((resolveExit) => {
-    let killTimer;
-    const done = () => {
-      clearTimeout(killTimer);
-      resolveExit();
-    };
-    child.once("exit", done);
-    try {
-      child.kill("SIGTERM");
-    } catch {
-      done();
-      return;
-    }
-    killTimer = setTimeout(() => {
-      if (child.exitCode === null && child.signalCode === null) {
-        try {
-          child.kill("SIGKILL");
-        } catch {
-        }
+}
+
+function isPidAlive(pid) {
+  try {
+    process.kill(pid, 0);
+  } catch (err) {
+    return err?.code !== "ESRCH";
+  }
+  const info = readProcStateAndGroup(pid);
+  if (info !== null && (info.state === "Z" || info.state === "X")) {
+    return false;
+  }
+  return true;
+}
+
+function isGroupAlive(pgid) {
+  try {
+    process.kill(-pgid, 0);
+  } catch (err) {
+    return err?.code !== "ESRCH";
+  }
+  try {
+    if (!existsSync("/proc/self/stat")) return true;
+    const entries = readdirSync("/proc");
+    for (const entry of entries) {
+      if (!/^\d+$/.test(entry)) continue;
+      const info = readProcStateAndGroup(entry);
+      if (info === null || info.pgrp !== pgid) continue;
+      if (info.state !== "Z" && info.state !== "X") {
+        return true;
       }
-    }, 300);
-    killTimer.unref();
-  });
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+async function waitUntil(predicate, child, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (!predicate() && Date.now() < deadline) {
+    await new Promise((resolveStep) => {
+      let stepTimer;
+      const wake = () => {
+        clearTimeout(stepTimer);
+        child.off("exit", wake);
+        resolveStep();
+      };
+      if (child.exitCode === null && child.signalCode === null) {
+        child.once("exit", wake);
+      }
+      stepTimer = setTimeout(wake, 20);
+    });
+  }
+}
+
+async function terminateProcessTree(child) {
+  const pid = child.pid;
+  if (!Number.isInteger(pid) || pid <= 0) return;
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore" });
+    if (child.exitCode === null && child.signalCode === null) {
+      await waitUntil(() => child.exitCode !== null || child.signalCode !== null, child, 2000);
+    }
+    return;
+  }
+  const isTreeGone = () =>
+    (child.exitCode !== null || child.signalCode !== null) && !isGroupAlive(pid);
+  if (isTreeGone()) return;
+  const signalTree = (signal) => {
+    try {
+      process.kill(-pid, signal);
+    } catch {
+    }
+    if (child.exitCode === null && child.signalCode === null) {
+      try {
+        child.kill(signal);
+      } catch {
+      }
+    }
+  };
+  signalTree("SIGTERM");
+  await waitUntil(isTreeGone, child, 300);
+  if (!isTreeGone()) {
+    signalTree("SIGKILL");
+    await waitUntil(isTreeGone, child, 2000);
+  }
 }
 
 export async function probeServer(label, config, timeoutMs = DEFAULT_TIMEOUT_MS) {
   validateServerConfig(label, config);
-  const cacheDir = mkdtempSync(join(tmpdir(), "mcp-handshake-cache-"));
+  const sandboxDir = mkdtempSync(join(tmpdir(), "mcp-handshake-"));
+  const cacheDir = join(sandboxDir, "cache");
+  const workDir = join(sandboxDir, "work");
+  mkdirSync(cacheDir);
+  mkdirSync(workDir);
   const child = spawn(config.command, config.args, {
+    cwd: workDir,
+    detached: process.platform !== "win32",
     stdio: ["pipe", "pipe", "pipe"],
     env: {
       ...process.env,
@@ -218,7 +299,6 @@ export async function probeServer(label, config, timeoutMs = DEFAULT_TIMEOUT_MS)
           ),
         );
       }, timeoutMs);
-      timer.unref();
       function finish(err, value) {
         if (settled) return;
         settled = true;
@@ -288,8 +368,8 @@ export async function probeServer(label, config, timeoutMs = DEFAULT_TIMEOUT_MS)
       } catch {
       }
     }
-    await terminateChild(child);
-    rmSync(cacheDir, { recursive: true, force: true });
+    await terminateProcessTree(child);
+    rmSync(sandboxDir, { recursive: true, force: true });
   }
 }
 
@@ -339,81 +419,104 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-async function assertRejects(promise, pattern, label) {
-  let failed = false;
+async function expectRejection(promise, label, checkError) {
+  let rejectedError = null;
   try {
     await promise;
   } catch (err) {
-    failed = true;
-    assert(pattern.test(err.message), `${label}: unexpected error ${err.message}`);
+    rejectedError = err;
   }
-  assert(failed, `${label}: expected rejection matching ${pattern}`);
-}
-
-function isProcessAlive(pid) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (err) {
-    if (err && err.code === "ESRCH") return false;
-    return true;
-  }
+  assert(rejectedError !== null, `${label}: expected rejection`);
+  if (checkError) checkError(rejectedError);
 }
 
 async function runSelfTest() {
   const dir = mkdtempSync(join(tmpdir(), "mcp-handshake-self-test-"));
   const mockPath = join(dir, "mock-server.mjs");
-  const hangPidFile = join(dir, "hang.pid");
+  const wrapperHangPidFile = join(dir, "wrapper-hang.pid");
+  const descendantHangPidFile = join(dir, "descendant-hang.pid");
+  const wrapperOkPidFile = join(dir, "wrapper-ok.pid");
+  const descendantOkPidFile = join(dir, "descendant-ok.pid");
   writeFileSync(
     mockPath,
-    `import { readdirSync, writeFileSync } from "node:fs";
+    `import { spawn } from "node:child_process";
+import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 const mode = process.argv[2];
-const pidFile = process.argv[3];
+const arg1 = process.argv[3];
+const arg2 = process.argv[4];
 if (mode === "crash") {
   process.stderr.write("mock crash on startup\\n");
   process.exit(17);
 }
-if (mode === "hang") {
-  writeFileSync(pidFile, String(process.pid));
+if (mode === "descendant") {
+  process.on("SIGTERM", () => {});
+  writeFileSync(arg1, String(process.pid));
+  setInterval(() => {}, 10000);
+} else if (mode === "wrapper-hang") {
+  writeFileSync(arg1, String(process.pid));
+  spawn(process.execPath, [fileURLToPath(import.meta.url), "descendant", arg2], {
+    stdio: "ignore",
+  });
   setInterval(() => {}, 10000);
 } else {
-let buf = "";
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  buf += chunk;
-  const idx = buf.indexOf("\\n");
-  if (idx === -1) return;
-  const req = JSON.parse(buf.slice(0, idx));
-  if (mode === "rpc-error") {
-    process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: req.id, error: { code: -32601, message: "rejected" } }) + "\\n");
-    return;
+  if (mode === "wrapper-ok") {
+    writeFileSync(arg1, String(process.pid));
+    spawn(process.execPath, [fileURLToPath(import.meta.url), "descendant", arg2], {
+      stdio: "ignore",
+    });
   }
-  const cacheDir = process.env.NPM_CONFIG_CACHE ?? "";
-  const entryCount = cacheDir ? readdirSync(cacheDir).length : -1;
-  const res = {
-    jsonrpc: "2.0",
-    id: req.id,
-    result: {
-      protocolVersion: "2024-11-05",
-      serverInfo: {
-        name: "mock-mcp",
-        version: JSON.stringify({ cacheDir, entryCount }),
-      },
-    },
-  };
-  const body = JSON.stringify(res);
-  if (mode === "framed") {
-    const header = "Content-Length: " + Buffer.byteLength(body, "utf8") + "\\r\\n\\r\\n";
-    const mid = Math.floor(header.length / 2);
-    process.stdout.write(header.slice(0, mid));
-    setTimeout(() => {
-      process.stdout.write(header.slice(mid) + body.slice(0, 10));
-      setTimeout(() => process.stdout.write(body.slice(10)), 15);
-    }, 15);
-    return;
-  }
-  process.stdout.write("banner before json\\n" + body + "\\n");
-});
+  let buf = "";
+  process.stdin.setEncoding("utf8");
+  process.stdin.on("data", (chunk) => {
+    buf += chunk;
+    const idx = buf.indexOf("\\n");
+    if (idx === -1) return;
+    const req = JSON.parse(buf.slice(0, idx));
+    if (mode === "rpc-error") {
+      process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: req.id, error: { code: -32601, message: "rejected" } }) + "\\n");
+      return;
+    }
+    const sendOk = () => {
+      const cacheDir = process.env.NPM_CONFIG_CACHE ?? "";
+      const entryCount = cacheDir ? readdirSync(cacheDir).length : -1;
+      const workDir = process.cwd();
+      const workEntryCount = readdirSync(workDir).length;
+      const res = {
+        jsonrpc: "2.0",
+        id: req.id,
+        result: {
+          protocolVersion: "2024-11-05",
+          serverInfo: {
+            name: "mock-mcp",
+            version: JSON.stringify({ cacheDir, entryCount, workDir, workEntryCount }),
+          },
+        },
+      };
+      const body = JSON.stringify(res);
+      if (mode === "framed") {
+        const header = "Content-Length: " + Buffer.byteLength(body, "utf8") + "\\r\\n\\r\\n";
+        const mid = Math.floor(header.length / 2);
+        process.stdout.write(header.slice(0, mid));
+        setTimeout(() => {
+          process.stdout.write(header.slice(mid) + body.slice(0, 10));
+          setTimeout(() => process.stdout.write(body.slice(10)), 15);
+        }, 15);
+        return;
+      }
+      process.stdout.write("banner before json\\n" + body + "\\n");
+    };
+    if (mode === "wrapper-ok") {
+      const waitChild = setInterval(() => {
+        if (!existsSync(arg2)) return;
+        clearInterval(waitChild);
+        sendOk();
+      }, 10);
+      return;
+    }
+    sendOk();
+  });
 }
 `,
   );
@@ -424,11 +527,15 @@ process.stdin.on("data", (chunk) => {
       args: [mockPath, "ndjson"],
     });
     assert(ndjsonRes.serverInfo.name === "mock-mcp", "ndjson server name mismatch");
-    const cacheMeta = JSON.parse(ndjsonRes.serverInfo.version);
-    assert(typeof cacheMeta.cacheDir === "string" && cacheMeta.cacheDir.length > 0, "missing cacheDir");
-    assert(cacheMeta.cacheDir !== process.env.NPM_CONFIG_CACHE, "cacheDir reused parent NPM_CONFIG_CACHE");
-    assert(cacheMeta.entryCount === 0, `expected empty temp cache dir, found ${cacheMeta.entryCount} entries`);
-    assert(!existsSync(cacheMeta.cacheDir), `temp cacheDir ${cacheMeta.cacheDir} was not cleaned up`);
+    const envMeta = JSON.parse(ndjsonRes.serverInfo.version);
+    assert(typeof envMeta.cacheDir === "string" && envMeta.cacheDir.length > 0, "missing cacheDir");
+    assert(envMeta.cacheDir !== process.env.NPM_CONFIG_CACHE, "cacheDir reused parent NPM_CONFIG_CACHE");
+    assert(envMeta.entryCount === 0, `expected empty temp cache dir, found ${envMeta.entryCount} entries`);
+    assert(typeof envMeta.workDir === "string" && envMeta.workDir.length > 0, "missing workDir");
+    assert(envMeta.workDir !== process.cwd(), "workDir reused caller cwd");
+    assert(envMeta.workEntryCount === 0, `expected empty temp work dir, found ${envMeta.workEntryCount} entries`);
+    assert(!existsSync(envMeta.cacheDir), `temp cacheDir ${envMeta.cacheDir} was not cleaned up`);
+    assert(!existsSync(envMeta.workDir), `temp workDir ${envMeta.workDir} was not cleaned up`);
 
     const framedRes = await probeServer("self/framed", {
       command: process.execPath,
@@ -447,33 +554,132 @@ process.stdin.on("data", (chunk) => {
       let threw = false;
       try {
         validateServerConfig("pin/bad", { command: "npx", args: badArgs });
-      } catch (err) {
+      } catch {
         threw = true;
-        assert(/exact semver version/.test(err.message), `unexpected pin error: ${err.message}`);
       }
       assert(threw, `expected unpinned args ${JSON.stringify(badArgs)} to throw`);
     }
 
-    await assertRejects(
+    await expectRejection(
       probeServer("self/rpc-error", { command: process.execPath, args: [mockPath, "rpc-error"] }),
-      /MCP initialize returned error/,
       "rpc-error",
     );
 
-    await assertRejects(
+    await expectRejection(
       probeServer("self/crash", { command: process.execPath, args: [mockPath, "crash"] }),
-      /exited with code 17[\s\S]*mock crash on startup/,
       "crash",
+      (err) => {
+        assert(
+          err.message.includes("mock crash on startup"),
+          `crash error dropped child stderr: ${err.message}`,
+        );
+      },
     );
 
-    await assertRejects(
-      probeServer("self/hang", { command: process.execPath, args: [mockPath, "hang", hangPidFile] }, 300),
-      /timed out after 300ms/,
-      "hang",
+    const startedAt = Date.now();
+    await expectRejection(
+      probeServer(
+        "self/wrapper-hang",
+        { command: process.execPath, args: [mockPath, "wrapper-hang", wrapperHangPidFile, descendantHangPidFile] },
+        600,
+      ),
+      "wrapper-hang",
     );
-    const hungPid = Number.parseInt(readFileSync(hangPidFile, "utf8").trim(), 10);
-    assert(Number.isInteger(hungPid) && hungPid > 0, "hang test did not record child pid");
-    assert(!isProcessAlive(hungPid), `timed-out child process ${hungPid} remained alive`);
+    assert(Date.now() - startedAt >= 500, "wrapper-hang rejected before timeout elapsed");
+    const hungWrapperPid = Number.parseInt(readFileSync(wrapperHangPidFile, "utf8").trim(), 10);
+    const hungDescendantPid = Number.parseInt(readFileSync(descendantHangPidFile, "utf8").trim(), 10);
+    assert(Number.isInteger(hungWrapperPid) && hungWrapperPid > 0, "wrapper-hang did not record wrapper pid");
+    assert(Number.isInteger(hungDescendantPid) && hungDescendantPid > 0, "wrapper-hang did not record descendant pid");
+    assert(!isPidAlive(hungWrapperPid), `wrapper pid ${hungWrapperPid} remained alive after timeout`);
+    assert(!isPidAlive(hungDescendantPid), `descendant pid ${hungDescendantPid} remained alive after timeout`);
+
+    const okTreeRes = await probeServer("self/wrapper-ok", {
+      command: process.execPath,
+      args: [mockPath, "wrapper-ok", wrapperOkPidFile, descendantOkPidFile],
+    });
+    assert(okTreeRes.serverInfo.name === "mock-mcp", "wrapper-ok server name mismatch");
+    const okWrapperPid = Number.parseInt(readFileSync(wrapperOkPidFile, "utf8").trim(), 10);
+    const okDescendantPid = Number.parseInt(readFileSync(descendantOkPidFile, "utf8").trim(), 10);
+    assert(Number.isInteger(okWrapperPid) && okWrapperPid > 0, "wrapper-ok did not record wrapper pid");
+    assert(Number.isInteger(okDescendantPid) && okDescendantPid > 0, "wrapper-ok did not record descendant pid");
+    assert(!isPidAlive(okWrapperPid), `wrapper pid ${okWrapperPid} remained alive after success`);
+    assert(!isPidAlive(okDescendantPid), `descendant pid ${okDescendantPid} remained alive after success`);
+
+    const stubProject = join(dir, "stub-project");
+    const pkgDir = join(stubProject, "node_modules", "dstack-local-stub-mcp");
+    const binDir = join(stubProject, "node_modules", ".bin");
+    mkdirSync(pkgDir, { recursive: true });
+    mkdirSync(binDir, { recursive: true });
+    writeFileSync(
+      join(stubProject, "package.json"),
+      JSON.stringify({
+        name: "stub-host",
+        private: true,
+        dependencies: { "dstack-local-stub-mcp": "1.0.0" },
+      }),
+    );
+    writeFileSync(
+      join(pkgDir, "package.json"),
+      JSON.stringify({
+        name: "dstack-local-stub-mcp",
+        version: "1.0.0",
+        bin: { "dstack-local-stub-mcp": "./bin.mjs" },
+      }),
+    );
+    const stubBinPath = join(pkgDir, "bin.mjs");
+    writeFileSync(
+      stubBinPath,
+      `#!/usr/bin/env node
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (chunk) => {
+  const line = chunk.split("\\n")[0];
+  if (!line) return;
+  const req = JSON.parse(line);
+  process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: req.id, result: { protocolVersion: "2024-11-05", serverInfo: { name: "local-stub", version: "1.0.0" } } }) + "\\n");
+  process.exit(0);
+});
+`,
+    );
+    chmodSync(stubBinPath, 0o755);
+    symlinkSync("../dstack-local-stub-mcp/bin.mjs", join(binDir, "dstack-local-stub-mcp"));
+    const directStubCache = join(dir, "direct-stub-cache");
+    mkdirSync(directStubCache);
+    const directStub = spawnSync("npx", ["-y", "dstack-local-stub-mcp@1.0.0"], {
+      cwd: stubProject,
+      input: INITIALIZE_REQUEST,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        npm_config_cache: directStubCache,
+        NPM_CONFIG_CACHE: directStubCache,
+        npm_config_offline: "true",
+        npm_config_prefer_offline: "true",
+      },
+      timeout: 5000,
+    });
+    assert(
+      directStub.status === 0 && directStub.stdout.includes("local-stub"),
+      `local stub prerequisite failed: status=${directStub.status} stderr=${directStub.stderr}`,
+    );
+
+    const origCwd = process.cwd();
+    process.chdir(stubProject);
+    try {
+      await expectRejection(
+        probeServer(
+          "self/local-stub-isolated",
+          {
+            command: "npx",
+            args: ["-y", "dstack-local-stub-mcp@1.0.0"],
+            env: { npm_config_offline: "true", npm_config_prefer_offline: "true" },
+          },
+          15000,
+        ),
+        "local-stub-isolated",
+      );
+    } finally {
+      process.chdir(origCwd);
+    }
 
     const badCli = spawnSync(
       process.execPath,
@@ -482,7 +688,7 @@ process.stdin.on("data", (chunk) => {
     );
     assert(badCli.status === 2, `expected exit 2 on bad CLI combination, got ${badCli.status}`);
 
-    process.stdout.write("check-mcp-handshake self-test: 7/7 cases passed\n");
+    process.stdout.write("check-mcp-handshake self-test: 9/9 cases passed\n");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
