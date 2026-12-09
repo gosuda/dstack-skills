@@ -5,6 +5,12 @@ All notable changes to Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.2] - 2026-12-09
+### Changed
+- Added single-line compounded workflow routing examples in `dstack-guide` and `docs/guides/using-skills.md` (#26).
+- Added context-sensitive architecture review heuristics in `review` and selective contract and seam rules in `contract-driven` and `architect` (#17).
+- Added durable contract/ADR extraction guidance and bidirectional active docs-to-code verification in `docs-practices`, native decision directory respect in `compound`, and routing in `sync-docs` and `dstack-guide` (#18).
+
 ## [2.2.1] - 2026-12-09
 ### Changed
 - Moved `resolve-merge-conflicts` from `dstack-git` to `dstack-core` and updated `dstack-guide` routing.

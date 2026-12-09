@@ -65,7 +65,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | contract-driven | Use when crossing a public API boundary, guarding complex invariants, or hardening untrusted input or integration seams. |
 | decide | Use when the user has a fork and wants it resolved and applied, not explored: "decide this", "choose the path", or "decide and fix it". |
 | do-it-now | Use when the user asks to finish the whole task now, clear active todos, or unblock undone implementation without deferred phases or follow-up remainders, or says do it now, do all, or don't ask. |
-| docs-practices | Use when deciding whether a durable document, ADR, plan, or spec is needed, or when checking its invariant quality, scope, and naming. |
+| docs-practices | Use when deciding whether a durable document, ADR, plan, or spec is needed, checking its invariant quality, scope, and naming, extracting lasting contracts or ADRs from work, or checking active contracts and ADRs bidirectionally against code. |
 | doubt-driven | Use when a non-trivial decision sits under uncertainty and correctness matters more than speed. |
 | dstack-guide | Use when the user asks which dstack skill or chain of skills to use for a situation and names no skill, which route to take across skills, or what must exist before a named skill. |
 | exhaustive | Use when asked to prove coverage, find missing cases, or enumerate state, decision, requirement, or behavior space. |

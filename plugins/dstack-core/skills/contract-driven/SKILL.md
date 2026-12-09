@@ -11,9 +11,9 @@ Put explicit, testable guarantees at the boundary where two pieces of code meet,
 
 You need the requirements or specification for the operation being contracted, and the target source file or module holding the boundary, invariant, or untrusted seam. Existing tests that must keep passing come along when there are any. If a requirement you need is missing, stop and report it; never invent contracts or widen scope to fill the gap.
 
-## Name every contract before coding
+## Name boundary contracts before coding
 
-Extract PRE, POST, and INV conditions from the requirements and give each one an ID plus a one-line description, for example PRE-1: amount > 0, POST-1: balance == old(balance) - amount, INV-1: balance >= 0. Do not write any implementation until every planned contract has its ID. Drop any contract that merely restates the implementation (ensures(result == x - y) on a subtract function is contract fatigue, not a guarantee). Language-specific annotation shapes live in `references/examples.md`, and the library or idiom to express them in each stack lives in `references/libraries.md`.
+Extract PRE, POST, and INV conditions from the requirements where cross-module boundaries, public APIs, or non-obvious invariants depend on them. Assign IDs plus one-line descriptions (for example PRE-1: amount > 0, POST-1: balance == old(balance) - amount, INV-1: balance >= 0) only when downstream specs, tests, or callers need stable trace handles; omit ID ceremony for local or self-evident checks. Never introduce extra indirection or change production shapes merely to match a contract template, and drop any contract that merely restates the implementation (ensures(result == x - y) on a subtract function is contract fatigue, not a guarantee). Language-specific annotation shapes live in `references/examples.md`, and the library or idiom to express them in each stack lives in `references/libraries.md`.
 
 ## Enforce each contract at the strongest layer that can hold it
 
@@ -35,11 +35,11 @@ Relocating a guard or narrowing an adapter re-opens the boundary, so treat the m
 
 ## Prove the boundary two ways
 
-First, the code must compile: run the type checker, static analysis, and build with all contracts in place, and fix the contract or the implementation when they fail. Second, write one violation test per PRE, POST, and INV proving the boundary fails explicitly on bad input or bad state. Static contracts are proven by the type checker; runtime contracts by violation tests. A violation test that does not fire means the contract is not enforced at the chosen layer: re-select the layer or strengthen the check, never delete the test to get green.
+First, the code must compile: run the type checker, static analysis, and build with all contracts in place, and fix the contract or the implementation when they fail; static contracts are proven here. Second, prove runtime guards and test-checked invariants with boundary, security, protocol, or integration violation tests that cover distinct plausible faults at the real owner or cross-module seam and fail explicitly on bad input or bad state, rather than writing one mechanical test per clause or inventing test-only production seams. A violation test that does not fire means the contract is not enforced at the chosen layer: re-select the layer or strengthen the check, never delete the test to get green.
 
 ## What you leave behind
 
-Local code with every planned PRE/POST/INV implemented at its verification layer and active where runtime, one passing violation test per contract, and each contract traceable to its requirement by ID. Violations fail explicitly at the boundary.
+Local code with each needed contract enforced at its strongest verification layer and active at runtime where required, selective boundary violation tests covering distinct plausible faults at the real owner or cross-module seam, and explicit boundary failures on invalid input or state.
 
 ## Reach for more only when
 

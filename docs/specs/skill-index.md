@@ -82,7 +82,7 @@
 | diamond-task | dstack-run | Coding | Use when one issue or PR is too large for a worker and partitions into disjoint write sets. |
 | dimensional-analysis | dstack-code | Coding | Use when code mixes units, fixed-point precisions, scaling factors, rates, prices, shares, or conversions. |
 | do-it-now | dstack-core | Coding | Use when the user asks to finish the whole task now, clear active todos, or unblock undone implementation without deferred phases or follow-up remainders, or says do it now, do all, or don't ask. |
-| docs-practices | dstack-core | Coding | Use when deciding whether a durable document, ADR, plan, or spec is needed, or when checking its invariant quality, scope, and naming. |
+| docs-practices | dstack-core | Coding | Use when deciding whether a durable document, ADR, plan, or spec is needed, checking its invariant quality, scope, and naming, extracting lasting contracts or ADRs from work, or checking active contracts and ADRs bidirectionally against code. |
 | docs-update | dstack-writing | Writing | Use when documentation has drifted from code changes and the user asks to synchronize it. |
 | docs-writing | dstack-writing | Writing | Use when asked to write, restructure, or audit documentation with Diataxis types, or to draft a feature docs page or diagram source. |
 | doubt-driven | dstack-core | Coding | Use when a non-trivial decision sits under uncertainty and correctness matters more than speed. |

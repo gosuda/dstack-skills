@@ -12,7 +12,7 @@ The summaries below orient you. Before you say what a skill does, or advise skip
 ## Answer in five steps
 
 1. Restate the situation in one sentence and place it on the map below: the main flow, an on-ramp, codebase health, writing, or session care. When the situation belongs to another plugin's domain, read that plugin's reference from the table under Other plugins before you answer. This step is done when you can name the one place the situation lands.
-2. Give one route, or say plainly that no skill fits and send the user to `/skill:skill-gap-finder`, which names the owning skill or writes the brief that proves the gap. Never stretch a route over a situation it does not fit. Write each step as an invocation the user can paste, with one clause on why it comes next. Name what must exist before the first step (an approved plan, a pull request number, a failing command, an installed plugin) and the check that proves the route done (tests green, pull request opened, report delivered).
+2. Give one route, or say plainly that no skill fits and send the user to `/skill:skill-gap-finder`, which names the owning skill or writes the brief that proves the gap. Never stretch a route over a situation it does not fit. Write each step as an invocation the user can paste, with one clause on why it comes next. When two or more compatible skills fit one pass (for example `/skill:autopilot /skill:askme` or `/skill:autopilot /skill:parallel-launch`), offer the single-line compounded invocation alongside separate ordered steps, preserving every approval and remote-write gate. Name what must exist before the first step (an approved plan, a pull request number, a failing command, an installed plugin) and the check that proves the route done (tests green, pull request opened, report delivered).
 3. When two routes fit equally well, ask the one question that separates them, such as "Do you have an approved plan?" or "Is the cause known?". Never list every option.
 4. Add a stance from Stances only when the user names one of its pressures (less code, replace instead of patch, correctness by construction, evidence before claims) or the step would otherwise bloat, patch around, or assert without proof. Stack it in the same message as the step it shapes; otherwise leave Stances out.
 5. Run nothing yourself. Offer to start the first step, and start it only when the user says so. Steps that commit, push, post, or merge still need the user's explicit words for that act.
@@ -59,7 +59,7 @@ Situations that create work and then join the main flow.
 
 ## Stances
 
-A stance changes how a step is done, not what it does. Stack it in the same message as the step, the way the author writes `/skill:architect /skill:abstract-well` or `/skill:minimalism-driven /skill:breaking-driven`.
+A stance changes how a step is done, not what it does. Stack it in the same message as the step, the way the author writes `/skill:architect /skill:abstract-well` or `/skill:minimalism-driven /skill:breaking-driven`. You can also compound compatible workflow skills on one line, such as `/skill:autopilot /skill:askme` to clarify requirements with autonomous execution or `/skill:review /skill:security-review`, while keeping every human approval gate intact.
 
 | Stance | Skills |
 |---|---|
@@ -73,7 +73,7 @@ A stance changes how a step is done, not what it does. Stack it in the same mess
 
 ## Codebase health
 
-Upkeep, not feature work. `/skill:simplify` handles module-interior cleanup and routes other cuts to the level that owns them: `/skill:architecture-simplification` for layout (explicit request only), `/skill:organize-directories` for the directory layout and the history-preserving moves that reshape it, `/skill:guillotine` for residue spread across code, docs, tests, and config, and `/skill:refactor-break-compat` for removing a consumer-facing surface. `/skill:docs-practices` decides whether a document should exist at all. `/skill:sloplint` runs the sloplint code-quality linter and repairs its findings.
+Upkeep, not feature work. `/skill:simplify` handles module-interior cleanup and routes other cuts to the level that owns them: `/skill:architecture-simplification` for layout (explicit request only), `/skill:organize-directories` for the directory layout and the history-preserving moves that reshape it, `/skill:guillotine` for residue spread across code, docs, tests, and config, and `/skill:refactor-break-compat` for removing a consumer-facing surface. `/skill:docs-practices` decides whether a durable record or ADR is warranted, extracts lasting cross-boundary contracts and ADRs, and checks active contracts and ADRs bidirectionally against code. `/skill:sloplint` runs the sloplint code-quality linter and repairs its findings.
 
 ## Writing and visuals
 

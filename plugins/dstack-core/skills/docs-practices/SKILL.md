@@ -1,15 +1,15 @@
 ---
 name: docs-practices
-description: 'Use when deciding whether a durable document, ADR, plan, or spec is needed, or when checking its invariant quality, scope, and naming. Not for drafting prose or restructuring agent-consumed documents.'
+description: 'Use when deciding whether a durable document, ADR, plan, or spec is needed, checking its invariant quality, scope, and naming, extracting lasting contracts or ADRs from work, or checking active contracts and ADRs bidirectionally against code. Not for drafting prose or restructuring agent-consumed documents.'
 ---
 
 # Docs practices
 
-Decide whether a durable record is warranted, then hold it to invariant quality. The default answer is no new document. This covers proposed, drafted, or under-review durable documents, ADRs, plans, and specs for scope, naming, and lasting value. Drafting, ghostwriting, or restructuring prose on request is out of scope: judge need, scope, and naming only.
+Decide whether a durable record is warranted, hold kept records to invariant quality and semantic naming, extract lasting cross-boundary contracts or ADRs from work, and verify active contracts and ADRs bidirectionally against code. The default is read-only inspection and no new document. General prose drafting, ghostwriting, or restructuring agent-consumed documents is out of scope.
 
 ## What you need
 
-You need the proposed or existing document path, or the claim that needs a durable home, plus the invariant the record would protect stated in one sentence. Existing sources already covering the topic, with the enforcement and proof each provides, come along when they exist.
+For record judgment or cleanup, you need the proposed or existing document path, or the claim seeking a durable home, plus the invariant stated in one sentence and any existing sources with their enforcement and proof. For contract/ADR extraction or active docs-to-code verification, you need the active branch, pull request, or target scope plus the repository's existing doc, decision, or ADR paths.
 
 ## Keep a record only for a material invariant
 
@@ -27,6 +27,21 @@ By default, human-facing doc names, headings, sections, phases, and labels use s
 
 Legal notices, license text, required attribution, and quoted evidence stay intact throughout. Never generalize a time-bound fact into a timeless rule. Missing authority or prerequisites stay reported as blocked with the exact missing item; finish reachable narrowing and renaming, then stop rather than inventing coverage. Uncertain ownership or scope means changing nothing in the uncertain region and reporting the boundary question as blocked. When repeated narrowing creates new broken references or ownership conflicts, keep the last verified state and return the remaining findings.
 
+## Extract durable decisions and check active docs against code
+
+Default to read-only inspection across the active branch, pull request, or target scope, and obtain explicit authorization before editing any doc or code file. Return `NO-OP` when nothing durable needs recording or updating.
+
+When extracting from work, admit only a lasting cross-boundary contract or invariant (protocol, security, source of truth, lifecycle, atomicity, recovery) or a consequential non-obvious ADR (context, tradeoff, and actual decision rather than a code walkthrough). Exclude ordinary bug fixes, regression tests, temporary implementation details, local helpers, duplicates, and changes maintainers do not need to avoid repeating a costly mistake. For each real contract, record its boundary, canonical owner, consumers, guarantee, enforcement path, and trustworthy evidence.
+
+Honor the target repository's native documentation home and supersession rules (such as `docs/decisions/` or `docs/adr/`). Search existing records first and update, consolidate, or supersede them rather than creating new files or imposing an external schema or registry.
+
+When verifying active docs and code in the same shared investigation, run both directions cleanly:
+
+- Docs to code: distinguish active records from superseded ones, never treat a superseded ADR as a current requirement, and trace active guarantees to actual code ownership, callers, enforcement points, and tests.
+- Code to docs: flag intentional migrations that left specs or ADRs stale, duplicate invariants, or obsolete compatibility paths and tests without rewriting a contract to excuse a defect.
+
+Separate observed source evidence from executed checks, and never claim execution or proof from reading source alone. Classify bounded findings with `VIOLATION` (code breaks an active contract or check fails), `DRIFT` (active doc disagrees with intentional code, duplicates an invariant, or retains obsolete compatibility paths), `UNVERIFIED` (source-only read, unexecuted check, or incomplete proof), `CONSISTENT` (active record and observed/executed code match), or `NO-OP` (nothing durable needs recording or updating), citing exact doc, code, consumer, and test evidence plus the smallest next step.
+
 ## What you report
 
-A verdict per record: kept with its invariant, scope, enforcement, and proof, or rejected with the sufficient existing source or the reason no record applies. Plus the narrowed or renamed tree and a terminal report with kept, rejected, and blocked counts, every rename with its link map and updated links, and the link-check result. Whole-document deletion needs separate explicit approval for that exact set; rollback is version control or undo, and nothing is published, installed, or committed.
+For record judgment or cleanup: a verdict per record (kept with its invariant, scope, enforcement, and proof, or rejected with the sufficient existing source or reason), any authorized narrowed or renamed tree, kept/rejected/blocked counts, and every rename with its link map and link-check result. For extraction or Docs-to-Code verification: bounded findings labeled `VIOLATION`, `DRIFT`, `UNVERIFIED`, `CONSISTENT`, or `NO-OP` with observed-vs-executed evidence, extracted contract/ADR fields when authorized, and the smallest next step. Whole-document deletion needs separate explicit approval for that exact set; rollback is version control or undo, and nothing is published, installed, or committed.
