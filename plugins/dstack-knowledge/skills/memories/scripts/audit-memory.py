@@ -13,6 +13,8 @@ Report shape:
   "staleness":       [{"file": "...", "evidence": [...], "severity": "warn|critical"}]
 }
 """
+from __future__ import annotations
+
 import datetime
 import glob as glob_module
 import json
@@ -54,7 +56,18 @@ RE_CORRECTION     = re.compile(r"\bstop\b|\bdon'?t\b|\bwrong\b|\bnot that\b", re
 VALID_TYPES  = {"user", "feedback", "project", "reference"}
 TODAY        = datetime.date.today()
 
-# ---------------------------------------------------------------------------
+_TOPIC_STOPWORDS = frozenset({
+    "always", "never", "should", "must", "avoid", "when", "that", "with", "from",
+    "this", "into", "have", "your", "make", "only", "using", "dont", "please",
+    "every", "after", "before", "about", "there", "their", "where", "which", "while",
+    "being", "could", "would",
+})
+_PROHIBITION_BACKTICK = re.compile(
+    r"(?:\b(?:never|avoid|forbid|prohibit|don't|do\s+not|must\s+not|should\s+not|not)\b[^`\n]{0,40})`([^`\n]{2,})`",
+    re.IGNORECASE,
+)
+_FENCED_BLOCK = re.compile(r"```[^\n]*\n(.*?)```", re.DOTALL)
+_WRITE_INPUT_KEYS = frozenset({"content", "Content", "new_string", "Replacement", "command", "CommandLine"})
 
 def parse_frontmatter(text: str) -> tuple[dict | None, str]:
     lines = text.splitlines()
@@ -76,14 +89,17 @@ def body_line_set(mf: Path) -> set[str]:
     return {l.strip() for l in body.splitlines() if l.strip()}
 
 
-# ---------------------------------------------------------------------------
-# Per-concern check functions — each returns List[dict]
-# ---------------------------------------------------------------------------
-
 def check_index_integrity(index_path: Path, mem_files: list[Path]) -> dict[str, list]:
     """Orphans + dangling refs + MEMORY.md structural checks."""
     issues = {"orphans": [], "dangling": [], "structural": []}
     if not index_path.exists():
+        issues["structural"].append({
+            "file": "MEMORY.md",
+            "issue": "missing MEMORY.md index",
+            "severity": "critical" if mem_files else "warn",
+        })
+        for mf in mem_files:
+            issues["orphans"].append({"file": mf.name, "severity": "warn"})
         return issues
 
     raw = index_path.read_text(encoding="utf-8")
@@ -233,25 +249,85 @@ def check_staleness(mem_files: list[Path], session_glob: str) -> list[dict]:
     return entries
 
 
+def _extract_forbidden_literals(text: str) -> list[str]:
+    literals: list[str] = []
+    for m in _PROHIBITION_BACKTICK.finditer(text):
+        lit = m.group(1).strip()
+        if lit and lit not in literals:
+            literals.append(lit)
+    return literals
+
+
+def _extract_topic_keywords(first_line: str) -> list[str]:
+    keywords: list[str] = []
+    for word in re.findall(r"\b[a-zA-Z]{4,}\b", first_line):
+        low = word.lower()
+        if low in _TOPIC_STOPWORDS or low in keywords:
+            continue
+        keywords.append(low)
+        if len(keywords) >= 5:
+            break
+    return keywords
+
+
+def _extract_written_artifacts(content: object) -> list[str]:
+    artifacts: list[str] = []
+    if isinstance(content, str):
+        artifacts.extend(_FENCED_BLOCK.findall(content))
+        return artifacts
+    if not isinstance(content, list):
+        return artifacts
+    for block in content:
+        if not isinstance(block, dict):
+            continue
+        btype = block.get("type")
+        if btype == "text":
+            text = block.get("text", "")
+            if isinstance(text, str):
+                artifacts.extend(_FENCED_BLOCK.findall(text))
+        elif btype == "tool_use":
+            inp = block.get("input")
+            if not isinstance(inp, dict):
+                continue
+            for key in _WRITE_INPUT_KEYS:
+                val = inp.get(key)
+                if isinstance(val, str) and val:
+                    artifacts.append(val)
+            for edits_key in ("Edits", "edits"):
+                edits = inp.get(edits_key)
+                if isinstance(edits, list):
+                    for edit in edits:
+                        if isinstance(edit, dict):
+                            for k in ("new_string", "Replacement"):
+                                v = edit.get(k)
+                                if isinstance(v, str) and v:
+                                    artifacts.append(v)
+    return artifacts
+
+
 def _feedback_session_check(mf: Path, body: str, session_glob: str):
     session_files = sorted(glob_module.glob(session_glob))
+    rule_section = body.split("**Why:**", 1)[0]
     first_line = next(
-        (l.strip() for l in body.splitlines() if l.strip() and not l.startswith("#") and not l.startswith("**")),
+        (l.strip() for l in rule_section.splitlines() if l.strip() and not l.startswith("#") and not l.startswith("**")),
         "",
     )
     if not first_line:
         return []
-    keywords = re.findall(r'\b[a-zA-Z]{4,}\b', first_line)[:5]
-    if not keywords:
+    forbidden_literals = _extract_forbidden_literals(rule_section)
+    topic_keywords = _extract_topic_keywords(first_line)
+    if not forbidden_literals and not topic_keywords:
         return []
 
-    kw_pattern = re.compile("|".join(re.escape(k) for k in keywords), re.IGNORECASE)
+    kw_patterns = [re.compile(rf"\b{re.escape(k)}\b", re.IGNORECASE) for k in topic_keywords]
     contradictions = []
+    unverified_candidates = []
     unavailable_sessions = []
 
     for sf in session_files[:50]:
         try:
             assistant_texts = []
+            assistant_artifacts = []
             user_texts = []
             with open(sf, encoding="utf-8", errors="replace") as fh:
                 for raw in fh:
@@ -273,20 +349,21 @@ def _feedback_session_check(mf: Path, body: str, session_glob: str):
                         )
                         if obj.get("type") == "assistant":
                             assistant_texts.append(text)
+                            assistant_artifacts.extend(_extract_written_artifacts(content))
                         else:
                             user_texts.append(text)
-            # STALENESS-RULES.md Step 2: count a contradiction only when
-            # the assistant produced output that contains the rule's keywords
-            # (addressing the topic the rule governs) AND the user accepted it
-            # without correction. Count distinct sessions, not turns.
             assistant_text = " ".join(assistant_texts)
+            artifact_text = "\n".join(assistant_artifacts)
             user_text = " ".join(user_texts)
-            if kw_pattern.search(assistant_text) and not RE_CORRECTION.search(user_text):
+            if RE_CORRECTION.search(user_text):
+                continue
+            if forbidden_literals and any(lit in artifact_text for lit in forbidden_literals):
                 contradictions.append({"session": os.path.basename(sf)})
+            elif kw_patterns:
+                matched = sum(1 for pat in kw_patterns if pat.search(assistant_text))
+                if matched >= min(2, len(kw_patterns)):
+                    unverified_candidates.append({"session": os.path.basename(sf)})
         except Exception as e:
-            # Record unavailable-session-evidence so the run reaches the
-            # SKILL.md 'Missing staleness evidence' blocked path instead of
-            # silently treating unreadable sessions as absent.
             unavailable_sessions.append({
                 "session": os.path.basename(sf),
                 "error": str(e),
@@ -305,14 +382,22 @@ def _feedback_session_check(mf: Path, body: str, session_glob: str):
         severity = "critical" if len(contradictions) >= 5 else "warn"
         return [{
             "file": mf.name,
-            "issue": f"rule may be stale — assistant violated rule without user correction in {len(contradictions)} sessions",
+            "issue": f"rule may be stale - forbidden pattern emitted without user correction in {len(contradictions)} sessions",
+            "contradiction_count": len(contradictions),
             "sessions": [c["session"] for c in contradictions[:5]],
             "severity": severity,
         }]
+
+    if len(unverified_candidates) >= 3:
+        return [{
+            "file": mf.name,
+            "issue": f"topic matched in {len(unverified_candidates)} sessions without user correction - unverified candidate; verify manually against STALENESS-RULES.md Step 2",
+            "status": "unverified_candidate",
+            "contradiction_count": 0,
+            "candidate_sessions": [c["session"] for c in unverified_candidates[:5]],
+            "severity": "info",
+        }]
     return []
-
-
-# ---------------------------------------------------------------------------
 
 def main():
     """Walk memory directory and session history, emit JSON audit report to stdout."""
@@ -327,7 +412,7 @@ def main():
         print(f"ERROR: memory dir not found: {memory_dir}", file=sys.stderr)
         sys.exit(1)
 
-    mem_files  = [f for f in memory_dir.glob("*.md") if f.name != "MEMORY.md"]
+    mem_files  = sorted(f for f in memory_dir.glob("*.md") if f.name != "MEMORY.md")
     index_path = memory_dir / "MEMORY.md"
 
     idx       = check_index_integrity(index_path, mem_files)

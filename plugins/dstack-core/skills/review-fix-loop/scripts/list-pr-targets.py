@@ -211,6 +211,12 @@ def check_include_all_open(include_all_open: bool, state: str) -> bool:
     return bool(include_all_open)
 
 
+def check_include_forks(include_forks: bool, state: str) -> bool:
+    if include_forks and state != "open":
+        raise HelperError("usage", "--include-forks is only valid with --state open")
+    return bool(include_forks)
+
+
 def check_timeout(raw: object) -> float:
     if type(raw) is bool:
         raise HelperError("usage", f"timeout must be a positive number of seconds: {raw!r}")
@@ -463,6 +469,20 @@ def build_execution_waves(targets: list[dict], state: str, provider: str) -> lis
     return waves
 
 
+def _is_cross_repo_target(item: dict) -> bool:
+    if item.get("is_cross_repository") is True:
+        return True
+    base_repo = item.get("base_repo")
+    if base_repo is not None:
+        head_repo = item.get("head_repo")
+        return not head_repo or head_repo.lower() != base_repo.lower()
+    target_pid = item.get("target_project_id")
+    if target_pid is not None:
+        source_pid = item.get("source_project_id")
+        return source_pid is None or source_pid != target_pid
+    return False
+
+
 def bucket_target(
     item: dict,
     is_draft: bool,
@@ -473,7 +493,16 @@ def bucket_target(
     skipped_drafts: list[dict],
     state: str = "open",
     include_all_open: bool = False,
+    skipped_untrusted_forks: list[dict] | None = None,
+    include_forks: bool = False,
 ) -> None:
+    if state == "open" and _is_cross_repo_target(item):
+        item["untrusted_fork_head"] = True
+        if not include_forks:
+            if skipped_untrusted_forks is not None:
+                skipped_untrusted_forks.append(item)
+            return
+        item["sandbox_required"] = True
     if is_draft and not include_drafts:
         skipped_drafts.append(item)
     elif is_act:
@@ -492,12 +521,14 @@ def compute_coverage(
     skipped_drafts: list,
     truncated_by_limit: bool,
     stopped_by_since: bool,
+    skipped_untrusted_forks: list | None = None,
 ) -> dict:
     return {
         "total_scanned": total_scanned,
         "actionable_count": len(actionable),
         "skipped_clean_count": len(skipped_clean),
         "skipped_draft_count": len(skipped_drafts),
+        "skipped_untrusted_forks_count": len(skipped_untrusted_forks or []),
         "complete": not truncated_by_limit,
         "truncated_by_limit": truncated_by_limit,
         "stopped_by_since": stopped_by_since,
@@ -509,6 +540,11 @@ def _normalize_github_target(node: dict, state: str, reasons: list[str]) -> dict
     base_repo_obj = node.get("baseRepository")
     head_repo_obj = node.get("headRepository")
     merge_commit_obj = node.get("mergeCommit")
+    base_repo = base_repo_obj.get("nameWithOwner") if isinstance(base_repo_obj, dict) else None
+    head_repo = head_repo_obj.get("nameWithOwner") if isinstance(head_repo_obj, dict) else None
+    is_cross = bool(node.get("isCrossRepository")) or (
+        base_repo is not None and (head_repo is None or head_repo.lower() != base_repo.lower())
+    )
     return {
         "id": node["number"],
         "number": node["number"],
@@ -520,11 +556,11 @@ def _normalize_github_target(node: dict, state: str, reasons: list[str]) -> dict
         "author": author_obj.get("login") if isinstance(author_obj, dict) else None,
         "base_ref": node.get("baseRefName") or "",
         "base_oid": node.get("baseRefOid"),
-        "base_repo": base_repo_obj.get("nameWithOwner") if isinstance(base_repo_obj, dict) else None,
+        "base_repo": base_repo,
         "head_ref": node.get("headRefName") or "",
         "head_oid": node.get("headRefOid"),
-        "head_repo": head_repo_obj.get("nameWithOwner") if isinstance(head_repo_obj, dict) else None,
-        "is_cross_repository": bool(node.get("isCrossRepository")),
+        "head_repo": head_repo,
+        "is_cross_repository": is_cross,
         "maintainer_can_modify": node.get("maintainerCanModify"),
         "updated_at": node.get("updatedAt"),
         "merged_at": node.get("mergedAt"),
@@ -576,12 +612,14 @@ def fetch_github_targets(
     include_drafts: bool,
     timeout_s: float,
     include_all_open: bool = False,
+    include_forks: bool = False,
 ) -> dict:
     owner, repo_name = repo_slug.split("/")
     gh_state = "OPEN" if state == "open" else "MERGED"
     actionable: list[dict] = []
     skipped_clean: list[dict] = []
     skipped_drafts: list[dict] = []
+    skipped_untrusted_forks: list[dict] = []
 
     cursor: str | None = None
     total_scanned = 0
@@ -645,6 +683,8 @@ def fetch_github_targets(
                     skipped_drafts,
                     state=state,
                     include_all_open=include_all_open,
+                    skipped_untrusted_forks=skipped_untrusted_forks,
+                    include_forks=include_forks,
                 )
 
             if limit > 0 and total_scanned >= limit:
@@ -675,10 +715,12 @@ def fetch_github_targets(
             "author": author,
             "include_drafts": include_drafts,
             "include_all_open": include_all_open,
+            "include_forks": include_forks,
         },
         "actionable_targets": actionable,
         "skipped_clean": skipped_clean,
         "skipped_drafts": skipped_drafts,
+        "skipped_untrusted_forks": skipped_untrusted_forks,
         "execution_waves": waves,
         "coverage": compute_coverage(
             total_scanned,
@@ -687,6 +729,7 @@ def fetch_github_targets(
             skipped_drafts,
             truncated_by_limit,
             stopped_by_since,
+            skipped_untrusted_forks,
         ),
     }
 
@@ -702,6 +745,11 @@ def _fetch_gitlab_mr_page(host: str, project: str, query_params: dict, timeout_s
 
 def _normalize_gitlab_target(mr: dict, state: str, reasons: list[str]) -> dict:
     author_obj = mr.get("author")
+    target_pid = mr.get("target_project_id")
+    source_pid = mr.get("source_project_id")
+    is_cross = (source_pid is None and target_pid is not None) or (
+        source_pid is not None and target_pid is not None and source_pid != target_pid
+    )
     return {
         "id": mr["iid"],
         "iid": mr["iid"],
@@ -715,8 +763,9 @@ def _normalize_gitlab_target(mr: dict, state: str, reasons: list[str]) -> dict:
         "base_ref": mr.get("target_branch") or "",
         "head_ref": mr.get("source_branch") or "",
         "head_sha": mr.get("sha"),
-        "target_project_id": mr.get("target_project_id"),
-        "source_project_id": mr.get("source_project_id"),
+        "target_project_id": target_pid,
+        "source_project_id": source_pid,
+        "is_cross_repository": is_cross,
         "updated_at": mr.get("updated_at"),
         "merged_at": mr.get("merged_at"),
         "merge_commit_sha": mr.get("merge_commit_sha"),
@@ -767,11 +816,13 @@ def fetch_gitlab_targets(
     include_drafts: bool,
     timeout_s: float,
     include_all_open: bool = False,
+    include_forks: bool = False,
 ) -> dict:
     gl_state = "opened" if state == "open" else "merged"
     actionable: list[dict] = []
     skipped_clean: list[dict] = []
     skipped_drafts: list[dict] = []
+    skipped_untrusted_forks: list[dict] = []
 
     page = 1
     total_scanned = 0
@@ -827,6 +878,8 @@ def fetch_gitlab_targets(
                     skipped_drafts,
                     state=state,
                     include_all_open=include_all_open,
+                    skipped_untrusted_forks=skipped_untrusted_forks,
+                    include_forks=include_forks,
                 )
 
             if limit > 0 and total_scanned >= limit:
@@ -860,10 +913,12 @@ def fetch_gitlab_targets(
             "author": author,
             "include_drafts": include_drafts,
             "include_all_open": include_all_open,
+            "include_forks": include_forks,
         },
         "actionable_targets": actionable,
         "skipped_clean": skipped_clean,
         "skipped_drafts": skipped_drafts,
+        "skipped_untrusted_forks": skipped_untrusted_forks,
         "execution_waves": waves,
         "coverage": compute_coverage(
             total_scanned,
@@ -872,6 +927,7 @@ def fetch_gitlab_targets(
             skipped_drafts,
             truncated_by_limit,
             stopped_by_since,
+            skipped_untrusted_forks,
         ),
     }
 
@@ -1101,6 +1157,64 @@ def run_self_check() -> int:
     assert watch_waves == [{"wave": 0, "target_ids": [50]}, {"wave": 1, "target_ids": [52]}]
     checks_run += 1
 
+    fork_ro = {
+        "id": 60,
+        "base_ref": "main",
+        "head_ref": "evil",
+        "base_repo": "acme/app",
+        "head_repo": "contrib/app",
+        "is_cross_repository": True,
+        "maintainer_can_modify": False,
+        "actionable_reasons": ["unresolved_threads"],
+    }
+    fork_rw = {
+        "id": 61,
+        "base_ref": "main",
+        "head_ref": "fork-clean",
+        "base_repo": "acme/app",
+        "head_repo": "contrib/app",
+        "is_cross_repository": True,
+        "maintainer_can_modify": True,
+        "actionable_reasons": [],
+    }
+    same_repo_open = {
+        "id": 62,
+        "base_ref": "main",
+        "head_ref": "local-fix",
+        "base_repo": "acme/app",
+        "head_repo": "acme/app",
+        "is_cross_repository": False,
+        "actionable_reasons": [],
+    }
+    f_act: list[dict] = []
+    f_clean: list[dict] = []
+    f_drafts: list[dict] = []
+    f_skipped_forks: list[dict] = []
+    bucket_target(dict(fork_ro), is_draft=False, is_act=True, include_drafts=False, actionable=f_act, skipped_clean=f_clean, skipped_drafts=f_drafts, state="open", include_all_open=True, skipped_untrusted_forks=f_skipped_forks, include_forks=False)
+    bucket_target(dict(fork_rw), is_draft=False, is_act=False, include_drafts=False, actionable=f_act, skipped_clean=f_clean, skipped_drafts=f_drafts, state="open", include_all_open=True, skipped_untrusted_forks=f_skipped_forks, include_forks=False)
+    bucket_target(dict(same_repo_open), is_draft=False, is_act=False, include_drafts=False, actionable=f_act, skipped_clean=f_clean, skipped_drafts=f_drafts, state="open", include_all_open=True, skipped_untrusted_forks=f_skipped_forks, include_forks=False)
+    assert [x["id"] for x in f_skipped_forks] == [60, 61] and all(x.get("untrusted_fork_head") is True for x in f_skipped_forks)
+    assert [x["id"] for x in f_act] == [62]
+    assert build_execution_waves(f_act, "open", "github") == [{"wave": 0, "target_ids": [62]}]
+
+    sb_act: list[dict] = []
+    sb_forks: list[dict] = []
+    bucket_target(dict(fork_ro), is_draft=False, is_act=True, include_drafts=False, actionable=sb_act, skipped_clean=[], skipped_drafts=[], state="open", include_all_open=True, skipped_untrusted_forks=sb_forks, include_forks=True)
+    assert [x["id"] for x in sb_act] == [60] and sb_forks == []
+    assert sb_act[0].get("untrusted_fork_head") is True and sb_act[0].get("sandbox_required") is True
+
+    m_act: list[dict] = []
+    m_forks: list[dict] = []
+    bucket_target(dict(fork_ro), is_draft=False, is_act=True, include_drafts=False, actionable=m_act, skipped_clean=[], skipped_drafts=[], state="merged", include_all_open=False, skipped_untrusted_forks=m_forks, include_forks=False)
+    assert [x["id"] for x in m_act] == [60] and m_forks == []
+    _expect_helper_error(lambda: check_include_forks(True, "merged"), "usage", "--include-forks merged rejection")
+    assert check_include_forks(True, "open") is True and check_include_forks(False, "merged") is False
+    gl_fork = _normalize_gitlab_target({"iid": 7, "target_project_id": 10, "source_project_id": 20}, "open", [])
+    gl_missing_src = _normalize_gitlab_target({"iid": 8, "target_project_id": 10}, "open", [])
+    gl_same = _normalize_gitlab_target({"iid": 9, "target_project_id": 10, "source_project_id": 10}, "open", [])
+    assert gl_fork["is_cross_repository"] is True and gl_missing_src["is_cross_repository"] is True and gl_same["is_cross_repository"] is False
+    checks_run += 1
+
     print(f"PASS: list-pr-targets self-check passed ({checks_run} adversarial test groups)")
     return 0
 
@@ -1119,6 +1233,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--author", help="Filter by author login/username (case-insensitive)")
     parser.add_argument("--include-drafts", action="store_true", help="Include draft PRs/MRs instead of moving to skipped_drafts")
     parser.add_argument("--include-all-open", action="store_true", help="Keep feedback-free open PRs/MRs in actionable_targets and execution_waves for CI watch")
+    parser.add_argument("--include-forks", action="store_true", help="Include cross-repository fork PRs/MRs (only valid with --state open and a sandboxed executor)")
     parser.add_argument("--timeout", default=DEFAULT_TIMEOUT_S, help=f"Subprocess timeout seconds (default {DEFAULT_TIMEOUT_S:g})")
     parser.add_argument("--self-check", action="store_true", help="Run offline adversarial invariants and exit")
     return parser
@@ -1144,18 +1259,38 @@ def main(argv: list[str] | None = None) -> int:
         base = check_optional_filter(args.base, "base")
         author = check_optional_filter(args.author, "author")
         include_all_open = check_include_all_open(args.include_all_open, args.state)
+        include_forks = check_include_forks(args.include_forks, args.state)
         timeout_s = check_timeout(args.timeout)
 
         if args.provider == "github":
             repo_slug = resolve_github_repo(args.repo, timeout_s)
             result = fetch_github_targets(
-                repo_slug, args.state, limit, since_dt, base, author, args.include_drafts, timeout_s, include_all_open=include_all_open
+                repo_slug,
+                args.state,
+                limit,
+                since_dt,
+                base,
+                author,
+                args.include_drafts,
+                timeout_s,
+                include_all_open=include_all_open,
+                include_forks=include_forks,
             )
         else:
             host = check_host(args.host)
             project = check_project(args.project)
             result = fetch_gitlab_targets(
-                host, project, args.state, limit, since_dt, base, author, args.include_drafts, timeout_s, include_all_open=include_all_open
+                host,
+                project,
+                args.state,
+                limit,
+                since_dt,
+                base,
+                author,
+                args.include_drafts,
+                timeout_s,
+                include_all_open=include_all_open,
+                include_forks=include_forks,
             )
         print(json.dumps(result, indent=2, sort_keys=True))
     except HelperError as err:
