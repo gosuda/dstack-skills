@@ -109,7 +109,7 @@ Run `just check` before committing and inspect resulting changes because the cas
 
 Accept `recommended field missing: license` advisories from `just verify` skill validation rather than adding misleading license metadata. [Tony Hoare]
 
-Do not invent language test commands or add CI without an explicit request. [Tony Hoare]
+Run GitHub Actions CI on Depot runners in .github/workflows/ci.yml and do not invent extra language test commands without an explicit request. [Tony Hoare]
 
 Test persona and doctrine changes in a fresh Claude Code session; the current session has already loaded its baseline and output style. [Tony Hoare]
 
