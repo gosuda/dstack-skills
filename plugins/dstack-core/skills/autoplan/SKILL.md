@@ -29,7 +29,7 @@ Internally, preserve existing stored ledger `id`, `description`, and `phase` fie
 | DX review | `DX-01`, `DX-02`, and so on |
 | Engineering review | `ENG-01`, `ENG-02`, and so on |
 
-Sequence numbers continue from the existing ledger. For each phase prefix, scan the file for the highest existing sequence number and increment from there, starting at `01` when the prefix has no prior entries. Tasks increment in the order identified. The same plan evaluated the same way against the same ledger produces the same internal IDs. A phase with no tasks leaves its prefix unused.
+Sequence numbers continue strictly monotonically from the existing ledger and never collide with prior entries. Before generating any new IDs, inspect `tasks/autoplan-ledger.jsonl` (or the resolved ledger path) directly by reading the file or parsing it with a script to compute the maximum existing sequence number per domain prefix (`CEO`, `DES`, `DX`, `ENG`), never relying on memory or an assumed count. Increment from that observed maximum (starting at `01` only when the prefix has no prior entries or the file is missing). Tasks increment in the order identified. The same plan evaluated the same way against the same ledger produces the same internal IDs. A phase with no tasks leaves its prefix unused.
 
 For human presentation, plans, tasks, headings, and TODOs must use the actual purpose, never phase+counter labels (`CEO-01`, `DES-01`, `DX-01`, `ENG-01`), parenthesized opaque IDs, or decorative coded task prefixes. Always display the semantic description of what the task accomplishes. Genuine fixed external metadata IDs (such as internal ledger fields) remain intact internally, but human labels name the concrete work directly.
 
