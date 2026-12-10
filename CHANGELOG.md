@@ -5,6 +5,10 @@ All notable changes to Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.5] - 2026-12-11
+### Changed
+- Required `askme` to call `ask_question` in the same turn a question batch or frontier is ready, pruned excluded directories during `prism` scans, sharded `ideate-multiple-agents` critic and reviewer pools of more than 40 candidates into 25-item batches, required `autoplan` to inspect the resolved ledger before assigning monotonic task IDs, and added the Depot GitHub Actions CI workflow.
+
 ## [2.2.4] - 2026-12-09
 ### Changed
 - Widened the active fan-out on `orchestrate more` and kept the standing width across compaction in `parallel-launch`, and made `todos-update` and `todos-enhance` patch a live tracker instead of replacing it.
