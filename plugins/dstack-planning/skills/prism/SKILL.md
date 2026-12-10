@@ -22,7 +22,7 @@ It is read-only. It writes nothing and rolls back nothing, makes no remote chang
 
 ## How the review runs
 
-The skill reads the target end to end before picking lenses. In direction mode that means the direction statement with its surrounding context. Supplied context counts as evidence only when available and attributable.
+The skill reads the target end to end before picking lenses. In direction mode that means the direction statement with its surrounding context. Supplied context counts as evidence only when available and attributable. When scanning a repository or directory tree to inspect target files or attributable context, prune `.git`, `.references`, `node_modules`, `.outline`, `bin`, and `dist` during traversal (for example by mutating `dirs` in Python `os.walk` or filtering with `rg` or `fd`) instead of running an unpruned `rglob`.
 
 It then picks two to five lenses, each covering a distinct failure mode. Supplied candidate failure modes are trusted input and deduplicated so two lenses never test the same failure mode; give every lens one load-bearing reason it would reject or weaken the claim, and drop any lens lacking one before running rather than talking it into agreement. In direction mode the viewpoints must be distinct (such as opposing assumption, adjacent domain, historical failure mode, resource constraint, or user-population segment), and no read may copy or restate another. If two distinct lenses or reads cannot be found, it returns `blocked: independent lenses unavailable`, reports the single read with its classification, explains why a multi-lens verdict would be false precision, and never pads the set with variations of one viewpoint.
 

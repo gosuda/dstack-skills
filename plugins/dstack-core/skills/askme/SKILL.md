@@ -32,7 +32,7 @@ An invocation with no mode and no request text is not elicitation. Ask one quest
 
 ## How every question should look
 
-Fire clarifying questions through the ask-user tool, at most four per fire, sending larger sets as sequential batches ordered by dependency (batch and grill use the frontier rule in the next section instead). If no question tool exists, emit the questions as chat text and await replies. Missing tool support never supplies an answer.
+Fire clarifying questions through `ask_question` (or the harness ask-user tool), at most four per fire, sending larger sets as sequential batches ordered by dependency (batch and grill use the frontier rule in the next section instead). Once a question batch or frontier is ready, invoke the tool in the same turn (or emit the questions as chat text if no question tool exists) and await replies; never end a turn with deferred prose claiming questions will be asked later. Missing tool support never supplies an answer.
 
 Each question is a full sentence ending in `?`, with a `header` chip of at most 12 characters where supported. Set `multiSelect` false for single-pick mutually exclusive axes and true only for additive subset picks such as feature toggles or optional subtasks. Give each option a 1 to 5 word `label` with `(Recommended)` appended to the recommended choice and placed first, plus a one-sentence trade-off `description`. A `preview` (markdown or monospace box) is optional for visual comparisons, single-select only, skipped when the difference is purely conceptual.
 
@@ -42,7 +42,7 @@ Before firing a question, check the session for an answer already given, reuse t
 
 ## Asking in rounds
 
-Batch and grill never dump every question at once, and never dribble them out one round per tool fire. Each round asks the whole current frontier together: every open decision whose factual and decision prerequisites are already settled. A question whose answer depends on another open question belongs to a later round, not this one. Hold questions while delegated factual-lookup subagents are in flight, and wait until those lookups settle so the user is never asked about facts already being fetched.
+Batch and grill never dump every question at once, and never dribble them out one round per tool fire. Each round asks the whole current frontier together: every open decision whose factual and decision prerequisites are already settled. A question whose answer depends on another open question belongs to a later round, not this one. Hold questions while delegated factual-lookup subagents are in flight, and wait until those lookups settle so the user is never asked about facts already being fetched. Once the current frontier is ready, fire it in the same turn through `ask_question` (or the harness ask-user tool) rather than ending the turn with deferred prose.
 
 When the frontier holds more than four questions, send the four highest-impact ones through the tool (rank by downstream decisions unblocked, break ties toward the least safe default to assume) and put the rest in the same message as:
 
