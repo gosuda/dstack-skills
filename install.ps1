@@ -7,9 +7,13 @@ function Install-DstackSkills {
     $marketplace = 'dstack'
     $supportedAgents = @('claude', 'codex', 'omp', 'grok', 'agy', 'hermes')
 
+    function Find-Agent([string]$Agent) {
+        Get-Command $Agent -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    }
+
     function Invoke-Agent([string]$Agent, [string[]]$Arguments) {
         Write-Host "+ $Agent $($Arguments -join ' ')"
-        & $Agent @Arguments
+        & (Find-Agent $Agent).Source @Arguments
         if ($LASTEXITCODE -ne 0) {
             throw "$Agent exited with status $LASTEXITCODE"
         }
@@ -18,7 +22,7 @@ function Install-DstackSkills {
     function Add-Marketplace([string]$Agent) {
         Write-Host "+ $Agent plugin marketplace add $repository"
         try {
-            & $Agent plugin marketplace add $repository *> $null
+            & (Find-Agent $Agent).Source plugin marketplace add $repository *> $null
         } catch {
             $null = $_
         }
@@ -27,7 +31,7 @@ function Install-DstackSkills {
     function Install-GrokPlugin([string]$Plugin) {
         $listing = ''
         try {
-            $listing = (& grok plugin list 2> $null) -join "`n"
+            $listing = (& (Find-Agent 'grok').Source plugin list 2> $null) -join "`n"
         } catch {
             $null = $_
         }
@@ -63,12 +67,12 @@ function Install-DstackSkills {
             if ($supportedAgents -notcontains $agent) {
                 throw "unsupported agent '$agent'; choose from $($supportedAgents -join ' ')"
             }
-            if (-not (Get-Command $agent -ErrorAction SilentlyContinue)) {
+            if (-not (Find-Agent $agent)) {
                 throw "agent '$agent' is not on PATH"
             }
         }
     } else {
-        $agents = @($supportedAgents | Where-Object { Get-Command $_ -ErrorAction SilentlyContinue })
+        $agents = @($supportedAgents | Where-Object { Find-Agent $_ })
     }
     if ($agents.Count -eq 0) {
         throw "no supported agent found on PATH; install one of: $($supportedAgents -join ' ')"
