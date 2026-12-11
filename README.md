@@ -24,7 +24,33 @@ exist first. It recommends and runs none of it.
 
 ## Quick start
 
-Install the base plugins in Claude Code:
+Install the base plugins in every supported agent on your machine with one command. On Linux and macOS:
+
+```shell
+curl -fsSL https://raw.githubusercontent.com/gosuda/dstack-skills/main/install.sh | bash
+```
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/gosuda/dstack-skills/main/install.ps1 | iex
+```
+
+The script looks for `claude`, `codex`, `omp`, `grok`, `agy`, and `hermes` on your `PATH` and installs `dstack-core` and `dstack-code` in each one with the commands under [Installation](#installation). It is safe to run again: plugins that are already installed are skipped or refreshed. Set `DSTACK_PLUGINS` and `DSTACK_AGENTS` to choose plugins and agents:
+
+```shell
+curl -fsSL https://raw.githubusercontent.com/gosuda/dstack-skills/main/install.sh | DSTACK_PLUGINS="dstack-core dstack-code dstack-planning" DSTACK_AGENTS="claude omp" bash
+```
+
+```powershell
+$env:DSTACK_PLUGINS = 'dstack-core dstack-code dstack-planning'; $env:DSTACK_AGENTS = 'claude omp'; irm https://raw.githubusercontent.com/gosuda/dstack-skills/main/install.ps1 | iex
+```
+
+These commands run the script on `main`. To pin the script, replace `main` in the URL with a commit SHA.
+
+Grok asks you to trust a plugin before it installs one, and Hermes asks you to confirm a plugin its scanner flags as `caution`; the script passes `--trust` and `--force` because you chose to run it. Cursor and Kimi Code have no non-interactive install, so use the steps under [Installation](#installation) for them.
+
+Or install the base plugins in Claude Code by hand:
 
 ```shell
 claude plugin marketplace add gosuda/dstack-skills
