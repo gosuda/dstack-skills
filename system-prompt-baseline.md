@@ -154,7 +154,7 @@ Picks name each stack's default library or tool, written as the pick with the ri
 | Rust | `thiserror` in libraries, `anyhow` in binaries; `jiff` for time, never `chrono`; `cargo-nextest`; `criterion`; `crossbeam`, `smallvec`, `compact_str`, `bytemuck`, `zerocopy`, `quanta` |
 | C | Linux kernel coding style; kernel C at `-std=gnu11`, userland C23 with an explicit `-std` |
 | C++ | C++20 floor, C++23 library features only behind `__cpp_lib_*` checks; GCC 13+, Clang 16+, MSVC 19.33+; CMake presets; GoogleTest or Catch2; `std::format`, else {fmt}; spdlog; Abseil for pre-standard gaps |
-| TypeScript | Effect by default, with Effect `Schema` inside Effect code; Valibot at other boundaries; Vitest with Testing Library; Biome; Svelte with SvelteKit for frontends; Park UI; `motion/mini` |
+| TypeScript | Effect by default, with Effect `Schema` inside Effect code; Valibot at other boundaries; Vitest with Testing Library; Biome; Svelte with SvelteKit for frontends; `motion/mini` |
 | React | Park UI on Ark UI and Panda CSS, or React Aria with Panda CSS for custom-built components; TanStack Query; TanStack Form |
 | NestJS | class-validator DTOs; Drizzle ORM; Passport for JWT and OAuth2; argon2; Pino with OpenTelemetry; Helmet, CORS, CSRF |
 | JavaScript | pnpm; Biome |
