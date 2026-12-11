@@ -78,7 +78,7 @@ install_plugin() {
     omp) run omp plugin install --force "$plugin@$marketplace" ;;
     grok) install_grok_plugin "$plugin" ;;
     agy) run agy plugin install "https://github.com/$repository/tree/main/plugins/$plugin" ;;
-    hermes) run hermes plugins install "$repository/plugins/$plugin" --enable ;;
+    hermes) run hermes plugins install "$repository/plugins/$plugin" --enable --force ;;
   esac
 }
 

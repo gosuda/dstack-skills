@@ -46,7 +46,7 @@ curl -fsSL https://raw.githubusercontent.com/gosuda/dstack-skills/main/install.s
 $env:DSTACK_PLUGINS = 'dstack-core dstack-code dstack-planning'; $env:DSTACK_AGENTS = 'claude omp'; irm https://raw.githubusercontent.com/gosuda/dstack-skills/main/install.ps1 | iex
 ```
 
-Grok asks you to trust a plugin before it installs one, and the script passes `--trust` because you chose to run it. Cursor and Kimi Code have no non-interactive install, so use the steps under [Installation](#installation) for them.
+Grok asks you to trust a plugin before it installs one, and Hermes asks you to confirm a plugin its scanner flags as `caution`; the script passes `--trust` and `--force` because you chose to run it. Cursor and Kimi Code have no non-interactive install, so use the steps under [Installation](#installation) for them.
 
 Or install the base plugins in Claude Code by hand:
 
