@@ -29,30 +29,42 @@ is_supported_agent() {
   return 1
 }
 
+split_words() {
+  local words word
+  IFS=$', \t\n' read -r -d '' -a words <<<"$1" || true
+  [ "${#words[@]}" -gt 0 ] || return 0
+  for word in "${words[@]}"; do
+    [ -z "$word" ] || printf '%s\n' "$word"
+  done
+}
+
 select_agents() {
-  local requested="${DSTACK_AGENTS:-}" agent
+  local requested="${DSTACK_AGENTS:-}" agent words
   if [ -z "$requested" ]; then
     for agent in "${supported_agents[@]}"; do
       if has_command "$agent"; then
-        printf '%s ' "$agent"
+        printf '%s\n' "$agent"
       fi
     done
-    printf '\n'
     return
   fi
-  for agent in ${requested//,/ }; do
+  words="$(split_words "$requested")"
+  while IFS= read -r agent; do
+    [ -n "$agent" ] || continue
     is_supported_agent "$agent" || die "unsupported agent '$agent'; choose from ${supported_agents[*]}"
     has_command "$agent" || die "agent '$agent' is not on PATH"
-  done
-  printf '%s\n' "${requested//,/ }"
+  done <<<"$words"
+  printf '%s\n' "$words"
 }
 
 select_plugins() {
-  local requested="${DSTACK_PLUGINS:-dstack-core dstack-code}" plugin
-  for plugin in ${requested//,/ }; do
+  local plugin words
+  words="$(split_words "${DSTACK_PLUGINS:-dstack-core dstack-code}")"
+  while IFS= read -r plugin; do
+    [ -n "$plugin" ] || continue
     [[ "$plugin" =~ ^[a-z0-9-]+$ ]] || die "invalid plugin name '$plugin'"
-  done
-  printf '%s\n' "${requested//,/ }"
+  done <<<"$words"
+  printf '%s\n' "$words"
 }
 
 add_marketplace() {
@@ -83,32 +95,30 @@ install_plugin() {
 }
 
 main() {
-  local selection agents plugins agent plugin failures=0
+  local plugin_lines agent_lines agent plugin failures=0
 
-  selection="$(select_plugins)"
-  read -r -a plugins <<<"$selection"
-  [ "${#plugins[@]}" -gt 0 ] || die "no plugins selected"
-  selection="$(select_agents)"
-  read -r -a agents <<<"$selection"
-  [ "${#agents[@]}" -gt 0 ] \
+  plugin_lines="$(select_plugins)"
+  agent_lines="$(select_agents)"
+  [ -n "$plugin_lines" ] || die "no plugins selected"
+  [ -n "$agent_lines" ] \
     || die "no supported agent found on PATH; install one of: ${supported_agents[*]}"
 
-  for agent in "${agents[@]}"; do
+  while IFS= read -r agent; do
     printf '\n== %s\n' "$agent"
     case "$agent" in
       claude | codex | omp) add_marketplace "$agent" ;;
     esac
-    for plugin in "${plugins[@]}"; do
+    while IFS= read -r plugin; do
       if ! install_plugin "$agent" "$plugin"; then
         failures=$((failures + 1))
         printf 'failed: %s plugin %s\n' "$agent" "$plugin" >&2
       fi
-    done
-  done
+    done <<<"$plugin_lines"
+  done <<<"$agent_lines"
 
   printf '\n'
   [ "$failures" -eq 0 ] || die "$failures plugin install(s) failed"
-  printf 'Installed %s for: %s\n' "${plugins[*]}" "${agents[*]}"
+  printf 'Installed %s for: %s\n' "${plugin_lines//$'\n'/ }" "${agent_lines//$'\n'/ }"
   printf 'Cursor and Kimi Code need manual steps: see https://github.com/%s#installation\n' "$repository"
 }
 
