@@ -1,6 +1,6 @@
 {
   "name": "dstack-run",
-  "version": "2.2.5",
+  "version": "2.2.6",
   "description": "DStack workflows for executing plans, orchestrating subagents, and bounded autonomous loops.",
   "keywords": [
     "dstack",
