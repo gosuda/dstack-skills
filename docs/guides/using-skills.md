@@ -53,10 +53,10 @@ When no skill fits, run `retro` in skill-gap mode. It names the owning skill or 
 
 ## Install plugins and skills
 
-Install plugins from the `dstack` marketplace added from repository `gosuda/dstack-skills`:
+Install plugins from the `dstack` marketplace added from repository `gosuda/The-Dalcom-Skills`:
 
 ```shell
-claude plugin marketplace add gosuda/dstack-skills
+claude plugin marketplace add gosuda/The-Dalcom-Skills
 claude plugin install dstack-core@dstack
 claude plugin install dstack-planning@dstack
 claude plugin install dstack-code@dstack
@@ -64,10 +64,10 @@ claude plugin install dstack-run@dstack
 claude plugin install dstack-knowledge@dstack
 ```
 
-To install a single skill without installing an entire plugin, use `gh skill install` with the exact repository path in `gosuda/dstack-skills`:
+To install a single skill without installing an entire plugin, use `gh skill install` with the exact repository path in `gosuda/The-Dalcom-Skills`:
 
 ```shell
-gh skill install gosuda/dstack-skills plugins/dstack-core/skills/askme \
+gh skill install gosuda/The-Dalcom-Skills plugins/dstack-core/skills/askme \
   --agent <agent> --scope user
 ```
 

@@ -1,13 +1,13 @@
 {
   "name": "dstack-design",
-  "version": "2.2.10",
+  "version": "2.2.11",
   "description": "DStack workflows for interface design, prototypes, and visual fidelity.",
   "author": {
     "name": "gosuda",
     "url": "https://github.com/gosuda"
   },
-  "homepage": "https://github.com/gosuda/dstack-skills",
-  "repository": "https://github.com/gosuda/dstack-skills",
+  "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
+  "repository": "https://github.com/gosuda/The-Dalcom-Skills",
   "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "dstack",

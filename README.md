@@ -27,23 +27,23 @@ exist first. It recommends and runs none of it.
 Install the base plugins in every supported agent on your machine with one command. On Linux and macOS:
 
 ```shell
-curl -fsSL https://raw.githubusercontent.com/gosuda/dstack-skills/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.sh | bash
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/gosuda/dstack-skills/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.ps1 | iex
 ```
 
 The script looks for `claude`, `codex`, `omp`, `grok`, `agy`, and `hermes` on your `PATH` and installs `dstack-core` and `dstack-code` in each one with the commands under [Installation](#installation). It is safe to run again: plugins that are already installed are skipped or refreshed. Set `DSTACK_PLUGINS` and `DSTACK_AGENTS` to choose plugins and agents:
 
 ```shell
-curl -fsSL https://raw.githubusercontent.com/gosuda/dstack-skills/main/install.sh | DSTACK_PLUGINS="dstack-core dstack-code dstack-planning" DSTACK_AGENTS="claude omp" bash
+curl -fsSL https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.sh | DSTACK_PLUGINS="dstack-core dstack-code dstack-planning" DSTACK_AGENTS="claude omp" bash
 ```
 
 ```powershell
-$env:DSTACK_PLUGINS = 'dstack-core dstack-code dstack-planning'; $env:DSTACK_AGENTS = 'claude omp'; irm https://raw.githubusercontent.com/gosuda/dstack-skills/main/install.ps1 | iex
+$env:DSTACK_PLUGINS = 'dstack-core dstack-code dstack-planning'; $env:DSTACK_AGENTS = 'claude omp'; irm https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.ps1 | iex
 ```
 
 These commands run the script on `main`. To pin the script, replace `main` in the URL with a commit SHA.
@@ -53,7 +53,7 @@ Grok asks you to trust a plugin before it installs one, and Hermes asks you to c
 Or install the base plugins in Claude Code by hand:
 
 ```shell
-claude plugin marketplace add gosuda/dstack-skills
+claude plugin marketplace add gosuda/The-Dalcom-Skills
 claude plugin install dstack-core@dstack
 claude plugin install dstack-code@dstack
 ```
@@ -86,7 +86,7 @@ are in [docs/specs/install-proof.md](docs/specs/install-proof.md).
 ### Claude Code
 
 ```shell
-claude plugin marketplace add gosuda/dstack-skills
+claude plugin marketplace add gosuda/The-Dalcom-Skills
 claude plugin install dstack-core@dstack
 claude plugin install dstack-code@dstack
 ```
@@ -97,7 +97,7 @@ claude plugin install dstack-code@dstack
 ### Codex
 
 ```shell
-codex plugin marketplace add gosuda/dstack-skills
+codex plugin marketplace add gosuda/The-Dalcom-Skills
 codex plugin add dstack-core@dstack
 codex plugin add dstack-code@dstack
 ```
@@ -109,7 +109,7 @@ Codex resolves the plugin list from `.claude-plugin/marketplace.json` (the gener
 ### Cursor
 
 ```shell
-cursor-agent plugin marketplace add github.com/gosuda/dstack-skills
+cursor-agent plugin marketplace add github.com/gosuda/The-Dalcom-Skills
 ```
 
 Cursor indexes the repository and reads `.cursor-plugin/marketplace.json`. Install plugins from the
@@ -118,8 +118,8 @@ marketplace in the Cursor plugin UI.
 ### Grok
 
 ```shell
-grok plugin marketplace add gosuda/dstack-skills
-grok plugin install gosuda/dstack-skills#plugins/dstack-core
+grok plugin marketplace add gosuda/The-Dalcom-Skills
+grok plugin install gosuda/The-Dalcom-Skills#plugins/dstack-core
 ```
 
 The `#plugins/<plugin>` suffix selects one plugin subdirectory; repeat the install command for each
@@ -130,7 +130,7 @@ plugin you want.
 Kimi reads a marketplace registry from a local clone and requires absolute paths:
 
 ```shell
-git clone https://github.com/gosuda/dstack-skills.git
+git clone https://github.com/gosuda/The-Dalcom-Skills.git
 ```
 
 ```text
@@ -144,8 +144,8 @@ Each plugin is also a native Hermes plugin; install the modules you want straigh
 subdirectories:
 
 ```shell
-hermes plugins install gosuda/dstack-skills/plugins/dstack-core --enable
-hermes plugins install gosuda/dstack-skills/plugins/dstack-writing --enable
+hermes plugins install gosuda/The-Dalcom-Skills/plugins/dstack-core --enable
+hermes plugins install gosuda/The-Dalcom-Skills/plugins/dstack-writing --enable
 ```
 
 Hermes loads their skills as `<plugin>:<slug>` entries. Its install-time scanner reads every Markdown
@@ -155,13 +155,13 @@ and cannot be installed into Hermes; take its skills through `gh skill install` 
 ### Antigravity
 
 ```shell
-agy plugin install https://github.com/gosuda/dstack-skills
+agy plugin install https://github.com/gosuda/The-Dalcom-Skills
 ```
 
 ### omp
 
 ```shell
-omp plugin marketplace add gosuda/dstack-skills
+omp plugin marketplace add gosuda/The-Dalcom-Skills
 omp plugin install dstack-core@dstack
 omp plugin install dstack-code@dstack
 ```
@@ -176,7 +176,7 @@ The GitHub CLI's `gh skill` installs a single skill for many agents. Passing the
 full tree traversal:
 
 ```shell
-gh skill install gosuda/dstack-skills plugins/dstack-core/skills/dstack-guide \
+gh skill install gosuda/The-Dalcom-Skills plugins/dstack-core/skills/dstack-guide \
   --agent claude-code --scope user
 ```
 
@@ -221,7 +221,7 @@ sentence in its `description` field.
 
 `catalog/plugins.json` is the single record of plugin identity: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every
-marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.10, held in
+marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.11, held in
 `catalog/plugins.json`; the `"2"` at the top of `.kimi-plugin/marketplace.json`
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.
@@ -269,4 +269,4 @@ change skills. Agent-behavior rules live in [AGENTS.md](AGENTS.md).
 Apache License 2.0; see [LICENSE](LICENSE). Third-party attribution is in
 [licenses/NOTICE](licenses/NOTICE).
 
-Issues: https://github.com/gosuda/dstack-skills/issues
+Issues: https://github.com/gosuda/The-Dalcom-Skills/issues

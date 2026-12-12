@@ -20,10 +20,10 @@ When no chain in the table fits, run `/skill:dstack-guide` with your situation: 
 
 ## Example workflow invocations
 
-Install the plugins for these workflows from the `dstack` marketplace added from `gosuda/dstack-skills`:
+Install the plugins for these workflows from the `dstack` marketplace added from `gosuda/The-Dalcom-Skills`:
 
 ```shell
-claude plugin marketplace add gosuda/dstack-skills
+claude plugin marketplace add gosuda/The-Dalcom-Skills
 claude plugin install dstack-core@dstack
 claude plugin install dstack-planning@dstack
 claude plugin install dstack-code@dstack

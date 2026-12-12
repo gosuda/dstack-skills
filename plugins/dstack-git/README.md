@@ -8,29 +8,29 @@ Git workflows for commits, branches, GitHub pull requests, GitLab merge requests
 
 ```bash
 # Claude Code
-/plugin marketplace add gosuda/dstack-skills
+/plugin marketplace add gosuda/The-Dalcom-Skills
 /plugin install dstack-git@dstack
 
 # Codex
-codex plugin marketplace add gosuda/dstack-skills
+codex plugin marketplace add gosuda/The-Dalcom-Skills
 codex plugin add dstack-git@dstack
 
 # omp
-omp plugin marketplace add gosuda/dstack-skills
+omp plugin marketplace add gosuda/The-Dalcom-Skills
 omp plugin install dstack-git@dstack
 
 # Hermes Agent
-hermes plugins install gosuda/dstack-skills/plugins/dstack-git --enable
+hermes plugins install gosuda/The-Dalcom-Skills/plugins/dstack-git --enable
 
 # Antigravity
-agy plugin install https://github.com/gosuda/dstack-skills
+agy plugin install https://github.com/gosuda/The-Dalcom-Skills
 agy plugin install dstack-git@dstack
 ```
 
 ### Individual (gh skill)
 
 ```shell
-gh skill install gosuda/dstack-skills plugins/dstack-git/skills/<skill> \
+gh skill install gosuda/The-Dalcom-Skills plugins/dstack-git/skills/<skill> \
   --agent <agent> --scope user
 ```
 

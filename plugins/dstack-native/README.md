@@ -8,29 +8,29 @@ DStack workflows for native systems, toolchains, and performance.
 
 ```bash
 # Claude Code
-/plugin marketplace add gosuda/dstack-skills
+/plugin marketplace add gosuda/The-Dalcom-Skills
 /plugin install dstack-native@dstack
 
 # Codex
-codex plugin marketplace add gosuda/dstack-skills
+codex plugin marketplace add gosuda/The-Dalcom-Skills
 codex plugin add dstack-native@dstack
 
 # omp
-omp plugin marketplace add gosuda/dstack-skills
+omp plugin marketplace add gosuda/The-Dalcom-Skills
 omp plugin install dstack-native@dstack
 
 # Hermes Agent
-hermes plugins install gosuda/dstack-skills/plugins/dstack-native --enable
+hermes plugins install gosuda/The-Dalcom-Skills/plugins/dstack-native --enable
 
 # Antigravity
-agy plugin install https://github.com/gosuda/dstack-skills
+agy plugin install https://github.com/gosuda/The-Dalcom-Skills
 agy plugin install dstack-native@dstack
 ```
 
 ### Individual (gh skill)
 
 ```shell
-gh skill install gosuda/dstack-skills plugins/dstack-native/skills/<skill> \
+gh skill install gosuda/The-Dalcom-Skills plugins/dstack-native/skills/<skill> \
   --agent <agent> --scope user
 ```
 

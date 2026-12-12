@@ -8,29 +8,29 @@ DStack workflows for security review, vulnerability triage, and defensive implem
 
 ```bash
 # Claude Code
-/plugin marketplace add gosuda/dstack-skills
+/plugin marketplace add gosuda/The-Dalcom-Skills
 /plugin install dstack-security@dstack
 
 # Codex
-codex plugin marketplace add gosuda/dstack-skills
+codex plugin marketplace add gosuda/The-Dalcom-Skills
 codex plugin add dstack-security@dstack
 
 # omp
-omp plugin marketplace add gosuda/dstack-skills
+omp plugin marketplace add gosuda/The-Dalcom-Skills
 omp plugin install dstack-security@dstack
 
 # Hermes Agent
-hermes plugins install gosuda/dstack-skills/plugins/dstack-security --enable
+hermes plugins install gosuda/The-Dalcom-Skills/plugins/dstack-security --enable
 
 # Antigravity
-agy plugin install https://github.com/gosuda/dstack-skills
+agy plugin install https://github.com/gosuda/The-Dalcom-Skills
 agy plugin install dstack-security@dstack
 ```
 
 ### Individual (gh skill)
 
 ```shell
-gh skill install gosuda/dstack-skills plugins/dstack-security/skills/<skill> \
+gh skill install gosuda/The-Dalcom-Skills plugins/dstack-security/skills/<skill> \
   --agent <agent> --scope user
 ```
 

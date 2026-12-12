@@ -1,6 +1,6 @@
 {
   "name": "dstack-skills",
-  "version": "2.2.10",
+  "version": "2.2.11",
   "description": "DStack workflows for authoring, auditing, benchmarking, and publishing agent skills.",
   "keywords": [
     "dstack",
