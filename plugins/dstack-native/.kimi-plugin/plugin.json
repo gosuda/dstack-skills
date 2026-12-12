@@ -1,6 +1,6 @@
 {
   "name": "dstack-native",
-  "version": "2.2.10",
+  "version": "2.2.11",
   "description": "DStack workflows for native systems, toolchains, and performance.",
   "keywords": [
     "dstack",
@@ -8,7 +8,7 @@
     "agent-skills",
     "native"
   ],
-  "homepage": "https://github.com/gosuda/dstack-skills",
+  "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
     "name": "gosuda"

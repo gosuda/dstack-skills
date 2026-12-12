@@ -1,8 +1,8 @@
 name: "dstack-learn"
-version: "2.2.10"
+version: "2.2.11"
 description: "DStack workflows for teaching, explaining, and onboarding."
 author: "gosuda"
 manifest_version: 2
 license: "SEE LICENSE IN LICENSE"
-homepage: "https://github.com/gosuda/dstack-skills"
+homepage: "https://github.com/gosuda/The-Dalcom-Skills"
 tags: ["dstack", "dalcom", "agent-skills", "learn"]

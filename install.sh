@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repository=gosuda/dstack-skills
+repository=gosuda/The-Dalcom-Skills
 marketplace=dstack
 supported_agents=(claude codex omp grok agy hermes)
 

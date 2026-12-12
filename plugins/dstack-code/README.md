@@ -8,29 +8,29 @@ DStack workflows for writing, changing, and simplifying code.
 
 ```bash
 # Claude Code
-/plugin marketplace add gosuda/dstack-skills
+/plugin marketplace add gosuda/The-Dalcom-Skills
 /plugin install dstack-code@dstack
 
 # Codex
-codex plugin marketplace add gosuda/dstack-skills
+codex plugin marketplace add gosuda/The-Dalcom-Skills
 codex plugin add dstack-code@dstack
 
 # omp
-omp plugin marketplace add gosuda/dstack-skills
+omp plugin marketplace add gosuda/The-Dalcom-Skills
 omp plugin install dstack-code@dstack
 
 # Hermes Agent
-hermes plugins install gosuda/dstack-skills/plugins/dstack-code --enable
+hermes plugins install gosuda/The-Dalcom-Skills/plugins/dstack-code --enable
 
 # Antigravity
-agy plugin install https://github.com/gosuda/dstack-skills
+agy plugin install https://github.com/gosuda/The-Dalcom-Skills
 agy plugin install dstack-code@dstack
 ```
 
 ### Individual (gh skill)
 
 ```shell
-gh skill install gosuda/dstack-skills plugins/dstack-code/skills/<skill> \
+gh skill install gosuda/The-Dalcom-Skills plugins/dstack-code/skills/<skill> \
   --agent <agent> --scope user
 ```
 

@@ -3,7 +3,7 @@ function Install-DstackSkills {
     Set-StrictMode -Version Latest
     $ProgressPreference = 'SilentlyContinue'
 
-    $repository = 'gosuda/dstack-skills'
+    $repository = 'gosuda/The-Dalcom-Skills'
     $marketplace = 'dstack'
     $supportedAgents = @('claude', 'codex', 'omp', 'grok', 'agy', 'hermes')
 
