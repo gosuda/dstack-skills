@@ -96,7 +96,7 @@ Each plugin outside dstack-core has a reference beside this file. Read the one w
 | `references/dstack-planning.md` | framing a vague product idea, comparing options or viewpoints, a second opinion on a decision, an overbuilt plan that needs cutting, state machines, goal-state contracts, 3D direction workflows |
 | `references/dstack-code.md` | structural search and rewrite, dependency upgrades, unit mixing, a question about one symbol or file |
 | `references/dstack-review.md` | visual or per-finding review walkthroughs, adversarial interrogation, concealment patterns |
-| `references/dstack-testing.md` | browser or Electron testing, CLI and TUI verification, smoke tests, TLA+ specs, verification loops that repeat |
+| `references/dstack-testing.md` | end-to-end journeys, behavior scenarios, exploratory sessions, chaos, load, simulation, metamorphic and differential testing, agent evals, browser or Electron testing, CLI and TUI verification, smoke tests, TLA+ specs, verification loops that repeat |
 | `references/dstack-git.md` | pushing straight to a branch or to main, atomic pull request series, worktrees, stacked commits, gating and merging pull request queues, issue triage |
 | `references/dstack-run.md` | splitting work across subagents, tasks that must run in order, sizing a run, watching a target, a loop that misbehaves, steps only a human can take, a long autonomous run |
 | `references/dstack-infra.md` | CI/CD pipelines, deployment configuration, observability, Terraform, workflow capacity |
