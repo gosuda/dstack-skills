@@ -103,7 +103,7 @@
 | explainer-artifact | dstack-learn | Productivity | Use when asked to create an explainer document for a concept, diff, idea, or work recap. |
 | exploratory-testing | dstack-testing | Coding | Use when a feature or build needs an unscripted search for defects under a charter: explore a target with chosen techniques to discover a named kind of problem, in one bounded session with notes and reproduced findings. |
 | explore | dstack-core | Coding | Use when asked to explore the codebase to map structure, symbols, and dependencies. |
-| fastopt | dstack-performance | Coding | Use when a suspected hot path or named code region needs read-only optimization hypotheses, benchmark designs, and complexity-neutral cold simplifications without waiting for benchmarks or changing code. |
+| fastopt | dstack-performance | Coding | Use when a suspected hot path or named code region should get cheaper now, without a benchmark campaign. |
 | feedback-sweep | dstack-run | Coding | Use when asked to /feedback-sweep [setup\|reconfigure] [mode:non-interactive]. |
 | figure-it-out | dstack-run | Coding | Use when non-trivial work should run a matched playbook to verified real-surface completion, or a bespoke workflow when none fits. |
 | final-grain | dstack-design | Design | Use when asked to push an already-working artifact to finished composition, texture, and feel. |
