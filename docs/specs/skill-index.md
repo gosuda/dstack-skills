@@ -220,7 +220,7 @@
 | practice-rust | dstack-code | Coding | Use when writing, reviewing, or refactoring Rust code under edition 2024 and current stable pins. |
 | practice-scala | dstack-code | Coding | Use when writing, reviewing, or refactoring Scala source, sbt or Scala CLI builds, and their tests. |
 | practice-spring-boot | dstack-code | Coding | Use when writing, reviewing, or refactoring Spring Boot code, configuration, tests, and build files in Java. |
-| practice-sql | dstack-code | Coding | Use when writing, reviewing, or refactoring SQL, PostgreSQL schema, or migration files. |
+| practice-sql | dstack-code | Coding | Use when writing, reviewing, or migrating SQL, schema, or migration files for any engine, including PostgreSQL, MySQL, MariaDB, SQLite, and SQL Server. |
 | practice-svelte | dstack-code | Coding | Use when writing, reviewing, or refactoring Svelte 5 or SvelteKit 3 code, including runes, load functions, form actions, adapters, and Vite config. |
 | practice-swift | dstack-code | Coding | Use when writing, reviewing, or refactoring Swift code, configuring Swift packages, or adopting Swift 6 concurrency and value types. |
 | practice-tauri | dstack-code | Coding | Use when writing, reviewing, or refactoring Tauri 2 desktop and mobile apps with a Rust backend and a web frontend. |
