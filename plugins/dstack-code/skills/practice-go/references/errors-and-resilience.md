@@ -1,8 +1,8 @@
-# Errors and Resilience Patterns
+# Errors and resilience patterns
 
 Go's `(value, error)` convention is a design philosophy. Wrap with `%w` to expose. Wrap with `%v` to hide. Pick sentinel, typed, or opaque deliberately. Put retry, circuit-breaker, and timeout resilience at **boundaries**, not deep in the stack. Handle each error **once**.
 
-> Source horizon: verified against Go **1.26.4** (stable) + **1.27 RC** notes, 2026-06, before general availability. Go 1.27 has since gone GA (2026-08-19, current pin in SKILL.md) and the 1.27 row was checked against the final notes. Version tags `[1.N]` mark the release a claim applies to. Deepened from multi-source research.
+> Source horizon: verified against Go **1.26.4** (stable) + **1.27 RC** notes, 2026-06, before general availability. Go 1.27 has since gone GA (2026-08-19) and the 1.27 row was checked against the final notes. Version tags `[1.N]` mark the release a claim applies to.
 
 ## TL;DR: the modern deltas (read first)
 
@@ -13,17 +13,17 @@ Go's `(value, error)` convention is a design philosophy. Wrap with `%w` to expos
 - **`recover()` only catches a panic in the *same goroutine*, in a *directly-deferred* function.** A panic in a goroutine you spawned crashes the whole process unless *it* recovers.
 - **`%w` is an API commitment** (you promise to keep surfacing that error); `%v` keeps it opaque. Don't reflexively `%w` everything.
 
-## Table of Contents
-1. [Error Hierarchy Design](#error-hierarchy)
+## Table of contents
+1. [Error hierarchy design](#error-hierarchy)
 2. [Typed extraction: errors.AsType vs As](#astype)
-3. [Error Wrapping Strategy](#wrapping-strategy)
-4. [Multi-Error Handling](#multi-error)
+3. [Error wrapping strategy](#wrapping-strategy)
+4. [Multi-error handling](#multi-error)
 5. [errors.Is / As traversal semantics](#is-as)
-6. [Retry with Backoff](#retry)
-7. [Circuit Breaker](#circuit-breaker)
-8. [Timeouts and Deadlines](#timeouts)
-9. [Graceful Degradation](#graceful-degradation)
-10. [Panic Recovery in Production](#panic-recovery)
+6. [Retry with backoff](#retry)
+7. [Circuit breaker](#circuit-breaker)
+8. [Timeouts and deadlines](#timeouts)
+9. [Graceful degradation](#graceful-degradation)
+10. [Panic recovery in production](#panic-recovery)
 11. [Structured errors with slog](#slog-errors)
 12. [Library landscape & status](#libraries)
 13. [Version map 1.20→1.27](#versions)
@@ -31,7 +31,7 @@ Go's `(value, error)` convention is a design philosophy. Wrap with `%w` to expos
 
 ---
 
-## Error Hierarchy Design {#error-hierarchy}
+## Error hierarchy design {#error-hierarchy}
 
 Three strategies (Dave Cheney's taxonomy, still canonical). Choose by *what the caller needs*:
 
@@ -57,7 +57,7 @@ func (e *DomainError) Unwrap() error  { return e.Err }
 func (e *DomainError) Is(t error) bool { return errors.Is(e.Kind, t) }
 ```
 
-**Expert points models miss:** never branch on `err.Error()` string contents (it's for humans). Sentinels create *source coupling* (callers must import your package); prefer behavior interfaces, which Go satisfies structurally (no import). A sentinel must be **comparable** or `errors.Is` panics. Make a sentinel a stable condition, not a fresh `errors.New` per call.
+**What models miss:** never branch on `err.Error()` string contents (it's for humans). Sentinels create *source coupling* (callers must import your package); prefer behavior interfaces, which Go satisfies structurally (no import). A sentinel must be **comparable** or `errors.Is` panics. Make a sentinel a stable condition, not a fresh `errors.New` per call.
 
 ---
 
@@ -99,7 +99,7 @@ if fe, ok := errors.AsType[*FooErr](err); ok { ... } else if be, ok := errors.As
 
 ---
 
-## Error Wrapping Strategy {#wrapping-strategy}
+## Error wrapping strategy {#wrapping-strategy}
 
 `%w` records the operand as retrievable by `Is`/`As`/`AsType`; `%v`/`%s` flattens to text and **severs the chain**.
 
@@ -122,7 +122,7 @@ Message style: lowercase, no trailing punctuation, describe the operation (`"rea
 
 ---
 
-## Multi-Error Handling {#multi-error}
+## Multi-error handling {#multi-error}
 
 `errors.Join(errs ...error) error` [1.20] is **nil-safe** (drops nils, returns nil if all nil); the result implements `Unwrap() []error`. `fmt.Errorf` with **multiple `%w`** [1.20] produces a different tree-typed error. Both make `Is`/`As`/`AsType` traverse a tree.
 
@@ -159,7 +159,7 @@ Both inspect a **tree**: the error, then each child (`Unwrap() error` or `Unwrap
 
 ---
 
-## Retry with Backoff {#retry}
+## Retry with backoff {#retry}
 
 Production retry = **exponential backoff + full jitter + context cancellation + error classification**. Stdlib-first (zero deps):
 
@@ -194,7 +194,7 @@ Libraries: `cenkalti/backoff` (current major exposes context-first `Retry`, `Per
 
 ---
 
-## Circuit Breaker {#circuit-breaker}
+## Circuit breaker {#circuit-breaker}
 
 Retries handle *transient* faults; breakers handle *systemic* ones (a dead dependency; retrying just burns the connection pool). State machine: **Closed → Open** (trip on threshold; fail fast) **→ Half-Open** (probe; success closes, failure re-opens).
 
@@ -214,11 +214,11 @@ body, err := cb.Execute(func() ([]byte, error) { return fetch(ctx) })
 if errors.Is(err, gobreaker.ErrOpenState) { /* fail fast → degrade (below) */ }
 ```
 
-**Expert points:** exclude caller cancellations/deadlines from failure counting (`IsExcluded`) or benign aborts trip the breaker; treat `ErrOpenState` as a **degradation trigger**, not a user-facing error. For composing retry + breaker + timeout + fallback + hedging in one place, `failsafe-go` is the comprehensive option (composition order is outer→inner). `afex/hystrix-go` is unmaintained (zero commits since 2018-05-02; separate from upstream Java parent `Netflix/Hystrix` which officially entered maintenance mode at v1.5.18), so avoid it.
+**Points to know:** exclude caller cancellations/deadlines from failure counting (`IsExcluded`) or benign aborts trip the breaker; treat `ErrOpenState` as a **degradation trigger**, not a user-facing error. For composing retry + breaker + timeout + fallback + hedging in one place, `failsafe-go` covers all of them (composition order is outer→inner). `afex/hystrix-go` is unmaintained (zero commits since 2018-05-02; separate from upstream Java parent `Netflix/Hystrix` which officially entered maintenance mode at v1.5.18), so avoid it.
 
 ---
 
-## Timeouts and Deadlines {#timeouts}
+## Timeouts and deadlines {#timeouts}
 
 Propagate the caller's `ctx`; derive child deadlines from it; never store a `ctx` in a struct (except short-lived request structs). **Cancellation is cooperative**: `WithTimeout` just closes `ctx.Done()`; long operations must poll it.
 
@@ -236,7 +236,7 @@ if err := call(ctx); err != nil {
 
 ---
 
-## Graceful Degradation {#graceful-degradation}
+## Graceful degradation {#graceful-degradation}
 
 On a *transient/availability* failure (open breaker, timeout, 5xx) serve a degraded-but-valid result; never degrade on correctness failures (auth, validation, 4xx). Always **log at Warn** and emit a **metric** so silent fallback doesn't mask an outage.
 
@@ -255,7 +255,7 @@ if err != nil {
 
 ---
 
-## Panic Recovery in Production {#panic-recovery}
+## Panic recovery in production {#panic-recovery}
 
 The hard rule: `recover()` returns non-nil only inside a function **deferred directly** by the **same goroutine** that's panicking. An unrecovered panic in *any* goroutine crashes the **whole process**.
 
@@ -277,7 +277,7 @@ go func() {
 }()
 ```
 
-Boundaries & specifics: recover at trust boundaries only (request handler top, worker-goroutine top, plugin call sites). `net/http` already recovers a handler panic (aborts that request, logs a stack), but **not** goroutines you spawn from a handler; `panic(http.ErrAbortHandler)` aborts a response without the stack log. `panic(nil)` yields a `*runtime.PanicNilError` since [1.21] (so `recover()` is never a misleading nil on a real panic; old boolean-flag workarounds are obsolete). **`sync.WaitGroup.Go(f)` [1.25]** removes `Add`/`Done` boilerplate but its doc says **`f` must not panic** (no recovery for you); `go vet` [1.25] flags `wg.Add(1)` inside a freshly-spawned goroutine. `golang.org/x/sync/errgroup` recovers panics in `Go`/`TryGo` and **re-raises them from `Wait`** (as a panic value, not a returned error), so a recover at the `Wait` site is needed if you want an error; `Wait` returns only the **first** error. (Verify the exact `x/sync` tag for re-panic behavior.) Panic for programmer bugs / impossible states; return `error` for runtime conditions (network, file, input, permission).
+Boundaries & specifics: recover at trust boundaries only (request handler top, worker-goroutine top, plugin call sites). `net/http` already recovers a handler panic (aborts that request, logs a stack), but **not** goroutines you spawn from a handler; `panic(http.ErrAbortHandler)` aborts a response without the stack log. `panic(nil)` yields a `*runtime.PanicNilError` since [1.21] (so `recover()` is never a misleading nil on a real panic; old boolean-flag workarounds are obsolete). **`sync.WaitGroup.Go(f)` [1.25]** removes `Add`/`Done` boilerplate but its doc says **`f` must not panic** (no recovery for you); `go vet` [1.25] flags `wg.Add(1)` inside a freshly-spawned goroutine. `golang.org/x/sync/errgroup` does **not** recover panics in `Go`/`TryGo`: a panic in the body crashes the process unless the body recovers, because `Wait` does not re-raise it (x/sync v0.25.0 `Group.Go` comment). `Wait` returns only the **first** error. Panic for programmer bugs / impossible states; return `error` for runtime conditions (network, file, input, permission).
 
 ---
 
@@ -357,7 +357,7 @@ There is **no `slog.Err` helper** (the proposal was rejected); convention is `sl
 
 ---
 
-## See Also {#see-also}
+## See also {#see-also}
 - [concurrency.md](concurrency.md): goroutine lifecycle, errgroup, `WaitGroup.Go`
 - [distributed-systems.md](distributed-systems.md): breakers/retries at service boundaries, idempotency
 - [observability.md](observability.md): error-rate metrics, slog with trace correlation

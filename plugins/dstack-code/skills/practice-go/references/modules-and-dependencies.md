@@ -68,7 +68,7 @@ retract [v1.0.0, v1.0.3] // broken auth flow
 ignore ./node_modules
 ```
 
-**`tool` directive [1.24]: before/after.** The `tools.go` blank-import pattern (paired with a Makefile that `go install …@latest`, causing version drift between contributors) is superseded:
+The `tool` directive [1.24] supersedes the `tools.go` blank-import pattern (paired with a Makefile that runs `go install ...@latest`, causing version drift between contributors):
 
 ```go
 // WRONG [pre-1.24]: drift-prone, not pinned in go.sum:
@@ -102,9 +102,9 @@ golang.org/x/net v0.21.0/go.mod h1:bIjVDf...= # hash of go.mod alone: read durin
 
 `h1:` = SHA-256, base64. The `/go.mod` entry lets Go verify metadata without the full zip (essential to lazy loading). `go.sum` is **not a lockfile**: it constrains *integrity*, not *selection*; MVS over `go.mod` decides versions.
 
-**`go.sum` scope is version-keyed.** `go mod tidy` records sums for the Go version **one below** the `go` line by default: a `go 1.17` module keeps 1.16's full-graph sums; a `go 1.18+` module keeps only pruned-graph sums. Override with `go mod tidy -compat=1.16`. This is why a tidy on a newer baseline can *delete* go.sum lines an older toolchain needs.
+`go.sum` scope is version-keyed. `go mod tidy` records sums for the Go version **one below** the `go` line by default: a `go 1.17` module keeps 1.16's full-graph sums; a `go 1.18+` module keeps only pruned-graph sums. Override with `go mod tidy -compat=1.16`. This is why a tidy on a newer baseline can *delete* go.sum lines an older toolchain needs.
 
-**Checksum DB:** `GOSUMDB=sum.golang.org` (default) is an append-only transparency log over `proxy.golang.org`; unknown hashes are checked against it, and sums persist even after a module is yanked. Disable globally with `GOSUMDB=off` (discouraged: the classic misconfig is copying it into a Dockerfile that *does* have network). Scope-exclude with `GOPRIVATE`/`GONOSUMDB`. `go mod verify` checks the **cache** against `go.sum`. Resolve merge conflicts with `git checkout --theirs go.sum && go mod tidy`; never hand-edit.
+Checksum DB: `GOSUMDB=sum.golang.org` (default) is an append-only transparency log over `proxy.golang.org`; unknown hashes are checked against it, and sums persist even after a module is yanked. Disable globally with `GOSUMDB=off` (discouraged: the classic misconfig is copying it into a Dockerfile that *does* have network). Scope-exclude with `GOPRIVATE`/`GONOSUMDB`. `go mod verify` checks the **cache** against `go.sum`. Resolve merge conflicts with `git checkout --theirs go.sum && go mod tidy`; never hand-edit.
 
 ## 3. Minimum version selection (MVS) {#3-minimum-version-selection-mvs}
 
@@ -122,7 +122,7 @@ Main requires A>=1.2, B>=1.2 │ A1.2 requires C>=1.3 │ B1.2 requires C>=1.4
 | Algorithm | Linear graph traversal | NP-complete SAT solver |
 | New upstream release | **No effect** until explicit `go get` | May auto-update |
 
-**Module graph pruning [1.17]** (keyed on the *main module's* `go` line): the graph includes only the *immediate* requirements of each `go 1.17+` dependency, not its full transitive closure. Soundness comes from `go.mod` now listing an explicit `require` for every transitively-imported package (in the `// indirect` block). Consequence: a pruned-out module appears in `go list -m all` but you **cannot** `go build`/`go test` a package from it until you `go get` it to promote it to an explicit dep. **Lazy loading [1.17]:** the go command loads only the main module's `go.mod` first and pulls the rest of the graph on demand.
+Module graph pruning [1.17] (keyed on the main module's `go` line) includes only the immediate requirements of each `go 1.17+` dependency, not its full transitive closure. Soundness comes from `go.mod` now listing an explicit `require` for every transitively-imported package (in the `// indirect` block). Consequence: a pruned-out module appears in `go list -m all` but you **cannot** `go build`/`go test` a package from it until you `go get` it to promote it to an explicit dep. Lazy loading [1.17]: the go command loads only the main module's `go.mod` first and pulls the rest of the graph on demand.
 
 ```bash
 # WRONG: conflating the graph with the build list:
@@ -133,13 +133,13 @@ go mod graph -go=1.16         # the graph AS an older Go version (pre-pruning) w
 go mod why -m golang.org/x/text   # why a module is retained
 ```
 
-**Upgrade/downgrade:** `go get x@v1.5.0` sets a new minimum + re-runs MVS (may move transitive deps to stay consistent); `go get x@none` removes; `go get -u` / `-u=patch` bump minors/patches *with intent* (MVS can still move siblings). Surface changes without mutating files: **`go mod tidy -diff` [1.25]** (prints the diff, exits non-zero if changes are needed, an ideal CI gate). No MVS algorithm changes 1.23→1.27 beyond toolchain-as-MVS-input [1.21].
+Upgrading and downgrading: `go get x@v1.5.0` sets a new minimum + re-runs MVS (may move transitive deps to stay consistent); `go get x@none` removes; `go get -u` / `-u=patch` bump minors/patches *with intent* (MVS can still move siblings). Surface changes without mutating files: **`go mod tidy -diff` [1.25]** (prints the diff, exits non-zero if changes are needed, an ideal CI gate). No MVS algorithm changes 1.23→1.27 beyond toolchain-as-MVS-input [1.21].
 
 ## 4. Semantic import versioning {#4-semantic-import-versioning}
 
 v0/v1: `github.com/foo/bar`. **v2+: the import path carries the suffix**: `github.com/foo/bar/v2`. Go treats `bar` and `bar/v2` as **different modules**; one binary can import both. Pre-modules tags without a `go.mod` get the `+incompatible` suffix (e.g. `v2.0.0+incompatible`).
 
-**Creating a v2 (subdir approach, recommended):** create `v2/`, `go mod init github.com/foo/bar/v2`, then rewrite **all internal import paths** to `/v2` (the #1 error). Tag `v2.0.0`. **Monorepo/submodule tags are subdir-prefixed:** a module at `./api` releases as `api/v1.2.3`, not `v1.2.3` (see §9). **Pseudo-versions** (`v0.0.0-20240115120000-abcdef123456`) encode a base version + commit timestamp + 12-char hash, sortable by MVS.
+Creating a v2 (subdir approach, recommended): create `v2/`, `go mod init github.com/foo/bar/v2`, then rewrite **all internal import paths** to `/v2` (the #1 error). Tag `v2.0.0`. Monorepo and submodule tags are subdir-prefixed: a module at `./api` releases as `api/v1.2.3`, not `v1.2.3` (see §9). Pseudo-versions (`v0.0.0-20240115120000-abcdef123456`) encode a base version + commit timestamp + 12-char hash, sortable by MVS.
 
 ---
 
@@ -167,7 +167,7 @@ use (
 replace example.com/x => ./forks/x   // go.work replaces OVERRIDE member replaces; member-vs-member conflicts are illegal unless resolved here
 ```
 
-**Sharp edges experts still hit:**
+Sharp edges to watch for:
 - `go.work` is gitignored by convention. The Go reference calls checking it in *generally inadvisable* (it can override a parent workspace locally and make CI test the wrong selection). Commit only for a tightly-coupled repo developed as a closed unit, and still validate releases with `GOWORK=off`.
 - These subcommands always act on **one** main module even inside a workspace: `go mod init/why/edit/tidy/vendor`, `go get`.
 - `go mod vendor` is disallowed under an active workspace [1.22]: use `go work vendor` (its contents can legitimately differ from a single module's) or `GOWORK=off`. In workspace mode `-mod` may only be `readonly` (or `vendor` when a workspace vendor dir exists).
@@ -199,7 +199,7 @@ The separator decides when the go command advances to the next proxy entry, and 
 | `,` (comma) | **HTTP 404/410 only**: timeouts, DNS failures, 5xx are **fatal** (chain stops) |
 | `\|` (pipe) | **Any error** |
 
-Idiomatic: `GOPROXY=https://corp.proxy|https://proxy.golang.org,direct`: pipe falls through if the corp proxy is *down*; the comma before `direct` keeps private paths from leaking to the public proxy on a mere 5xx. A private proxy that should *not* fall back must return a non-404/410 status for unknown private paths.
+The idiomatic setting is `GOPROXY=https://corp.proxy|https://proxy.golang.org,direct`: the pipe falls through if the corp proxy is down, while the comma before `direct` keeps private paths from leaking to the public proxy on a 5xx. A private proxy that should *not* fall back must return a non-404/410 status for unknown private paths.
 
 `GOAUTH` [1.24] provides the first-class credential pipeline for `go-import` discovery and HTTPS mirror fetches. Entries are semicolon-separated and processed in reverse (earlier entries win); the default is `netrc`:
 
@@ -276,7 +276,7 @@ A Go distribution = a `go` command + a bundled toolchain. **`GOTOOLCHAIN` [1.21]
 
 The `toolchain` directive suggests a version ≥ the `go` line. `go get go@1.X` / `toolchain@go1.X.Y` manage the lines (`toolchain@none` strips it). **[1.25] raising the `go` line no longer auto-adds a `toolchain` line** (the release notes and older toolchain docs are in tension here; trust the live toolchain for current behavior; `[verify]` if generating policy that depends on implicit insertion). `GODEBUG=toolchaintrace=1` [1.24] traces selection. **CI hardening:** `GOTOOLCHAIN=local` + an explicit official Go install validated against the published SHA-256 removes the auto-download supply-chain surface. Because toolchain downloads are sumdb-verified but **absent from `go.sum`**, `GOSUMDB=off` makes them fail.
 
-**`go mod init` default-version churn:** [1.26.0] changed `go mod init` to write `go 1.(N-1).0` (RCs `1.(N-2).0`) to favor compatibility, a controversial change **reverted in [1.26.1]** (#77653 → backport #77860) to the prior current-version default. The published 1.26 release-notes page still describes the lowered behavior (not yet updated for the revert). **Net for 1.26.1+: `go mod init` again writes the current toolchain's version.** Don't hardcode either; pin with `go get go@<version>` when it matters.
+`go mod init` default-version churn: [1.26.0] changed `go mod init` to write `go 1.(N-1).0` (RCs `1.(N-2).0`) to favor compatibility, a controversial change **reverted in [1.26.1]** (#77653 → backport #77860) to the prior current-version default. The published 1.26 release-notes page still describes the lowered behavior (not yet updated for the revert). **Net for 1.26.1+: `go mod init` again writes the current toolchain's version.** Don't hardcode either; pin with `go get go@<version>` when it matters.
 
 ## 11. govulncheck & supply chain {#govulncheck}
 
@@ -288,7 +288,7 @@ govulncheck -mode binary ./app    # scan a built binary; also -json, SARIF, -tes
 
 `govulncheck` is the **official** scanner, fed by the curated Go vuln DB (OSV) at vuln.go.dev; the go command does **not** run it automatically. Call-graph analysis cuts noise versus manifest-only scanners. **Provenance:** `go version -m -json` [1.25] emits `runtime/debug.BuildInfo` as JSON: the practical first-party SBOM source (no first-party SPDX/CycloneDX generator ships as of 1.27 `[verify]`; teams feed third-party tools from BuildInfo). `go build` stamps the main module's VCS tag/commit with a `+dirty` suffix on uncommitted changes [1.24]; disable with `-buildvcs=false`.
 
-**FIPS [1.24]:** the Go Cryptographic Module implements FIPS 140-3 algorithms transparently; `GOFIPS140=v1.0.0` selects the module version at build, the `fips140` GODEBUG (`off`/`on`/`only`) enables it at runtime. [1.26] adds module v1.26.0 + `crypto/fips140.WithoutEnforcement`/`Enforced` to relax strict checks under `fips140=only`.
+FIPS [1.24]: the Go Cryptographic Module implements FIPS 140-3 algorithms transparently; `GOFIPS140=v1.0.0` selects the module version at build, the `fips140` GODEBUG (`off`/`on`/`only`) enables it at runtime. [1.26] adds module v1.26.0 + `crypto/fips140.WithoutEnforcement`/`Enforced` to relax strict checks under `fips140=only`.
 
 ## 12. Troubleshooting {#10-troubleshooting}
 
@@ -348,24 +348,24 @@ Debug toolkit: `go mod graph | grep <mod>`, `go mod why -m <mod>`, `go list -m -
 
 ## What models get wrong {#anti-patterns}
 
-1. **`tools.go` blank imports** for tool deps: superseded by the `tool` directive [1.24] (`go get -tool`; tools are pinned + tracked in `go.sum`). `go mod edit -tool` alone doesn't add the require edge.
-2. **Inventing `GONOSUMCHECK`**: it doesn't exist. Use `GOPRIVATE`/`GONOSUMDB`, or `GOSUMDB=off` globally.
-3. **Treating the `go` line as advisory**: it's a hard minimum since [1.21]; a newer requirement makes an older toolchain refuse to build (or auto-download under `GOTOOLCHAIN=auto`).
-4. **Assuming a full transitive module graph**: pruned for `go 1.17+` main modules; you can't build a package from a pruned-out module without `go get`-ing it first.
-5. **Confusing the build list with the module graph**: `go list -m all` (build list) ≠ `go mod graph` (full DAG); `go mod graph -go=1.16` shows pruned-out edges.
-6. **Modeling MVS as "lockfile + semver ranges"**: Go picks the *minimum*, has no SAT solver, and `go.sum` is not a lockfile; builds don't drift on upstream releases.
-7. **`GOPROXY` separator confusion**: `,` advances only on 404/410; `|` on any error. A timeout with `,` is fatal.
-8. **`go mod vendor` under a workspace**: errors since [1.22]; use `go work vendor` or `GOWORK=off`.
-9. **`GOINSECURE` to skip the checksum DB**: it only permits insecure transport; use `GOPRIVATE`/`GONOSUMDB`.
-10. **Committing `go.work`**: generally inadvisable (overrides parent workspaces locally, makes CI test the wrong selection); gitignore it and validate releases with `GOWORK=off`.
-11. **`replace ../sibling` as a publish-time mechanism**: `replace` is main-module-only and not transitive to consumers; use `go.work` for local dev, real tags for published boundaries.
-12. **Root-style `v1.2.3` tags for a submodule**: monorepo submodules need subdir-prefixed tags (`api/v1.2.3`).
-13. **`go get pkg@latest` to install a binary**: use `go install pkg@v` (ignores the current `go.mod`, has no main module, ignores vendor).
-14. **Expecting vendoring to affect `go install pkg@v` / `go run pkg@v`**: version-suffixed installs ignore `vendor/` entirely.
-15. **`go mod tidy -go=1.X` as the bump path**: still works, but `go get go@1.X` / `toolchain@go1.X.Y` is the preferred form [1.21].
-16. **Forgetting `go.sum` is version-keyed**: tidy on a newer baseline can delete entries an older Go needs; use `-compat`.
-17. **`GOSUMDB=off` in a networked CI/Dockerfile**: disables a supply-chain control unnecessarily, and breaks toolchain auto-download.
-18. **Hardcoding `go mod init`'s default `go` version**: churned in 1.26.0 → reverted 1.26.1; pin explicitly with `go get go@`.
+1. `tools.go` blank imports for tool deps: superseded by the `tool` directive [1.24] (`go get -tool`; tools are pinned + tracked in `go.sum`). `go mod edit -tool` alone doesn't add the require edge.
+2. Inventing `GONOSUMCHECK`: it doesn't exist. Use `GOPRIVATE`/`GONOSUMDB`, or `GOSUMDB=off` globally.
+3. Treating the `go` line as advisory: it's a hard minimum since [1.21]; a newer requirement makes an older toolchain refuse to build (or auto-download under `GOTOOLCHAIN=auto`).
+4. Assuming a full transitive module graph: pruned for `go 1.17+` main modules; you can't build a package from a pruned-out module without `go get`-ing it first.
+5. Confusing the build list with the module graph: `go list -m all` (build list) ≠ `go mod graph` (full DAG); `go mod graph -go=1.16` shows pruned-out edges.
+6. Modeling MVS as "lockfile + semver ranges": Go picks the *minimum*, has no SAT solver, and `go.sum` is not a lockfile; builds don't drift on upstream releases.
+7. `GOPROXY` separator confusion: `,` advances only on 404/410; `|` on any error. A timeout with `,` is fatal.
+8. `go mod vendor` under a workspace: errors since [1.22]; use `go work vendor` or `GOWORK=off`.
+9. `GOINSECURE` to skip the checksum DB: it only permits insecure transport; use `GOPRIVATE`/`GONOSUMDB`.
+10. Committing `go.work`: generally inadvisable (overrides parent workspaces locally, makes CI test the wrong selection); gitignore it and validate releases with `GOWORK=off`.
+11. `replace ../sibling` as a publish-time mechanism: `replace` is main-module-only and not transitive to consumers; use `go.work` for local dev, real tags for published boundaries.
+12. Root-style `v1.2.3` tags for a submodule: monorepo submodules need subdir-prefixed tags (`api/v1.2.3`).
+13. `go get pkg@latest` to install a binary: use `go install pkg@v` (ignores the current `go.mod`, has no main module, ignores vendor).
+14. Expecting vendoring to affect `go install pkg@v` / `go run pkg@v`: version-suffixed installs ignore `vendor/` entirely.
+15. `go mod tidy -go=1.X` as the bump path: still works, but `go get go@1.X` / `toolchain@go1.X.Y` is the preferred form [1.21].
+16. Forgetting `go.sum` is version-keyed: tidy on a newer baseline can delete entries an older Go needs; use `-compat`.
+17. `GOSUMDB=off` in a networked CI/Dockerfile: disables a supply-chain control unnecessarily, and breaks toolchain auto-download.
+18. Hardcoding `go mod init`'s default `go` version: churned in 1.26.0 → reverted 1.26.1; pin explicitly with `go get go@`.
 
 ## See also {#see-also}
 
@@ -373,7 +373,7 @@ Debug toolkit: `go mod graph | grep <mod>`, `go mod why -m <mod>`, `go list -m -
 - [supply-chain-security.md](supply-chain-security.md): sumdb, GODEBUG, provenance, SBOM
 - [platform-and-build.md](platform-and-build.md#versioning): `-ldflags`, `debug.ReadBuildInfo`, build stamping
 - [project-patterns.md](project-patterns.md): project layout, multi-module structure
-- [errors-and-resilience.md](errors-and-resilience.md#versions): the timer/GODEBUG version specifics referenced above
+- [errors-and-resilience.md](errors-and-resilience.md#versions): timer and GODEBUG version specifics
 
 ## Sources {#sources}
 - go.dev/ref/mod (Module graph pruning, MVS, GOPROXY/GOPRIVATE/GOVCS, vendoring, `go.sum` scope); go.dev/doc/modules/gomod-ref; go.dev/doc/modules/major-version

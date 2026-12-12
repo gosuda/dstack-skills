@@ -1,14 +1,14 @@
 # Platform, build, and distribution
 
-Go's build system is a *constraint solver over files*: `GOOS`/`GOARCH`/build-tags pick which `.go` files compile, and the toolchain cross-compiles to any of ~45 targets with **zero** extra setup. The static `CGO_ENABLED=0` binary is the deployment superpower. The modern moves: **stamp version metadata via VCS (`runtime/debug.ReadBuildInfo`), not `-X`**; `-trimpath` + pinned toolchain for **reproducible** builds; reach for `plugin` almost never.
+Go's build system is a *constraint solver over files*: `GOOS`/`GOARCH`/build-tags pick which `.go` files compile, and the toolchain cross-compiles to any of ~45 targets with **zero** extra setup. Static `CGO_ENABLED=0` binaries simplify deployment. The modern moves: **stamp version metadata via VCS (`runtime/debug.ReadBuildInfo`), not `-X`**; `-trimpath` + pinned toolchain for **reproducible** builds; reach for `plugin` almost never.
 
 > Verified against Go **1.26.4** (stable, 2026-06) and the final **Go 1.27** release notes (GA 2026-08-19). Version tags `[1.N]` mark the release a claim applies to.
 
 ## Start here: what is new
 
-- **Prefer VCS stamping over `-X` for version info.** `go build` already embeds `vcs.revision`/`vcs.time`/`vcs.modified` [1.18], readable via `runtime/debug.ReadBuildInfo()`; no `-ldflags` plumbing, no stale tags. Use `-X` only for a human-friendly *semver tag* the VCS doesn't carry.
-- **`//go:build` [1.17] is the only constraint syntax you should write.** The old `// +build` is legacy; `gofmt` keeps them in sync but you never author it new. **Exactly one `//go:build` line per file**, before the package clause, followed by a blank line.
-- **`CGO_ENABLED=0` is the default *only when cross-compiling***; on a native build with a C toolchain present, cgo is **on by default**. Set it explicitly for a guaranteed-static binary.
+- Prefer VCS stamping over `-X` for version info. `go build` already embeds `vcs.revision`/`vcs.time`/`vcs.modified` [1.18], readable via `runtime/debug.ReadBuildInfo()`; no `-ldflags` plumbing, no stale tags. Use `-X` only for a human-friendly *semver tag* the VCS doesn't carry.
+- `//go:build` [1.17] is the only constraint syntax you should write. The old `// +build` is legacy; `gofmt` keeps them in sync but you never author it new. **Exactly one `//go:build` line per file**, before the package clause, followed by a blank line.
+- `CGO_ENABLED=0` is the default only when cross-compiling; on a native build with a C toolchain present, cgo is on by default. Set it explicitly for a guaranteed-static binary.
 - `//go:linkname` to stdlib-internal symbols is now blocked [1.23] unless the definition opts in. Old corpus usages are grandfathered; *new* ones fail to link. Escape hatch: `-ldflags=-checklinkname=0`.
 - `plugin` is a near-anti-pattern: Linux/FreeBSD/macOS only, cannot be unloaded, and crashes unless host + every plugin share the *exact* toolchain/tags/flags/dependency source. Prefer `os/exec` + RPC (`hashicorp/go-plugin`).
 - `-pgo=auto` is the default [1.21]: a `default.pgo` in the main package dir is applied automatically; commit it.
@@ -42,7 +42,7 @@ Go's build system is a *constraint solver over files*: `GOOS`/`GOARCH`/build-tag
 
 A file compiles into a build iff its constraints are satisfied. Two mechanisms, **AND-ed together**:
 
-1. The `//go:build` line [1.17]; a boolean expression over tags (`&&`, `||`, `!`, parens):
+1. The `//go:build` line [1.17]: a boolean expression over tags (`&&`, `||`, `!`, parens):
 
 ```go
 //go:build (linux || darwin) && amd64 && !cgo
@@ -52,7 +52,7 @@ package app
 
 Rules: at most **one** `//go:build` line; it must sit **above** the `package` clause with a **blank line** after it (else it's read as doc, not a constraint). `gofmt` auto-adds a matching `// +build` for pre-1.17 toolchains; never hand-write that legacy form.
 
-2. File-name suffixes; implicit constraints from the name, after stripping `.go` and a `_test` suffix:
+2. File-name suffixes: implicit constraints from the name, after stripping `.go` and a `_test` suffix:
 
 | Pattern | Example | Implies |
 |---|---|---|
@@ -92,7 +92,7 @@ go tool dist list            # every supported GOOS/GOARCH pair
 go tool dist list -json      # machine-readable, includes CgoSupported/FirstClass
 ```
 
-**`CGO_ENABLED` is the trap.** It defaults to `1` on a **native** build (so a leaf C dependency silently links libc and breaks `scratch`/distroless and musl-vs-glibc portability), and `0` when `GOOS`/`GOARCH` differ from the host. For a guaranteed-static, fully-portable binary, set it explicitly:
+`CGO_ENABLED` is the trap. It defaults to `1` on a **native** build (so a leaf C dependency silently links libc and breaks `scratch`/distroless and musl-vs-glibc portability), and `0` when `GOOS`/`GOARCH` differ from the host. For a guaranteed-static, fully-portable binary, set it explicitly:
 
 ```bash
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o myapp ./cmd/myapp
@@ -132,20 +132,20 @@ Levels are **cumulative**: `GOAMD64=v2` sets `amd64.v1` *and* `amd64.v2` build t
 go build -ldflags="-s -w -X 'main.version=v1.4.2'" -o myapp ./cmd/myapp
 ```
 
-- **`-X importpath.name=value`** sets a **package-level `string` var** at link time. Only `string`, only an initialized var (not a const), full import path required (`-X main.version=...` or `-X github.com/me/app/build.Commit=...`). Quote values with spaces. Silently no-ops on a typo'd path; verify in CI.
-- **`-s`** strips the symbol table; **`-w`** strips DWARF debug info. Together ~20-30% smaller, but they **break `go tool pprof` symbolization and `dlv`**. Ship `-s -w` for size-sensitive release artifacts; keep symbols for anything you'll profile in prod.
+- `-X importpath.name=value` sets a **package-level `string` var** at link time. Only `string`, only an initialized var (not a const), full import path required (`-X main.version=...` or `-X github.com/me/app/build.Commit=...`). Quote values with spaces. Silently no-ops on a typo'd path; verify in CI.
+- `-s` strips the symbol table and `-w` strips DWARF debug info. Together ~20-30% smaller, but they **break `go tool pprof` symbolization and `dlv`**. Ship `-s -w` for size-sensitive release artifacts; keep symbols for anything you'll profile in prod.
 
 ```go
 var version = "dev"   // overwritten by -X 'main.version=...'; default for `go run`/tests
 ```
 
-Don't `-X` a struct field, an int, or a const; link-time injection only works on string vars. For VCS data, **don't** `-X` it at all; the toolchain already embeds it ([below](#versioning)).
+Don't `-X` a struct field, an int, or a const; link-time injection only works on string vars. For VCS data, **don't** `-X` it at all; the toolchain already embeds it ([Build metadata via ReadBuildInfo](#versioning)).
 
 ---
 
 ## Build metadata via ReadBuildInfo {#versioning}
 
-`go build` stamps module + VCS info into every binary [1.18]; read it at runtime; **no `-ldflags` needed**:
+`go build` stamps module and VCS info into every binary [1.18] for runtime inspection, with no `-ldflags` needed:
 
 ```go
 import "runtime/debug"
@@ -191,9 +191,9 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
   go build -trimpath -ldflags="-s -w -buildid=" -o myapp ./cmd/myapp
 ```
 
-- **`-trimpath`** removes absolute filesystem paths from the binary, replacing them with `module@version` (or import path for stdlib/GOPATH). Without it, `/home/alice/...` leaks into panics and defeats reproducibility. **The single highest-value reproducibility flag.**
-- **Pin the toolchain**: the Go version is part of the output; use the `toolchain` directive in `go.mod` [1.21] (see [modules-and-dependencies.md](modules-and-dependencies.md#toolchain)) so collaborators/CI build with the identical compiler.
-- **Pin deps** via `go.sum`; avoid `-X` of timestamps (`date` is non-deterministic; prefer `vcs.time`, which is the *commit* time).
+- `-trimpath` removes absolute filesystem paths from the binary, replacing them with `module@version` (or import path for stdlib/GOPATH). Without it, `/home/alice/...` leaks into panics and defeats reproducibility. **The single highest-value reproducibility flag.**
+- Pin the toolchain: the Go version is part of the output; use the `toolchain` directive in `go.mod` [1.21] (see [modules-and-dependencies.md](modules-and-dependencies.md#toolchain)) so collaborators/CI build with the identical compiler.
+- Pin deps via `go.sum`; avoid `-X` of timestamps (`date` is non-deterministic; prefer `vcs.time`, which is the *commit* time).
 - `-ldflags=-buildid=` clears the action-graph build ID for environments that compare it; usually unnecessary.
 
 Go's build cache + module checksums make this largely automatic; `-trimpath` and a pinned toolchain are the two manual pieces. Deeper coverage (SBOM, signing, rebuild verification): [supply-chain-security.md](supply-chain-security.md#reproducible-builds).
@@ -220,13 +220,13 @@ go build -buildmode=c-shared -o libfoo.so ./cmd/libfoo      # FFI target
 
 `c-archive`/`c-shared` interop specifics (the cgo `//export`/`//go:wasmexport` contract, header generation, pointer rules) live in [cgo-and-interop.md](cgo-and-interop.md).
 
-`plugin`; read before you reach for it. Verified limitations (`pkg.go.dev/plugin`): supported **only on Linux, FreeBSD, and macOS**: a loaded plugin **"is only initialized once, and cannot be closed"** (no unload, no version swap without process restart); and *"Runtime crashes are likely to occur unless all parts of the program … are compiled using **exactly the same version of the toolchain, the same build tags, and the same values of certain flags and environment variables**,"* plus all shared dependencies *"built from exactly the same source code."* The docs themselves conclude it's usually *"simpler … to generate Go source files that blank-import the desired set of plugins and … compile a static executable."* For real extensibility prefer **out-of-process plugins over RPC** (`hashicorp/go-plugin`, gRPC); see [project-patterns.md](project-patterns.md#plugins). Use the `plugin` package only when host and plugins are built together by one pipeline and you accept the no-unload constraint.
+Read the `plugin` package limits before you reach for it. Verified limitations (`pkg.go.dev/plugin`): supported **only on Linux, FreeBSD, and macOS**: a loaded plugin **"is only initialized once, and cannot be closed"** (no unload, no version swap without process restart); and *"Runtime crashes are likely to occur unless all parts of the program … are compiled using **exactly the same version of the toolchain, the same build tags, and the same values of certain flags and environment variables**,"* plus all shared dependencies *"built from exactly the same source code."* The docs themselves conclude it's usually *"simpler … to generate Go source files that blank-import the desired set of plugins and … compile a static executable."* For real extensibility prefer **out-of-process plugins over RPC** (`hashicorp/go-plugin`, gRPC); see [project-patterns.md](project-patterns.md#plugins). Use the `plugin` package only when host and plugins are built together by one pipeline and you accept the no-unload constraint.
 
 ---
 
 ## GOFLAGS, GODEBUG defaults, and environment {#goflags}
 
-**`GOFLAGS`** (verified) is a **space-separated** list of `-flag=value` settings applied to every `go` command that knows the flag; values must not contain spaces; command-line flags override it. Use it to make a project default sticky:
+`GOFLAGS` (verified) is a space-separated list of `-flag=value` settings applied to every `go` command that knows the flag; values must not contain spaces; command-line flags override it. Use it to make a project default sticky:
 
 ```bash
 export GOFLAGS='-mod=vendor -trimpath'     # every build vendors + trims
@@ -276,7 +276,7 @@ The generator binary itself is often kept as a `//go:build ignore` file or pinne
 
 ## The //go:linkname trap {#linkname}
 
-`//go:linkname localname importpath.name` aliases a local symbol to a private symbol in another package; bypassing the type system and export rules. It needs an `import _ "unsafe"`. It is a **last resort**: it couples you to *unexported* runtime internals that change without notice and have no compatibility promise.
+`//go:linkname localname importpath.name` aliases a local symbol to a private symbol in another package, bypassing the type system and export rules. It needs an `import _ "unsafe"`. It is a **last resort**: it couples you to *unexported* runtime internals that change without notice and have no compatibility promise.
 
 ```go
 import _ "unsafe"
@@ -285,7 +285,7 @@ import _ "unsafe"
 func nanotime() int64
 ```
 
-[1.23] hardening (verified, go1.23 release notes): the linker *"now disallows using a `//go:linkname` directive to refer to internal symbols in the standard library (including the runtime) that are not marked with `//go:linkname` on their definitions."* Pre-1.23 usages found in a large open-source corpus are grandfathered; **any new reference to a stdlib-internal symbol fails to link.** Escape hatch for debugging only: `go build -ldflags=-checklinkname=0`. Practical rule: never introduce a new `//go:linkname` into stdlib internals; find a supported API; if none exists, file a proposal. (The "push" form; linkname *on the definition* to expose your own symbol to another of your packages; remains allowed.)
+[1.23] hardening (verified, go1.23 release notes): the linker *"now disallows using a `//go:linkname` directive to refer to internal symbols in the standard library (including the runtime) that are not marked with `//go:linkname` on their definitions."* Pre-1.23 usages found in a large open-source corpus are grandfathered; **any new reference to a stdlib-internal symbol fails to link.** Escape hatch for debugging only: `go build -ldflags=-checklinkname=0`. Practical rule: never introduce a new `//go:linkname` into stdlib internals; find a supported API; if none exists, file a proposal. (The "push" form, placing linkname on the definition to expose your own symbol to another of your packages, remains allowed.)
 
 ---
 
@@ -374,7 +374,7 @@ ko build --platform=linux/amd64,linux/arm64 ./cmd/myapp # multi-arch, no buildx
 | Multi-platform | `--platform` flag | needs buildx |
 | Kubernetes | native (`ko apply -f k8s/`) | separate workflow |
 
-**Use ko** for pure-Go (cgo-free) services; **use Docker** when you need C libs, OS packages, or non-Go components.
+Use ko for pure-Go (cgo-free) services; use Docker when you need C libs, OS packages, or non-Go components.
 
 ---
 
@@ -480,31 +480,31 @@ WASM compilation (`GOOS=js`/`GOOS=wasip1`, `//go:wasmexport` [1.24], TinyGo) is 
 
 ## Mistakes to avoid {#stale}
 
-1. Claiming `CGO_ENABLED=0` is *always* the default; it's `1` on **native** builds; a stray C dep then breaks scratch/distroless. Set it explicitly.
-2. Hand-writing `// +build` lines; legacy; author only `//go:build` [1.17] (one line, blank line after, above `package`).
+1. Claiming `CGO_ENABLED=0` is *always* the default: it's `1` on **native** builds; a stray C dep then breaks scratch/distroless. Set it explicitly.
+2. Hand-writing `// +build` lines: legacy; author only `//go:build` [1.17] (one line, blank line after, above `package`).
 3. Plumbing `-X` for commit/build-time when `runtime/debug.ReadBuildInfo` already has `vcs.revision`/`vcs.time`/`vcs.modified` [1.18]. Use `-X` only for the semver tag.
-4. `-X` of a non-string/const/int, or a wrong import path; silently no-ops. Only initialized package-level `string` vars.
+4. `-X` of a non-string/const/int, or a wrong import path: silently no-ops. Only initialized package-level `string` vars.
 5. Forgetting **`-trimpath`** for reproducible/clean builds (absolute paths leak into the binary).
 6. Forgetting `-buildvcs=false` in a Docker build without `.git` → the build **errors** under default `auto`.
 7. Reaching for `-buildmode=plugin`: Linux/FreeBSD/macOS-only, **cannot unload**, crashes on any toolchain/tag/flag/dep mismatch. Prefer out-of-process RPC plugins.
-8. New `//go:linkname` into runtime/stdlib internals; **blocked at link [1.23]**: no compat guarantee even where grandfathered.
-9. Treating `//go:build go1.24` as "exactly 1.24"; it's a **lower bound** (1.24+); no beta/minor tags exist.
-10. Hardcoding `GOAMD64=v4` for redistributables; needs AVX-512, absent on many machines; default to `v1`, gate fallbacks with `//go:build !amd64.v2`.
-11. Expecting `//go:generate` to run during `go build`; it runs **only** on explicit `go generate`.
+8. New `//go:linkname` into runtime/stdlib internals: **blocked at link [1.23]**: no compat guarantee even where grandfathered.
+9. Treating `//go:build go1.24` as "exactly 1.24": it's a **lower bound** (1.24+); no beta/minor tags exist.
+10. Hardcoding `GOAMD64=v4` for redistributables: needs AVX-512, absent on many machines; default to `v1`, gate fallbacks with `//go:build !amd64.v2`.
+11. Expecting `//go:generate` to run during `go build`: it runs **only** on explicit `go generate`.
 12. `path` instead of `path/filepath` for OS paths (breaks on Windows); putting `syscall.SysProcAttr` in a shared file instead of `*_windows.go`.
 13. Shipping `-s -w` on a binary you then try to profile strips symbols/DWARF, breaking `pprof` and `dlv`.
-14. Not committing `default.pgo`; `-pgo=auto` [1.21] only helps if the profile is in the main package dir.
+14. Not committing `default.pgo`: `-pgo=auto` [1.21] only helps if the profile is in the main package dir.
 15. `embed` patterns with `..`/absolute paths, or expecting dotfiles without the `all:` prefix.
 
 ---
 
 ## Where to look next {#see-also}
-- [cgo-and-interop.md](cgo-and-interop.md); cgo `//export`, c-shared/c-archive contracts, cross-compiling with a C toolchain
-- [modules-and-dependencies.md](modules-and-dependencies.md); `toolchain` directive, GODEBUG defaults, `tool` directive, vendoring
-- [supply-chain-security.md](supply-chain-security.md#reproducible-builds); reproducibility verification, SBOM, signing
-- [cloud-native.md](cloud-native.md); container deployment, GOMAXPROCS/cgroups
-- [performance.md](performance.md#pgo); PGO measurement
-- [wasm-and-embedded.md](wasm-and-embedded.md); `GOOS=wasip1`/`js`, `//go:wasmexport`
+- [cgo-and-interop.md](cgo-and-interop.md): cgo `//export`, c-shared/c-archive contracts, cross-compiling with a C toolchain
+- [modules-and-dependencies.md](modules-and-dependencies.md): `toolchain` directive, GODEBUG defaults, `tool` directive, vendoring
+- [supply-chain-security.md](supply-chain-security.md#reproducible-builds): reproducibility verification, SBOM, signing
+- [cloud-native.md](cloud-native.md): container deployment, GOMAXPROCS/cgroups
+- [performance.md](performance.md#pgo): PGO measurement
+- [wasm-and-embedded.md](wasm-and-embedded.md): `GOOS=wasip1`/`js`, `//go:wasmexport`
 
 ## Sources {#sources}
 - go.dev `cmd/go` reference: `go help buildconstraint`, `go help buildmode`, `go help environment`, build flags (`-trimpath`/`-buildvcs`/`-pgo`/`-ldflags`)

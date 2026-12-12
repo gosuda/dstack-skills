@@ -1,8 +1,8 @@
 # CGo and C interoperability
 
-cgo is not Go: it severs trivial cross-compilation, dynamically links your binary, blocks an OS thread per blocking call, and "features out" your tracebacks/pprof across the boundary. The boundary itself is cheap (~20-40 ns, **~30% cheaper in 1.26**), not the ~200 ns folklore. Reach for it only when no pure-Go path exists; and before you do, weigh **purego** (dlopen/dlsym, no toolchain) and **wazero** (C-to-Wasm, sandboxed). When you must, the pointer rules + `runtime.Pinner`/`cgo.Handle` keep you out of GC-corruption territory.
+cgo is not Go: it severs trivial cross-compilation, dynamically links your binary, blocks an OS thread per blocking call, and cuts your tracebacks and pprof off at the boundary. The boundary itself is cheap (~20-40 ns, **~30% cheaper in 1.26**), not the ~200 ns folklore. Reach for it only when no pure-Go path exists; and before you do, weigh **purego** (dlopen/dlsym, no toolchain) and **wazero** (C-to-Wasm, sandboxed). When you must, the pointer rules + `runtime.Pinner`/`cgo.Handle` keep you clear of GC corruption.
 
-> Verified against Go **1.26.1** (stable) and the **final** Go 1.27 release notes (GA 2026-08-19), rechecked 2026-10, against go.dev/cmd/cgo, the runtime docs, and the 1.21/1.24/1.26/1.27 release notes. Version tags `[1.N]` mark the release a claim applies to. Deepened from deep-research + primary sources.
+> Verified against Go **1.26.1** (stable) and the **final** Go 1.27 release notes (GA 2026-08-19), rechecked 2026-10, against go.dev/cmd/cgo, the runtime docs, and the 1.21/1.24/1.26/1.27 release notes. Version tags `[1.N]` mark the release a claim applies to.
 
 ## What changed recently
 

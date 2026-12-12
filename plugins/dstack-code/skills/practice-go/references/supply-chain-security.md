@@ -1,6 +1,6 @@
-# Supply Chain Security in Go
+# Supply chain security in Go
 
-Go's supply-chain story is unusually strong by default: the `go` command verifies every dependency against `go.sum` and a public **transparency log** (`sum.golang.org`) before a single byte compiles. The delta you own is the rest; proving *reachability* of vulns (`govulncheck`, not version-matching), keeping `go.sum` honest in CI, generating an **SBOM** (no first-party tool exists), and signing/attesting your *own* artifacts. This file is the supply-chain layer; module mechanics live in [modules-and-dependencies.md](modules-and-dependencies.md), app-level crypto/auth in [security.md](security.md).
+Go's supply-chain story is unusually strong by default: the `go` command verifies every dependency against `go.sum` and a public **transparency log** (`sum.golang.org`) before a single byte compiles. The delta you own is the rest: proving reachability of vulns (`govulncheck`, not version-matching), keeping `go.sum` honest in CI, generating an SBOM (no first-party tool exists), and signing and attesting your own artifacts. This file is the supply-chain layer; module mechanics live in [modules-and-dependencies.md](modules-and-dependencies.md), app-level crypto/auth in [security.md](security.md).
 
 > Verified against Go **1.27.3** (current stable pin per SKILL.md, GA 2026-08-19, patch 2026-10-19; final Go 1.27 release notes) + historical Go 1.26 research (1.26 still supported), re-checked 2026-10 after 2026-06 RC research. Tool versions: `govulncheck` **v1.9.0**, `cosign` v3.1.4, `syft` v1.55.0. Version tags `[1.N]` mark the Go release a claim applies to. No research corpus; written from expert knowledge, verified against primary sources; `[verify]` marks anything you should re-check before relying on it.
 
@@ -13,7 +13,7 @@ Go's supply-chain story is unusually strong by default: the `go` command verifie
 - `-mod=readonly` is the default since [1.16]: a build that would change `go.mod`/`go.sum` *fails* instead of silently editing them. `GOFLAGS=-mod=mod` re-enables auto-edit; don't, in CI.
 - Pin GitHub Actions by commit SHA, not tag. A tag (`@v4`) is mutable; an attacker who compromises an action can re-point it. The `tj-actions/changed-files` compromise (2025) is the canonical example; it poisoned thousands of pipelines via a moved tag.
 
-## Table of Contents
+## Table of contents
 1. [Built-in protections: the trust chain](#built-in-protections)
 2. [go.sum + the checksum database (sumdb)](#sumdb)
 3. [govulncheck: reachability, not versions](#govulncheck)
@@ -38,7 +38,7 @@ Three Google-run services, default since [1.13], form the chain. Knowing *which 
 
 | Service | Role | Failure = |
 |---|---|---|
-| `proxy.golang.org` | Immutable module **mirror** ; once a version is fetched, those bytes never change | availability, not trust |
+| `proxy.golang.org` | Immutable module **mirror**; once a version is fetched, those bytes never change | availability, not trust |
 | `sum.golang.org` | Checksum **transparency log** (Merkle tree), the trust root | tamper-evidence |
 | `index.golang.org` | Append-only **feed** of newly-published versions | discovery |
 
@@ -57,7 +57,7 @@ example.com/mod v1.2.3 h1:<hash of the file tree>
 example.com/mod v1.2.3/go.mod h1:<hash of just the go.mod>
 ```
 
-The `/go.mod` hash lets MVS verify the dependency *graph* without downloading every module's full source. Both are `h1:` (SHA-256, base64). `go.sum` is **additive and append-only in practice** ; entries accumulate; `go mod tidy` prunes unused ones. Never hand-edit it.
+The `/go.mod` hash lets MVS verify the dependency *graph* without downloading every module's full source. Both are `h1:` (SHA-256, base64). `go.sum` is additive and append-only in practice; entries accumulate and `go mod tidy` prunes unused ones. Never hand-edit it.
 
 ```bash
 go mod verify
@@ -119,7 +119,7 @@ govulncheck -format sarif ./... > results.sarif
 govulncheck ./... > /dev/null
 ```
 
-Limitations (from the docs): function-pointer and interface calls are analyzed **conservatively** (possible false positives / imprecise stacks); calls via `reflect` are **invisible** (false negatives); `unsafe` may cause false negatives. **Binary mode omits call stacks** (no source) and reports for *all* modules when symbols can't be extracted; binaries built pre-[1.18] yield stdlib-only findings. There is **no way to silence a finding** yet ([go.dev/issue/61211](https://go.dev/issue/61211)), triage out-of-band.
+Limitations (from the docs): function-pointer and interface calls are analyzed **conservatively** (possible false positives / imprecise stacks); calls via `reflect` are **invisible** (false negatives); `unsafe` may cause false negatives. **Binary mode omits call stacks** (no source) and reports for *all* modules when symbols can't be extracted; binaries built pre-[1.18] yield stdlib-only findings. There is **no way to silence a finding** yet ([go.dev/issue/61211](https://go.dev/issue/61211)); triage out-of-band.
 
 IDE/gopls: `"go.diagnostic.vulncheck": "Imports"` (fast, import-based; false positives) vs. the reachability code-lens on `go.mod`. CI granularity should stay `symbol`.
 
@@ -155,13 +155,13 @@ go version -m ./bin/app
 
 It prints the Go version, every dependency with its `h1:` sum, the build settings, and the VCS stamp.
 
-This is the *ground truth* for what shipped; versions and checksums baked into the artifact, immune to a later `go.mod` edit. It's the input to SBOM tools and the thing to embed a build version into via `-ldflags="-X main.version=..."`. **Trap:** `dep.Replace` is non-nil for `replace`d modules: an SBOM that ignores it misreports the real source. `vcs.modified=true` means the tree was dirty at build (see reproducibility below).
+This is the *ground truth* for what shipped; versions and checksums baked into the artifact, immune to a later `go.mod` edit. It's the input to SBOM tools and the thing to embed a build version into via `-ldflags="-X main.version=..."`. **Trap:** `dep.Replace` is non-nil for `replace`d modules: an SBOM that ignores it misreports the real source. `vcs.modified=true` means the tree was dirty at build (see [Reproducible builds](#reproducible-builds)).
 
 ---
 
 ## SBOM generation (no first-party tool) {#sbom-gen}
 
-Go ships the *manifest* (`go version -m`) but **no SBOM generator** ; you convert. Two maintained tools, different sweet spots:
+Go ships the manifest (`go version -m`) but no SBOM generator, so you convert it. Two maintained tools, different sweet spots:
 
 ```bash
 go install github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod@latest
@@ -173,7 +173,7 @@ syft scan dir:. -o cyclonedx-json=sbom.cdx.json
 syft scan file:./bin/app -o spdx-json=sbom.spdx.json
 ```
 
-`cyclonedx-gomod` is Go-native and the most precise: `app` evaluates build constraints and lists only the modules actually compiled in, `mod` covers the whole module graph including unused entries, `bin` reads a compiled binary. `syft` (Anchore) covers multiple ecosystems and emits CycloneDX or SPDX from source or binary. `app` resolves licenses via go-license-detector; prefer it for a Go application. Use `syft` for SPDX, multi-language, or container images. CycloneDX vs. SPDX is a *consumer-driven format* choice (CycloneDX is vuln/VEX-friendly; SPDX license/compliance-friendly). Scan the result with `osv-scanner --sbom=sbom.json` for *non-Go* components, but keep `govulncheck` as the Go gate; attach the SBOM as a build attestation (below).
+`cyclonedx-gomod` is Go-native and the most precise: `app` evaluates build constraints and lists only the modules actually compiled in, `mod` covers the whole module graph including unused entries, `bin` reads a compiled binary. `syft` (Anchore) covers multiple ecosystems and emits CycloneDX or SPDX from source or binary. `app` resolves licenses via go-license-detector; prefer it for a Go application. Use `syft` for SPDX, multi-language, or container images. CycloneDX vs. SPDX is a *consumer-driven format* choice (CycloneDX is vuln/VEX-friendly; SPDX license/compliance-friendly). Scan the result with `osv-scanner --sbom=sbom.json` for *non-Go* components, but keep `govulncheck` as the Go gate; attach the SBOM as a build attestation ([Provenance & signing](#provenance)).
 
 ---
 
@@ -195,7 +195,7 @@ CGO_ENABLED=0 go build -trimpath -buildvcs=false \
 
 The `vcs.modified` trap: since [1.18] the build stamps VCS state; a dirty working tree sets `vcs.modified=true`, which **changes the binary** and breaks byte-identity. For *reproducible release* artifacts either build from a clean checked-out tag or set `-buildvcs=false`. Don't disable it in dev; you'd lose the useful `go version -m` provenance.
 
-Requirements for byte-identical output: same Go *toolchain* version (pin via `GOTOOLCHAIN`/`go.mod` `toolchain` directive: see [modules-and-dependencies.md](modules-and-dependencies.md#toolchain)), `CGO_ENABLED=0`, `-trimpath`, deterministic injected values (no `time.Now()` in `-X`), identical `GOOS`/`GOARCH`/`GOAMD64`. **GoReleaser:** set `mod_timestamp: "{{ .CommitTimestamp }}"` (not build time) and the flags above; details in [platform-and-build.md](platform-and-build.md#releases).
+Requirements for byte-identical output: same Go *toolchain* version (pin via `GOTOOLCHAIN`/`go.mod` `toolchain` directive: see [modules-and-dependencies.md](modules-and-dependencies.md#toolchain)), `CGO_ENABLED=0`, `-trimpath`, deterministic injected values (no `time.Now()` in `-X`), identical `GOOS`/`GOARCH`/`GOAMD64`. **GoReleaser:** set `mod_timestamp: "{{ .CommitTimestamp }}"` (not build time) and the reproducibility flags; details in [platform-and-build.md](platform-and-build.md#releases).
 
 ---
 
@@ -244,7 +244,7 @@ In order: the full module graph, the shortest import path that pulls a module in
 
 Minimal-trust hygiene (the delta over "it compiles"):
 - Pin, don't float. `go.mod` records exact versions and **MVS picks the minimum** satisfying constraints. Go has no build-time "latest" resolution, itself a supply-chain feature. Review every `go.mod`/`go.sum` diff like code.
-- Audit before adding. Check `go mod why`, the dep's own dep count, last commit, and *capabilities* (next section). Fewer, smaller, maintained deps beat convenience.
+- Audit before adding. Check `go mod why`, the dep's own dep count, last commit, and capabilities ([Capability analysis](#capslock)). Fewer, smaller, maintained deps beat convenience.
 - Update deliberately. `go get -u ./...` (bulk) is an anti-pattern; update in reviewable batches, `go test` after each. Filippo Valsorda's guidance: `govulncheck` + periodic deliberate updates over chasing every Dependabot bump.
 
 License gating (a supply-chain *compliance* concern):
@@ -256,6 +256,7 @@ go-licenses report ./...
 ```
 
 `check` exits nonzero on forbidden or unknown licenses, so it works as a CI gate. `report` prints a CSV of every dependency's license.
+
 ---
 
 ## Capability analysis (capslock) {#capslock}
@@ -327,7 +328,7 @@ The first line is the rejected form. Copy the second.
 
 ## Provenance & signing (SLSA, cosign) {#provenance}
 
-Provenance answers "was this artifact built from the source it claims, on a trusted builder?": the layer *above* checksums.
+Provenance sits above checksums and answers whether an artifact was built from the claimed source on a trusted builder.
 
 SLSA v1.0 build levels:
 
@@ -337,7 +338,7 @@ SLSA v1.0 build levels:
 | L2 | hosted builder + **signed** provenance | tamper-resistance after build |
 | L3 | hardened, isolated builder; unforgeable provenance | resists most adversaries |
 
-Go's proxy + sumdb already give *module-distribution* SLSA-like guarantees; but for *modules you consume*. For *artifacts you produce* (binaries, containers), you generate provenance yourself.
+Go's proxy + sumdb already give *module-distribution* SLSA-like guarantees, but only for modules you consume. For *artifacts you produce* (binaries, containers), you generate provenance yourself.
 
 GitHub artifact attestations (≈SLSA Build L2; L3 with hardened reusable workflows), keyless, OIDC-backed, no key management:
 
@@ -410,7 +411,7 @@ Verification is the point: signing without consumers verifying identity *and* is
 
 ## What models get wrong {#stale}
 
-1. Inventing `GONOSUMCHECK` (and `GOSUMCHECK`), they don't exist. Use `GOPRIVATE`/`GONOSUMDB` (scoped) or `GOSUMDB=off` (global, last resort).
+1. Inventing `GONOSUMCHECK` (and `GOSUMCHECK`): neither exists. Use `GOPRIVATE`/`GONOSUMDB` (scoped) or `GOSUMDB=off` (global, last resort).
 2. Conflating `go.sum` with the trust root: `go.sum` is a *consistency* check; the **sumdb transparency log** is the trust root.
 3. `GOSUMDB=off` to fix a private-module error: that's a global trust downgrade; the fix is `GOPRIVATE=<prefix>`.
 4. Treating `govulncheck` like a version scanner: it's *reachability-based*; a vuln in an uncalled function is (correctly) not reported.
@@ -428,11 +429,11 @@ Verification is the point: signing without consumers verifying identity *and* is
 
 ---
 
-## See Also {#see-also}
-- [modules-and-dependencies.md](modules-and-dependencies.md#6-private-modules), `GOPRIVATE`/`GONOSUMDB`/`GOVCS`/`GOPROXY`/`GOAUTH`, `go.sum` anatomy, vendoring, `GOTOOLCHAIN`
-- [security.md](security.md#static-analysis), app security: input validation, TLS, crypto, secrets, FIPS, static analysis
-- [platform-and-build.md](platform-and-build.md#releases), GoReleaser, cross-platform reproducible release automation
-- [debugging-and-diagnostics.md](debugging-and-diagnostics.md#godebug), runtime GODEBUG (GC/scheduler trace)
+## See also {#see-also}
+- [modules-and-dependencies.md](modules-and-dependencies.md#6-private-modules): `GOPRIVATE`/`GONOSUMDB`/`GOVCS`/`GOPROXY`/`GOAUTH`, `go.sum` anatomy, vendoring, `GOTOOLCHAIN`
+- [security.md](security.md#static-analysis): app security: input validation, TLS, crypto, secrets, FIPS, static analysis
+- [platform-and-build.md](platform-and-build.md#releases): GoReleaser, cross-platform reproducible release automation
+- [debugging-and-diagnostics.md](debugging-and-diagnostics.md#godebug): runtime GODEBUG (GC/scheduler trace)
 
 ## Sources {#sources}
 - go.dev/ref/mod (checksum database, `GOSUMDB`/`GOPRIVATE`/`GOINSECURE`, `-mod=readonly`); go.dev/blog/supply-chain; go.dev/doc/modules/managing-dependencies
@@ -440,4 +441,4 @@ Verification is the point: signing without consumers verifying identity *and* is
 - pkg.go.dev/runtime/debug#ReadBuildInfo; `go help build`/`go version -m`; go.dev/doc/godebug
 - github.com/CycloneDX/cyclonedx-gomod (`app`/`mod`/`bin` subcommands); github.com/anchore/syft; github.com/google/osv-scanner
 - github.com/google/capslock (capability analysis); github.com/google/go-licenses
-- slsa.dev (v1.0 build levels); docs.sigstore.dev + github.com/sigstore/cosign; docs.github.com; artifact attestations (`actions/attest-build-provenance`)
+- slsa.dev (v1.0 build levels); docs.sigstore.dev + github.com/sigstore/cosign; docs.github.com: artifact attestations (`actions/attest-build-provenance`)

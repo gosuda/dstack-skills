@@ -1,4 +1,4 @@
-# HTTP Servers, APIs, and Real-Time Communication
+# HTTP servers, APIs, and real-time communication
 
 Go 1.22 made third-party routers optional for most APIs: `net/http.ServeMux` now does method + `{wildcard}` + `{$}` routing with precedence and `PathValue`. The whole game is **set every server timeout** (zero = infinite = Slowloris), **propagate `ctx`**, **reach for `ResponseController` not type assertions**, and **reuse one `*http.Client`/`Transport`**. Frameworks earn their keep only past the stdlib's feature line.
 
@@ -14,28 +14,28 @@ Go 1.22 made third-party routers optional for most APIs: `net/http.ServeMux` now
 - `encoding/json/v2` is still `GOEXPERIMENT=jsonv2`-gated and OFF by default through 1.26 (no mention in the 1.26 notes); it becomes the **baseline in 1.27**. `omitzero` [1.24] (uses `IsZero() bool`) is GA *now* and fixes the `time.Time`/`omitempty` trap.
 - `http.CrossOriginProtection` [1.25] is token-less CSRF via Fetch metadata, but `AddInsecureBypassPattern` had an over-broad bypass (**CVE-2025-47910 / GO-2025-3955**, fixed **1.25.1**).
 
-## Table of Contents
-1. [HTTP Server with Go 1.22+ Enhanced Routing](#http-server)
-2. [ServeMux Matching Rules](#servemux-rules)
+## Table of contents
+1. [HTTP server with Go 1.22+ enhanced routing](#http-server)
+2. [ServeMux matching rules](#servemux-rules)
 3. [Server timeouts & hardening](#server-hardening)
 4. [Graceful shutdown](#graceful-shutdown)
-5. [Middleware Patterns](#middleware)
+5. [Middleware patterns](#middleware)
 6. [ResponseController & streaming control](#response-controller)
-7. [JSON API Patterns + json/v2](#json-api)
-8. [Request Validation](#validation)
-9. [HTTP Client Best Practices](#http-client)
-10. [Cross-Origin Protection](#cross-origin)
-11. [WebSocket Implementation](#websockets)
+7. [JSON API patterns + json/v2](#json-api)
+8. [Request validation](#validation)
+9. [HTTP client best practices](#http-client)
+10. [Cross-origin protection](#cross-origin)
+11. [WebSocket implementation](#websockets)
 12. [Server-Sent Events (SSE)](#sse)
 13. [gRPC with ConnectRPC](#grpc)
-14. [API Versioning and Documentation](#api-versioning)
+14. [API versioning and documentation](#api-versioning)
 15. [Library landscape & status](#libraries)
 16. [Version map 1.20→1.27](#versions)
 17. [What models get wrong](#anti-patterns)
 
 ---
 
-## HTTP Server with Go 1.22+ Enhanced Routing {#http-server}
+## HTTP server with Go 1.22+ enhanced routing {#http-server}
 
 Pattern grammar [1.22]: `[METHOD ][HOST]/[PATH]` (brackets optional). Method routing, path params, subtree/catch-all matching, and automatic 405-with-`Allow` are now stdlib; previously the job of gorilla/mux, httprouter, or chi.
 
@@ -57,9 +57,9 @@ Stdlib still does NOT provide: per-route middleware, regex/type param constraint
 
 ---
 
-## ServeMux Matching Rules [Go 1.22+] {#servemux-rules}
+## ServeMux matching rules [Go 1.22+] {#servemux-rules}
 
-**Agent needs this to resolve ambiguous routing and avoid registration panics.** Patterns and request paths are matched **after segment-by-segment unescaping**; relevant for `%2F`/`%25`. No routing-grammar changes in 1.23-1.27.
+Use these rules to resolve ambiguous routing and avoid registration panics. Patterns and request paths are matched after segment-by-segment unescaping, which matters for `%2F` and `%25`. No routing-grammar changes landed in 1.23-1.27.
 
 ### Precedence (most → least specific), order-independent
 
@@ -116,7 +116,7 @@ Edge cases: `GET` also matches `HEAD`; unmatched methods → **405 + `Allow`** h
 
 ## Server timeouts & hardening {#server-hardening}
 
-Never `http.ListenAndServe(addr, nil)`. The **zero value of every timeout field means no timeout**; the dangerous default that enables Slowloris and connection exhaustion.
+Never `http.ListenAndServe(addr, nil)`. The **zero value of every timeout field means no timeout**, the dangerous default that enables Slowloris and connection exhaustion.
 
 ```go
 srv := &http.Server{
@@ -213,13 +213,13 @@ func main() {
 ```
 
 - `ListenAndServe` returns `http.ErrServerClosed` on graceful stop; **must** be excluded from fatal handling (`errors.Is`).
-- **`Shutdown` does NOT interrupt long-lived/hijacked connections** (SSE, WebSocket). It blocks until they finish or `ctx` expires. Cancel them yourself via the request/base context, or fire `Server.RegisterOnShutdown(fn)` callbacks to signal protocol-specific shutdown. (A long-lived SSE stream *is* an in-flight request; see [#sse](#sse).)
+- `Shutdown` does not interrupt long-lived or hijacked connections (SSE, WebSocket). It blocks until they finish or `ctx` expires. Cancel them yourself via the request/base context, or fire `Server.RegisterOnShutdown(fn)` callbacks to signal protocol-specific shutdown. (A long-lived SSE stream *is* an in-flight request; see [#sse](#sse).)
 - Multiple servers → errgroup: one `g.Go` per server plus a sibling `g.Go(func() error { <-gctx.Done(); return srv.Shutdown(ctx) })`.
-- **Kubernetes:** flip `/readyz`→503 **before** `Shutdown`, sleep ~5s for endpoint propagation, then `Shutdown`; keep `/healthz`=200 throughout. Fit the deadline inside `terminationGracePeriodSeconds` (default 30s → use 25-28s) or the kubelet SIGKILLs you.
+- Kubernetes: flip `/readyz` to 503 before `Shutdown`, sleep ~5s for endpoint propagation, then `Shutdown`; keep `/healthz` at 200 throughout. Fit the deadline inside `terminationGracePeriodSeconds` (default 30s → use 25-28s) or the kubelet SIGKILLs you.
 
 ---
 
-## Middleware Patterns {#middleware}
+## Middleware patterns {#middleware}
 
 Idiomatic middleware is `func(http.Handler) http.Handler`. **There is no stdlib chaining helper through 1.27** and no special "1.26 middleware framework"; plain handler composition is the production baseline and composes across `ServeMux`, Connect handlers, and third-party stacks.
 
@@ -279,7 +279,7 @@ rc.SetWriteDeadline(time.Time{}) // zero value = no deadline (can't extend an al
 
 ---
 
-## JSON API Patterns + json/v2 {#json-api}
+## JSON API patterns + json/v2 {#json-api}
 
 ```go
 func writeJSON(w http.ResponseWriter, status int, data any) {
@@ -303,7 +303,7 @@ func decodeJSON[T any](w http.ResponseWriter, r *http.Request) (T, error) { // [
 }
 ```
 
-**`omitzero` [1.24]; GA now, use it.** Unlike `omitempty`, it omits zero-valued `time.Time` and any type with `IsZero() bool`, fixing the #1 `omitempty` trap (a zero `time.Time` is non-empty, so `omitempty` leaks `"0001-01-01T..."`). Combine both: with `,omitempty,omitzero` the field drops if empty **or** zero.
+`omitzero` [1.24] is GA now; use it. Unlike `omitempty`, it omits zero-valued `time.Time` and any type with `IsZero() bool`, fixing the #1 `omitempty` trap (a zero `time.Time` is non-empty, so `omitempty` leaks `"0001-01-01T..."`). Combine both: with `,omitempty,omitzero` the field drops if empty **or** zero.
 
 ```go
 type Event struct {
@@ -312,7 +312,7 @@ type Event struct {
 }
 ```
 
-**`encoding/json/v2` status; flag clearly.** Through **1.26** it exists **only** under `GOEXPERIMENT=jsonv2` (off by default); the **1.26 release notes do not mention it at all**. Enabling the experiment also re-backs v1 `encoding/json` with the v2 engine (v1 behavior preserved under the Go 1 promise; error *text* may differ). In **1.27** `encoding/json/v2` + `encoding/json/jsontext` become regular packages, v1 is reimplemented on v2 by default, and the opt-out is `GOEXPERIMENT=nojsonv2` (removal expected in a future release). GA'd 2026-08-19; confirmed against the final release notes.
+`encoding/json/v2` status: through 1.26 it exists only under `GOEXPERIMENT=jsonv2` (off by default), and the 1.26 release notes do not mention it. Enabling the experiment also re-backs v1 `encoding/json` with the v2 engine (v1 behavior preserved under the Go 1 promise; error *text* may differ). In **1.27** `encoding/json/v2` + `encoding/json/jsontext` become regular packages, v1 is reimplemented on v2 by default, and the opt-out is `GOEXPERIMENT=nojsonv2` (removal expected in a future release). GA'd 2026-08-19; confirmed against the final release notes.
 
 v2 API shape differs from v1; options are **function arguments**, not `Decoder` methods:
 ```go
@@ -329,7 +329,7 @@ For struct tags, custom marshalers, and streaming large payloads: [encoding-and-
 
 ---
 
-## Request Validation {#validation}
+## Request validation {#validation}
 
 Validate **after** decode, **before** the service call; return 422 for semantic failures, 400 for malformed input. Keep validation in the type or a method, not scattered in the handler.
 
@@ -364,7 +364,7 @@ func createUser(w http.ResponseWriter, r *http.Request) {
 
 ---
 
-## HTTP Client Best Practices {#http-client}
+## HTTP client best practices {#http-client}
 
 `http.DefaultClient` has **no timeout**: a slow/hung server blocks the goroutine forever. Build one client with explicit timeouts and **reuse it** (each `Transport` owns the connection pool; a per-request `Transport`/`Client` defeats keep-alive and leaks file descriptors).
 
@@ -399,18 +399,18 @@ func (c *APIClient) Get(ctx context.Context, path string, out any) error {
 }
 ```
 
-- **`Client.Timeout` vs `ctx`:** `Timeout` is a blunt whole-request cap including body read; a per-call `ctx` deadline (`NewRequestWithContext`) is finer-grained and cancellable mid-flight. Use `ctx` for request budgets; keep `Timeout` as a backstop.
-- **Always `defer resp.Body.Close()` after the nil-error check**, and read the body to EOF (or `io.Copy(io.Discard, resp.Body)`) for HTTP/1 keep-alive reuse, though on **1.27** `Close()` auto-drains, and HTTP/2 reuses regardless.
-- **Default `MaxIdleConnsPerHost` is 2**, for a service hammering one upstream this serializes connections; raise it.
-- **One `*http.Client` per process** (or per upstream with distinct config); share it; it's goroutine-safe.
+- `Client.Timeout` vs `ctx`: `Timeout` is a blunt whole-request cap including body read; a per-call `ctx` deadline (`NewRequestWithContext`) is finer-grained and cancellable mid-flight. Use `ctx` for request budgets; keep `Timeout` as a backstop.
+- Always `defer resp.Body.Close()` after the nil-error check, and read the body to EOF (or `io.Copy(io.Discard, resp.Body)`) for HTTP/1 keep-alive reuse, though on **1.27** `Close()` auto-drains, and HTTP/2 reuses regardless.
+- Default `MaxIdleConnsPerHost` is 2; for a service hammering one upstream this serializes connections, so raise it.
+- Share one `*http.Client` per process (or per upstream with distinct config); it is goroutine-safe.
 
 Client retry/backoff/circuit-breaking belong at this boundary: [errors-and-resilience.md](errors-and-resilience.md#retry). Context propagation rules: [concurrency.md](concurrency.md#context).
 
 ---
 
-## Cross-Origin Protection [Go 1.25+] {#cross-origin}
+## Cross-origin protection [Go 1.25+] {#cross-origin}
 
-**Token-less CSRF for browser-facing unsafe methods.** `http.CrossOriginProtection` [1.25] rejects non-safe cross-origin browser requests using `Sec-Fetch-Site` (falling back to comparing `Origin` against `Host`). No tokens/cookies. Safe methods (GET/HEAD/OPTIONS) always pass; requests lacking those browser headers are allowed. It is **not** an authorization layer.
+`http.CrossOriginProtection` [1.25] provides token-less CSRF protection for browser-facing unsafe methods. It rejects non-safe cross-origin browser requests using `Sec-Fetch-Site` (falling back to comparing `Origin` against `Host`). No tokens/cookies. Safe methods (GET/HEAD/OPTIONS) always pass; requests lacking those browser headers are allowed. It is **not** an authorization layer.
 
 ```go
 cop := http.NewCrossOriginProtection() // zero value works
@@ -431,7 +431,7 @@ Security fix (CVE-2025-47910 / GO-2025-3955): `AddInsecureBypassPattern` bypasse
 
 ---
 
-## WebSocket Implementation {#websockets}
+## WebSocket implementation {#websockets}
 
 ```go
 import (
@@ -461,7 +461,7 @@ func handleWS(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-WebSocket hijacks the connection, so **`Server.Shutdown` won't wait for or close it**. Cancel via the request context (above) or `RegisterOnShutdown`. `OriginPatterns` is the CSRF defense for the upgrade; `"*"` disables it. Library note: `nhooyr.io/websocket` moved to `github.com/coder/websocket`; `gorilla/websocket` is back under active maintenance (use it when you need its mature gorilla ecosystem / per-message deflate tuning). Hub/broadcast pattern with an `RWMutex`-guarded client set is unchanged.
+WebSocket hijacks the connection, so **`Server.Shutdown` won't wait for or close it**. Cancel via the request context or `RegisterOnShutdown`. `OriginPatterns` is the CSRF defense for the upgrade; `"*"` disables it. Library note: `nhooyr.io/websocket` moved to `github.com/coder/websocket`; `gorilla/websocket` is back under active maintenance (use it when you need its mature gorilla ecosystem / per-message deflate tuning). Hub/broadcast pattern with an `RWMutex`-guarded client set is unchanged.
 
 ---
 
@@ -556,13 +556,13 @@ conn, err := grpc.NewClient("dns:///api.internal:443",
 // WRONG — all deprecated:
 conn, err := grpc.Dial("api.internal:443", grpc.WithInsecure(), grpc.WithBlock())
 ```
-`grpc.NewClient` is current; `grpc.Dial`/`DialContext` are **deprecated**, do **no I/O at construction**, and `NewClient` defaults to the **`dns`** resolver (Dial used `passthrough`, matters for custom dialers). `WithBlock`/`WithTimeout`/`WithReturnConnectionError`/`FailOnNonTempDialError` are deprecated and **ignored by `NewClient`** (validate via RPC errors, not at dial). `WithInsecure()` → `insecure.NewCredentials()`. Telemetry: the OTel **`StatsHandler`** (`otelgrpc.NewClientHandler`/`NewServerHandler`) is current; the old `*Interceptor` helpers are deprecated.
+`grpc.NewClient` is current; `grpc.Dial`/`DialContext` are **deprecated**, do **no I/O at construction**, and `NewClient` defaults to the **`dns`** resolver (Dial used `passthrough`, which matters for custom dialers). `WithBlock`/`WithTimeout`/`WithReturnConnectionError`/`FailOnNonTempDialError` are deprecated and **ignored by `NewClient`** (validate via RPC errors, not at dial). `WithInsecure()` → `insecure.NewCredentials()`. Telemetry: the OTel **`StatsHandler`** (`otelgrpc.NewClientHandler`/`NewServerHandler`) is current; the old `*Interceptor` helpers are deprecated.
 
-Decision: browser/gRPC-Web/pure-net/http → **connect-go**; deep gRPC ecosystem (xDS, channelz, advanced LB/resolvers) → **grpc-go**; REST/JSON façade from proto annotations → **grpc-gateway** (different problem; not superseded by `ServeMux`); REST↔RPC transcoding over either → `connectrpc.com/vanguard`.
+Decision: browser/gRPC-Web/pure-net/http → **connect-go**; deep gRPC ecosystem (xDS, channelz, advanced LB/resolvers) → **grpc-go**; REST/JSON facade from proto annotations → **grpc-gateway** (different problem; not superseded by `ServeMux`); REST↔RPC transcoding over either → `connectrpc.com/vanguard`.
 
 ---
 
-## API Versioning and Documentation {#api-versioning}
+## API versioning and documentation {#api-versioning}
 
 - URL-path versioning (`/api/v1/...`) is the dominant Go convention, explicit, cache-friendly, trivial with `ServeMux` subtrees; register `v1`/`v2` as sibling prefixes and mount per-version sub-muxes. Header/`Accept`-based versioning is harder to route and debug.
 - OpenAPI: generate the spec from code (annotations) or generate code from the spec; pick one direction. `oapi-codegen` (spec→Go types + `ServeMux`/chi server stubs, `net/http`-native) is the common choice; `swaggo/swag` reads handler comments. ConnectRPC/gRPC users get the proto as the contract for free.
@@ -589,7 +589,7 @@ Decision: browser/gRPC-Web/pure-net/http → **connect-go**; deep gRPC ecosystem
 | JSON | `encoding/json` v1 (stable) + `omitzero` [1.24]; v2 experiment [1.25/1.26], baseline [1.27] | `DisallowUnknownFields`-only mental model for v2 |
 | Rate limiting | `golang.org/x/time/rate` | - |
 
-Frameworks (Gin/Echo/Fiber) remain valid; choose for ecosystem/team familiarity, not for routing the stdlib now covers. Reach past `ServeMux` for: route groups with shared middleware, regex/typed param constraints, or trie-level perf → **chi** (idiomatic, `net/http`-compatible).
+Frameworks (Gin/Echo/Fiber) remain valid; choose for ecosystem/team familiarity, not for routing the stdlib now covers. Reach past `ServeMux` for route groups with shared middleware, regex or typed param constraints, or trie-level performance; in those cases use **chi** (idiomatic, `net/http`-compatible).
 
 ---
 
@@ -599,7 +599,7 @@ Frameworks (Gin/Echo/Fiber) remain valid; choose for ecosystem/team familiarity,
 |---|---|
 | **1.20** | `http.ResponseController` (`Flush`/`Hijack`/deadlines); `errors.Join` (multi-error validation) |
 | **1.21** | `ResponseController.EnableFullDuplex` (HTTP/1 concurrent read+write); `log/slog` |
-| **1.22** | **Enhanced `ServeMux`**: method routing, `{id}`/`{path...}`/`{$}`, `PathValue`/`SetPathValue`, auto-405+`Allow`, registration-panic on overlap, `GODEBUG=httpmuxgo121=1` |
+| **1.22** | **`ServeMux` routing**: method routing, `{id}`/`{path...}`/`{$}`, `PathValue`/`SetPathValue`, auto-405+`Allow`, registration-panic on overlap, `GODEBUG=httpmuxgo121=1` |
 | **1.23** | Timer/ticker GC + synchronous timer channels (SSE/heartbeat loops no longer leak via `time.After`) |
 | **1.24** | `Server/Transport.Protocols` + `http.HTTP2Config` (h2c without x/net); `encoding/json` **`omitzero`**; `Transport.MaxResponseHeaderBytes` bounds 1xx; `go.mod` `tool` directive |
 | **1.25** | `http.CrossOriginProtection` (token-less CSRF); `encoding/json/v2` lands behind `GOEXPERIMENT=jsonv2` |
@@ -614,10 +614,10 @@ CVE note: `CrossOriginProtection` bypass **CVE-2025-47910 / GO-2025-3955** fixed
 
 1. Pre-1.22 routing: manual `r.Method` checks + `strings.TrimPrefix` instead of `"GET /posts/{id}"` + `r.PathValue`; throws away 405/conflict-detection/specificity. [stale <1.22]
 2. No server timeouts: `http.ListenAndServe(addr, h)` or `&http.Server{}` with zero fields (= no timeout); missing `ReadHeaderTimeout` (the Slowloris defense). Confusing `ReadTimeout` (whole request incl. body) with `ReadHeaderTimeout` (headers only).
-3. `w.(http.Flusher)` assertion for SSE/streaming, silently fails behind wrappers; use `http.NewResponseController(w).Flush()` [1.20]. Inventing a `ResponseController.FlushError` method (doesn't exist; `Flush` already returns an error).
+3. `w.(http.Flusher)` assertion for SSE/streaming silently fails behind wrappers; use `http.NewResponseController(w).Flush()` [1.20]. Inventing a `ResponseController.FlushError` method (doesn't exist; `Flush` already returns an error).
 4. `io.LimitReader` for request bodies instead of `http.MaxBytesReader`; misses the typed `*MaxBytesError` and connection-close-past-limit semantics. Forgetting `errors.AsType[*http.MaxBytesError]` [1.26].
 5. Shutdown misconceptions: believing `Shutdown` interrupts SSE/WebSocket (it WAITS); forgetting to exclude `http.ErrServerClosed`; reaching for `Close` when `Shutdown` is meant; not propagating cancellation to hijacked conns.
-6. Body draining cargo-culted for HTTP/2 (pointless) or never closing bodies (leaks conns). On 1.27 `Close()` auto-drains HTTP/1.
+6. Draining bodies unnecessarily for HTTP/2 (pointless) or never closing bodies (leaks conns). On 1.27 `Close()` auto-drains HTTP/1.
 7. `http.DefaultClient` (no timeout) or a fresh `Client`/`Transport` per request (kills keep-alive). Leaving `MaxIdleConnsPerHost` at the default **2** for a single hot upstream.
 8. `TimeoutHandler` around SSE/streaming: it doesn't support `Flusher`.
 9. Writing the response before reading the request body on HTTP/1 without `EnableFullDuplex()` [1.21]; the server consumes the unread body first.
@@ -634,7 +634,7 @@ CVE note: `CrossOriginProtection` bypass **CVE-2025-47910 / GO-2025-3955** fixed
 
 ---
 
-## Production Checklist {#production-checklist}
+## Production checklist {#production-checklist}
 
 - [ ] All four server timeouts set (`ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout`) + `MaxHeaderBytes`
 - [ ] `http.MaxBytesReader`/`MaxBytesHandler` on every body-reading route → 413 on `*MaxBytesError`
@@ -649,7 +649,7 @@ CVE note: `CrossOriginProtection` bypass **CVE-2025-47910 / GO-2025-3955** fixed
 
 ---
 
-## See Also {#see-also}
+## See also {#see-also}
 
 - [errors-and-resilience.md](errors-and-resilience.md#retry): client retry/backoff, circuit breakers, timeout/deadline propagation
 - [security.md](security.md#http-security): TLS, CSRF defense-in-depth, security headers, input validation

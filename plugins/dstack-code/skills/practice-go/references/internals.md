@@ -1,4 +1,4 @@
-# Go Internals
+# Go internals
 
 You do not need the scheduler source to write good Go, until requests drop under load, GC CPU spikes, a hot path allocates where you swore it would not, or you reach for `unsafe`. These are the mental models, the exact version deltas, and the few internals facts that change how you write code. Leave the rest until a profiler points at it.
 
@@ -14,30 +14,30 @@ You do not need the scheduler source to write good Go, until requests drop under
 - `//go:linkname` was locked down [1.23] (`-checklinkname=1`): pull-style linknames to unmarked runtime/stdlib symbols no longer link.
 - Swiss Tables `map` [1.24]; size-specialized malloc [1.27] (<80 B, not 512 B, a common misattribution to 1.26).
 
-## Table of Contents
-1. [Scheduler (GMP Model)](#scheduler)
-2. [Garbage Collector](#gc)
-3. [Memory Model](#memory-model)
-4. [Stack Management](#stacks)
-5. [Memory Allocator](#allocator)
+## Table of contents
+1. [Scheduler (GMP model)](#scheduler)
+2. [Garbage collector](#gc)
+3. [Memory model](#memory-model)
+4. [Stack management](#stacks)
+5. [Memory allocator](#allocator)
 6. [Maps (Swiss Tables)](#maps)
-7. [Compiler Pipeline: escape analysis, inlining, SSA, PGO](#compiler)
-8. [Memory Layout & False Sharing](#layout)
-9. [unsafe Package](#unsafe)
+7. [Compiler pipeline: escape analysis, inlining, SSA, PGO](#compiler)
+8. [Memory layout & false sharing](#layout)
+9. [unsafe package](#unsafe)
 10. [Reflection](#reflection)
-11. [Compiler Directives](#directives)
+11. [Compiler directives](#directives)
 12. [Which internals facts change your code](#what-matters)
 13. [Version map 1.20→1.27](#versions)
 14. [Stale beliefs to drop](#stale)
-15. [Anti-Patterns](#anti-patterns)
-16. [See Also](#see-also)
+15. [Anti-patterns](#anti-patterns)
+16. [See also](#see-also)
 17. [Sources](#sources)
 
 ---
 
-## Scheduler (GMP Model) {#scheduler}
+## Scheduler (GMP model) {#scheduler}
 
-**G** (goroutine, 2 KB initial stack), **M** (OS thread), **P** (logical processor; count = `GOMAXPROCS`). An M must hold a P to run Go code. Each P owns a **local run queue** (256-entry ring) plus a single **`runnext`** slot for the most-recently-readied goroutine: a freshly `go`-spawned G goes to `runnext`, displacing the prior occupant to the local queue tail (latency optimization). One **global run queue** (lock-protected) backstops them.
+A goroutine (G, 2 KB initial stack) runs on an OS thread (M) holding a logical processor (P, count = `GOMAXPROCS`). An M must hold a P to run Go code. Each P owns a **local run queue** (256-entry ring) plus a single **`runnext`** slot for the most-recently-readied goroutine: a freshly `go`-spawned G goes to `runnext`, displacing the prior occupant to the local queue tail (latency optimization). One **global run queue** (lock-protected) backstops them.
 
 `findrunnable` order: `runnext`/local queue → global queue (polled ~every 61 schedule ticks, to avoid starving it) → netpoll → **work-stealing** ~half of a random P's local queue. A bounded number of **spinning Ms** actively hunt for work to cut wake-up latency.
 
@@ -57,7 +57,7 @@ import _ "go.uber.org/automaxprocs" // now redundant; stale advice if recommende
 ```
 
 - 1.5 → 1.24: `GOMAXPROCS` defaulted to `runtime.NumCPU()` (logical CPUs, capped by affinity mask).
-- **[1.25]** On Linux, the runtime reads the cgroup CPU **bandwidth limit** (`cpu.cfs_quota_us`/`cpu.cfs_period_us` v1, `cpu.max` v2) and defaults to the lower of that and the core count. It **periodically re-checks and adjusts live** (up to ~once/sec).
+- [1.25] On Linux, the runtime reads the cgroup CPU **bandwidth limit** (`cpu.cfs_quota_us`/`cpu.cfs_period_us` v1, `cpu.max` v2) and defaults to the lower of that and the core count. It **periodically re-checks and adjusts live** (up to ~once/sec).
 - Keys off the CPU **limit (quota)**, **not** CPU requests/shares (verbatim: *"The Go runtime does not consider the 'CPU requests' option."*). A pod with only a request and no limit sees unchanged behavior; **set explicit CPU limits in k8s** to benefit.
 - Minimum auto value 2 on multi-CPU hosts; fractional quotas round up (1.5 → 2) `[verify — from secondary tour, not the 1.25 notes]`.
 - Disable: `GODEBUG=containermaxprocs=0` (ignore cgroup) / `updatemaxprocs=0` (no live update). Applies only if go.mod language ≥ 1.25. `runtime.SetDefaultGOMAXPROCS()` [1.25] re-applies the auto default after a manual override.
@@ -66,7 +66,7 @@ GC and runtime tuning details (GOGC/GOMEMLIMIT in practice, pprof, runtime costs
 
 ---
 
-## Garbage Collector {#gc}
+## Garbage collector {#gc}
 
 Concurrent **tri-color mark-sweep**, **non-moving, non-generational**. Two brief STW pauses per cycle (sub-100µs each `[verify — exact constant evolves]`) bracket the concurrent mark phase; marking and sweeping run alongside your code. Optimizes latency over throughput. Non-moving means heap pointers stay valid, which is exactly why `unsafe.Pointer`/cgo interop is sound.
 
@@ -100,7 +100,7 @@ func init() { debug.SetMemoryLimit(900 << 20) } // or GOMEMLIMIT=900MiB
 
 ---
 
-## Memory Model {#memory-model}
+## Memory model {#memory-model}
 
 Formally **revised in 2022** to align with C/C++/Java/Rust/Swift and finally specify atomics (spec: `go.dev/ref/mem`). Top-level advice, verbatim: *"If you must read the rest of this document to understand the behavior of your program, you are being too clever. Don't be clever."* Use channels, `sync`, or `sync/atomic`.
 
@@ -116,9 +116,9 @@ The spec uses **"synchronizes-before"** (a partial order) feeding happens-before
 | `sync.Once` | `f()` synchronizes-before any `Do(f)` returns |
 | `sync/atomic` | if B observes A's effect, A synchronizes-before B; **all atomics behave as one sequentially-consistent order** |
 
-**Atomics are SC-only.** Go has no acquire/release/relaxed orderings, equivalent to C++ SC atomics / Java `volatile`. `atomic.Pointer[T]` was the stdlib's first public generic type.
+Atomics are SC-only. Go has no acquire/release/relaxed orderings, equivalent to C++ SC atomics / Java `volatile`. `atomic.Pointer[T]` was the stdlib's first public generic type.
 
-**Data races are undefined.** A non-atomic write concurrent with another access to the same location is a race; race-free programs are DRF-SC. Unlike Java/JS (defined, bounded), a Go race on ordinary memory is effectively **undefined**: the race detector may crash you, or a multi-word value (interface, slice header, `string`) may **tear**. **There is no benign data race.** Detect with `-race` in CI (`go build -race` / `go test -race`); it uses happens-before analysis and catches races on *exercised* paths.
+Data races are undefined. A non-atomic write concurrent with another access to the same location is a race; race-free programs are DRF-SC. Unlike Java/JS (defined, bounded), a Go race on ordinary memory is effectively **undefined**: the race detector may crash you, or a multi-word value (interface, slice header, `string`) may **tear**. **There is no benign data race.** Detect with `-race` in CI (`go build -race` / `go test -race`); it uses happens-before analysis and catches races on *exercised* paths.
 
 ```go
 // WRONG: data race; no synchronizes-before edge — 'ready' may never publish, or 'data' reads 0/torn.
@@ -146,7 +146,7 @@ func get() *T { once.Do(func() { inst = &T{} }); return inst }
 
 ---
 
-## Stack Management {#stacks}
+## Stack management {#stacks}
 
 - Initial size 2 KB (`_StackMin = 2048`) since **[1.4]**; the often-cited 8 KB is the **1.2-1.3** value and is stale.
 - Growth: function prologues compare SP against the goroutine's `stackguard`; on overflow, `morestack` → `newstack` allocates a stack **double** the size, copies the old one, and **adjusts every pointer** (precise stack maps make this safe). Stacks are **contiguous and copied**. Max stack 1 GB on 64-bit (250 MB on 32-bit); exceeding it is a fatal "stack overflow."
@@ -156,7 +156,7 @@ func get() *T { once.Do(func() { inst = &T{} }); return inst }
 
 ---
 
-## Memory Allocator {#allocator}
+## Memory allocator {#allocator}
 
 tcmalloc-derived but diverged. Runtime **page = 8 KiB** (independent of HW page size).
 
@@ -175,9 +175,9 @@ Per-P mcache  →  Per-span-class mcentral  →  Global mheap → OS (mmap arena
 | **Small** | 16 B - 32 KB | ~70 size classes (8 B…32 KB); ×2 = 136 **span classes** via the scan/noscan split `[verify — "~70" is a source-comment figure]` |
 | **Large** | >32 KB | straight from mheap as contiguous pages |
 
-**scan vs noscan** is the high-signal distinction: pointer-free objects (`spanClass = 2*sizeclass + noscan`) are **never traced** by the GC. This is why `[]byte` is dramatically cheaper to collect than `[]*T`, and why pointer-free struct designs reduce GC cost.
+The scan vs noscan split is the key distinction: pointer-free objects (`spanClass = 2*sizeclass + noscan`) are **never traced** by the GC. This is why `[]byte` is dramatically cheaper to collect than `[]*T`, and why pointer-free struct designs reduce GC cost.
 
-**Stack vs heap is decided at compile time by escape analysis (§7), not by size or `new` vs `&`**; `new(T)` can stay on the stack; `&T{}` can too. **[1.24]** added "more efficient memory allocation of small objects" + a new runtime-internal mutex (`GOEXPERIMENT=nospinbitmutex`), part of a 2-3% average CPU win. **[1.27]** the compiler emits **size-specialized allocation routines**: *"reducing the cost of some small (<80 byte) memory allocations by up to 30%... expected ~1% in real allocation-heavy programs... binary size increase ~60 KB"*; opt-out `GOEXPERIMENT=nosizespecializedmalloc` (removed ~1.28). (Several blogs misattribute this to 1.26 and quote 512 B, both wrong.)
+Stack vs heap is decided at compile time by escape analysis (§7), not by size or `new` vs `&`: `new(T)` can stay on the stack; `&T{}` can too. **[1.24]** added "more efficient memory allocation of small objects" + a new runtime-internal mutex (`GOEXPERIMENT=nospinbitmutex`), part of a 2-3% average CPU win. **[1.27]** the compiler emits **size-specialized allocation routines**: *"reducing the cost of some small (<80 byte) memory allocations by up to 30%... expected ~1% in real allocation-heavy programs... binary size increase ~60 KB"*; opt-out `GOEXPERIMENT=nosizespecializedmalloc` (removed ~1.28). (Several blogs misattribute this to 1.26 and quote 512 B, both wrong.)
 
 ---
 
@@ -198,7 +198,7 @@ Concurrent-map decision (sharded vs `sync.Map` vs RWMutex): see [data-structures
 
 ---
 
-## Compiler Pipeline: escape analysis, inlining, SSA, PGO {#compiler}
+## Compiler pipeline: escape analysis, inlining, SSA, PGO {#compiler}
 
 ```
 Source → Parse (AST) → Type Check → IR → SSA Generation → SSA Optimization passes → Machine Code → Link
@@ -229,7 +229,7 @@ func f() { x := 41; _ = sum(&x) }    // -m: "x does not escape" → stack
 
 Bottom-up; the leaf budget is **cost 80** (`maxInlineBudget`, the "80-node" hairy limit). The **mid-stack inliner** (non-leaf functions) has existed since [1.9]. Inlining matters because it **unlocks downstream escape-analysis wins**: an inlined callee's locals may then stay on the caller's stack. `-gcflags=-m` also prints `can inline f` / `inlining call to f` / `cannot inline f: ...`; `go tool compile -S file.go` dumps the assembly.
 
-### PGO: Profile-Guided Optimization [1.21]
+### PGO: profile-guided optimization [1.21]
 
 Drop a `default.pgo` (a CPU profile) next to `main` and the build picks it up automatically.
 
@@ -239,9 +239,9 @@ Drop a `default.pgo` (a CPU profile) next to `main` and the build picks it up au
 
 ---
 
-## Memory Layout & False Sharing {#layout}
+## Memory layout & false sharing {#layout}
 
-The compiler **does not reorder struct fields**; layout follows source order, with padding inserted to satisfy each field's alignment. Field order is your lever.
+The compiler **does not reorder struct fields**; layout follows source order, with padding inserted to satisfy each field's alignment. You control layout through field order.
 
 ```go
 // WRONG: 24 bytes — bool/bool force padding around the 8-byte int64 (8+pad, then 1+1+6 pad... → 24).
@@ -252,7 +252,7 @@ type Good struct { x int64; a bool; b bool }
 
 Inspect with `unsafe.Sizeof` / `unsafe.Alignof` / `unsafe.Offsetof`, or the `fieldalignment` analyzer (`go vet -vettool=...`). Don't reorder reflexively; readability usually wins; do it for high-cardinality structs (millions of instances) where bytes × count matters.
 
-**False sharing:** two goroutines hammering different variables that land on the **same 64-byte cache line** serialize through cache coherency. The fix is padding (or `sync/atomic` per-P counters). Don't pad speculatively; measure first (`perf c2c`, or a sharp drop in scaling past N cores).
+False sharing occurs when two goroutines hammer different variables on the same 64-byte cache line and serialize through cache coherency. The fix is padding (or `sync/atomic` per-P counters). Don't pad speculatively; measure first (`perf c2c`, or a sharp drop in scaling past N cores).
 
 ```go
 // Per-shard counter padded to its own cache line to avoid false sharing under contention.
@@ -266,7 +266,7 @@ type counter struct {
 
 ---
 
-## unsafe Package {#unsafe}
+## unsafe package {#unsafe}
 
 `unsafe.Pointer` bridges arbitrary pointer types and `uintptr`. The GC tracks `unsafe.Pointer` as a pointer; it does **not** track `uintptr`. Misuse → memory corruption, crashes, or silent data loss.
 
@@ -283,7 +283,7 @@ These are the **only** safe uses (per `pkg.go.dev/unsafe`: *"Code not using thes
 | 5 | `reflect.Value.Pointer`/`UnsafeAddr` → `unsafe.Pointer`, **same expression** | reflect interop |
 | 6 | `reflect.SliceHeader`/`StringHeader` `Data` ↔ `unsafe.Pointer`, only over a **live** slice/string | legacy; **deprecated [1.20]** |
 
-**Cardinal rule:** a `uintptr` must **never be stored in a variable across statements** and converted back; the GC won't keep the referent alive, and the value isn't a tracked pointer. This is the #1 `unsafe` bug models reproduce. `[1.25]/[1.26]` slice-on-stack optimizations make it bite harder.
+Cardinal rule: never store a `uintptr` in a variable across statements and convert it back; the GC won't keep the referent alive, and the value isn't a tracked pointer. This is the #1 `unsafe` bug models reproduce. `[1.25]/[1.26]` slice-on-stack optimizations make it bite harder.
 
 ### Helpers: prefer these
 
@@ -314,7 +314,7 @@ func bad(s string) []byte {
 }
 ```
 
-**When justified:** zero-copy `string`↔`[]byte` on hot paths, cgo buffer interop, struct-field access in serialization libs, lock-free structures with `atomic.Pointer[T]`. **Benchmark first**: the safe version is often as fast (and the compiler optimizes more than you expect). Run `go vet`; consider `go-safer` to catch header-literal misuse.
+Justified uses: zero-copy `string`↔`[]byte` on hot paths, cgo buffer interop, struct-field access in serialization libs, lock-free structures with `atomic.Pointer[T]`. Benchmark first: the safe version is often as fast (and the compiler optimizes more than you expect). Run `go vet`; consider `go-safer` to catch header-literal misuse.
 
 ---
 
@@ -343,9 +343,9 @@ for f := range reflect.TypeFor[User]().Fields() { // [1.22] TypeFor + [1.26] Fie
 
 ---
 
-## Compiler Directives {#directives}
+## Compiler directives {#directives}
 
-**Public / application-safe:**
+Public and application-safe directives:
 
 - `//go:build`: the **only** supported build-tag syntax since [1.17]; `// +build` is deprecated (gofmt auto-adds the `//go:build` form). Emitting `// +build` is a staleness tell.
 - `//go:embed` [1.16]: embed files (needs `import _ "embed"` for the `string`/`[]byte` forms).
@@ -353,7 +353,7 @@ for f := range reflect.TypeFor[User]().Fields() { // [1.22] TypeFor + [1.26] Fie
 - `//go:noinline`: safe; disables inlining for the next func (benchmarks only).
 - `//go:fix inline` [1.26]: drives `go fix`'s source-level inliner for your own API migrations.
 
-**Runtime/library-only, unsafe in app code:**
+Runtime and library-only directives (unsafe in application code):
 
 - `//go:noescape`: assembly-implemented func doesn't leak pointer args (wrong → memory corruption).
 - `//go:nosplit`: omit the stack-overflow check; must fit the ~768-byte redzone (a misnomer from the segmented-stack era).
@@ -375,16 +375,16 @@ func runtime_nanotime() int64
 
 Use this list first. Leave the rest until a profiler points at it.
 
-1. **scan/noscan** → prefer pointer-free layouts (`[]byte`, indices, value types) in hot, large, or long-lived data; they're free for the GC to skip. (§5)
-2. **Escape analysis is compile-time, not `new` vs `&`** → don't "pass pointers to avoid copies" reflexively; that can *force* a heap escape. Confirm with `-gcflags=-m` before restructuring. (§7)
-3. **GOMEMLIMIT, not ballast** → bound memory in containers with a soft limit; set explicit k8s CPU limits so GOMAXPROCS is right. (§2, §1)
-4. **Set GOMAXPROCS via the runtime [1.25]** → drop `automaxprocs`; rely on cgroup-awareness. (§1)
-5. **Typed atomics + SC semantics** → `atomic.Int64`/`Pointer[T]`; never assume acquire/release; never a "benign" race. (§3)
-6. **Adopt PGO before hand-tuning** → it inlines + devirtualizes hot paths for free. (§7)
-7. **`unsafe` round-trips in one expression; benchmark before adopting** → and never store a `uintptr` across statements. (§9)
-8. **Preallocate maps/slices** with a known size → one sizing, no rehash/regrow churn. (§5, §6)
-9. **Field order for high-cardinality structs**; pad only measured false-sharing hot spots. (§8)
-10. **`sync.Pool` for high-churn temporaries** → it integrates with the per-P allocator fast path; reuse beats allocate under GC pressure. (§5, performance.md)
+1. scan/noscan: prefer pointer-free layouts (`[]byte`, indices, value types) in hot, large, or long-lived data; they're free for the GC to skip. (§5)
+2. Escape analysis is compile-time, not `new` vs `&`: don't "pass pointers to avoid copies" reflexively; that can *force* a heap escape. Confirm with `-gcflags=-m` before restructuring. (§7)
+3. GOMEMLIMIT, not ballast: bound memory in containers with a soft limit; set explicit k8s CPU limits so GOMAXPROCS is right. (§2, §1)
+4. Set GOMAXPROCS via the runtime [1.25]: drop `automaxprocs`; rely on cgroup-awareness. (§1)
+5. Typed atomics + SC semantics: `atomic.Int64`/`Pointer[T]`; never assume acquire/release; never a "benign" race. (§3)
+6. Adopt PGO before hand-tuning: it inlines + devirtualizes hot paths for free. (§7)
+7. `unsafe` round-trips belong in one expression; benchmark before adopting: never store a `uintptr` across statements. (§9)
+8. Preallocate maps and slices with a known size: one sizing, no rehash/regrow churn. (§5, §6)
+9. Field order for high-cardinality structs; pad only measured false-sharing hot spots. (§8)
+10. `sync.Pool` for high-churn temporaries: it integrates with the per-P allocator fast path; reuse beats allocate under GC pressure. (§5, performance.md)
 
 ---
 
@@ -425,13 +425,13 @@ Use this list first. Leave the rest until a profiler points at it.
 | 16 | Size-specialized / 512-byte malloc is in 1.26 | It's **[1.27]**, threshold **<80 B** |
 | 17 | Hybrid write barrier / STW stack rescan still happens | Hybrid barrier **[1.8]** removed STW rescanning |
 | 18 | Go's `map` is the old bucket-chain impl | **Swiss Tables since [1.24]** (same semantics, faster) |
-| 19 | The compiler reorders struct fields for you | It does **not**: source order + alignment padding; order is your lever |
+| 19 | The compiler reorders struct fields for you | It does **not**: source order + alignment padding; you control layout via field order |
 
 ---
 
-## Anti-Patterns {#anti-patterns}
+## Anti-patterns {#anti-patterns}
 
-| Anti-Pattern | Why wrong | Do instead |
+| Anti-pattern | Why wrong | Do instead |
 |---|---|---|
 | Store `uintptr`, convert back to `unsafe.Pointer` later | GC won't keep referent alive; address may move | Single-expression round-trip or `unsafe.Add` |
 | `unsafe` without benchmarking | Often no faster than safe | Benchmark; trust the compiler |
@@ -448,7 +448,7 @@ Use this list first. Leave the rest until a profiler points at it.
 
 ---
 
-## See Also {#see-also}
+## See also {#see-also}
 
 - [performance.md](performance.md): GOGC/GOMEMLIMIT/Green Tea tuning, PGO workflow, pprof, escape-analysis-in-practice, runtime cost table
 - [concurrency.md](concurrency.md): goroutine lifecycle, channels, sync primitives, leak avoidance

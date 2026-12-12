@@ -1,4 +1,4 @@
-# File I/O and Streaming
+# File I/O and streaming
 
 Go's I/O is composable: `io.Reader`/`io.Writer` are the universal interfaces; stack them like Unix pipes. Program against `io/fs` (not `*os.File`) so code is testable; reach for `os.Root` [1.24] on any user-controlled path; and treat *durability* (`Sync` + atomic rename) as a deliberate protocol, not a side effect of `Write`.
 
@@ -11,29 +11,29 @@ Go's I/O is composable: `io.Reader`/`io.Writer` are the universal interfaces; st
 - `os.Root` [1.24] is the traversal-safe primitive: it rejects `..` *and* symlinks that escape the directory, enforced by the OS (not string checks). Expanded to a near-complete `os` mirror in [1.25] (`Chmod`, `Chown`, `MkdirAll`, `Link`, nested `OpenRoot`, …). Use it for every user-supplied path.
 - `io.Copy` already picks the fast path: it calls `src.WriteTo` or `dst.ReadFrom` when available (e.g. `*os.File` → `*os.File` uses `sendfile`/`copy_file_range`). Don't hand-roll a read/write loop "for speed."
 - `bufio.Scanner` silently caps tokens at 64 KiB (`MaxScanTokenSize`) and **returns `bufio.ErrTooLong`** on a longer line; easy to miss because you must check `scanner.Err()`. Size `Buffer`, or use `bufio.Reader.ReadString('\n')` for unbounded lines.
-- `path` vs `path/filepath` is not interchangeable: `filepath` for OS paths (handles `\` on Windows), `path` for slash-only paths. URLs, `embed.FS`, and **every `fs.FS` name**.
+- `path` vs `path/filepath` is not interchangeable: `filepath` for OS paths (handles `\` on Windows), `path` for slash-only paths: URLs, `embed.FS`, and every `fs.FS` name.
 - There is no portable file lock in the stdlib. `flock`/`LockFileEx` are OS-specific and advisory; use `github.com/gofrs/flock` if you need one.
 
-## Table of Contents
-1. [File Operations](#file-ops)
-2. [io.Reader/Writer Composition](#composition)
+## Table of contents
+1. [File operations](#file-ops)
+2. [io.Reader/Writer composition](#composition)
 3. [Buffered I/O](#buffered-io)
-4. [Stream Processing & line scanning](#streaming)
+4. [Stream processing & line scanning](#streaming)
 5. [Atomic & durable writes](#durability)
-6. [Path Handling](#paths)
-7. [Directory-Scoped I/O (os.Root)](#os-root)
-8. [fs.FS: Filesystem Abstraction](#fs-fs)
-9. [File Watching: fsnotify](#fsnotify)
-10. [File Embedding](#embed)
+6. [Path handling](#paths)
+7. [Directory-scoped I/O (os.Root)](#os-root)
+8. [fs.FS: filesystem abstraction](#fs-fs)
+9. [File watching: fsnotify](#fsnotify)
+10. [File embedding](#embed)
 11. [File locking](#locking)
 12. [Library landscape & status](#libraries)
 13. [Version map 1.16→1.27](#versions)
-14. [Anti-Patterns](#anti-patterns)
+14. [Anti-patterns](#anti-patterns)
 15. [What models get wrong](#stale)
 
 ---
 
-## File Operations {#file-ops}
+## File operations {#file-ops}
 
 ```go
 data, err := os.ReadFile("config.yaml")          // [1.16] whole file → memory (small files only)
@@ -47,7 +47,7 @@ f, err := os.Create("out.json")                  // O_RDWR|O_CREATE|O_TRUNC, per
 f, err := os.OpenFile("app.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644) // explicit flags
 ```
 
-Permissions & umask. The `perm` argument is the *requested* mode; the OS masks it with the process umask, so `0o666` typically lands as `0o644`. To force an exact mode regardless of umask, `os.Chmod` after creation. Octal literals use the `0o` prefix [1.13], write `0o644`, not `0644` (legacy) or `644` (a bug: decimal 644 = `1204` octal).
+Permissions & umask. The `perm` argument is the *requested* mode; the OS masks it with the process umask, so `0o666` typically lands as `0o644`. To force an exact mode regardless of umask, `os.Chmod` after creation. Octal literals use the `0o` prefix [1.13]; write `0o644`, not `0644` (legacy) or `644` (a bug: decimal 644 = `1204` octal).
 
 Temp files & dirs [1.16] (the pattern names are guaranteed-unique; `*` in the pattern is where randomness goes):
 
@@ -65,7 +65,7 @@ defer os.RemoveAll(dir)
 
 ---
 
-## io.Reader/Writer Composition {#composition}
+## io.Reader/Writer composition {#composition}
 
 Stack readers and writers so each layer transforms the stream and nothing buffers the whole payload. The read path runs file → decrypt → decompress → parse; the write path runs the reverse. `Close` on a writer flushes, so check its error.
 
@@ -86,13 +86,13 @@ if _, err := io.Copy(gw, src); err != nil { return err }
 if err := gw.Close(); err != nil { return err }
 ```
 
-**Composition interfaces & adapters:**
+Composition interfaces and adapters:
 
 | Interface / Adapter | Adds / Purpose |
 |---|---|
-| `io.Reader` / `io.Writer` | `Read`/`Write([]byte)(int,error)` ; any source/sink |
-| `io.ReadCloser` / `io.WriteCloser` | + `Close()` . HTTP bodies, files |
-| `io.ReadSeeker` | + `Seek()` ; files, `bytes.Reader` |
+| `io.Reader` / `io.Writer` | `Read`/`Write([]byte)(int,error)`; any source/sink |
+| `io.ReadCloser` / `io.WriteCloser` | + `Close()`; HTTP bodies, files |
+| `io.ReadSeeker` | + `Seek()`; files, `bytes.Reader` |
 | `io.ReaderFrom` / `io.WriterTo` | the **fast-path** hooks `io.Copy` looks for |
 | `io.LimitReader(r,n)` | cap reads to N bytes; bound untrusted input (OOM/zip-bomb defense) |
 | `io.TeeReader(r,w)` | tap: data read from `r` is mirrored to `w` (e.g. hash while copying) |
@@ -100,7 +100,7 @@ if err := gw.Close(); err != nil { return err }
 | `io.Pipe()` | in-process streaming between goroutines (synchronous, no buffer) |
 | `io.NopCloser(r)` | give a `Reader` a no-op `Close` |
 
-`io.Copy` and its fast paths: per the docs: *"If src implements `WriterTo`, the copy is implemented by calling `src.WriteTo(dst)`. Otherwise, if dst implements `ReaderFrom`, … `dst.ReadFrom(src)`."* For `*os.File`→`*os.File` this dispatches to kernel `copy_file_range`/`sendfile` ; zero userspace copies.
+`io.Copy` uses fast paths when available. Per the docs, *"If src implements `WriterTo`, the copy is implemented by calling `src.WriteTo(dst)`. Otherwise, if dst implements `ReaderFrom`, ... `dst.ReadFrom(src)`."* For `*os.File` to `*os.File`, this dispatches to kernel `copy_file_range` or `sendfile` with zero userspace copies.
 
 Let `io.Copy` choose the optimal path, and pass a buffer only to control allocation. A hand-rolled loop defeats `WriteTo`/`ReaderFrom` (loses `sendfile`) and is easy to get wrong.
 
@@ -108,13 +108,14 @@ Let `io.Copy` choose the optimal path, and pass a buffer only to control allocat
 n, err := io.Copy(dst, src)
 n, err = io.CopyBuffer(dst, src, buf)
 ```
+
 Critical rules. `defer f.Close()` on every open; but for files you *write*, also check `Close`'s error (a deferred-only `Close` can swallow a final flush failure; see [durability](#durability)). Drain HTTP bodies fully (`io.Copy(io.Discard, resp.Body)`) before `Close` to enable connection reuse on ≤1.26; on 1.27+ HTTP/1 `Close()` auto-drains up to a conservative limit, and HTTP/2 reuses regardless (details: [http-and-apis.md](http-and-apis.md#http-client)). On `Read`, process `n > 0` **before** the error: the final chunk can arrive together with `io.EOF`.
 
 ---
 
 ## Buffered I/O {#buffered-io}
 
-Unbuffered I/O is one syscall per `Write` ; murder for many small writes. `bufio` batches into a 4 KiB (default) buffer.
+Unbuffered I/O makes one syscall per `Write`, which hurts throughput for many small writes. `bufio` batches into a 4 KiB (default) buffer.
 
 ```go
 bw := bufio.NewWriter(file)        // or NewWriterSize(file, 64<<10) to tune
@@ -141,7 +142,7 @@ Sizing. 4 KiB default suits line work; 64 KiB-1 MiB cuts syscalls for bulk copie
 
 ---
 
-## Stream Processing & line scanning {#streaming}
+## Stream processing & line scanning {#streaming}
 
 ```go
 // Line/token scanning — bufio.Scanner. DEFAULT max token = 64 KiB (bufio.MaxScanTokenSize).
@@ -181,7 +182,7 @@ for {
 }
 ```
 
-Stream: never `os.ReadFile` ; anything that can be large or attacker-sized; wrap untrusted readers in `io.LimitReader` so a hostile payload can't exhaust memory.
+Stream anything that can be large or attacker-sized instead of calling `os.ReadFile`, and wrap untrusted readers in `io.LimitReader` so a hostile payload cannot exhaust memory.
 
 ---
 
@@ -211,13 +212,13 @@ func AtomicWriteFile(path string, data []byte, perm os.FileMode) (err error) {
 }
 ```
 
-Why each step: **`tmp.Sync()`**: `os.File.Sync` "commits the current contents of the file to stable storage"; skip it and a crash leaves the renamed file present but truncated/empty. **`os.Rename`** is atomic only *within one filesystem* (`rename(2)`); across mounts it errors `EXDEV` ; hence the temp must share the target's directory, not `os.TempDir()`. **fsync the parent directory** : the rename only updates a directory entry, itself buffered, so without `dir.Sync()` a power loss can lose the *rename* even with the data on disk. **Rename alone is not durable** : the step models almost always miss.
+Why each step matters: `tmp.Sync()` calls `os.File.Sync`, which "commits the current contents of the file to stable storage"; skip it and a crash leaves the renamed file present but truncated or empty. `os.Rename` is atomic only within one filesystem (`rename(2)`) and returns `EXDEV` across mounts, so the temp file must share the target's directory instead of `os.TempDir()`. Calling `dir.Sync()` fsyncs the parent directory because the rename updates a buffered directory entry, and without it power loss can lose the rename even when the data is on disk. Rename alone is not durable, and models almost always miss this step.
 
 `Sync` is a real disk flush; batch it (write N records, `Sync` once at a checkpoint), and note macOS `F_FULLFSYNC` is slow. `os.CopyFS` [1.23] copies an `fs.FS` tree to disk (symlinks via `io/fs.ReadLinkFS` [1.25]) but does not fsync; wrap critical results above.
 
 ---
 
-## Path Handling {#paths}
+## Path handling {#paths}
 
 ```go
 import "path/filepath"   // OS paths — handles "\" on Windows, volume names, cleaning
@@ -242,11 +243,11 @@ err := filepath.WalkDir("./data", func(path string, d fs.DirEntry, err error) er
 })
 ```
 
-`filepath` vs `path`. `path/filepath` = OS filesystem (separators, `Clean`, volumes). `path` = always-`/` paths: URLs, `embed.FS`, and **all `fs.FS` names**. Using `filepath.Ext`/`Join` on an `fs.FS` name breaks on Windows (backslashes) and on archive/embed contents. Path-traversal defense (sanitizing user input, `filepath.Rel` checks, why string cleaning is insufficient) lives in [security.md](security.md#injection-exec), prefer [`os.Root`](#os-root) over manual validation.
+`filepath` vs `path`. `path/filepath` = OS filesystem (separators, `Clean`, volumes). `path` = always-`/` paths: URLs, `embed.FS`, and **all `fs.FS` names**. Using `filepath.Ext`/`Join` on an `fs.FS` name breaks on Windows (backslashes) and on archive/embed contents. Path-traversal defense (sanitizing user input, `filepath.Rel` checks, why string cleaning is insufficient) lives in [security.md](security.md#injection-exec); prefer [`os.Root`](#os-root) over manual validation.
 
 ---
 
-## Directory-Scoped I/O (`os.Root`) [Go 1.24+] {#os-root}
+## Directory-scoped I/O (`os.Root`) [Go 1.24+] {#os-root}
 
 `os.Root` confines every operation to a directory. Unlike `filepath.Clean` + prefix checks (which TOCTOU and symlinks defeat), the confinement is enforced by the OS at each syscall, and **symlinks that point outside the root are rejected too**.
 
@@ -267,11 +268,11 @@ sub, err := root.OpenRoot("user")                // [1.25] nested root, still co
 fsys := root.FS()                                // adapt to fs.FS (implements ReadLinkFS [1.25])
 ```
 
-The [1.24] set mirrors the common `os` calls (`Open`, `Create`, `Mkdir`, `Stat`, `Lstat`, `Remove`, `OpenFile`, …). [1.25] rounds it out to a near-complete mirror: `Chmod`, `Chown`, `Chtimes`, `Lchown`, `Link`, `MkdirAll`, `RemoveAll`, `ReadFile`, `WriteFile`, `Readlink`, `Symlink`, nested `OpenRoot`, and `Rename`. For a one-shot open without keeping a `*Root`, `os.OpenInRoot(dir, name)` [1.24]. Use `os.Root` for **every** user-controlled path; upload handlers, template/static serving, archive extraction (each entry through `root.Create`).
+The [1.24] set mirrors the common `os` calls (`Open`, `Create`, `Mkdir`, `Stat`, `Lstat`, `Remove`, `OpenFile`, …). [1.25] rounds it out to a near-complete mirror: `Chmod`, `Chown`, `Chtimes`, `Lchown`, `Link`, `MkdirAll`, `RemoveAll`, `ReadFile`, `WriteFile`, `Readlink`, `Symlink`, nested `OpenRoot`, and `Rename`. For a one-shot open without keeping a `*Root`, `os.OpenInRoot(dir, name)` [1.24]. Use `os.Root` for every user-controlled path: upload handlers, template and static serving, and archive extraction (opening each entry through `root.Create`).
 
 ---
 
-## fs.FS: Filesystem Abstraction [Go 1.16+] {#fs-fs}
+## fs.FS: filesystem abstraction [Go 1.16+] {#fs-fs}
 
 `io/fs.FS` is the universal **read-only** filesystem interface. Accept `fs.FS` in library code and the same function works over a real directory, embedded assets, a zip, or an in-memory test FS: no disk, no globals.
 
@@ -321,7 +322,7 @@ if grown != base+1 || same != grown {
 // fstest.TestFS(testFS, "main.go") checks the FS implementation obeys the fs.FS contract.
 ```
 
-**Key interfaces & helpers in `io/fs`:**
+Key interfaces and helpers in `io/fs`:
 
 | Interface | Method | Use |
 |---|---|---|
@@ -342,7 +343,7 @@ if path.Ext(name) == ".go" { /* ... */ }
 
 ---
 
-## File Watching: fsnotify {#fsnotify}
+## File watching: fsnotify {#fsnotify}
 
 No stdlib file watcher; `github.com/fsnotify/fsnotify` is the de-facto choice (kqueue/inotify/ReadDirectoryChangesW under one API).
 
@@ -368,11 +369,11 @@ for {
 }
 ```
 
-Rules. It does **not** recurse: `filepath.WalkDir` the tree on startup and `Add` each directory (and add newly-created dirs as you see them). Atomic-save editors (and the [atomic write recipe](#durability) above) fire `Rename`/`Create`, not `Write` ; watch all three for config reload. **Debounce** bursty events (a single save can emit several) with a short `time.AfterFunc` (~100 ms) before acting.
+Rules. It does **not** recurse: `filepath.WalkDir` the tree on startup and `Add` each directory (and add newly-created dirs as you see them). Atomic-save editors (and the [atomic write recipe](#durability)) fire `Rename` or `Create`, not `Write`; watch all three for config reload. **Debounce** bursty events (a single save can emit several) with a short `time.AfterFunc` (~100 ms) before acting.
 
 ---
 
-## File Embedding {#embed}
+## File embedding {#embed}
 
 `//go:embed` [1.16] compiles files into the binary as a string, `[]byte`, or `embed.FS` (which is an `fs.FS`, so everything in [fs.FS](#fs-fs) applies).
 
@@ -417,7 +418,7 @@ Caveats that bite: advisory locks don't stop a non-cooperating writer; locks are
 |---|---|---|
 | Read/write/temp files, paths, walk | stdlib `os`/`io`/`bufio`/`io/fs`/`path/filepath` | **Default** |
 | Old `ioutil` helpers | `os.*` / `io.*` equivalents | `io/ioutil` **deprecated [1.16]** |
-| Traversal-safe rooted I/O | stdlib `os.Root` [1.24] | **Default** : prefer over manual checks |
+| Traversal-safe rooted I/O | stdlib `os.Root` [1.24] | **Default**: prefer over manual checks |
 | Testable filesystem | stdlib `testing/fstest` (`MapFS`, `TestFS`) | **Default** |
 | Embed assets | stdlib `embed` [1.16] | **Default** |
 | File watching | `github.com/fsnotify/fsnotify` | Active, de-facto standard |
@@ -431,23 +432,23 @@ Caveats that bite: advisory locks don't stop a non-cooperating writer; locks are
 | Ver | File/IO-relevant |
 |---|---|
 | **1.16** | `io/fs` (`fs.FS`, `WalkDir`, `Glob`); `embed`; `os.ReadFile`/`WriteFile`/`CreateTemp`/`MkdirTemp`; `io.ReadAll`/`io.Discard`; `io/ioutil` **deprecated** |
-| **1.17** |; (no major file/IO additions) |
+| **1.17** | No major file/IO additions |
 | **1.20** | `filepath.SkipAll` / `fs.SkipAll`; multierror-friendly `errors.Join` for batch I/O failures |
 | **1.21** | `log/slog` (structured logging for I/O errors) |
 | **1.22** | `http.FileServerFS` / `http.ServeFileFS` (serve `fs.FS` / `embed.FS`); range-over-int |
 | **1.23** | `os.CopyFS` (copy an `fs.FS` to disk); timer-leak rules change (relevant to debounced watchers) |
-| **1.24** | **`os.Root`** / `os.OpenRoot` / `os.OpenInRoot` ; traversal- & symlink-safe rooted I/O |
+| **1.24** | **`os.Root`** / `os.OpenRoot` / `os.OpenInRoot`: traversal- and symlink-safe rooted I/O |
 | **1.25** | `os.Root` expanded (`Chmod`,`Chown`,`Chtimes`,`Lchown`,`Link`,`MkdirAll`,`RemoveAll`,`ReadFile`,`WriteFile`,`Symlink`,`Readlink`, nested `OpenRoot`); `io/fs.ReadLinkFS`; `os.DirFS`/`Root.FS` implement it |
 | **1.26** | I/O surface stable; broader stdlib changes (see errors-and-resilience.md) |
 | **1.27** | `encoding/json/v2` + `encoding/json/jsontext` standard (GA 2026-08-19); v1 `encoding/json` re-backed by v2, error text may differ. Affects streaming JSON decoders over readers. |
 
 ---
 
-## Anti-Patterns {#anti-patterns}
+## Anti-patterns {#anti-patterns}
 
-| Anti-Pattern | Problem | Fix |
+| Anti-pattern | Problem | Fix |
 |---|---|---|
-| `os.ReadFile` on large/untrusted input | loads all into memory. OOM / zip-bomb | stream via `os.Open` + `Scanner`/`io.Copy`; wrap in `io.LimitReader` |
+| `os.ReadFile` on large/untrusted input | loads all into memory; OOM / zip-bomb | stream via `os.Open` + `Scanner`/`io.Copy`; wrap in `io.LimitReader` |
 | `os.WriteFile` for important data | not atomic, not durable; torn/empty file on crash | [atomic write recipe](#durability): temp → `Sync` → `Rename` → dir `Sync` |
 | `os.Rename` and assuming durable | dir entry is buffered; rename can be lost on power loss | fsync the **parent directory** after rename |
 | Temp file in `os.TempDir()` then rename to data dir | cross-filesystem `Rename` → `EXDEV` | `os.CreateTemp(dir, …)` in the **target** directory |
@@ -472,21 +473,21 @@ Caveats that bite: advisory locks don't stop a non-cooperating writer; locks are
 2. Putting the temp file in `os.TempDir()` then renaming into the data dir → cross-FS `EXDEV`. Temp must be in the **target directory**.
 3. Forgetting to fsync the **directory** after `Rename` (the single most-missed durability step).
 4. `defer bw.Flush()` / `defer f.Close()` on a write path with the error ignored; masks a truncated write as success.
-5. Using `bufio.Scanner` for long lines and not checking `sc.Err()` ; silent `ErrTooLong` at the 64 KiB default; data lost.
-6. Importing `io/ioutil` ; deprecated since [1.16]; use `os.*`/`io.*`.
-7. Hand-rolling a read/write loop instead of `io.Copy` ; loses the `WriteTo`/`ReaderFrom`/`sendfile` fast path.
+5. Using `bufio.Scanner` for long lines and not checking `sc.Err()`: silent `ErrTooLong` at the 64 KiB default; data lost.
+6. Importing `io/ioutil`, deprecated since [1.16]; use `os.*`/`io.*`.
+7. Hand-rolling a read/write loop instead of `io.Copy`, which loses the `WriteTo`/`ReaderFrom`/`sendfile` fast path.
 8. `path` vs `path/filepath` confusion; using `filepath` on `fs.FS`/`embed.FS` names breaks on Windows and in archives.
-9. Checking the error before `n > 0` on `Read` ; drops a final chunk delivered with `io.EOF`.
+9. Checking the error before `n > 0` on `Read`, which drops a final chunk delivered with `io.EOF`.
 10. Validating user paths with `filepath.Clean` + prefix checks (TOCTOU- and symlink-vulnerable) instead of `os.Root` [1.24].
 11. Assuming `os.Root` is 1.24-complete: `Chmod`/`MkdirAll`/`Link`/nested `OpenRoot` etc. arrived in [1.25].
 12. `defer f.Close()` in a loop → fd leak; extract a per-iteration function.
-13. Accepting `*os.File` in library APIs instead of `fs.FS` ; untestable; can't pass `fstest.MapFS`/`embed.FS`.
-14. Expecting a stdlib portable file lock; there isn't one; advisory locks are OS-specific and per-fd.
+13. Accepting `*os.File` in library APIs instead of `fs.FS`, which makes code untestable and unable to pass `fstest.MapFS`/`embed.FS`.
+14. Expecting a stdlib portable file lock; none exists, and advisory locks are OS-specific and per-fd.
 15. `0644` (legacy octal) or `644` (decimal!) for permissions instead of `0o644` [1.13]; and forgetting umask masks the requested mode.
 
 ---
 
-## See Also {#see-also}
+## See also {#see-also}
 
 - [security.md](security.md#injection-exec), path traversal & command injection, why `os.Root` beats string sanitizing
 - [encoding-and-serialization.md](encoding-and-serialization.md), JSON/CSV streaming decoders over `io.Reader`
@@ -501,6 +502,6 @@ Caveats that bite: advisory locks don't stop a non-cooperating writer; locks are
 
 - pkg.go.dev/{[os](https://pkg.go.dev/os), [io](https://pkg.go.dev/io), [bufio](https://pkg.go.dev/bufio), [io/fs](https://pkg.go.dev/io/fs), [embed](https://pkg.go.dev/embed), [testing/fstest](https://pkg.go.dev/testing/fstest), [path/filepath](https://pkg.go.dev/path/filepath)}
 - go.dev/doc/go1.16 (`io/fs`, `embed`, `os.ReadFile`/`WriteFile`, `ioutil` deprecation); go1.23 (`os.CopyFS`); go1.24 (`os.Root`); go1.25 (`os.Root` method expansion, `io/fs.ReadLinkFS`)
-- `os.File.Sync`, `io.Copy` (WriteTo/ReaderFrom fast path), `bufio.MaxScanTokenSize`/`ErrTooLong` ; package docs, verified 2026-06
+- `os.File.Sync`, `io.Copy` (WriteTo/ReaderFrom fast path), `bufio.MaxScanTokenSize`/`ErrTooLong`: package docs, verified 2026-06
 - `github.com/fsnotify/fsnotify`, `github.com/gofrs/flock`, `github.com/spf13/afero` repos
 - LWN/POSIX `rename(2)` + `fsync(2)` durability semantics (directory fsync requirement)

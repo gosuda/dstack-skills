@@ -1,8 +1,8 @@
-# Advanced Testing Patterns
+# Advanced testing patterns
 
 Beyond table-driven tests: native fuzzing finds inputs you didn't imagine, property-based tests check invariants over thousands of cases, `synctest` makes time-dependent concurrency *deterministic*, and `benchstat` tells you whether a change is real or noise.
 
-Anchor on formal invariants and algebraic properties (verify pre- and post-conditions $\{P\} C \{Q\}$ rather than accidental execution traces) and ruthless empirical validation (run real dependencies in containers, replace flaky wall-clock sleeps with deterministic simulation, and test state transitions so tests survive refactorings). The meta-rule: **don't mock what you can run for real** (testcontainers), and don't run for real what a fake clock can simulate (`synctest`).
+Anchor on formal invariants and algebraic properties (verify pre- and post-conditions $\{P\} C \{Q\}$ rather than accidental execution traces) and empirical validation (run real dependencies in containers, replace flaky wall-clock sleeps with deterministic simulation, and test state transitions so tests survive refactorings). The meta-rule: **don't mock what you can run for real** (testcontainers), and don't run for real what a fake clock can simulate (`synctest`).
 
 > Verified against Go **1.26.4** (stable) + the final **Go 1.27** release notes (GA 2026-08-19; current stable pin 1.27.3 per SKILL.md), re-checked 2026-10 after 2026-06 RC research. Version tags `[1.N]` mark the release a claim applies to. This is the DELTA beyond [testing.md](testing.md): table-driven, subtests, `httptest`, basic `f.Add`/`f.Fuzz`, golden files, and `b.Loop` live there.
 
@@ -15,21 +15,21 @@ Anchor on formal invariants and algebraic properties (verify pre- and post-condi
 - `goleak.VerifyNone(t)` fights `t.Parallel()`: goroutines from sibling tests look like leaks. Prefer `goleak.VerifyTestMain(m)` once per package.
 - Don't mock value types or what you own. Mock at *process boundaries* (network, clock, third-party SDKs). For your own DB layer, a real container beats a hand-rolled mock that drifts from SQL reality.
 
-## Table of Contents
+## Table of contents
 1. [Native fuzzing in depth](#fuzzing-depth)
-2. [Property-Based Testing](#property-based)
+2. [Property-based testing](#property-based)
 3. [Mocking strategy: hand mocks vs generators vs none](#mocking-strategy)
 4. [Integration testing with containers](#integration-containers)
-5. [Contract Testing](#contract-testing)
-6. [Snapshot Testing](#snapshot-testing)
-7. [Synctest Patterns](#synctest-patterns)
+5. [Contract testing](#contract-testing)
+6. [Snapshot testing](#snapshot-testing)
+7. [Synctest patterns](#synctest-patterns)
 8. [Benchmark stability & benchstat](#benchmark-stability)
 9. [Flaky-test isolation](#flaky-isolation)
 10. [Coverage of generics](#generics-coverage)
-11. [Load Testing](#load-testing)
-12. [Chaos Engineering](#chaos-engineering)
-13. [Goroutine Leak Detection](#goroutine-leaks)
-14. [Test Architecture](#test-architecture)
+11. [Load testing](#load-testing)
+12. [Chaos engineering](#chaos-engineering)
+13. [Goroutine leak detection](#goroutine-leaks)
+14. [Test architecture](#test-architecture)
 15. [Library landscape & status](#libraries)
 16. [Version map 1.18→1.27](#versions)
 17. [What models get wrong](#stale)
@@ -40,7 +40,7 @@ Anchor on formal invariants and algebraic properties (verify pre- and post-condi
 
 `go test` fuzzing [1.18] is coverage-guided (libFuzzer-style mutation), with automatic shrinking and a regression corpus. The basics (`f.Add`, `f.Fuzz`) are in [testing.md#fuzzing](testing.md#fuzzing); here is what trips people up.
 
-**The hard constraints** (from the official spec; these are compile/run errors, not style):
+Hard constraints from the official spec (compile or run errors, not style):
 
 - A fuzz target takes **`*testing.T` first**, then the fuzzing args; **exactly one** `f.Fuzz` per `FuzzXxx`.
 - Fuzzing args are a **closed type set**: `string`, `[]byte`; `int`,`int8`,`int16`,`int32`/`rune`,`int64`; `uint`,`uint8`/`byte`,`uint16`,`uint32`,`uint64`; `float32`,`float64`; `bool`. **No structs/slices/maps/time.Time.** Every `f.Add` seed (and every `testdata/fuzz` file) must match the arg types **exactly, in order**.
@@ -81,9 +81,9 @@ func FuzzUser(f *testing.F) {
 }
 ```
 
-**Corpus layout & CI strategy**: the part models skip:
+Corpus layout and CI strategy:
 
-- **Seed corpus** = `f.Add` calls **plus** files in `testdata/fuzz/FuzzXxx/`; seeds run on *every* `go test` (fuzzing or not), so **commit them**. **Generated corpus** lives in `$GOCACHE/fuzz`, machine-local; **do not commit**.
+- Seed corpus = `f.Add` calls plus files in `testdata/fuzz/FuzzXxx/`; seeds run on *every* `go test` (fuzzing or not), so **commit them**. **Generated corpus** lives in `$GOCACHE/fuzz`, machine-local; **do not commit**.
 - A discovered failure is auto-written to `testdata/fuzz/FuzzXxx/<hash>` and becomes a **permanent regression test** run by default. Commit it with the fix.
 - `go test -fuzz` with **no `-fuzztime` runs forever**, which is useless in CI. Pattern: a time-boxed fuzz job (`-fuzztime=60s` per target) nightly, plus the always-on seed-corpus replay in the normal unit run. For continuous deep fuzzing, native Go targets are supported by **OSS-Fuzz**.
 
@@ -94,11 +94,11 @@ go test ./...
 
 The first line is the time-boxed nightly fuzz job. The second replays the seed plus regression corpus without fuzzing.
 
-**Knobs & limits:** `-fuzzminimizetime` (shrink budget; `0` disables shrinking), `-parallel` (defaults `$GOMAXPROCS`; `-cpu` is ignored while fuzzing). Coverage instrumentation exists **only on AMD64 and ARM64**; on other arches the corpus can't grow, so fuzzing degenerates to replay. Large binary seeds: convert with `golang.org/x/tools/cmd/file2fuzz` (encodes a file as a `[]byte` corpus entry). **A fuzz failure prints a `go test -run=FuzzXxx/<hash>` line; paste it to reproduce deterministically.**
+Knobs and limits: `-fuzzminimizetime` (shrink budget; `0` disables shrinking), `-parallel` (defaults `$GOMAXPROCS`; `-cpu` is ignored while fuzzing). Coverage instrumentation exists **only on AMD64 and ARM64**; on other arches the corpus can't grow, so fuzzing degenerates to replay. Large binary seeds: convert with `golang.org/x/tools/cmd/file2fuzz` (encodes a file as a `[]byte` corpus entry). **A fuzz failure prints a `go test -run=FuzzXxx/<hash>` line; paste it to reproduce deterministically.**
 
 ---
 
-## Property-Based Testing {#property-based}
+## Property-based testing {#property-based}
 
 When inputs don't fit fuzzing's type whitelist (structs, slices of structs, stateful sequences), use `pgregory.net/rapid`: generate typed values, assert invariants, get **automatic shrinking** to a minimal failing case.
 
@@ -171,7 +171,7 @@ Property tests vs fuzzing: fuzzing is coverage-*guided* (best for parsers/decode
 
 ## Mocking strategy: hand mocks vs generators vs none {#mocking-strategy}
 
-**Decision order.** (1) Can you use the real thing cheaply? Use it (in-memory fake, `httptest`, testcontainer). (2) Small interface (≤3 methods)? Hand-write a mock. (3) Large/volatile interface verified across many tests? Generate. **Mock at the *boundary*** (network calls, the clock, third-party SDKs), never your own value types or pure functions.
+Decision order: (1) Can you use the real thing cheaply? Use it (in-memory fake, `httptest`, testcontainer). (2) Small interface (≤3 methods)? Hand-write a mock. (3) Large/volatile interface verified across many tests? Generate. **Mock at the *boundary*** (network calls, the clock, third-party SDKs), never your own value types or pure functions.
 
 Function fields make per-test behavior trivial, with zero dependencies. Hand mocks are the default.
 
@@ -184,7 +184,7 @@ func (s stubRepo) GetUser(ctx context.Context, id string) (*User, error) {
 }
 ```
 
-**Generated mocks: pick one and know what it is:**
+Generated mocks:
 
 | Tool | Import / status [2026] | Style | Use when |
 |---|---|---|---|
@@ -232,7 +232,7 @@ Generate via the `tool` directive [1.24] so the version is pinned in `go.mod` (n
 //go:generate go tool mockgen -source=repo.go -destination=mock_repo_test.go -package=user
 ```
 
-**When NOT to mock** (the expert call models miss): mocking your own database layer encodes your *assumptions* about SQL, not its *behavior*; the mock passes while the query is wrong (use a container). Mocking time via an injected `Clock` interface is now inferior to a `synctest` fake clock (no production interface pollution). Over-mocking asserts *internal implementation details* (which private methods were called and how many times) instead of *system behavior and invariants*; those tests break on harmless refactorings. **A test that only verifies "the mock was called" or echoes the mock's return value verifies zero invariants.** Verify the system's state transitions and typed error handling instead.
+When not to mock: mocking your own database layer encodes your *assumptions* about SQL, not its *behavior*; the mock passes while the query is wrong (use a container). Mocking time via an injected `Clock` interface is now inferior to a `synctest` fake clock (no production interface pollution). Over-mocking asserts *internal implementation details* (which private methods were called and how many times) instead of *system behavior and invariants*; those tests break on harmless refactorings. **A test that only verifies "the mock was called" or echoes the mock's return value verifies zero invariants.** Verify the system's state transitions and typed error handling instead.
 
 See also [testing.md#mocking](testing.md#mocking) for the interface-at-the-consumer principle.
 
@@ -269,13 +269,13 @@ func newPostgres(t *testing.T) string {
 }
 ```
 
-**Expert points:** (1) The #1 flake is **starting a query before the container is ready**: an open TCP port ≠ Postgres accepting connections; use a log/SQL-ping wait strategy, and note Postgres logs "ready" *twice* (init + real start), hence `WithOccurrence(2)`. (2) **One container per package, not per test**: share via `TestMain`; isolate state with per-test schemas/transactions or truncate in `t.Cleanup`. (3) Gate behind `//go:build integration` (or `testing.Short()`); requires a Docker/Podman socket in CI. (4) Reusable containers and Ryuk (the reaper sidecar) speed local iteration but need care in CI; confirm the current flag/env via the testcontainers docs `[verify]`.
+Key failure modes: (1) The #1 flake is **starting a query before the container is ready**: an open TCP port ≠ Postgres accepting connections; use a log/SQL-ping wait strategy, and note Postgres logs "ready" *twice* (init + real start), hence `WithOccurrence(2)`. (2) **One container per package, not per test**: share via `TestMain`; isolate state with per-test schemas/transactions or truncate in `t.Cleanup`. (3) Gate behind `//go:build integration` (or `testing.Short()`); requires a Docker/Podman socket in CI. (4) Reusable containers and Ryuk (the reaper sidecar) speed local iteration but need care in CI; confirm the current flag/env via the testcontainers docs `[verify]`.
 
 See also [testing.md#integration](testing.md#integration) and [database.md](database.md).
 
 ---
 
-## Contract Testing {#contract-testing}
+## Contract testing {#contract-testing}
 
 When two services evolve independently, prove the consumer works against the real provider, not against a static recording of it. A recorded pact (JSON) plus replay pins the bytes the provider once sent; an equivalent reimplementation that renames a field or reorders output passes the provider's own tests yet breaks the replay, and the replay breakage proves nothing about what the consumer actually needs. Run both sides together instead: start the real provider (its actual handler, or the service in a container), drive it with the real consumer, and assert semantic predicates on what the consumer decodes.
 
@@ -329,11 +329,11 @@ func TestUserClientSurfacesProviderErrors(t *testing.T) {
 
 Three properties, each independent of byte layout: the consumer decodes the real provider's responses, it tolerates additive fields from a newer provider (backward compatibility), and it surfaces provider failures as typed errors instead of silent zero values (fault behavior).
 
-**Separating inspection artifacts from proof**: A recorded pact file is an *inspection and schema synchronization artifact* shared between teams. Replaying against recorded JSON proves only that the consumer parses historical payloads; it does not prove provider compatibility. When services share a repository or can run locally, live integration tests (real handlers or containerized services) provide the actual proof. When teams must cross organizational silos with Pact, define contracts using semantic matchers (types and ranges, never rigid byte literals), verify the pact against the live provider service on every change, and treat consumer replay green as weak evidence.
+Separating inspection artifacts from proof: a recorded pact file is an *inspection and schema synchronization artifact* shared between teams. Replaying against recorded JSON proves only that the consumer parses historical payloads; it does not prove provider compatibility. When services share a repository or can run locally, live integration tests (real handlers or containerized services) provide the actual proof. When teams must cross organizational silos with Pact, define contracts using semantic matchers (types and ranges, never rigid byte literals), verify the pact against the live provider service on every change, and treat consumer replay green as weak evidence.
 
 ---
 
-## Snapshot Testing {#snapshot-testing}
+## Snapshot testing {#snapshot-testing}
 
 For large structured output (rendered templates, serialized trees, CLI help), do not let saved bytes decide pass or fail. Snapshot helpers (`cupaloy.SnapshotT`, golden files) compare against committed output, and `UPDATE_SNAPSHOTS=true` overwrites the oracle: the test then proves the output did not change, not that it is right, and any equivalent reimplementation breaks it. Compare canonical form against a semantic predicate instead, and prove the predicate is sensitive enough to catch drift.
 
@@ -369,7 +369,7 @@ Three parts: canonicalize (sort maps, strip timestamps, UUIDs, and addresses) so
 
 ---
 
-## Synctest Patterns {#synctest-patterns}
+## Synctest patterns {#synctest-patterns}
 
 `testing/synctest` [stable 1.26; experiment 1.24] runs `f` in a **bubble**: a fake clock (starts midnight UTC 2000-01-01) that advances only when *every* goroutine in the bubble is **durably blocked**, plus isolation so background goroutines can't leak in. It is *the* tool for timeouts, retries, tickers, rate limiters, and `context.AfterFunc`. Basics: [testing.md#synctest](testing.md#synctest).
 
@@ -463,7 +463,7 @@ func TestHandlers(t *testing.T) {
 - (a) Each `t.Parallel()` subtest must own its fixtures; never share a writable map/DB row. Run `go test -race` in CI; most "heisenbugs" are data races. (The 1.22 loop-variable fix removed the classic `tc` capture bug, but *shared* fixtures still race.)
 - (b) Replace `time.Sleep`-based synchronization with `synctest` or channel signaling. A test that sleeps to "wait for" something is flaky by construction.
 - (c) `go test -shuffle=on` [1.17] randomizes order to surface ordering deps; `-count=1` disables result caching so a flake actually re-runs. Put both in CI.
-- (d) Leak detection (below): a leaked goroutine from test N fails test N+1.
+- (d) Leak detection ([Goroutine leak detection](#goroutine-leaks)): a leaked goroutine from test N fails test N+1.
 - Quarantine, don't ignore: reproduce a suspected flake with `go test -run TestX -count=100 -race`. `t.Skip` with a tracking issue beats a disabled-and-forgotten test.
 
 ---
@@ -488,11 +488,11 @@ func TestMapKeys(t *testing.T) {
 }
 ```
 
-**Expert points:** test the **constraint boundaries**: types with surprising comparison/ordering (`NaN` for floats, custom `Ordered`) and the zero value of each. Property-based tests shine here: a generic invariant (`Reverse(Reverse(s)) == s`) checked across `rapid`-generated element types beats any hand table. `go test -cover` reports generic functions, but **instantiation-aware coverage is a known gap** `[verify]`; rely on explicit per-type subtests, not the percentage.
+Test the constraint boundaries: types with surprising comparison/ordering (`NaN` for floats, custom `Ordered`) and the zero value of each. Property-based tests shine here: a generic invariant (`Reverse(Reverse(s)) == s`) checked across `rapid`-generated element types beats any hand table. `go test -cover` reports generic functions, but **instantiation-aware coverage is a known gap** `[verify]`; rely on explicit per-type subtests, not the percentage.
 
 ---
 
-## Load Testing {#load-testing}
+## Load testing {#load-testing}
 
 In-process load assertions catch regressions in CI; full load tests belong in staging, never production.
 
@@ -522,7 +522,7 @@ Assert on **p99/p999** latency and success rate, never the mean (it hides tail p
 
 ---
 
-## Chaos Engineering {#chaos-engineering}
+## Chaos engineering {#chaos-engineering}
 
 Inject faults to verify resilience (retries, breakers, timeouts from [errors-and-resilience.md](errors-and-resilience.md)) actually fire.
 
@@ -592,7 +592,7 @@ Interface-based injection covers most needs (test that retry stops after N, that
 
 ---
 
-## Goroutine Leak Detection {#goroutine-leaks}
+## Goroutine leak detection {#goroutine-leaks}
 
 Prefer one check per package, which works alongside `t.Parallel()`. Reserve per-test checks for cases that need scoping; they conflict with `t.Parallel()`.
 
@@ -613,11 +613,11 @@ func TestNoLeak(t *testing.T) {
 
 Filter known long-lived goroutines (pool maintenance, servers) with `IgnoreTopFunction`, not by disabling the check. Cancel every context you create; an uncancelled worker reports as a leak.
 
-**Why models get this wrong:** `goleak.VerifyNone(t)` snapshots all goroutines at call time, so under `t.Parallel()` *sibling* tests' goroutines get flagged as leaks. Go 1.26 shipped an experimental **goroutine-leak profile**, GA in [1.27] as the `goroutineleak` profile (`runtime/pprof`, `/debug/pprof/goroutineleak`; the `goroutineleakprofile` GOEXPERIMENT is deleted), for production diagnosis and complementary to `goleak`. See also [concurrency.md#goroutine-lifecycle](concurrency.md#goroutine-lifecycle).
+Common mistake: `goleak.VerifyNone(t)` snapshots all goroutines at call time, so under `t.Parallel()` *sibling* tests' goroutines get flagged as leaks. Go 1.26 shipped an experimental **goroutine-leak profile**, GA in [1.27] as the `goroutineleak` profile (`runtime/pprof`, `/debug/pprof/goroutineleak`; the `goroutineleakprofile` GOEXPERIMENT is deleted), for production diagnosis and complementary to `goleak`. See also [concurrency.md#goroutine-lifecycle](concurrency.md#goroutine-lifecycle).
 
 ---
 
-## Test Architecture {#test-architecture}
+## Test architecture {#test-architecture}
 
 Helpers (`t.Helper()` fixes the reported line; `t.Cleanup` runs after subtests and even after `t.FailNow`):
 
@@ -702,25 +702,25 @@ Rules: `//go:build integration` (or `testing.Short()`) gates slow tests; `packag
 1. Trying to fuzz a struct/slice/map: **only the scalar+`string`+`[]byte` set is allowed**; fuzz `[]byte` and decode, or use `rapid`.
 2. `f.Add` seeds whose types don't match the fuzz args exactly → panic at test start, not a compile hint.
 3. Letting `go test -fuzz` run with no `-fuzztime` in CI (runs forever); or forgetting that **seeds + `testdata/fuzz` regressions run on plain `go test`** and must be committed (generated corpus in `$GOCACHE` must not).
-4. Importing the **archived `github.com/golang/mock`**; the maintained fork is `go.uber.org/mock` [v0.6.0].
-5. `defer ctrl.Finish()` after `gomock.NewController(t)`; redundant; the controller registers `t.Cleanup`.
-6. Mocking the database/clock/value types instead of **using a container** / `synctest`; mocks encode assumptions, then pass while the real query/timing is wrong.
-7. `goleak.VerifyNone(t)` together with `t.Parallel()`; sibling goroutines flag as leaks; use `VerifyTestMain`.
+4. Importing the **archived `github.com/golang/mock`**: the maintained fork is `go.uber.org/mock` [v0.6.0].
+5. `defer ctrl.Finish()` after `gomock.NewController(t)`: redundant; the controller registers `t.Cleanup`.
+6. Mocking the database/clock/value types instead of **using a container** / `synctest`: mocks encode assumptions, then pass while the real query/timing is wrong.
+7. `goleak.VerifyNone(t)` together with `t.Parallel()`: sibling goroutines flag as leaks; use `VerifyTestMain`.
 8. Reporting a single `-bench` run, or claiming a win when benchstat shows `~` (no significant difference); **re-running until green is p-hacking**.
-9. Reading benchstat as "mean ±%"; it's **median + 95% CI + Mann-Whitney p**; high `±%` means a noisy machine, not a result.
-10. `time.Sleep` to synchronize tests; flaky by construction; use `synctest` or channels.
+9. Reading benchstat as "mean ±%": it's **median + 95% CI + Mann-Whitney p**; high `±%` means a noisy machine, not a result.
+10. `time.Sleep` to synchronize tests: flaky by construction; use `synctest` or channels.
 11. Calling `t.Run`/`t.Parallel`/`t.Deadline` **inside a `synctest` bubble** (forbidden), or doing real network/file I/O in a bubble (stalls the fake clock, use `net.Pipe`).
-12. `defer` for teardown that must survive `t.Fatal`; use `t.Cleanup`.
-13. Assuming generic code is tested because lines are covered; it needs **per-type-argument** subtests / property tests.
+12. `defer` for teardown that must survive `t.Fatal`: use `t.Cleanup`.
+13. Assuming generic code is tested because lines are covered: it needs **per-type-argument** subtests / property tests.
 14. Saved-output oracles (snapshot/golden) over any output, deterministic or not: they pin bytes instead of proving behavior, and any equivalent reimplementation breaks them. Assert semantic predicates over canonical form; use saved output only as an inspection aid.
 15. Cross-service checks via recorded pacts instead of a shared integration test against the real provider: replays pin bytes an equivalent reimplementation breaks. Pact is an inspection artifact for cross-team contracts; verify against live providers on every change.
 16. Starting queries before a testcontainer is *ready* (port-open ≠ accepting); use a log/ping wait strategy (`WithOccurrence(2)` for Postgres).
-17. Forgetting `-shuffle=on` / `-count=1` in CI; caches hide flakes and ordering deps.
+17. Forgetting `-shuffle=on` / `-count=1` in CI: caches hide flakes and ordering deps.
 18. Treating mock-return echoes or call counts as proof of correctness. A test that programs a mock to return a value and asserts that the caller returns that value proves zero caller invariants. Verify state transitions on in-memory stores and typed error handling instead.
 
 ---
 
-## See Also {#see-also}
+## See also {#see-also}
 - [testing.md](testing.md): table-driven, subtests, `httptest`, basic fuzz/`b.Loop`/golden, synctest basics
 - [concurrency.md](concurrency.md): race detector, goroutine lifecycle, `errgroup`
 - [errors-and-resilience.md](errors-and-resilience.md): retries/breakers/timeouts the chaos tests exercise

@@ -101,7 +101,7 @@ func main() {
 // In benchmarks the framework wires it: go test -bench=. -cpuprofile=cpu.prof
 ```
 
-**Stale-model note:** flame graphs do **not** need `uber/go-torch` (deprecated); `go tool pprof -http` renders them natively and they're the default view in 1.26.
+Note: flame graphs do not need `uber/go-torch` (deprecated); `go tool pprof -http` renders them natively and they are the default view in 1.26.
 
 ---
 
@@ -115,7 +115,7 @@ ctx, task := trace.NewTask(ctx, "http_request"); defer task.End()
 trace.WithRegion(ctx, "db", func() { queryDB(ctx) })
 ```
 
-**Overhead is stale folklore.** Pre-1.21 tracing cost ~10-20% CPU; `[1.21]` cut traceback cost ~10× (≈1-2%), and `[1.22]` made the format splittable, enabling continuous tracing/flight recording. `[1.23]` flushes trace data on uncaught panics.
+Tracing overhead is no longer prohibitive. Pre-1.21 tracing cost ~10-20% CPU; `[1.21]` cut traceback cost ~10× (≈1-2%), and `[1.22]` made the format splittable, enabling continuous tracing/flight recording. `[1.23]` flushes trace data on uncaught panics.
 
 ### Flight recorder `[1.25]`
 
@@ -151,7 +151,7 @@ go version -m ./server | grep pgo       # verify applied
 go tool pprof -proto a.pprof b.pprof > default.pgo   # merge profiles for robustness
 ```
 
-**Truths & pitfalls:** microbenchmarks are *bad* PGO profiles (sliver of program → tiny gains); use real traffic; the go command **errors** if `default.pgo` is in a non-main package; profiles are **portable across GOOS/GOARCH**; **source-stable** (last week's profile matches today's build by in-function line offsets; PGO-on-PGO doesn't flap, so no two-stage canary); a stale profile optimizes cold paths but won't *slow* hot ones. **Build overhead is no longer a reason to skip it `[1.23]`**: from 100%+ on large builds down to single-digit %. Field data: Datadog ~5.4% (1.21), >10% on some 1.22 services; Uber runs it fleet-wide. "PGO only affects layout, not inlining" is wrong; it raises the inlining budget for hot call sites (see [Inlining](#inlining)).
+Pitfalls: microbenchmarks are bad PGO profiles (they cover only a sliver of the program and yield tiny gains), so use real traffic. The `go` command errors if `default.pgo` sits in a non-main package. Profiles are portable across GOOS/GOARCH and source-stable (last week's profile matches today's build by in-function line offsets, and PGO-on-PGO does not flap, so no two-stage canary is needed); a stale profile optimizes cold paths but will not slow hot ones. Build overhead is no longer a reason to skip it `[1.23]`: it dropped from 100%+ on large builds to single-digit %. Field data: Datadog saw ~5.4% (1.21) and >10% on some 1.22 services; Uber runs it fleet-wide. "PGO only affects layout, not inlining" is wrong; it raises the inlining budget for hot call sites (see [Inlining](#inlining)).
 
 ---
 
@@ -187,7 +187,7 @@ func processPtr(v *Payload)    { /* ... */ }   // RIGHT: skips the deep copy
 
 More stack allocation `[1.25][1.26]`: the compiler now keeps far more off-heap. `[1.25]` some small variable-sized `make([]T, 0, n)` get a speculative stack buffer; `[1.26]` `append` can start from one, and some *escaping* slices are built on-stack then moved to the heap only at the return boundary. So `var s []T` + append-growth → `make([]T, 0, 10)` can drop allocs to **zero**, not just one. Bisect a suspected bad stack-alloc with `-gcflags=all=-d=variablemakehash=n` (disables the `variablemake` optimization `[1.25+]`).
 
-> **[verify]** Single-source (weak SO citation): static *array* stack allocation is capped at `MaxStackVarSize` ≈ 128 KB `[1.24]` (64 KB with `smallframes`); larger static arrays unconditionally heap. Plausible and orthogonal to the slice-stack work above, but uncorroborated; verify the number before relying on it.
+> The compiler keeps a variable on the stack only up to `MaxStackVarSize` (128 KB) and an implicit variable only up to `MaxImplicitStackVarSize` (64 KB) in Go 1.27.5 (`src/cmd/compile/internal/ir/cfg.go`). The `smallframes` flag lowers these limits (`src/cmd/compile/internal/base/flag.go`).
 
 ---
 
@@ -220,7 +220,7 @@ func handle(data []byte) []byte {
 }
 ```
 
-**Traps:** forgetting `Reset()` leaks the previous request's data (a *correctness* bug); pooling values not pointers → extra alloc per `Put` (SA6002); no size guard on variable buffers → a giant buffer recycled forever; guard `if buf.Cap() <= maxKeep { bufferPool.Put(buf) }`; pooling objects that escape into long-lived structures → use-after-recycle; pooling tiny (<~64 B) objects → cross-P bookkeeping costs more than an alloc. `Get`/`Put` is ~3 ns on the per-P fast path, ~20 ns on a steal; always benchmark; for rare allocations ROI is negative.
+Traps: forgetting `Reset()` leaks the previous request's data (a correctness bug); pooling values instead of pointers adds an extra allocation per `Put` (SA6002); omitting a size guard on variable buffers lets a giant buffer recycle forever (guard with `if buf.Cap() <= maxKeep { bufferPool.Put(buf) }`); pooling objects that escape into long-lived structures causes use-after-recycle; and pooling tiny (<~64 B) objects costs more in cross-P bookkeeping than an allocation. `Get`/`Put` takes ~3 ns on the per-P fast path and ~20 ns on a steal; always benchmark, because for rare allocations ROI is negative.
 
 ---
 
@@ -239,7 +239,7 @@ small := strings.Clone(big[:10])        // [1.20] independent copy → big can b
 keep := make([]int, 3); copy(keep, src[:3])  // independent copy releases the big slice
 ```
 
-**Zero-copy `string`↔`[]byte` (`unsafe.String`/`unsafe.Slice` `[1.20]`):**
+Zero-copy `string`↔`[]byte` (`unsafe.String`/`unsafe.Slice` `[1.20]`):
 
 ```go
 s := unsafe.String(unsafe.SliceData(b), len(b)) // []byte→string, no copy; b MUST NOT be mutated after
@@ -254,9 +254,9 @@ Helpers `[1.20]`: `unsafe.String`/`StringData`/`Slice`/`SliceData` **replace** `
 
 The compiler inlines if cost ≤ 80 (`inlineMaxBudget`, a heuristic; each AST node ≈ 1, but `append`/`make` cost more) and there's no disqualifier. Inspect with `go build -gcflags='-m=2'` (`can inline f` / `inlining call to f` / `cannot inline g: ... cost N exceeds budget 80`).
 
-- **Mid-stack inlining since `[1.9]`:** non-leaf functions inline. The "fast path inlines, slow path outlined" idiom (`sync.Mutex.Lock` → `lockSlow`) gives a ~14% Lock win.
-- **PGO `[1.21+]` raises the budget for hot call sites** to `inlineHotMaxBudget = 2000`; a too-costly function can inline on a hot path.
-- **The disqualifier set has shrunk.** `recover`/`select`/`go`/some `defer`/labeled `break`/`for` loops historically blocked it; the loop restriction has progressively relaxed. **Don't assert "loops/`defer` block inlining"**; verify with `-gcflags=-m`. `//go:noinline` forces off; `go fix` `[1.26]` supports `//go:fix inline`.
+- Mid-stack inlining since `[1.9]`: non-leaf functions inline. The "fast path inlines, slow path outlined" idiom (`sync.Mutex.Lock` → `lockSlow`) gives a ~14% Lock win.
+- PGO `[1.21+]` raises the budget for hot call sites to `inlineHotMaxBudget = 2000`; a too-costly function can inline on a hot path.
+- The disqualifier set has shrunk. `recover`/`select`/`go`/some `defer`/labeled `break`/`for` loops historically blocked it; the loop restriction has progressively relaxed. **Don't assert "loops/`defer` block inlining"**; verify with `-gcflags=-m`. `//go:noinline` forces off; `go fix` `[1.26]` supports `//go:fix inline`.
 
 ---
 
@@ -271,7 +271,7 @@ type S struct { b int64; a bool; c bool } // RIGHT: 16 B
 
 Inspect with `unsafe.Sizeof`/`Alignof`/`Offsetof`. Lint with `fieldalignment` (`golang.org/x/tools/.../fieldalignment`, runnable `-fix`); **off by default in `go vet`** (its docs say findings rarely matter). Alignments: slice 24 B, string/interface 16 B, int64/float64/pointer/map/chan/func 8 B, int32/rune 4 B, int16 2 B, bool/byte 1 B.
 
-**False sharing:** two variables written by different cores in one 64-byte cache line make the line ping-pong across the coherence protocol. **The most-compact field order can *cause* this** by colocating independently-updated fields. Pad hot, independently-written fields to a full line:
+False sharing happens when two variables written by different cores share one 64-byte cache line and make the line ping-pong across the coherence protocol. The most-compact field order can cause this by colocating independently updated fields. Pad hot, independently written fields to a full line:
 
 ```go
 type Metrics struct { a, b atomic.Int64 }              // WRONG: one line; severe ping-pong
@@ -358,7 +358,7 @@ val, found := cache.Get("key")
 | `sync.Map` | Read-mostly / disjoint-key churn | Zero deps; hash-trie reimpl `[1.24]` widened its sweet spot |
 | `map` + `sync.RWMutex` | Write-heavy / contended keys / range-with-mutation | Full control, no deps |
 
-**`sync.Map` vs `map`+`RWMutex`:** `sync.Map` for read-mostly/append-mostly with many goroutines and disjoint keys; plain `map` behind a mutex for write-heavy/contended keys. The `[1.24]` rewrite widened where `sync.Map` wins, but it still boxes keys/values into `any` (alloc). **Cache the serialized bytes, not the Go struct**; avoids re-serialization per hit. Strategy/Redis detail: [data-structures-and-caching.md](data-structures-and-caching.md#caching-strategies).
+`sync.Map` vs `map`+`RWMutex`: use `sync.Map` for read-mostly/append-mostly with many goroutines and disjoint keys; plain `map` behind a mutex for write-heavy/contended keys. The `[1.24]` rewrite widened where `sync.Map` wins, but it still boxes keys/values into `any` (alloc). **Cache the serialized bytes, not the Go struct**; avoids re-serialization per hit. Strategy/Redis detail: [data-structures-and-caching.md](data-structures-and-caching.md#caching-strategies).
 
 ---
 
@@ -403,26 +403,26 @@ External continuous profilers (Datadog, Google Cloud Profiler, Pyroscope/Grafana
 
 ## Anti-patterns / what models get wrong {#anti-patterns}
 
-1. **`for i := 0; i < b.N` + `ResetTimer` + manual `sink`**: use `for b.Loop()` `[1.24]`; re-measure `allocs/op` from 1.24/1.25 (inlining fix `[1.26]`).
-2. **Old benchstat format/lib** (`time/op`/`delta`, `rsc.io/benchstat`); current is `golang.org/x/perf/cmd/benchstat`, `sec/op`/`vs base`, `~` = not significant.
-3. **`SetBlockProfileRate(1)`/`SetMutexProfileFraction(1)` in prod**: 5-20% CPU; sample at `10000`/`100`. Reading `/block`/`/mutex` without enabling sampling = empty profile.
-4. **"`defer` is slow in hot paths"**: open-coded `[1.14]`, ~1 ns (exception: loop/>8 defers).
-5. **`reflect.StringHeader`/`SliceHeader` for zero-copy**: deprecated, GC-invisible; use `unsafe.String`/`Slice` `[1.20]`.
-6. **`runtime.SetFinalizer`**: superseded by `runtime.AddCleanup` `[1.24]`.
-7. **Heap-ballast trick**: obsolete; use `GOMEMLIMIT` `[1.19]`.
-8. **"Variable-sized slice backing always heaps"**: stale `[1.25][1.26]`; verify `-gcflags=-m`.
-9. **Boxing a scalar in `any` to "avoid allocation"**: only ints 0-255 and pointers are free; the rest heap-copy.
-10. **`sync.Pool` of values, no `Reset`, no size guard**: extra alloc (SA6002), stale-data leak, memory bloat; Pool is cleared across GC.
-11. **"Most-compact struct order is always best"**: it can *cause* false sharing; compact by default, de-compact after contention profiling.
-12. **"PGO isn't worth the build hit"**: single-digit % since `[1.23]`; profile with real traffic; commit `default.pgo`.
-13. **"Green Tea is just an experiment"**: default `[1.26]`. Allocation reduction still compounds. (1.26's `nogreenteagc` opt-out: observed accepted by go1.27.3, linux/amd64.)
-14. **"Loops/`defer` block inlining"**: over-generalized; check `-gcflags=-m`.
-15. **"Tracing is too expensive for prod"**: ~1-2% since `[1.21]`; Flight Recorder `[1.25]` lives in `runtime/trace`, not `x/exp/trace`.
-16. **`go-torch` for flame graphs**: deprecated; `go tool pprof -http` is native (default `[1.26]`). **`uber-go/automaxprocs`**: on Go 1.25+, prefer stdlib container-aware `GOMAXPROCS` (no new automaxprocs installs; automaxprocs v1.6.0 is historical context for legacy Go < 1.25 only).
-17. **"No built-in goroutine-leak profile"**: `goroutineleak` exp `[1.26]`, GA `[1.27]`.
-18. **`simd`/`simd/archsimd` as stable/portable**: both experimental under `GOEXPERIMENT=simd`, architecture-specific, unstable `[1.26]`/`[1.27]`.
-19. **`s += x` in a loop** (O(n²)) / **`fmt.Sprintf` in hot paths** (reflection + boxing); use `strings.Builder`/`strconv`/`fmt.Appendf`.
-20. **A fixed ns/op cheat sheet**: no authoritative portable table exists; costs above are relative.
+1. `for i := 0; i < b.N` + `ResetTimer` + manual `sink`: use `for b.Loop()` `[1.24]`; re-measure `allocs/op` from 1.24/1.25 (inlining fix `[1.26]`).
+2. Old benchstat format/lib (`time/op`/`delta`, `rsc.io/benchstat`): current is `golang.org/x/perf/cmd/benchstat`, `sec/op`/`vs base`, `~` = not significant.
+3. `SetBlockProfileRate(1)`/`SetMutexProfileFraction(1)` in prod: 5-20% CPU; sample at `10000`/`100`. Reading `/block`/`/mutex` without enabling sampling = empty profile.
+4. "`defer` is slow in hot paths": open-coded `[1.14]`, ~1 ns (exception: loop/>8 defers).
+5. `reflect.StringHeader`/`SliceHeader` for zero-copy: deprecated, GC-invisible; use `unsafe.String`/`Slice` `[1.20]`.
+6. `runtime.SetFinalizer`: superseded by `runtime.AddCleanup` `[1.24]`.
+7. Heap-ballast trick: obsolete; use `GOMEMLIMIT` `[1.19]`.
+8. "Variable-sized slice backing always heaps": stale `[1.25][1.26]`; verify `-gcflags=-m`.
+9. Boxing a scalar in `any` to "avoid allocation": only ints 0-255 and pointers are free; the rest heap-copy.
+10. `sync.Pool` of values, no `Reset`, no size guard: extra alloc (SA6002), stale-data leak, memory bloat; Pool is cleared across GC.
+11. "Most-compact struct order is always best": it can *cause* false sharing; compact by default, de-compact after contention profiling.
+12. "PGO isn't worth the build hit": single-digit % since `[1.23]`; profile with real traffic; commit `default.pgo`.
+13. "Green Tea is just an experiment": default `[1.26]`. Allocation reduction still compounds. (1.26's `nogreenteagc` opt-out: observed accepted by go1.27.3, linux/amd64.)
+14. "Loops/`defer` block inlining": over-generalized; check `-gcflags=-m`.
+15. "Tracing is too expensive for prod": ~1-2% since `[1.21]`; Flight Recorder `[1.25]` lives in `runtime/trace`, not `x/exp/trace`.
+16. `go-torch` for flame graphs: deprecated; `go tool pprof -http` is native (default `[1.26]`). **`uber-go/automaxprocs`**: on Go 1.25+, prefer stdlib container-aware `GOMAXPROCS` (no new automaxprocs installs; automaxprocs v1.6.0 is historical context for legacy Go < 1.25 only).
+17. "No built-in goroutine-leak profile": `goroutineleak` exp `[1.26]`, GA `[1.27]`.
+18. `simd`/`simd/archsimd` as stable/portable: both experimental under `GOEXPERIMENT=simd`, architecture-specific, unstable `[1.26]`/`[1.27]`.
+19. `s += x` in a loop (O(n²)) / **`fmt.Sprintf` in hot paths** (reflection + boxing); use `strings.Builder`/`strconv`/`fmt.Appendf`.
+20. A fixed ns/op cheat sheet: no authoritative portable table exists; the runtime cost reference figures are relative.
 
 ---
 
@@ -444,3 +444,5 @@ External continuous profilers (Datadog, Google Cloud Profiler, Pyroscope/Grafana
 - pkg.go.dev/{runtime, runtime/pprof, net/http/pprof, runtime/trace, runtime/debug, runtime/metrics, sync, unsafe, golang.org/x/perf/cmd/benchstat, simd/archsimd}
 - golang/proposal 48409 (soft memory limit), 55022 (PGO), 60773 (tracer overhaul), 19348 (mid-stack inlining), 73787 (SIMD); go.dev/issue 73581 (Green Tea), 74609 (goroutineleak)
 - staticcheck SA6002 (pool pointers); gopls `fieldalignment` analyzer docs; Dave Cheney "High Performance Go Workshop"; dgryski/go-perfbook
+- go.googlesource.com/go/+/go1.27.5/src/cmd/compile/internal/ir/cfg.go
+- go.googlesource.com/go/+/go1.27.5/src/cmd/compile/internal/base/flag.go

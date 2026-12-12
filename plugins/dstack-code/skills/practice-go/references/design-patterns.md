@@ -2,7 +2,7 @@
 
 Half the GoF catalog dissolves into a language feature in Go: singleton → `sync.OnceValue`, strategy/command/template-method → first-class funcs, iterator → `iter.Seq`, observer → channels or `slog.Handler`, flyweight → `unique`. In Go, ask whether a func, closure, interface, embedding, or generic already solves the problem before reaching for an OO pattern. If a pattern adds a layer but not a *semantic boundary*, it's the anti-pattern.
 
-> Verified against Go **1.27.3** (stable, GA 2026-08-19, patch 2026-10-19; final 1.27 release notes). Version tags `[1.N]` mark the release a claim applies to. The `go` directive in `go.mod` gates which features compile (a mandatory minimum since 1.21). Tag generated code with the floor it needs. Deepened from multi-source research.
+> Verified against Go **1.27.3** (stable, GA 2026-08-19, patch 2026-10-19; final 1.27 release notes). Version tags `[1.N]` mark the release a claim applies to. The `go` directive in `go.mod` gates which features compile (a mandatory minimum since 1.21). Tag generated code with the floor it needs.
 
 ## TL;DR: the modern deltas (read first)
 
@@ -72,7 +72,7 @@ var once sync.Once; var inst *Cfg
 func GetInstance() *Cfg { once.Do(func() { inst = loadCfg() }); return inst }
 ```
 
-The panic-caching trap (verbatim from `pkg.go.dev/sync`): for `OnceFunc`/`OnceValue`/`OnceValues`, "If f panics, the returned function will panic with the same value on every call", and the value/error is cached **permanently**; to retry you must construct a fresh `OnceValues`. Contrast raw `sync.Once.Do`: "If f panics, Do considers it to have returned; future calls of Do return without calling f"; it neither re-panics nor retries. Choose the semantics you actually want.
+The panic-caching trap (verbatim from `pkg.go.dev/sync`): for `OnceFunc`/`OnceValue`/`OnceValues`, "If f panics, the returned function will panic with the same value on every call", and the value/error is cached **permanently**; to retry you must construct a fresh `OnceValues`. Contrast raw `sync.Once.Do`: "If f panics, Do considers it to have returned; future calls of Do return without calling f"; it neither re-panics nor retries. Choose the semantics you want.
 
 ### Builder: usually unnecessary
 
@@ -396,7 +396,7 @@ Signatures: `iter.Seq[V] = func(yield func(V) bool)`, `iter.Seq2[K,V] = func(yie
 func gen() <-chan T { ch := make(chan T); go func(){ defer close(ch); /* ... */ }(); return ch }
 ```
 
-**Pitfall experts know:** omitting `if !yield(v) { return }` panics at runtime with the exact message *"range function continued iteration after function for loop body returned false"* (per the go.dev blog *Range Over Function Types*). This is **not caught by the compiler or `go vet`**: the burden is on the author. Never `recover` inside the iterator body to swallow a stop. Use iterators for **traversal**; keep channels for **concurrency** (ownership transfer, backpressure).
+**Pitfalls:** omitting `if !yield(v) { return }` panics at runtime with the exact message *"range function continued iteration after function for loop body returned false"* (per the go.dev blog *Range Over Function Types*). This is **not caught by the compiler or `go vet`**: the burden is on the author. Never `recover` inside the iterator body to swallow a stop. Use iterators for **traversal**; keep channels for **concurrency** (ownership transfer, backpressure).
 
 ---
 
