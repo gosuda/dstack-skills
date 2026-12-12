@@ -61,6 +61,8 @@ Standard-level and cross-engine facts only. Each row names the engine versions i
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+
 Each command runs under a time bound. A non-zero exit ends the check as failed.
 
 ```sh

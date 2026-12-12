@@ -95,6 +95,8 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+
 Run each command under `timeout` from the project root inside `pixi shell`. Prefer the project's own recipe, `justfile`, or pre-commit hook when one exists. `mojo format` documents no check-only flag, so format a temporary copy and diff it against the tree.
 
 ```bash

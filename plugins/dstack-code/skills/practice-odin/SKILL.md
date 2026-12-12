@@ -83,6 +83,8 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+
 Run the project's build and test scripts first when they exist. Otherwise run these under `timeout`.
 
 - Format check, failing on any file whose formatted output differs: `timeout 120 sh -c 'for f in $(find src -name "*.odin"); do odinfmt -stdin < "$f" | diff -q - "$f" >/dev/null || { echo "unformatted: $f"; exit 1; }; done'`. Replace `src` with the source directories. `odinfmt -w` rewrites files in place and reports no drift.

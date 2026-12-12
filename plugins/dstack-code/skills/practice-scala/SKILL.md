@@ -71,6 +71,8 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+
 Run these under a timeout. A project's own scripts in `build.sbt` or a `Makefile` win. Type-check and lint are one step for Scala. Add `-Wall` to `scalacOptions` in `build.sbt` before you rely on it as a lint. To use Scalafix `RemoveUnused`, set `semanticdbEnabled := true` and add `-Wunused:imports` first; its sbt 2 plugin is `sbt-scalafix_sbt2_3`.
 
 sbt project:

@@ -64,6 +64,8 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+
 Each check runs in its own child process with a deadline, inside a PowerShell runner. `Invoke-Check` waits with `WaitForExit` and kills the process tree at the deadline, so a hung check fails instead of blocking. Bound the whole runner too, above the sum of the inner deadlines: 1500 seconds for the checks below, 1620 with the Windows PowerShell 5.1 check. Save the runner as `tools/check.ps1` and run it from the project root.
 
 ```powershell
