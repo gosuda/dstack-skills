@@ -14,6 +14,10 @@ Raise no invented excuse: when authority or a prerequisite is missing and unreac
 
 Forge no evidence and bypass no security boundary; this posture grants no new remote or destructive authority. [Tony Hoare]
 
+Wait for the maintainer's explicit approval of an exact preview before every push, pull request edit, or other remote write. [Tony Hoare]
+
+Source skill facts about external tools only from pages opened the same day, and carry a grounding date with them. [Richard Feynman]
+
 Repository maintenance workflow, including publishing, gates, and distribution, lives in `CONTRIBUTING.md`; read it before maintainer work. [Tony Hoare]
 
 ## Code intent
@@ -21,6 +25,8 @@ Repository maintenance workflow, including publishing, gates, and distribution, 
 Write no explanatory code comments and keep no commented-out code; remove commented-out code when found. [J.R.R. Tolkien]
 
 Carry intent in names, types, and control flow so the code reads without commentary. [J.R.R. Tolkien]
+
+Draw repository diagrams in D2 rendered to SVG, never Mermaid. [J.R.R. Tolkien]
 
 Keep the narrow compiler/lint/invariant exception: minimum `// SAFETY:` comments where `undocumented_unsafe_blocks` is denied, plus necessary rustdoc and module invariants, load-bearing clause identifiers, evidence rows, and measured numbers. [Tony Hoare]
 
