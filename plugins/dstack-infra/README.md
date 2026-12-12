@@ -44,7 +44,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-infra:<name>
 
 | Skill | Trigger |
 |---|---|
-| ci-cd | Use when setting up or modifying CI/CD pipelines, quality gates, test runners, or deployment pipeline configuration through workflow files. |
+| ci-cd | Use when setting up or modifying CI/CD pipelines, quality gates, test runners, or deployment pipeline configuration through workflow files, built minimal, fast, and inside a time budget by default. |
 | environment-contract-audit | Use when environment-dependent code, templates, or deployment configuration changes, or when runtime configuration is missing. |
 | observability | Use when adding telemetry, composing an observability surface, reviewing alerts, shipping a production feature, or diagnosing a production issue. |
 | terraform-style-check | Use when writing, reviewing, or generating Terraform HCL that must pass fmt and validate. |

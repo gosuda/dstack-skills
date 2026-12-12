@@ -33,7 +33,7 @@
 | catchup | dstack-core | Coding | Use when the human returns after a gap, cannot follow the project, asks what happened, wants to recover prior session work and current status before resuming, or wants a visual HTML recap page. |
 | chain-vulnerability-scanner | dstack-security | Security | Use when an Algorand, Cairo, Cosmos SDK, Solana, Substrate, or TON codebase needs vulnerability scanning with reachability-backed findings. |
 | chaos-testing | dstack-testing | Coding | Use when a running system must show that it withstands real faults (a killed process, a lost dependency, latency, a full disk) through a chaos experiment against a steady-state hypothesis on a local or disposable environment. |
-| ci-cd | dstack-infra | Infrastructure | Use when setting up or modifying CI/CD pipelines, quality gates, test runners, or deployment pipeline configuration through workflow files. |
+| ci-cd | dstack-infra | Infrastructure | Use when setting up or modifying CI/CD pipelines, quality gates, test runners, or deployment pipeline configuration through workflow files, built minimal, fast, and inside a time budget by default. |
 | ci-fix | dstack-core | Coding | Use when "CI is red", "fix the checks", or "make CI green" on a PR, branch, or default branch (Main CI), one check needs classifying, or a bounded sweep runs. |
 | clarify | dstack-core | Coding | Use when the user says "clarify", "what is ambiguous here", or when a prompt or spec reads as under-specified before planning. |
 | code-generation-and-backends | dstack-native | Coding | Use when reading llc output, tracing IR through legalization and instruction selection, or scoping a new LLVM target. |
