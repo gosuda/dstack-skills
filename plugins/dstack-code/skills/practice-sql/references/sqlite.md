@@ -58,6 +58,8 @@ PRAGMA foreign_keys=OFF;
 BEGIN IMMEDIATE;
 SELECT type, sql FROM sqlite_schema WHERE tbl_name = 'member';
 -- Save the type and sql definitions returned above for every index, trigger, and view on member before the rebuild.
+-- Drop every view that reads member first: DROP TABLE leaves the view invalid and the rename then fails.
+DROP VIEW IF EXISTS member_view;
 CREATE TABLE new_member(id INTEGER PRIMARY KEY, code TEXT NOT NULL);
 INSERT INTO new_member(id, code) SELECT id, code FROM member;
 DROP TABLE member;
@@ -65,9 +67,8 @@ ALTER TABLE new_member RENAME TO member;
 -- Rebuild the objects saved above, as recorded in sqlite_schema.
 CREATE INDEX idx_member_code ON member(code);
 CREATE TRIGGER trg_member_after_insert AFTER INSERT ON member BEGIN SELECT 1; END;
-DROP VIEW IF EXISTS member_view;
 CREATE VIEW member_view AS SELECT id, code FROM member;
--- Drop and recreate any view changed by the schema edit, using its saved definition with the new column names.
+-- Recreate each dropped view from its saved definition, with the new column names where the edit changed them.
 PRAGMA foreign_key_check;
 COMMIT;
 PRAGMA foreign_keys=ON;
@@ -92,7 +93,7 @@ DELETE FROM member WHERE code = 'drop-me' RETURNING id, code;
 ROLLBACK;
 ```
 
-- Open read paths as read only. Set `PRAGMA query_only=ON;` for reporting, preview, and migration dry runs; writes then fail with `SQLITE_READONLY`. Open URI filenames with `mode=ro` and immutable media with `immutable=1`. SQLite has no server roles, so least privilege is file permissions plus a read only connection plus `SQLITE_DBCONFIG_DEFENSIVE` on plus `PRAGMA trusted_schema=OFF;` plus an authorizer that returns `SQLITE_DENY` for all but `SQLITE_READ`.
+- Open read paths as read only. Set `PRAGMA query_only=ON;` for reporting, preview, and migration dry runs; writes then fail with `SQLITE_READONLY`. Open URI filenames with `mode=ro` and immutable media with `immutable=1`. SQLite has no server roles, so least privilege is file permissions plus a read only connection plus `SQLITE_DBCONFIG_DEFENSIVE` on plus `PRAGMA trusted_schema=OFF;` plus an authorizer that returns `SQLITE_OK` for `SQLITE_SELECT`, `SQLITE_READ`, and each `SQLITE_FUNCTION` the queries call, and `SQLITE_DENY` for every other action. An authorizer that allows only `SQLITE_READ` rejects every `SELECT` with `not authorized`.
 - Write strings with `'...'` and identifiers with `"..."`, `[...]`, or backticks. Double quoted text that matches no identifier silently becomes a string literal under the default `SQLITE_DQS=3`, which masks a misspelled identifier. Compile with `SQLITE_DQS=0`, or set `SQLITE_DBCONFIG_DQS_DDL` and `SQLITE_DBCONFIG_DQS_DML` to `0` per connection. The CLI since `3.41.0` already disables them; inspect with `.dbconfig`.
 - Gate version dependent syntax on the running version. `RETURNING` needs `3.35.0` or later, works only at the top level of `INSERT`, `UPDATE`, `DELETE`, allows no top level aggregates or window functions, emits rows in arbitrary order, omits trigger side effects, and cannot feed another query. `UPSERT` needs `3.24.0` or later and generalized form needs `3.35.0` or later; give a target on every clause but the last, read proposed values with `excluded`, and add `WHERE true` when the source is a `SELECT` so `ON` is parsed as upsert not join. JSON needs `3.38.0` or later for built in functions and `->` with `->>`; JSONB needs `3.45.0` or later; `jsonb_each` and `jsonb_tree` need `3.51.0` or later; `json_array_insert` needs `3.53.0` or later; `json_pretty` needs `3.46.0` or later; negative `->>` index from the end needs `3.47.0` or later; nesting past 1000 levels is invalid; `json_valid(X, 6)` tests JSON5 text or JSONB plausibility.
 

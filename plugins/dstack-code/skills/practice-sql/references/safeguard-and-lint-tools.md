@@ -18,7 +18,7 @@ Rule for picking: strongest static guarantee first, then first-party, then adopt
 | Online schema change, Postgres | `pgroll` 0.16.3 (2026-09-08) | `reshape` | `pgroll` has the fresher release with multi-version schemas and instant rollback. |
 | Online schema change, MySQL | `gh-ost` 1.1.11 (2026-08-17) | `pt-online-schema-change` | `gh-ost` copies with no triggers on the hot table, while `pt-online-schema-change` adds triggers and refuses tables that already have them. |
 | Online schema change, Vitess only | Vitess Online DDL v24.0.6 (2026-12-02) | unmanaged Vitess schema changes | `ApplySchema` with a `ddl_strategy` runs audited online migrations with `VDiff` validation. |
-| Destructive-statement guard on the server, Postgres | `safeupdate` extension plus an event trigger abort | code review alone | The server rejects WHERE-less writes and blocked DDL even when every client forgets. |
+| Destructive-statement guard on the server, Postgres | `safeupdate` extension, an event trigger abort for `DROP`, and a `BEFORE TRUNCATE` trigger or a revoked `TRUNCATE` privilege | code review alone | The server rejects WHERE-less writes and blocked DDL even when every client forgets. |
 | Destructive-statement guard on the server, MySQL | `sql_safe_updates` | client-side discipline | First-party server setting errors on UPDATE and DELETE without a key or LIMIT. |
 | Guard in the client session, Postgres | `psql` with `ON_ERROR_STOP=1` for every script, and single-transaction mode for transactional files only | default autocommit scripting | Script errors exit 3; a transactional file rolls back instead of half-applying. A file that holds `CREATE INDEX CONCURRENTLY` cannot run in single-transaction mode. |
 | Guard in the client session, SQL Server | `sqlcmd -b` | default continue-on-error | Errors set ERRORLEVEL 1 so the batch stops. |
@@ -69,7 +69,7 @@ timeout 3600 vtctldclient ApplySchema --ddl-strategy "vitess" --sql "<ddl>" <key
 - `strong_migrations`: default blocks on removing a column, changing a column type, renaming, adding an index non-concurrently, adding unique and exclusion constraints, enforcing constraints on existing rows, and MySQL copy and locking operations; permit single steps with `safety_assured`.
 - `skeema lint`: `lint-pk`, `lint-pk-type`, `lint-reserved-word`, `lint-zero-date`, `lint-auto-inc`, `lint-charset` with explicit `allow-*` lists.
 - `eugene`: hints such as `E1` (validating a new constraint blocks all table access; add it `NOT VALID`, then `VALIDATE CONSTRAINT`); run `eugene trace` to watch real lock behavior in a rolled-back transaction.
-- Postgres server: load `safeupdate` via `shared_preload_libraries`, plus `CREATE EVENT TRIGGER ... ON ddl_command_start` with a `WHEN TAG IN (...)` filter and `RAISE EXCEPTION` to forbid `DROP` and `TRUNCATE`.
+- Postgres server: load `safeupdate` via `shared_preload_libraries`, plus `CREATE EVENT TRIGGER ... ON ddl_command_start` with a `WHEN TAG IN (...)` filter and `RAISE EXCEPTION` to forbid `DROP`. Event triggers do not fire for `TRUNCATE`, so guard it per table with `REVOKE TRUNCATE` or a statement-level `BEFORE TRUNCATE` trigger that raises.
 - MySQL server: `SET SESSION sql_safe_updates = 1`, or `mysql --safe-updates` for interactive work.
 - Postgres client: `psql -v ON_ERROR_STOP=1 -1 -f migration.sql` for transactional files (drop `-1` for a file that holds `CREATE INDEX CONCURRENTLY` or another command barred from a transaction block), and `\set AUTOCOMMIT off` for manual sessions.
 - SQL Server client: `sqlcmd -b -i script.sql`, plus `-V` to set the severity floor.
@@ -90,7 +90,7 @@ timeout 3600 vtctldclient ApplySchema --ddl-strategy "vitess" --sql "<ddl>" <key
 - `strong_migrations` and `django-migration-linter` only cover their frameworks. `django-migration-linter` generates SQL per configured database, so lint each back end you ship.
 - `skeema lint` needs a workspace database server and covers MySQL and MariaDB only.
 - `safeupdate` has no tagged release and one maintainer; pin and mirror it before trusting it.
-- Event triggers catch DDL, not DML. `sql_safe_updates` catches keyless UPDATE and DELETE, not keyless SELECT or heavy joins.
+- Event triggers catch DDL, not DML and not `TRUNCATE`. `sql_safe_updates` catches keyless UPDATE and DELETE, not keyless SELECT or heavy joins.
 - `psql` and `sqlcmd` guards only work when every invocation carries the flags; one bare call silently drops the protection.
 - `semgrep`, CodeQL, `bandit`, and `gosec` read application code, not migrations. `semgrep` rules are pattern and taint based and can false-positive on safe builders; CodeQL needs a built database per language.
 - `sqlc` and `sqlx` guarantee query shape, not migration safety. `sqlx` needs a live development database at build time or checked-in offline metadata.

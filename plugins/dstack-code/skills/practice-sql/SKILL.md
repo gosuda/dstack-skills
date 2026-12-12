@@ -31,7 +31,7 @@ Each rule has a check. A failed check blocks the change.
 10. Bound every interactive read with the engine's row limit or a keyset predicate. Before a heavy query on a live database, read its plan with the engine's explain form. Check: the query carries a limit or keyset, and the plan was read before the run.
 11. Know the isolation level the session runs at, and state the level the invariant needs before writing any check-then-write path. Check: the change description names the isolation level and the reason.
 12. Never print or log credentials or personal data from query results. Log counts and keys only. Check: the script's output and log calls carry no row values from personal or secret columns.
-13. Read `RETURNING` or `OUTPUT` rows only after the transaction commits. SQL Server returns `OUTPUT` rows even when the statement is rolled back. Check: the code that reads these rows runs after the commit call.
+13. Fetch `RETURNING` or `OUTPUT` rows into memory before the commit call, and publish them or act on them only after the commit succeeds. SQLite refuses `COMMIT` while a `RETURNING` statement still has unread rows, and SQL Server returns `OUTPUT` rows even when the statement is rolled back. Check: the code reads every returned row before the commit call, and no returned row leaves the function or starts a downstream effect until that call returns.
 
 ## Picks for new code
 
