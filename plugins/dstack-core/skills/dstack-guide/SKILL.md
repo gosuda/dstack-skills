@@ -24,7 +24,7 @@ Spell each invocation the way the user's harness does: `/dstack-core:<slug>` in 
 Most work runs along this line, and the author of these skills runs it as a loop: plan a slice, finish it, ship it, then plan the next slice.
 
 1. Ground the stack when versions or libraries matter. `/skill:ground-latest` picks the current stable or LTS choice before code is written, `/skill:research` reads a named library's documentation, and `/skill:source-driven` keeps framework code tied to that documentation while you write it.
-2. Clarify in plan mode. `/skill:askme` interviews you until scope, referents, and acceptance criteria are settled; `/skill:exhaustive` enumerates every cell of a state, decision, requirement, or behavior space in a single pass. `/skill:architect` designs a non-trivial unit or surveys a codebase for its weakest module. `/skill:clarify` lists what is ambiguous in a written request, `/skill:decide` resolves a fork and applies the choice, and `/skill:generalize` states the rule a set of examples implies.
+2. Clarify in plan mode. `/skill:askme` interviews you until scope, referents, and acceptance criteria are settled; `/skill:exhaustive` enumerates every cell of a state, decision, requirement, or behavior space in a single pass. `/skill:architect` designs a non-trivial unit or surveys a codebase for its weakest module. `/skill:clarify` lists what is ambiguous in a written request, `/skill:decide` resolves a fork and applies the choice, `/skill:autodecide` decides every fork by directives you name and applies it without asking, and `/skill:generalize` states the rule a set of examples implies.
 3. Plan. `/skill:plans` writes a plan that keeps every outcome and constraint, and `/skill:autoplan` reviews a plan or idea from four perspectives and stops at an approval gate. Use `/skill:spec-driven` when requirements are unclear or the change crosses modules, and `/skill:wayfinder` when the work cannot fit one session and must be charted as decision tickets first.
 4. Turn the approved plan into tasks. `/skill:todos-update` resyncs the task list with the plan and the tree, `/skill:todos-enhance` sharpens tasks that read as headings, and `/skill:todo-add` records one new requirement in the plan and the task list together; a message that starts with `TODO ADD:` fires it.
 5. Execute. Every route here except `/skill:autopilot` with `mode:idea` needs a plan from step 3 or the task list from step 4 first.
@@ -33,7 +33,7 @@ Most work runs along this line, and the author of these skills runs it as a loop
    - To drive an ordered plan through subagents yourself, use `/skill:subagent-driven`; for independent pieces, phased audits, migrations, and sweeps that one context cannot hold, `/skill:parallel-launch`, often stacked with it. Name a width in the request to set the size of that wave.
    - `/skill:do-it-now` finishes the whole task list with no deferred phase and no follow-up remainder. The author reaches for it after almost every approved plan and after an `/skill:autopilot` halt. Say that the plan is approved in the same message, so nobody asks again.
 6. Clean before shipping. The author's most repeated chain is `/skill:purge-slop-docs`, `/skill:tests-purge-unneeded`, then `/skill:simplify`: stale docs, tests that prove nothing, and dead code go in that order. `/skill:sync-docs` then updates docs a behavior change left stale; it does not steer a document toward a target state you name.
-7. Verify and ship. `/skill:plans-complete` proves an implemented plan complete against the working tree before closing, shipping, or reporting done. `/skill:verification-before-completion` checks a claim of done against fresh evidence; the push skills run it before every push unless fresh evidence for the same tree exists. Name the publish target before you push: `/skill:commit` makes local atomic commits, `/skill:commit-push-pr` pushes a feature branch and opens or updates the pull request (it needs a configured remote and base branch), and dstack-git's user-only skills push to the current branch or to main. `/skill:review` reviews a named diff, branch, or pull request (standard or depth mode). `/skill:autowatch` takes one request all the way to an open PR or MR (or watches an existing open PR, all open PRs, and default-branch Main CI) iteratively or in `continuous` mode until clean, blocked by an owner, or stopped, resolving PR comments, failing CIs, merge conflicts, and Main CI via 1:1 fix PRs.
+7. Verify and ship. `/skill:plans-complete` proves an implemented plan complete against the working tree before closing, shipping, or reporting done. `/skill:verification-before-completion` checks a claim of done against fresh evidence; the push skills run it before every push unless fresh evidence for the same tree exists. Name the publish target before you push: `/skill:commit` makes local atomic commits, `/skill:commit-push-pr` pushes a feature branch, opens or updates the pull request or merge request with review evidence, and reshapes or annotates a pull request for review (pushing needs a configured remote and base branch), and dstack-git's user-only skills push to the current branch or to main. `/skill:review` reviews a named diff, branch, or pull request (standard or depth mode). `/skill:autowatch` takes one request all the way to an open PR or MR (or watches an existing open PR, all open PRs, and default-branch Main CI) iteratively or in `continuous` mode until clean, blocked by an owner, or stopped, resolving PR comments, failing CIs, merge conflicts, and Main CI via 1:1 fix PRs.
 8. Close the loop. `/skill:retro` looks back on a finished session or cycle with evidence, and repairs the skills, instructions, and setup that the evidence confirms as a cause of friction. When it finds a lesson worth keeping, `/skill:compound` captures the generalized invariant from a verified fix or closed session, or refreshes existing solution docs.
 
 ### At a phase boundary
@@ -44,6 +44,7 @@ A phase ends when you think "that part is done". Decide what happens to the cont
 - Delegate a tightly scoped piece with `/skill:subagent-driven` or `/skill:parallel-launch` when it can run without you.
 - Use `/skill:handoff` only when the work travels: to another harness, another directory, or a colleague.
 - In a fresh session after a break, `/skill:catchup` explains what happened while you were away or recovers prior session work and its current status.
+- When the user asks what changed since their last message and needs plain words plus action items they can decide from the reply alone, `/skill:recap-chat-changes` catches them up in the current chat.
 
 ## On-ramps
 
@@ -73,7 +74,7 @@ A stance changes how a step is done, not what it does. Stack it in the same mess
 
 ## Codebase health
 
-Upkeep, not feature work. `/skill:simplify` handles module-interior cleanup and routes other cuts to the level that owns them: `/skill:architecture-simplification` for layout (explicit request only), `/skill:organize-directories` for the directory layout and the history-preserving moves that reshape it, `/skill:guillotine` for residue spread across code, docs, tests, and config, and `/skill:refactor-break-compat` for removing a consumer-facing surface. `/skill:docs-practices` decides whether a durable record or ADR is warranted, extracts lasting cross-boundary contracts and ADRs, and checks active contracts and ADRs bidirectionally against code. `/skill:sloplint` runs the sloplint code-quality linter and repairs its findings.
+Upkeep, not feature work. `/skill:simplify` handles module-interior cleanup and behavior-preserving restructures, and routes other cuts to the level that owns them: `/skill:architecture-simplification` for layout (explicit request only), `/skill:organize-directories` for the directory layout and the history-preserving moves that reshape it, `/skill:guillotine` for residue spread across code, docs, tests, and config, and `/skill:refactor-break-compat` for removing a consumer-facing surface. `/skill:docs-practices` decides whether a durable record or ADR is warranted, extracts lasting cross-boundary contracts and ADRs, and checks active contracts and ADRs bidirectionally against code. `/skill:sloplint` runs the sloplint code-quality linter and repairs its findings.
 
 ## Writing and visuals
 
@@ -93,22 +94,22 @@ Each plugin outside dstack-core has a reference beside this file. Read the one w
 
 | Reference | Read it when the situation involves |
 |---|---|
-| `references/dstack-planning.md` | framing a vague product idea, comparing options or viewpoints, a second opinion on a decision, an overbuilt plan that needs cutting, state machines, goal-state contracts, 3D direction workflows |
-| `references/dstack-code.md` | structural search and rewrite, unit mixing, a question about one symbol or file |
+| `references/dstack-planning.md` | framing a vague product idea, comparing options or viewpoints, a second opinion on a decision, an overbuilt plan that needs cutting, state machines, goal-state contracts, 3D direction workflows, sharpening a task or prompt with domain practices |
+| `references/dstack-code.md` | writing or reviewing code in a named language or framework, structural search and rewrite, unit mixing, a question about one symbol or file, agent-friendly CLIs |
 | `references/dstack-review.md` | visual or per-finding review walkthroughs, adversarial interrogation, concealment patterns |
-| `references/dstack-testing.md` | end-to-end journeys, behavior scenarios, exploratory sessions, chaos, load, simulation, metamorphic and differential testing, agent evals, browser or Electron testing, CLI and TUI verification, smoke tests, TLA+ specs, verification loops that repeat |
+| `references/dstack-testing.md` | end-to-end journeys, exploratory sessions, chaos, load, simulation, metamorphic and differential testing, agent evals, browser or Electron testing, CLI and TUI verification, smoke tests, TLA+ specs, reusable formal verification skills, verification loops that repeat |
 | `references/dstack-git.md` | pushing straight to a branch or to main, atomic pull request series, worktrees, stacked commits, gating and merging pull request queues, issue triage |
 | `references/dstack-run.md` | splitting work across subagents, tasks that must run in order, sizing a run, watching a target, a loop that misbehaves, steps only a human can take, a long autonomous run |
-| `references/dstack-infra.md` | CI/CD pipelines, deployment configuration, observability, Terraform, workflow capacity |
+| `references/dstack-infra.md` | CI/CD pipelines, releasing and deploying changes, deployment configuration, observability, cross-service trace forensics, Terraform, workflow capacity |
 | `references/dstack-security.md` | security findings and triage, CodeQL, fuzzing campaigns and harnesses, smart contracts, supply chain, crypto and zeroization audits |
-| `references/dstack-research.md` | sourced research reports, drift between docs and code, GitHub solution search, how a code path works |
+| `references/dstack-research.md` | sourced research reports, drift between docs and code, GitHub solution search, how a code path works, why code or a design choice works a certain way |
 | `references/dstack-knowledge.md` | saving and cleaning memory files, syncing after a gap, weekly reviews, summarizing past work |
-| `references/dstack-learn.md` | learning a concept, onboarding to a repository, courses and capstones, restating an unclear answer |
+| `references/dstack-learn.md` | learning a concept, onboarding to a repository, courses and capstones, restating an unclear answer, reframing work with expert terms and analogies |
 | `references/dstack-skills.md` | deduplicating skills or shared doctrine, retuning skills for a new model, marketplace review, a personal taste skill |
 | `references/dstack-writing.md` | documentation, READMEs, copywriting, plain-language and STE rewrites in English, Korean, or French |
 | `references/dstack-design.md` | UI design systems, prototypes, frontend fidelity, animation, visual benchmarks |
 | `references/dstack-typescript.md` | TypeScript types, Node.js services, graceful shutdown, Node internals |
-| `references/dstack-native.md` | C, C++, assembly, ABI, linking, ELF, GDB, sanitizers, kernels, Go, Zig cross-builds, reverse engineering |
+| `references/dstack-native.md` | C, C++, assembly, ABI, linking, ELF, GDB, sanitizers, kernels, Go, Zig cross-builds, reverse engineering, live process forensics |
 | `references/dstack-rust.md` | Cargo, idiomatic Rust, async internals, FFI, unsafe, cross-compilation, Rust debugging and build times |
-| `references/dstack-performance.md` | measured optimization, hot paths, heap profiling, SIMD, CPU kernels, a first screen that ships too many bytes |
+| `references/dstack-performance.md` | measured optimization, hot paths, heap profiling, SIMD, CPU kernels, a first screen that ships too many bytes, vetting benchmark claims |
 | `references/dstack-marketing.md` | developer marketing, launches, communities, content, search, competitive research |

@@ -3,7 +3,7 @@
 Agent skills for agentic engineering, installable as plugin modules in Claude Code, Codex, Cursor, Grok, Kimi Code, Hermes Agent, Antigravity, and omp.
 
 Each skill is a `SKILL.md` file authored once under `plugins/<plugin>/skills/<slug>/`; every supported
-agent reads that same tree, so a fix lands everywhere without a second copy or a registry release.
+agent reads that same tree, so a fix reaches every agent without a second copy or a registry release.
 Install the base plugins, then invoke skills by name:
 
 ```text
@@ -219,7 +219,7 @@ sentence in its `description` field.
 | dstack-security | Security | dstack-performance | Coding |
 | dstack-research | Research | dstack-marketing | Marketing |
 
-`catalog/plugins.json` is the identity ledger: it holds each plugin's name, description, category,
+`catalog/plugins.json` is the single record of plugin identity: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every
 marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.7, held in
 `catalog/plugins.json`; the `"2"` at the top of `.kimi-plugin/marketplace.json`
