@@ -38,12 +38,17 @@ def handle_info({ref, result}, state) do
   GenServer.reply(from, {:ok, result})
   {:noreply, state}
 end
+def handle_info({:DOWN, ref, :process, _pid, reason}, state) do
+  {from, state} = pop_in(state.pending[ref])
+  GenServer.reply(from, {:error, reason})
+  {:noreply, state}
+end
 ```
 
 ## Sources
 
 - <https://hexdocs.pm/elixir/1.20.5/GenServer.html> (`init/1` blocking `start_link/3`, `handle_continue/2`, `call/3` late replies, `reply/2`, `terminate/2` guarantees, `:sys.statistics/3`)
-- <https://hexdocs.pm/elixir/1.20.5/Task.html> (`async/1` linking, `Task.Supervisor.async_nolink/3` + `handle_info/2` pattern, `async_stream/3` defaults `ordered: true`, `timeout: 5000`, `on_timeout: :exit | :kill_task`, `Enum.take` over-processing)
+- <https://hexdocs.pm/elixir/1.20.5/Task.html> (`async/1` linking, `Task.Supervisor.async_nolink/3` + `handle_info/2` pattern with separate result and `:DOWN` clauses, `async_stream/3` defaults `ordered: true`, `timeout: 5000`, `on_timeout: :exit | :kill_task`, `Enum.take` over-processing)
 - <https://hexdocs.pm/elixir/1.20.5/Supervisor.html> (`:shutdown` default `5_000` ms for `:worker` and `:infinity` for `:supervisor`, `:brutal_kill`)
 - <https://hexdocs.pm/elixir/1.20.5/process-anti-patterns.html> (unsupervised processes, sending unnecessary data via captured closures)
 - <https://raw.githubusercontent.com/erlang/otp/OTP-29.2/system/doc/efficiency_guide/eff_guide_processes.md> (message copying, refc binaries, literals, loss of sharing)

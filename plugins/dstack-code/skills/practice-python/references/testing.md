@@ -34,9 +34,15 @@ def test_division() -> None:
 ```
 
 ```python
-def test_home(monkeypatch, tmp_path) -> None:
+import os
+from pathlib import Path
+
+def report_path() -> Path:
+    return Path(os.environ["OUT"]) / "report.txt"
+
+def test_report_path_follows_out(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("OUT", str(tmp_path))
-    assert tmp_path.is_dir()
+    assert report_path() == tmp_path / "report.txt"
 ```
 
 ## Sources

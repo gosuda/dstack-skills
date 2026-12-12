@@ -27,7 +27,7 @@ A function wrapped around a column hides its order from the planner on every eng
 | Engine | Unsargable shape | Sargable rewrite |
 |---|---|---|
 | All four | `WHERE DATE(created_at) = '2026-12-01'` | `WHERE created_at >= '2026-12-01' AND created_at < '2026-12-02'` |
-| All four | `WHERE LOWER(email) = 'a@x.com'` | `WHERE email = 'a@x.com'`, or a matching case-insensitive column (see `references/common-failures.md` for the per-engine forms) |
+| All four | `WHERE LOWER(email) = 'a@x.com'` | keep the predicate and index the same expression, `LOWER(email)`, or compare a column declared case-insensitive (see `references/common-failures.md` for the per-engine forms). Write `WHERE email = 'a@x.com'` only when the stored values are proven lowercase, because on a case-sensitive column it stops matching `A@X.com` |
 | SQLite | `WHERE name LIKE '%don'` | a usable `LIKE` needs a literal prefix (`'Mc%'`); see `references/common-failures.md` for the `BINARY`/`NOCASE` index rule |
 
 ## Page by keyset, not by offset
