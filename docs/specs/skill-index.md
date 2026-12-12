@@ -190,7 +190,7 @@
 | production-go | dstack-native | Coding | Use when writing, reviewing, debugging, or architecting Go code. |
 | project-findings-onto-graph | dstack-security | Security | Use when graph-backed security analysis is needed: project SARIF or reviewer findings onto a program graph; build or query a multi-language graph; summarize Trailmark structure; map smart-contract entry points; compare two refs or snapshots; or hunt confirmed vulnerability variants with pattern or graph seeding. |
 | proof | dstack-writing | Writing | Use when asked to publish, read, comment on, suggest to, or pull a Proof collaborative markdown document. |
-| proof-driven | dstack-core | Coding | Use when property-based testing, theorem proving, or formal proof tactics require zero unproven properties. |
+| proof-driven | dstack-core | Coding | Use when property-based testing, theorem proving in Lean or another prover, or formal proof tactics require zero unproven properties, built as modules that check inside a complexity and compute budget. |
 | propose-issue | dstack-git | Coding | Use when the user asks to propose an issue, file or open a bug report, or turn a reported defect into a tracked issue. |
 | prototype | dstack-design | Design | Use when committing the wrong product answer would be expensive to unwind and a cheap sketch cannot settle how it should work, feel, or read. |
 | punishing-practices | dstack-planning | Productivity | Use when a workflow, plan, diff, or completed work cycle must be checked for practices that punish the project later. |
@@ -266,7 +266,7 @@
 | typescript-best-practices | dstack-typescript | Coding | Use when TypeScript needs shaping toward narrow types, unions, exhaustive variants, and strict flags, or when fixing tsc errors, failing inference, and generic, mapped, or branded type mechanisms. |
 | ui-animation | dstack-design | Design | Use when the user invokes /ui-animation to build spring, easing, gesture, and choreographed animations with correct physics and reduced-motion support. |
 | unslop | dstack-core | Coding | Use when prose is drafted or edited, reviewed for AI tells, or the user asks to remove AI patterns, humanize, or add voice. |
-| validation-first-driven | dstack-core | Coding | Use when protocols, workflows, concurrency, or lifecycle state need states, transitions, and temporal properties. |
+| validation-first-driven | dstack-core | Coding | Use when protocols, workflows, concurrency, or lifecycle state need states, transitions, and temporal properties, modeled as small machines inside a complexity and compute budget. |
 | vector-forge | dstack-security | Security | Use when crypto implementations and a vector harness need mutation-driven cross-implementation test vector expansion. |
 | verification-before-completion | dstack-core | Coding | Use when a task, feature, or fix is called done, complete, finished, or fixed, or before a commit, PR, or next task. |
 | viral-opportunity-scout | dstack-marketing | Marketing | Use when asked to find distribution opportunities for a template, tool, or artifact. |
@@ -281,7 +281,7 @@
 | work-records-summary | dstack-knowledge | Productivity | Use when the user asks to discover, group, and summarize work records across multiple systems for a given period or project. |
 | worktree | dstack-git | Coding | Use when work needs an isolated git worktree: new work, an existing ref, a gated feature workspace, a manifest-tracked loop run, or a candidate patch captured without touching the current checkout. |
 | writing-for-agents | dstack-core | Coding | Use when authoring or restructuring an agent-consumed document, a SKILL.md or skill directory, an AGENTS.md, CLAUDE.md, or rules file, writing skills, or deciding a skill split-or-monolith disclosure question. |
-| writing-tla-plus-specs | dstack-testing | Coding | Use when a protocol, concurrent algorithm, or design needs a model-checked TLA+ or Alloy spec, or a TLC or Apalache trace needs reading. |
+| writing-tla-plus-specs | dstack-testing | Coding | Use when a protocol, concurrent algorithm, or design needs a model-checked TLA+ or Alloy spec, split into modules that check inside a complexity and compute budget, or a TLC or Apalache trace needs reading. |
 | yara-rule-authoring | dstack-security | Security | Use when writing, reviewing, optimizing, validating, or migrating YARA or YARA-X malware-detection rules, including CRX or DEX rules. |
 | zeroize-audit | dstack-security | Security | Use when auditing C, C++, or Rust secret-handling code to verify zeroization survives compiler optimization. |
 | zig-cross | dstack-native | Coding | Use when building Zig or C for another platform with Zig: target triples, -mcpu features, zig cc cross-compiles, multi-target build.zig, bare-metal Cortex-M, or WebAssembly. |

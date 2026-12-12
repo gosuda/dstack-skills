@@ -88,7 +88,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | parallel-launch | Use when work splits into independent sub-tasks or cross-domain research, or decomposes across phased waves (audits, migrations, research sweeps, or scale one context cannot hold), or the user says orchestrate, orchestrate more, fan out, workflowz, workflow DAG, or orchestrate max. |
 | plans | Use when multi-step work needs a structured implementation plan that preserves outcomes and constraints. |
 | plans-complete | Use when an implemented plan must be proven complete against the working tree before closing, shipping, or reporting done. |
-| proof-driven | Use when property-based testing, theorem proving, or formal proof tactics require zero unproven properties. |
+| proof-driven | Use when property-based testing, theorem proving in Lean or another prover, or formal proof tactics require zero unproven properties, built as modules that check inside a complexity and compute budget. |
 | purge-slop-docs | Use when a human asks to purge stale docs, clean Markdown, or reorder the documentation hierarchy. |
 | reduce-ci-time | Use when CI wall time, queue wait, or build minutes are too high and the pipeline needs measured tuning or a contract-first rebuild, or when auditing workflow capacity, duplication, runner compatibility, and required-check safety (mode: audit-only). |
 | reduce-compile-time | Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache (sccache/ccache), Cranelift dev backend, or debug info need rebuilding or retuning from the toolchain timing report. |
@@ -121,7 +121,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | todos-update | Use when user asks to update todos, resync the task list, say what to do next, or plan and tree have drifted apart. |
 | type-driven | Use when modeling a domain, encoding a state machine, hardening APIs, making invalid states unrepresentable, or parsing instead of validating. |
 | unslop | Use when prose is drafted or edited, reviewed for AI tells, or the user asks to remove AI patterns, humanize, or add voice. |
-| validation-first-driven | Use when protocols, workflows, concurrency, or lifecycle state need states, transitions, and temporal properties. |
+| validation-first-driven | Use when protocols, workflows, concurrency, or lifecycle state need states, transitions, and temporal properties, modeled as small machines inside a complexity and compute budget. |
 | verification-before-completion | Use when a task, feature, or fix is called done, complete, finished, or fixed, or before a commit, PR, or next task. |
 | wayfinder | Use when a greenfield project or large feature build will not fit in a single agent session and the route must be charted as decision tickets first. |
 | writing-for-agents | Use when authoring or restructuring an agent-consumed document, a SKILL.md or skill directory, an AGENTS.md, CLAUDE.md, or rules file, writing skills, or deciding a skill split-or-monolith disclosure question. |

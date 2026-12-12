@@ -58,7 +58,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-testing:<nam
 | metamorphic-testing | Use when code has no practical expected output to check against (search and ranking, numeric and scientific code, compilers, machine-learning or LLM features) and needs metamorphic relations that tie the outputs of related inputs together. |
 | run-smoke-tests | Use when asked to run smoke tests or verify a local build, applying only minimal unblocking fixes. |
 | simulation-testing | Use when a concurrent, distributed, or stateful system needs deterministic simulation testing: the whole system run on one seed with time, network, storage, and scheduling simulated, faults injected from that seed, and invariants checked on every step. |
-| writing-tla-plus-specs | Use when a protocol, concurrent algorithm, or design needs a model-checked TLA+ or Alloy spec, or a TLC or Apalache trace needs reading. |
+| writing-tla-plus-specs | Use when a protocol, concurrent algorithm, or design needs a model-checked TLA+ or Alloy spec, split into modules that check inside a complexity and compute budget, or a TLC or Apalache trace needs reading. |
 
 ## Workflows
 
