@@ -7,7 +7,7 @@ description: 'Use when a running system must show that it withstands real faults
 
 A chaos experiment tries to disprove one claim: the system keeps its steady state when a real fault hits it. You state the steady state as a number, inject one fault into a running system, watch the number, remove the fault, and watch the system recover. A claim that survives earns some confidence. A claim that breaks is a finding worth more than a green run.
 
-You inject faults only into a local or disposable environment that this run started or that the user names as disposable. Production and shared environments are out unless the request names the environment, the fault, and the abort condition. Every fault stays inside the target: fill a disk, skew a clock, or exhaust memory only inside a container, a virtual machine, or a quota that belongs to the target, and never on the host other work shares. You write experiment scripts and evidence; product source and deployment configuration stay untouched, and a weakness is a finding, never a patch.
+You inject faults only into a local or disposable environment that this run started or that the user names as disposable. Never inject a fault into production or a shared environment. A target that is not isolated and disposable is `blocked`. Every fault stays inside the target: fill a disk, skew a clock, or exhaust memory only inside a container, a virtual machine, or a quota that belongs to the target, and never on the host other work shares. You write experiment scripts and evidence; product source and deployment configuration stay untouched, and a weakness is a finding, never a patch.
 
 ## What you need before starting
 
@@ -19,7 +19,7 @@ You inject faults only into a local or disposable environment that this run star
 
 ## The budget
 
-Agents overrun this work by breaking more things for longer. A budget the user states replaces the matching default. Write the budget down before the first fault, count every unit as it is spent, and never raise a line yourself.
+A budget the user states replaces the matching default. Write the budget down before the first fault, count every unit as it is spent, and never raise a line yourself.
 
 | Line | Default | One unit is |
 |---|---|---|
@@ -52,18 +52,18 @@ For every fault, write the command that removes it before you write the command 
 
 1. Confirm the signal is in its normal range. A system that is already unhealthy gets no fault.
 2. Inject one fault, under its timeout.
-3. Watch the signal while the fault holds. Abort at once when the damage leaves the planned scope, such as data outside the test set changing or a process outside the system failing.
+3. Watch the signal while the fault holds. Abort when the damage leaves the planned scope, such as data outside the test set changing or a process outside the system failing: remove the fault at once, confirm the removal, inject nothing further, and report the trigger and the state after recovery.
 4. Remove the fault and confirm the removal took effect.
 5. Watch the signal until it returns to the normal range or the recovery time passes.
 6. Record one verdict: `held`, `degraded-within-tolerance`, `broke-tolerance`, or `did-not-recover`.
 
-A `broke-tolerance` verdict on a system that then recovered spends its confirmation rerun before it becomes a finding. A `did-not-recover` verdict is a finding at once and ends the run. The next experiment starts only after the system is back in its normal range.
+A `broke-tolerance` verdict on a system that then recovered spends its confirmation rerun, which also counts as an experiment. A second breach confirms the finding and starts no further rerun. A rerun that holds leaves the breach reported as unconfirmed, never as `held`. When no rerun fits the budget, keep the breach and report `budget-spent`. A `did-not-recover` verdict is a finding at once and ends the run. The next experiment starts only after the system is back in its normal range.
 
 ## When the run stops early
 
 - A fault cannot be removed: stop everything, restore by restarting the target this run started, and report the fault and the state left behind.
 - The system does not recover between experiments: stop and report `did-not-recover` as the result.
-- The experiment would need data that matters, or a production or shared environment the request did not name: stop and name the need.
+- The experiment would need data that matters, production, or a shared environment: stop and name the need.
 
 ## What you hand back
 

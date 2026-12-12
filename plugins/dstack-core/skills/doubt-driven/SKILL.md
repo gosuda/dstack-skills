@@ -7,7 +7,7 @@ description: 'Use when a non-trivial decision sits under uncertainty and correct
 
 Some decisions are too important to trust to the person who just made them, including you. This skill sets up a hostile reading of your own work: you state the decision plainly, hand the bare evidence to a critic who has not seen your reasoning, and answer every objection before the decision ships. Everything here is read-only and runs in chat. Suggested fixes come back as recommendations you may apply yourself, never as edits this skill makes.
 
-Use it for a non-trivial decision under uncertainty, for any claim the type system or compiler cannot check, and before committing non-trivial code. Do not use it for patch review.
+Use it for a non-trivial decision under uncertainty, for any claim the type system or compiler cannot check, and before committing non-trivial code. Do not use it for patch review. Skip it for trivial edits (typos, comments, a one-line config tweak) and for facts you can check directly yourself; when skipping an expected check, note the skip in one line.
 
 ## State the decision as a claim
 
@@ -65,7 +65,7 @@ Watch for doubt theater: across 2 or more cycles where the critic surfaced subst
 
 ## Knowing when to stop
 
-Stop when the next iteration returns only trivial or already-considered findings, when 3 cycles are done, when subagent review cannot run (`not run`), or when the user explicitly says to ship. Three cycles is the bound, not a suggestion: do not grind a fourth alone; escalate to the user instead. If 3 cycles still surface substantive issues, that is information about the artifact: it may not be ready, so say so. If 3 cycles is obviously insufficient because the artifact is large, the artifact is too big. Go back, decompose it, and review the pieces. Never lift the bound to fit the artifact.
+Stop when the next iteration returns only trivial or already-considered findings, when 3 cycles are done, when subagent review cannot run (`not run`), or when the user explicitly says to ship. Three cycles is the bound, not a suggestion: do not grind a fourth alone; escalate to the user instead. If 3 cycles still surface substantive issues, that is information about the artifact: it may not be ready, so say so. If 3 cycles is obviously insufficient because the artifact is large, the artifact is too big. Go back, decompose it, and review the pieces. Never lift the bound to fit the artifact. Across a single task, cap separate consults at four; if the work needs more than four, split the task or ask the user instead of consulting again.
 
 A stopped cycle with every finding classified is a valid partial result. Unclassified or rubber-stamped findings are not.
 

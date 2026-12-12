@@ -57,8 +57,8 @@ Each row states when to reach for the skill. Invoke one as `/dstack-native:<name
 | kernel-internals | Use when diagnosing scheduler latency, kmalloc vs vmalloc, page cache, meminfo under pressure, or OOM victim choice, or when reading kernel/sched, mm, or fs source. |
 | make | Use when writing or debugging Makefiles, understanding pattern rules and automatic dependency generation, managing CFLAGS/LDFLAGS, or diagnosing incremental build, phony targets, or recursive make. |
 | memory-model | Use when choosing memory orderings for C++ or Rust atomics, reasoning about happens-before, writing lock-free patterns, or diagnosing data races. |
-| production-go | Use when writing, reviewing, debugging, or architecting Go code. |
 | reverse-engineering | Use when triaging an unknown binary, decompiling with Ghidra, scripting radare2, or diffing two builds for patched functions. |
+| runtime-forensics | Use when a live or reproducible process misbehaves and the cause must be found from debugger, profiler, dump, logs, or process state. |
 | sanitizers | Use when building, running, or interpreting ASan, UBSan, TSan, MSan, LSan, HWASan, or Miri for native or Rust code, including memory-corruption debugging, unsafe-code validation, and sanitizer CI wiring. |
 | strace-ltrace | Use when a binary misbehaves without crashing and the question is which file, socket, syscall, or library call fails: strace for syscalls, ltrace for library calls. |
 | zig-cross | Use when building Zig or C for another platform with Zig: target triples, -mcpu features, zig cc cross-compiles, multi-target build.zig, bare-metal Cortex-M, or WebAssembly. |

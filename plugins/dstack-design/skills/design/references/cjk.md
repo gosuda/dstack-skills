@@ -4,7 +4,7 @@ Cross-locale direction-shaping for CJK surfaces, locale tagging, Pan-CJK font se
 
 **Grounded: 2026-08-31**
 
-This file is loaded only via the SKILL.md routing table, per-locale references do not backlink here. A reader needing cross-CJK guidance re-enters via SKILL.md.
+This file is loaded only via the SKILL.md routing table; per-locale references do not backlink here. A reader needing cross-CJK guidance re-enters via SKILL.md.
 
 ## 1. When this loads
 
@@ -15,7 +15,7 @@ This file is loaded only via the SKILL.md routing table, per-locale references d
 
 ## 2. Posture
 
-Direction-shaping, not tutorial. Surface the rules a CJK surface has to commit to before a single line of CSS lands; the per-locale fan-out below carries the production trend depth (DS market, studios, glyph specifics). Load this file when content is CJK in any flavor; route into a single locale file when the surface is single-locale.
+This reference shapes direction. Surface the rules a CJK surface has to commit to before a single line of CSS lands; the per-locale fan-out below carries the production trend depth (DS market, studios, glyph specifics). Load this file when content is CJK in any flavor; route into a single locale file when the surface is single-locale.
 
 ## 3. Locale tagging
 
@@ -32,7 +32,7 @@ Set `lang` on `<html>` and override per-element via `:lang(ja)` selectors when o
 
 Noto Sans/Serif CJK and Source Han Sans/Serif are the same project, dual-branded by Google and Adobe. Latest **2.005 (2025-06-18)** ships five sub-families, SC / TC / HK / JP / KR, covering the full Unified CJK + Extension A-G ranges (github.com/notofonts/noto-cjk; github.com/adobe-fonts/source-han-sans).
 
-Variable axis since 2021, single-axis `wght` 100-900 replaces seven static cuts (blog.adobe.com/en/publish/2021/04/08/source-han-sans-goes-variable).
+Variable axis since 2021: single-axis `wght` 100-900 replaces seven static cuts (blog.adobe.com/en/publish/2021/04/08/source-han-sans-goes-variable).
 
 File-size facts that decide deployment:
 
@@ -59,7 +59,7 @@ Line-height runs about **+0.1em above the Latin equivalent**, Material's M1 rule
 
 Letter-spacing **0** for CJK body. Latin tracking degrades the em-grid composition CJK depends on; reach for OpenType `palt` instead of `letter-spacing` when proportional metrics matter.
 
-No italic. CJK has no traditional italic style, synthetic italic warps square character frames. Emphasize via `text-emphasis` (傍点 / wángzhì marks) or weight (w3.org/TR/css-text-decor-3).
+No italic. CJK has no traditional italic style; synthetic italic warps square character frames. Emphasize via `text-emphasis` (傍点 / wángzhì marks) or weight (w3.org/TR/css-text-decor-3).
 
 Critical OpenType features for CJK composition:
 
@@ -75,11 +75,11 @@ Critical OpenType features for CJK composition:
 
 ## 7. Locale-specific glyph variation
 
-Han Unification means a single Unicode codepoint renders different glyph shapes across SC / TC / HK / JP / KR, the font's `locl` table swaps the regional form based on `lang`. Examples at the **same** codepoint: **U+9AA8** (骨), top component flips orientation between SC and JP; **U+76F4** (直), middle stroke configuration differs SC vs JP; **U+9EC4** (黄), internal proportions differ SC vs JP. Separately, semantically equivalent characters often have **distinct codepoints** across regions, 边 U+8FB9 (SC) / 邊 U+908A (TC) / 辺 U+8FBA (JP) are three encoded characters, not one codepoint with three glyphs. Both axes matter: pick the right codepoint at content time, then let `lang` + `locl` pick the right regional glyph at render time (en.wikipedia.org/wiki/Han_unification).
+Han Unification means a single Unicode codepoint renders different glyph shapes across SC / TC / HK / JP / KR; the font's `locl` table swaps the regional form based on `lang`. Examples at the **same** codepoint: **U+9AA8** (骨), top component flips orientation between SC and JP; **U+76F4** (直), middle stroke configuration differs SC vs JP; **U+9EC4** (黄), internal proportions differ SC vs JP. Separately, semantically equivalent characters often have **distinct codepoints** across regions: 边 U+8FB9 (SC) / 邊 U+908A (TC) / 辺 U+8FBA (JP) are three encoded characters, not one codepoint with three glyphs. Both axes matter: pick the right codepoint at content time, then let `lang` + `locl` pick the right regional glyph at render time (en.wikipedia.org/wiki/Han_unification).
 
-JP build of Source Han / Noto rendering on SC content is the **primary cross-CJK slop tell**, the wrong-locale font surfaces immediately to native readers via 直 / 骨 / 黄 stroke shapes (blogs.adobe.com/CCJKType).
+JP build of Source Han / Noto rendering on SC content is the **primary cross-CJK slop tell**: the wrong-locale font surfaces immediately to native readers via 直 / 骨 / 黄 stroke shapes (blogs.adobe.com/CCJKType).
 
-Pretendard JP variant ships kana and kanji **6.25% smaller** than the Korean cut, preserves layout stability when JP and Korean text alternate at the same `font-size` (github.com/orioncactus/pretendard).
+Pretendard JP variant ships kana and kanji **6.25% smaller** than the Korean cut, which preserves layout stability when JP and Korean text alternate at the same `font-size` (github.com/orioncactus/pretendard).
 
 ## 8. CJK anti-slop summary
 

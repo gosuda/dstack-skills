@@ -20,7 +20,7 @@ You write the comparison harness, the corpus list, and result files. Neither imp
 
 ## The budget
 
-Agents overrun this work by growing the corpus and chasing every difference. A budget the user states replaces the matching default. Write the budget down before the first comparison, count every unit as it is spent, and never raise a line yourself.
+A budget the user states replaces the matching default. Write the budget down before the first comparison, count every unit as it is spent, and never raise a line yourself.
 
 | Line | Default | One unit is |
 |---|---|---|
@@ -46,11 +46,11 @@ Then prove the comparator: hand it one stored output pair with a single compared
 
 ## Run the corpus
 
-Run every input through both sides under the same conditions, each with a timeout, and store both raw outputs before normalizing. Run each side twice on a sample of 20 inputs first: a side that disagrees with itself is nondeterministic, and its noise must be explained or normalized before any cross-side difference means anything.
+Run every input through both sides under the same conditions, each with a timeout, and store both raw outputs before normalizing. First run each side twice on a sample of up to 20 inputs; the repeats count against the corpus budget: a side that disagrees with itself is nondeterministic, and its noise must be explained or normalized before any cross-side difference means anything.
 
 ## Cluster and classify the differences
 
-Group the differing inputs by what differs (the field and the error class), so that five hundred symptoms of one cause are one cluster. Take clusters largest first, up to the triage budget. For each, shrink one input while the same difference stays, keep the smallest input found, then classify the cluster by cause.
+Group the differing inputs by what differs (the field and the error class), as a first sorting. A cluster gets one cause only for the inputs the same evidence explains; split the rest into their own clusters, and keep unexplained inputs as untriaged with a sample. Take clusters largest first, up to the triage budget. For each, shrink one input while the same difference stays, keep the smallest input found, then classify the cluster by cause.
 
 | Class | Meaning |
 |---|---|
@@ -64,4 +64,4 @@ Decide between subject and reference from the specification or the documented be
 
 ## What you hand back
 
-The budget, allowed against spent. Both pins with the freshness proof. The comparison contract and the comparator's mismatch proof. The counts: inputs compared, identical, both rejecting, and differing. One row per triaged cluster: its size, the minimized input, both outputs, its class, and the evidence for the class. The clusters not triaged, each with a sample. One overall result: `no-difference-found`, `differences-found`, or `budget-spent`. State the agreement as "identical on N of M corpus inputs" and never as parity.
+The budget, allowed against spent. Both pins with the freshness proof. The comparison contract and the comparator's mismatch proof. The counts: inputs compared, identical accepted outputs, agreeing rejections, and differences, which include unequal rejections. The three add up to the inputs compared. One row per triaged cluster: its size, the minimized input, both outputs, its class, and the evidence for the class. The clusters not triaged, each with a sample. One overall result: `no-difference-found`, `differences-found`, or `budget-spent`. State the agreement as "identical on N of M corpus inputs" and never as parity.

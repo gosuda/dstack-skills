@@ -11,4 +11,4 @@ Boredom, laziness, and feeling stuck. Methodical progress stalls into
 perfectionism or an inability to adapt when the plan needs changing.
 
 ## In Technical Context
-Slow, steady, reliable progress. No shortcuts—follow the process methodically.
+Slow, reliable progress. No shortcuts: follow the process methodically.

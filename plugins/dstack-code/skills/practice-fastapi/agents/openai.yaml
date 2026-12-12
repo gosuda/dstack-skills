@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice Fastapi"
+  short_description: "Use when writing, reviewing, or refactoring FastAPI code."

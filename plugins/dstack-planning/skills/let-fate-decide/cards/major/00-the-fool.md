@@ -6,7 +6,7 @@
 New beginnings, innocence, and spontaneity. The Fool steps forward without fear, trusting the journey ahead. This card suggests embracing the unknown and taking a leap of faith.
 
 ## Reversed
-Recklessness, carelessness, and negligence. The reversed Fool rushes in without thinking, ignoring obvious risks. Naivety becomes a liability rather than a strength.
+Recklessness, carelessness, and negligence. The reversed Fool rushes in without thinking, ignoring obvious risks. Naivety turns into a liability.
 
 ## In Technical Context
-Suggests starting fresh -- a greenfield approach or unfamiliar technology. Embrace experimentation, but have a safety net.
+Suggests starting fresh: a greenfield approach or unfamiliar technology. Embrace experimentation, but have a safety net.

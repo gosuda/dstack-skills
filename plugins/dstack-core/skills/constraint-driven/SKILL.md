@@ -25,7 +25,7 @@ The file is canonical; any scripts you add later are convenience wrappers that m
 
 - A floor that is always enforced without setup: no new suppression comments, no unimplemented stubs, no skipped or deleted tests without a reason in the commit message, no secrets in source, and the file itself is never weakened to make a change pass.
 - An enforced table with one row per dimension carrying Dimension, Rule, Checked by, and Runs at. Every row names the command that produces the verdict; a dimension with a number and no command is an aspiration, not a constraint. Require `Checked by` CLI commands to run non-interactively with parseable output, distinguish empty matches from tool errors by exit code, preflight tool presence via `command -v` with portable fallbacks, and probe read-only before any mutation.
-- A measured table with today value and direction for ratchets.
+- A measured table with today value and direction for limits that only tighten.
 - An exceptions table with ID, Rule, Path, Reason, Owner, and Expires.
 
 Then point the project instructions at the file with one line: read CONSTRAINTS.md before writing code and do not weaken it to make a change pass. The bar is written when every number has a stated reason and every enforced row names its check command.
@@ -34,7 +34,7 @@ Then point the project instructions at the file with one line: read CONSTRAINTS.
 
 Reuse the project existing config and de facto checkers: types, lint, coverage on changed lines, secrets scanning with redaction, code and dependency security scanning, page performance against a running URL, bundle budgets, accessibility scanning, architecture boundary checks, and mutation on touched files where the budget allows. Wire the project own scripts so checks reproduce without an agent: a fast check after an edit, a task check when done, and a full check in CI. Lighthouse and axe need a running URL and belong against a preview deploy or a started local server; when the project has no URL to hit, drop the dimension rather than inventing a check that cannot run. Scope expensive checks to the diff: read coverage from the already-written suite output intersected with the diff instead of running the suite twice. Each chosen dimension ends with a runnable mechanism or is explicitly dropped as inapplicable.
 
-Starting numbers with their reasons: changed-line coverage at least 80 percent, high enough to force a test and low enough to allow a config line; project coverage holds its today value; mutation at least 60 percent to start; dependencies nothing at high or above; LCP at most 2500ms and CLS at most 0.1 per Core Web Vitals good; accessibility zero critical or serious axe violations; exception lifetime 90 days; ratchet tolerance 0.5 percent. State the number and the reason together.
+Starting numbers with their reasons: changed-line coverage at least 80 percent, high enough to force a test and low enough to allow a config line; project coverage holds its today value; mutation at least 60 percent to start; dependencies nothing at high or above; LCP at most 2500ms and CLS at most 0.1 per Core Web Vitals good; accessibility zero critical or serious axe violations; exception lifetime 90 days; tolerance 0.5 percent on tightening limits. State the number and the reason together.
 
 ## Bound the scope and capture the baseline before mutating
 

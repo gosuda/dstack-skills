@@ -44,6 +44,8 @@ echo "$RUN_DIR";
 
 If this block exits with an unsafe scratch root error, no artifact is written. The user supplies or fixes the scratch root and the run is retried.
 
+Install no packages without explicit approval. If a tool the run needs is missing, stop and report which one in one line; do not install it silently.
+
 ## Gathering grounding material
 
 Sufficiency criteria per shape:

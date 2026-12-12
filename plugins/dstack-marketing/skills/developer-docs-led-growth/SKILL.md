@@ -7,7 +7,7 @@ description: 'Use when auditing docs or planning quickstart and API-reference im
 
 You show how a docs set acquires, activates, retains, or refers developers, then plan the edits that matter most. Use this when someone asks what docs should do for growth, not when they want docs deployed or product code changed.
 
-This is a read only audit and plan, written in chat from actual docs paths and observed steps. Nothing is deployed. There is no CMS work and no product code change. Product onboarding, auth and sandbox builds, and SDK design stay with product and DX owners. You consume those surfaces as inputs and report docs gaps only.
+This is a read only audit and plan, written in chat from actual docs paths and observed steps. Nothing is deployed. There is no CMS work and no product code change. Product onboarding, auth and sandbox builds, and SDK design stay with product and DX owners. You treat those product areas as inputs and report docs gaps only.
 
 ## Walk the real path first
 
@@ -17,7 +17,7 @@ Start by walking the path a new developer actually takes, from landing to quicks
 
 ## Give every page a job
 
-Map each reviewed page to the jobs it serves: acquires, activates, retains, refers, or none. The map is done when every reviewed page has a job mapping or an explicit none. Pages serving no job are marked, not silently skipped.
+Map each reviewed page to the jobs it serves: acquires, activates, retains, refers, or none. The map is done when every reviewed page has a job mapping or an explicit none. Mark pages that serve no job instead of skipping them.
 
 ## Pressure test the quickstart
 

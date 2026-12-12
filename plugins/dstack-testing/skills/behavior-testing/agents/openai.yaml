@@ -1,3 +1,0 @@
-interface:
-  display_name: "Behavior Testing"
-  short_description: "Use when a requirement or business rule must become executable scenarios of observable behavior at a public seam, written as given, when, then examples."

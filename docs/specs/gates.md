@@ -33,7 +33,7 @@ python3 scripts/check-skill-frontmatter.py
 Each `.mjs` hook runs `node`. Each `.py` hook except `check-voice-self-test` runs whichever `python3` the machine has.
 `check-voice-self-test` runs in a pre-commit-managed Python 3.9 environment (`language: python`,
 `language_version: python3.9`), so the voice gate and its `draw.py` dependency start on the
-supported floor no matter which `python3` the host carries. `check-skill-frontmatter.py --self-test`
+supported minimum no matter which `python3` the host carries. `check-skill-frontmatter.py --self-test`
 proves the gate itself still parses on Python 3.9 before it checks anything else.
 
 One hook writes. `sync-baseline` runs without `--check`, so when an output style has drifted it
@@ -120,7 +120,7 @@ render` writes it.
 
 ### sync-baseline.py
 
-Regenerates the doctrine cascade at the tail of every file in `plugins/dstack-core/output-styles/`.
+Regenerates the doctrine cascade at the end of every file in `plugins/dstack-core/output-styles/`.
 Each style is a persona preamble followed by a byte-identical copy of `system-prompt-baseline.md`
 from its `<role>` line onward. The split point is the style's second whole-line `<role>`: the first
 opens the persona voice, the second opens the canonical charter.
@@ -228,7 +228,7 @@ and nothing else reports it.
 
 Retired surfaces stay listed because each one regrew at least once from a generator that outlived its purpose.
 
-Passing output: `plugin surfaces ok: 20 plugins, 284 skills`.
+Passing output: `plugin surfaces ok: 20 plugins, 329 skills`.
 
 ### check-skill-routes.mjs
 
@@ -400,7 +400,7 @@ file of each kind and proves each detector fires.
 ### plugin-surfaces.mjs
 
 `plugin-surfaces.mjs` renders every distribution surface from `catalog/plugins.json`.
-The catalog is the only identity ledger.
+The catalog is the only record of plugin identity.
 No source is published to a package registry.
 Every source is a repository-relative path.
 

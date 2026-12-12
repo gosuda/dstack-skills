@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice Elixir"
+  short_description: "Use when writing, reviewing, or refactoring Elixir code on the current stable line."

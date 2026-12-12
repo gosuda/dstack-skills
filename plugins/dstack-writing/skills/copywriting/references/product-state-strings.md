@@ -36,7 +36,7 @@ Read this in page mode for error, empty, success, loading, and permission string
 
 ## Length budgets
 
-Size for the tightest surface first, and leave 30 to 40 percent headroom for translation.
+Size for the tightest surface first, and leave 30 to 40 percent extra room for translation.
 
 | Surface | Budget |
 |---|---|

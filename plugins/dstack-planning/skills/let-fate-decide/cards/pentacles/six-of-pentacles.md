@@ -11,5 +11,5 @@ Strings attached, debt, and one-sided charity. Generosity with hidden motives
 or an imbalance of power in the exchange.
 
 ## In Technical Context
-Share knowledge and reuse existing work. Open source it or leverage what others
+Share knowledge and reuse existing work. Open source it or use what others
 built.

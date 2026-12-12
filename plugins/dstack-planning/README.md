@@ -2,7 +2,7 @@
 
 DStack workflows for shaping intent into approved plans, specs, and task lists.
 
-20 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
+21 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -62,6 +62,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-planning:<na
 | possible-worlds | Use when a design dispute has at least two live interpretations and the caller wants worlds made explicit or a plain-language recommendation. |
 | prism | Use when one reviewer angle is insufficient because failure modes are heterogeneous, a claim needs cross-lens pressure before shipping, or a direction seems tunnel-visioned or inherited. |
 | punishing-practices | Use when a workflow, plan, diff, or completed work cycle must be checked for practices that punish the project later. |
+| sharpen | Use when a task or prompt needs to become deeper rather than bigger by adding domain-expert practices, rawer primary sources, concrete methods, and independent verification before rewriting the prompt. |
 | state-machine-workflow | Use when work has distinct modes and the user wants states, events, guards, outcomes, illegal transitions, not a prose todo list. |
 | taste | Use when asking "overkill?", "elegant?", "taste audit", "audit this for taste", or "taste-test this", or setting a taste register. |
 

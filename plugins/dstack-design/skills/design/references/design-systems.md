@@ -4,7 +4,7 @@
 
 ## §1. Posture
 
-Design systems are tokens + behavior, expressed as code. The token spec (DTCG) reached its first stable report (Final Community Group Report, 28 Oct 2025), stable but not a W3C Standard; the export tooling (Style Dictionary 5) is mature; the production exemplars (Radix Colors, Material 3 Expressive, Fluent 2, Apple HIG 2025-2026) each commit to a different *register*; pick by what the picked direction needs, not by familiarity. Direction comes first, framework second; see `references/paradigms.md` for paradigm-to-system fit before reaching for a library. A system imported without a direction yields the default-Material-palette tell; recognizable to anyone who has seen Compose's defaults more than twice.
+Design systems are tokens + behavior, expressed as code. The token spec (DTCG) reached its first stable report (Final Community Group Report, 28 Oct 2025), stable but not a W3C Standard, and Style Dictionary 5 is mature. Production exemplars (Radix Colors, Material 3 Expressive, Fluent 2, Apple HIG 2025-2026) each commit to a different *register*; pick the one matching the chosen direction instead of defaulting to familiarity. Direction comes first, framework second; see `references/paradigms.md` for paradigm-to-system fit before reaching for a library. A system imported without a direction yields the default-Material-palette tell; recognizable to anyone who has seen Compose's defaults more than twice.
 
 ## §2. DTCG tokens 2025.10
 
@@ -70,7 +70,7 @@ Style Dictionary 5.x recognizes the `transition` discriminator out of the box; o
 
 ## §3. Style Dictionary 5.x + Tokens Studio
 
-**Style Dictionary 5.7.1** is stable; transforms DTCG-shaped JSON into platform-specific outputs (CSS custom properties, iOS Swift, Android XML, Flutter, JS objects). **Tokens Studio** (formerly Figma Tokens) is the design-tool integration layer; sync DTCG tokens between Figma and code so the source-of-truth lives in JSON, not in a Figma library.
+**Style Dictionary 5.7.1** is stable; transforms DTCG-shaped JSON into platform-specific outputs (CSS custom properties, iOS Swift, Android XML, Flutter, JS objects). **Tokens Studio** (formerly Figma Tokens) is the design-tool integration layer; sync DTCG tokens between Figma and code so the source-of-truth lives in JSON rather than a Figma library.
 
 Pipeline: DTCG source → SD config → platform outputs. Pick a `transformGroup` per target (`css`, `ios-swift`, `android`, `compose`); drop to custom transforms when the built-in group misses a project-specific naming rule.
 
@@ -160,7 +160,7 @@ These commonly fail contrast, vibrate visually, or fail color-vision testing.
 | Yellow text on white | Almost always fails AA |
 | Thin light text over photographic images | Unpredictable per-pixel contrast |
 
-Placeholder text is bound by the same WCAG rule as body text, 4.5:1 against the input background. The default light-gray placeholder rendered by most form libraries usually fails.
+Placeholder text is bound by the same WCAG rule as body text: 4.5:1 against the input background. The default light-gray placeholder rendered by most form libraries usually fails.
 
 ### Dark mode is not inverted light mode
 
@@ -170,7 +170,7 @@ Color swap alone does not produce a working dark theme. Dark mode requires diffe
 |------|-------------------|-------------------|
 | Depth | Shadows | Surface-lightness layering, no shadows |
 | Text | Dark on light, normal weight | Light on dark, check optical weight per typeface (light text can read heavier on dark grounds, so verify and compensate rather than applying a universal step up or down) |
-| Accents | Vibrant chroma | Slightly desaturated; high chroma on dark backgrounds glares |
+| Accents | Full chroma | Slightly desaturated; high chroma on dark backgrounds glares |
 | Background | Pure or near-pure white | Never pure black; use dark gray (oklch L 0.12–0.18) with the brand hue tint |
 
 Build a 3-step elevation scale where higher elevations are *lighter* (e.g. L 0.15 / 0.20 / 0.25). Hold the brand hue and chroma constant; only vary L. Dark-mode contrast against a true black surface (`oklch(0 0 0)`) creates harsh edges that read as broken.
@@ -179,7 +179,7 @@ Build a 3-step elevation scale where higher elevations are *lighter* (e.g. L 0.1
 
 Heavy use of `rgba()` / `hsla()` / OKLCH alpha usually means an incomplete palette. Alpha creates unpredictable contrast against whatever surface ends up underneath, performance overhead from per-pixel compositing, and inconsistency when the underlying surface changes.
 
-Define explicit overlay tokens for each context (`--surface-overlay-light`, `--surface-overlay-dark`) instead of leaning on `bg-black/10`. Exceptions where alpha is correct: focus rings (must show through to the underlying focused element), backdrop dims under modals, and translucent paradigm surfaces (glassmorphism, see the Glassmorphism section of `paradigms.md`, where translucence is the design choice not a workaround).
+Define explicit overlay tokens for each context (`--surface-overlay-light`, `--surface-overlay-dark`) instead of leaning on `bg-black/10`. Exceptions where alpha is correct: focus rings (must show through to the underlying focused element), backdrop dims under modals, and translucent paradigm surfaces (glassmorphism, see the Glassmorphism section of `paradigms.md`, where translucence is deliberate rather than a workaround).
 
 ## §5. Material 3 Expressive
 
@@ -220,7 +220,7 @@ Defining trait: backplate-driven elevation. Shadow intensity matches the backpla
 }
 ```
 
-The two values are not two themes of the same shadow; they are two shadows for two backplates. Same `elevation-2` semantic token, different rendered output.
+Each backplate gets its own shadow definition under the same `elevation-2` semantic token.
 
 ## §7. Apple HIG 2025-2026
 
@@ -282,7 +282,7 @@ The 13 states are not optional. A button with default + hover only is ~15% compl
 
 ### Modular scale
 
-Too many sizes that are too close together produce muddy hierarchy. Commit to a small fixed system (5 sizes is a good default). As a heuristic default, apply the ≥1.25 ratio rule to the *hierarchy* end of the scale (body → subheading → heading → display); the micro end (xs / sm / base) intentionally uses tighter ratios because those steps are functional differentiators (caption vs. metadata vs. body, different *roles*, not different hierarchy levels), not visual hierarchy steps.
+Too many sizes that are too close together produce muddy hierarchy. Commit to a small fixed system (5 sizes is a good default). As a heuristic default, apply the ≥1.25 ratio rule to the *hierarchy* end of the scale (body → subheading → heading → display). The micro end (xs / sm / base) uses tighter ratios because caption, metadata, and body differentiate functional *roles*.
 
 | Role | Typical size | Use | Adjacent ratio |
 |------|--------------|-----|----------------|
@@ -292,7 +292,7 @@ Too many sizes that are too close together produce muddy hierarchy. Commit to a 
 | `lg` | 1.25–1.5rem | Subheadings, lead text | ≥1.25 (hierarchy) |
 | `xl+` | 2–4rem | Headlines, hero text | ≥1.6 (hierarchy) |
 
-Common ratios for the hierarchy end: 1.25 (major third), 1.333 (perfect fourth), 1.5 (perfect fifth). Pick one ratio for the body→heading→display sequence and commit; mixed ratios across hierarchy steps read as inconsistent. The functional micro-steps stay tight because their job is "different *role*" not "louder *voice*".
+Common ratios for the hierarchy end: 1.25 (major third), 1.333 (perfect fourth), 1.5 (perfect fifth). Pick one ratio for the body→heading→display sequence and commit; mixed ratios across hierarchy steps read as inconsistent. The functional micro-steps stay tight because they mark distinct roles.
 
 ### Vertical rhythm
 
@@ -357,7 +357,7 @@ body { font-family: 'CustomFont', 'CustomFont-Fallback', sans-serif; }
 
 ### Token shape
 
-Name typography tokens semantically, `--text-body`, `--text-heading-lg`, `--text-eyebrow`, not by value. Include the font stack, size scale, weights, line-heights, and letter-spacing in the token system; light-text-on-dark compensation (see §4.5 "Dark mode is not inverted light mode") becomes a per-theme override on the line-height and letter-spacing tokens.
+Name typography tokens semantically (`--text-body`, `--text-heading-lg`, `--text-eyebrow`) instead of by pixel value. Include the font stack, size scale, weights, line-heights, and letter-spacing in the token system; light-text-on-dark compensation (see §4.5 "Dark mode is not inverted light mode") becomes a per-theme override on the line-height and letter-spacing tokens.
 
 ## §9. Cite-and-defer
 

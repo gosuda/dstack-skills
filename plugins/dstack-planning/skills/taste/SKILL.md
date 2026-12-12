@@ -47,6 +47,8 @@ Side B is overkill: gradient stacks on every section, thesaurus soup prose ("orc
 | Design   | Default purple-blue gradient             | Gradient on every section + glow + glass |
 | Decision | "Both options have merit, so..."         | 12-criterion weighted scoring matrix     |
 
+When implementation convenience conflicts with user delight, choose delight. Fewer polished features beat more rough ones.
+
 ## The eleven anchors
 
 These apply across prose, code, design, and decisions:

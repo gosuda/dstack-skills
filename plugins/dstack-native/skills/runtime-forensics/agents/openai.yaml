@@ -1,0 +1,3 @@
+interface:
+  display_name: "Runtime Forensics"
+  short_description: "Use when a live or reproducible process misbehaves and the cause must be found from debugger, profiler, dump, logs, or process state."

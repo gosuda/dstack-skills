@@ -43,7 +43,7 @@ Counter: glass once, on the surface that earns elevation; everything else opaque
 
 ### `rounded-lg` uniform on every element
 
-Radius without hierarchy is decoration, not signal.
+Uniform radius flattens hierarchy into decoration.
 ```css
 .button, .card, .modal, .input { border-radius: 0.5rem; } /* slop */
 ```
@@ -83,7 +83,7 @@ Counter: derive 4-6 OKLCH swatches from a chosen accent; never reach for `slate-
 
 ### Colored card borders to assert structure
 
-Borders are not the right tool for hierarchy; whitespace is.
+Use whitespace to establish hierarchy; colored borders add clutter.
 ```css
 .card { border: 1px solid hsl(220 40% 90%); border-left: 4px solid blue; } /* slop */
 ```
@@ -103,7 +103,7 @@ Three meta-checks applied after the slop tell catalogue: two register-specific t
 
 ### Brand register slop test
 
-If someone could look at this and say "AI made that" without hesitation, it's failed. The bar is distinctiveness, a visitor should ask "how was this made?", not "which AI made this?"
+If someone could look at this and say "AI made that" without hesitation, it's failed. The bar is distinctiveness: a visitor should ask "how was this made?"
 
 ### Product register slop test
 
@@ -194,7 +194,7 @@ Counter: animate only the focused element on entry; budget total motion in milli
 
 ### Multi-paradigm mash
 
-Neo-brutalism shadow on a glass card on a Material 3 button reads as confusion, not eclecticism.
+Neo-brutalism shadow on a glass card on a Material 3 button reads as visual confusion.
 ```css
 .card { backdrop-filter: blur(12px); box-shadow: 8px 8px 0 black; border-radius: 28px; } /* three paradigms */
 ```
@@ -244,4 +244,4 @@ Nine exemplars. OKLCH values use `oklch(L C H)` triples; hex companion noted in 
 | Radix Colors | `oklch(0.991 0 90)` (gray-1) | `oklch(0.544 0.191 267)` (indigo-9) | n/a (component library) | n/a | n/a | n/a | 31 base hue scales (6 gray, 25 chromatic) × 12-step P3-aware ramps (1 = app bg, 9 = solid, 12 = high-contrast text); per-step alpha variants | https://www.radix-ui.com/colors |
 | Fluent 2 | `oklch(1 0 0)` | `oklch(0.568 0.167 251)` | Segoe UI Variable | Segoe UI Variable | Cascadia Code | 4px | Luminosity-aware shadows; Communication Blue `#0078D4`; Office 2026 canonical | https://fluent2.microsoft.design |
 
-These are not templates. They are evidence. Read each as "why does this surface feel this way?" and the answer becomes the direction the next design must commit to.
+Treat these rows as evidence rather than templates. Read each as "why does this surface feel this way?" and the answer becomes the direction the next design must commit to.

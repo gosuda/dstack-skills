@@ -5,7 +5,7 @@ description: 'Use when calling C libraries from Rust, generating bindings with b
 
 # Rust FFI
 
-Rust calls C through `unsafe extern` blocks and exports to C through `extern "C"` functions. The unsafe surface stays at the boundary; everything behind it is a safe API.
+Rust calls C through `unsafe extern` blocks and exports to C through `extern "C"` functions. Keep unsafe code at the boundary; everything behind it is a safe API.
 
 Scope stays local and reversible. This skill writes only the target crate's `Cargo.toml`, `build.rs`, wrapper header, source files, and the generated C header inside the project, with version control as the rollback. bindgen output lands in `OUT_DIR`; cbindgen output lands at the named header path. The work is done when `cargo build` succeeds, the boundary is declared or generated, and every unsafe call sits behind a safe wrapper or an exported `extern "C"` function.
 
@@ -36,7 +36,7 @@ Move on when the strategy is named.
 
 ## Generating bindings with bindgen
 
-When the header surface is real, add `bindgen = "0.73"` under `build-dependencies` and restrict output with allowlists so system headers do not leak in:
+When the C headers are too large to declare by hand, add `bindgen = "0.73"` under `build-dependencies` and restrict output with allowlists so system headers do not leak in:
 
 ```rust
 // build.rs
@@ -168,4 +168,4 @@ Emit link directives from `build.rs` (`cargo:rustc-link-lib=static=name`, `dylib
 
 ## What you hand back
 
-A crate that builds with a verified call across the FFI boundary, plus a report listing files written, the safe API surface, and the link directives emitted.
+A crate that builds with a verified call across the FFI boundary, plus a report listing files written, the safe API, and the link directives emitted.

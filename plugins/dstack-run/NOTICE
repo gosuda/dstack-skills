@@ -54,7 +54,7 @@ Local adaptations: api-and-interface-design, browser-testing, ci-cd, simplify,
   constraint-driven-development, context-engineering, deprecate-and-migrate, docs-and-adrs,
   doubt-driven, frontend-ui-engineering, git-workflow-and-versioning,
   incremental-implementation, askme, observability, orchestration-patterns, plan,
-  security-hardening, shipping, skill-gap-finder, source-driven, spec-driven
+  security-hardening, shipping, retro, source-driven, spec-driven
 
 addyosmani/agent-skills (reviewed current-source selective adaptations)
 Source: https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488
@@ -88,15 +88,10 @@ cursor/plugins
 Source: https://github.com/cursor/plugins/tree/68836ddaf5697224520f1847d90cdb90ca8babaa/pstack
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Lauren Tan
-Local adaptations: bakeoff, automate-me, blast-radius, check-agent-compatibility,
-  cli-for-agents, cloud-task-orchestrator, continual-learning, control-cli, browser-testing,
-  create-learning-path, create-plugin-scaffold, create-verification-skill, cursor-sdk,
-  docs-canvas, figure-it-out, grill-core, how, interrogate, retro,
-  maintain-verification-skill, make-bot-ui, make-pr-easy-to-review, new-branch-and-pr,
-  no-comments, paced-explanation, visual-diff-review, principles, why, catchup, reflect,
-  reproduce-and-fix-issues, review-and-ship, review-plugin-submission, run-smoke-tests,
-  show-me-your-work, swarm, technical-writing, typescript-best-practices, verify-this,
-  weekly-review, workflow-evidence-mining, x-api-mcp-guide
+Local adaptations: bakeoff, cli-for-agents, control-cli, browser-testing, figure-it-out,
+  grill-core, how, interrogate, retro, no-comments, visual-diff-review, why, catchup,
+  review-plugin-submission, run-smoke-tests, show-me-your-work, practice-typescript,
+  weekly-review, commit-push-pr
 
 evilmartians/agent-skills
 Source: https://github.com/evilmartians/agent-skills/tree/a2a83b280a2c5b9a6176c5934298fad0224bbce4
@@ -110,6 +105,22 @@ Source: https://github.com/cursor/plugins/tree/63d938c2e4a165a0fec1bd0f61a8e325f
 License: MIT (pstack/LICENSE; repository root has no LICENSE file) (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Lauren Tan
 Local adaptations: unslop, why
+
+cursor/plugins (c6a1d764)
+Source: https://github.com/cursor/plugins/tree/c6a1d764ee9eb0308ee099e17c04e566c76128b9
+License: MIT (https://opensource.org/licenses/MIT)
+Copyright: Copyright (c) 2026 Lauren Tan (pstack)
+Copyright: Copyright (c) 2026 Dylan Gattey (dyl-stack)
+Copyright: Copyright (c) 2026 Cursor (cursor-team-kit, cli-for-agent, advisor, thermos, create-plugin)
+Local adaptations: cli-for-agents, recap-chat-changes, trace-forensics, release-and-deploy,
+  reframe, runtime-forensics, benchmark-checklist, sharpen, why, formal-verification-skill,
+  review, visual-diff-review, interrogate, resolve-pr-comments, unslop, compound, catchup,
+  fix, askme, subagent-driven, do-it-now, minimalism-driven, refactor-break-compat,
+  type-driven, simplify, architect, plans, grill-core, contract-driven, taste, fastopt,
+  from-first-principle, worktree, cybernetic-loop, figure-it-out, watch-and-repair-pr,
+  browser-testing, practice-typescript, review-plugin-submission, gate-and-merge,
+  wait-what, autopilot, doubt-driven, e2e, onboard, explainer-artifact, tests-practices,
+  prototype, humanizer-plain, writing-for-agents
 
 garrytan/gstack
 Source: https://github.com/garrytan/gstack/tree/07b59e396c6be5a86619a43151cb9ed62a15ae69
@@ -176,7 +187,6 @@ Local adaptation:
   askme — hold frontier questions while lookup subagents are in flight (`plugins/dstack-core/skills/askme/SKILL.md`)
   dstack-guide: router shape adapted from ask-matt (a main flow with on-ramps, stances, and a phase-boundary choice of continue, delegate, or hand off) over dstack skills; no upstream sentence copied (`plugins/dstack-core/skills/dstack-guide/SKILL.md`)
   handoff — generation date and staleness warning on `brief` outputs (`plugins/dstack-core/skills/handoff/SKILL.md`)
-  typescript-best-practices — flag `import type` deep imports bypassing module entry points (`plugins/dstack-typescript/skills/typescript-best-practices/SKILL.md`)
 ODIN-authored (not Pocock): plans-complete — new completion/readiness owner grounded in settled ODIN plan + four PlanCompletion reviews; current Matt source has no plan-complete path. resolve-merge-conflicts retained as historical provenance only; current revision removed it.
 
 mblode/agent-skills
@@ -196,7 +206,7 @@ Local adaptations: agents-md, diataxis-docs-authoring, eslint-to-biome-migration
   github-gh-cli-operations, node-core-contribution-cycle, node-internals-diagnosis,
   nodejs-hanging-test-diagnosis, nodejs-service-foundations,
   nodejs-stream-pipeline, oauth2-flow-implementation, skill-benchmark,
-  snippet-image-rendering, typescript-best-practices
+  snippet-image-rendering, practice-typescript
 
 nicobailon/visual-explainer
 Source: https://github.com/nicobailon/visual-explainer/tree/916b21212eac7ed002d00ef5dd12695099775521
@@ -295,13 +305,13 @@ mythicalhacker/go-mastery
 Source: https://github.com/mythicalhacker/go-mastery/tree/52c744fc7b8153f358768e05949b11f153e7175b
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Mythical Hacker
-Local adaptations: production-go
+Local adaptations: practice-go
 
 apollographql/skills
 Source: https://github.com/apollographql/skills/tree/c288eb80629dd2309eed81f23d693f66a452d043/skills/rust-best-practices
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2024 Apollo Graph, Inc.
-Local adaptations: idiomatic-rust (skill wrapper; the handbook chapters are listed under
+Local adaptations: practice-rust (skill wrapper; the handbook chapters are listed under
   apollographql/rust-best-practices below)
 
 ztemerbekov/a1-marketing-skills
@@ -358,7 +368,7 @@ Source: https://github.com/apollographql/rust-best-practices/tree/b26fa6f15253cd
 License: Apache-2.0 (https://www.apache.org/licenses/LICENSE-2.0)
 Copyright: The repository's LICENSE carries the Apache-2.0 text without a named copyright line;
   the handbook is published by Apollo Graph, Inc.
-Local adaptations: idiomatic-rust topic references:
+Local adaptations: practice-rust topic references:
   references/coding-styles-and-idioms.md
   references/clippy-and-linting.md
   references/performance.md

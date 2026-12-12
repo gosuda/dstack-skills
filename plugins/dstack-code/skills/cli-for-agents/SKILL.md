@@ -1,0 +1,76 @@
+---
+name: cli-for-agents
+description: 'Use when designing, building, or reviewing a command-line interface so coding agents and scripts can run it headlessly, covering flags, help output, stdin, errors, idempotency, dry-run, and structured output. Not for driving or profiling an existing CLI in a terminal.'
+---
+
+# CLI for agents
+
+Human-oriented CLIs routinely stall coding agents and automation with interactive menus, giant manuals dumped on every run, and vague error strings. This skill designs, builds, or reviews command-line interfaces so headless callers and pipelines can run them reliably.
+
+Choose one mode from the request. Review mode is read-only and changes no files. Design and build mode edits only the target CLI source, help text, and tests the user names, stays local and reversible through version control, and touches nothing remote, no credentials, and no published releases.
+
+## Design and build rules
+
+Apply all nine rules across every command and subcommand you design or modify.
+
+1. Non-interactive first: make every required input expressible as a flag or flag value. Never require arrow-key menus, interactive selectors, or timed prompts. Only fall back to interactive prompts when flags are missing and stdin is an interactive terminal, never the other way around.
+   Bad: `mycli deploy` -> interactive prompt asking which environment to pick.
+   Good: `mycli deploy --env staging`.
+2. Layered discovery without context dumps: keep the top-level command short so callers discover subcommands incrementally (`mycli`, then `mycli deploy --help`). Let each subcommand own its own help text so unused commands stay out of caller context. Never print the entire manual on every invocation.
+3. Actionable `--help` with real examples: give every subcommand `--help`, and include an `Examples:` block with real copy-pasteable invocations alongside options and defaults. Examples disambiguate syntax faster than prose.
+   ```text
+   Options:
+     --env     Target environment (staging, production)
+     --tag     Image tag (default: latest)
+     --force   Skip confirmation
+
+   Examples:
+     mycli deploy --env staging
+     mycli deploy --env production --tag v1.2.3
+     mycli deploy --env staging --force
+   ```
+4. Stdin, flags, and pipeline composability: accept stdin where structured or bulk input fits pipelines (for example, `cat config.json | mycli config import --stdin`). Avoid fragile positional ordering, never fall back to an interactive prompt on a missing value in a pipeline, and provide single-value or machine-readable output modes so commands chain cleanly (for example, `mycli deploy --env staging --tag "$(mycli build --output tag-only)"`).
+5. Fail fast with actionable errors: on invalid arguments, or on missing required flags whenever stdin is not an interactive terminal (or no interactive fallback applies), exit non-zero immediately instead of hanging, and print the failure plus a valid example invocation (and, when useful, the command that lists valid choices).
+   ```text
+   Error: No image tag specified.
+     mycli deploy --env staging --tag <image-tag>
+     Available tags: mycli build list --output tags
+   ```
+6. Idempotent retries: agents retry commands after timeouts or partial failures. Running the same successful command twice should be a safe no-op or report an explicit already-done status rather than duplicating side effects.
+7. Guarded destructive and remote actions: provide `--dry-run` (or an equivalent plan preview) so callers can inspect changes before committing. Keep safe defaults for interactive humans while offering explicit `--yes` or `--force` flags to skip confirmation headlessly. Never let `--help`, `--dry-run`, or argument validation mutate state or reach remote services.
+8. Predictable command grammar: use one consistent structure across the entire CLI, such as `resource` followed by `verb`. If `mycli service list` exists, `mycli deploy list` and `mycli config list` follow the same shape.
+9. Structured machine-useful success output: return concrete identifiers, URLs, paths, or durations on stdout in plain parseable key-value lines or JSON rather than relying on decorative spinners or prose alone.
+   ```text
+   deployed v1.2.3 to staging
+   url: https://staging.example.com
+   deploy_id: dep_abc123
+   duration: 34s
+   ```
+
+## Procedure
+
+### When designing or building a CLI
+
+1. Read the existing command tree, argument parser, help strings, error paths, and tests (or the target specification for a new CLI) before editing. If changing an existing public flag, exit code, or stdout format would break current callers, show an exact preview of the old and new contract and wait for explicit approval before modifying published contracts. This step is done when every command in scope is mapped and any breaking contract change is either ruled out or explicitly approved from an exact preview.
+2. Implement or update each touched command and its tests so all nine rules hold. This step is done when every touched command and its tests satisfy all nine rules.
+3. Build and run the CLI in a shell using the repository's build command, and verify each touched subcommand with `--help`, a missing-required-flag call with stdin closed or redirected from `/dev/null` (confirming immediate non-zero exit and an example invocation), a `--dry-run` call for any destructive or remote command, and a representative success invocation only against safe local fixtures or targets. Never run a live remote, visible, or destructive command during verification; stop at `--dry-run` or safe local tests. If the environment cannot build or run the CLI, record that gap explicitly rather than claiming runtime verification. This step is done when every applicable check has observed output recorded or an explicit build or execution limit noted.
+
+This mode is done when every touched command meets all nine rules and the runtime checks (or recorded build limits) are reported.
+
+### When reviewing an existing CLI
+
+1. Inspect the command tree, flag definitions, help output, stdin handling, error messages, retry behavior, destructive guards, and stdout formatting across every command in scope. This step is done when the source files for every command in scope have been read.
+2. Check each command against all nine rules: non-interactive path, layered help, examples on `--help`, stdin and pipeline composability, fail-fast errors with example invocations, idempotency, `--dry-run`, confirmation bypass flags, side-effect-free validation and help, consistent command grammar, and structured success output. This step is done when every command in scope has a pass or gap verdict for each of the nine rules.
+3. Report each gap with its `file:line` (or command name) and the smallest concrete fix. Make no file edits. This step is done when every gap from step 2 carries an exact location and minimal fix in the report.
+
+This mode is done when every command in scope is audited across all nine criteria and every gap carries a concrete location and fix.
+
+## Stop conditions
+
+- No target CLI path, command tree, or specification named: ask which CLI to design or review instead of inventing one.
+- Breaking change to existing published flags, exit codes, or machine-readable output: stop, show an exact preview of the old and new contract, and obtain explicit user approval before modifying the public interface.
+- Build or execution unavailable during verification: report which checks did not run rather than claiming the CLI output was verified.
+
+## What you hand back
+
+In design or build mode: the changed files, confirmation of each of the nine rules per touched command, and the observed `--help`, error, `--dry-run`, and success outputs (or the exact checks left unverified). In review mode: a checklist table across all nine rules with exact file locations, concrete gaps, and minimal fixes, with no files mutated.

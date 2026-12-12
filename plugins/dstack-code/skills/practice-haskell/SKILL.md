@@ -1,0 +1,74 @@
+---
+name: practice-haskell
+description: 'Use when writing, reviewing, or refactoring Haskell code with GHC and Cabal, and when settling picks for formatting, linting, testing, errors, or libraries. Not for other languages, nor for toolchain installation scripts.'
+---
+
+# Haskell practice
+
+Write and review Haskell against GHC `9.14` and `cabal-install` `3.18` changes instead of GHC `9.4` to `9.8` habits.
+
+## Before you write
+
+Read the project's pins and config first: `<name>.cabal` (`cabal-version`, `build-depends`, `default-extensions`, `ghc-options`), `cabal.project`, `cabal.project.freeze`, `cabal.project.local`, `hie.yaml`, and `fourmolu.yaml` or `.ormolu`. The project's pinned GHC and package versions win; never raise a pin or migrate tools unless asked. Resolve every imported module against `build-depends`, and put extensions and `-Wall -Wcompat` in the `.cabal` file or module `LANGUAGE` pragmas rather than CLI flags only so Fourmolu and GHC agree. Commit `cabal.project.freeze` for executables, not for libraries.
+
+Grounded on 2026-12-12 against GHC `9.14.2` (`base` `4.22.1.0`) and `cabal-install` `3.18.2.0`.
+
+## Picks for new code
+
+| Pick | Replaces | Why |
+|---|---|---|
+| `cabal-install` | `Stack` | first-party tool, and GHC `9.14.2` `-jsem` requires `cabal-install` `3.18` or later |
+| `Fourmolu` | `Ormolu` | added GHC `9.14.2` and `Cabal-syntax-3.18` support seven days after release, and HLS formats with it |
+| `HLint` | GHC warnings alone | flags refactorings that the compiler does not report |
+| `Hspec` | `Tasty` | runs QuickCheck properties, parallel tests, and test discovery in one package |
+
+Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+
+## What changed
+
+| Stale form | Current form | Since |
+|---|---|---|
+| `data Vec :: Nat -> Type -> Type` without extension | add `{-# LANGUAGE DataKinds #-}` | GHC `9.14.1`, now an error |
+| Type application in a pattern (`Foo @t`) under `ScopedTypeVariables` + `TypeApplications` | add `{-# LANGUAGE TypeAbstractions #-}` | GHC `9.14.1` |
+| `setField :: r -> a -> r` under `OverloadedRecordUpdate` with `RebindableSyntax` | `setField :: forall fld a r. a -> r -> r` (value first) | GHC `9.14.1` |
+| Partial record selector accepted silently under `-Wall` | `-Wincomplete-record-selectors` is in `-Wall`; fix the selector | GHC `9.14.1` |
+| `{-# SPECIALISE g :: Int -> Int, Float -> Float #-}` | one type per `SPECIALISE` pragma | deprecated in GHC `9.14.1` (`-Wdeprecated-pragmas`), removal planned for `9.18` |
+| `SPECIALISE` restricted to identifiers | `{-# SPECIALISE f @Int False :: Int -> Char #-}` on expressions | GHC `9.14.1` |
+| Text blocks joined with `++` | `{-# LANGUAGE MultilineStrings #-}` and `"""` literals | GHC `9.12.1` |
+| Unusable `UNPACK` pragma always warned | controlled by `-Wunusable-unpack-pragmas` | GHC `9.14.1` |
+| `RULES` with equalities on the LHS silently ignored | reported by `-Wrule-lhs-equalities`, rule dropped | GHC `9.14.1` |
+| Static form over a nested `let` variable accepted | deprecation warning, error planned for GHC `10.0` | GHC `9.14.2` |
+| `pattern` in import and export lists | deprecated under `-Wpattern-namespace-specifier` | GHC `9.14.1` |
+| Named dummy parameter in type declarations | wildcard binder `type Const a _ = a` | GHC `9.12.1` |
+| `import GHC.Pack` | removed from `base` | GHC `9.12.1` |
+| `import GHC.Desugar` | deprecated (still in `base` `4.22.1.0` with GHC `9.14.2`) | GHC `9.12.1` |
+| `GHC.TypeNats.Internal`, `GHC.TypeLits.Internal`, `GHC.ExecutionStack.Internal` | removed from `base` `4.22.0.0` (deprecated in `9.12.1`) | GHC `9.14.1` |
+| Heap representation details in `GHC.Exts` | removed | GHC `9.14.1` |
+| Comparing `length xs` against a bound | `compareLength xs n` in `Data.List` (stops at the bound) | GHC `9.12.1` |
+| Non-empty prefixes and suffixes only in `Data.List.NonEmpty` | `inits1`, `tails1` in `Data.List` | GHC `9.12.1` |
+| Rethrowing inside a handler adding `WhileHandling` context | `rethrowIO`, `catchNoPropagate`, `tryWithContext` | GHC `9.12.1` |
+| Unlawful `Ord` instances under `Data.List.sort` | `Data.List.sort` uses `>` so `Ord` must be lawful | GHC `9.12.1` |
+| Manually rebuilding exception context across `SomeException` `toException`, `catchSTM`, `modifyIOError`, `mapException`, `Handle` ops | exception context now propagates automatically | GHC `9.14.2` |
+| `Data.List.head` and `Data.List.tail` without warning | carry the `x-partial` warning; replace with total functions | GHC `9.8.1` (`base` `4.19.0.0`) |
+| `cabal run -- myapp` | `cabal run myapp -- arg` (target before `--`) | `cabal-install` `3.18` |
+| `cabal-install` older than `3.18` with GHC `9.14.2` `-jsem` | `cabal-install` `3.18` or later (`semaphore-compat` version `2`; older Cabal falls back to sequential builds) | GHC `9.14.2` and `cabal-install` `3.18` |
+
+- Cabal project invocation: pass `all` or `all:tests` (`cabal build all`, `cabal test all:tests`). Bare `cabal test` fails with `Cabal-7134` at a project root that has no `.cabal` file. `cabal test` runs from the package directory while `cabal run` runs from the current directory, so tests reading relative paths work under `cabal test` only.
+- GHC `9.14.2` fixes miscompilations in CorePrep, demand analysis, the specialiser, and strict fields; do not debug a wrong result on an older `9.14` patch before moving to `9.14.2`.
+- Fourmolu outputs LF line endings, fails `--mode check` on CRLF input, and exits `100` on unformatted files; CPP support is experimental.
+- `hlint` `3.11` parses with `ghc-lib-parser` `9.12` and declares `tested-with` up to GHC `9.12`.
+
+## Check the work
+
+Run each command under `timeout` from the project root. Prefer the project's own script or `Makefile` target when one exists. Add `timeout 300 cabal check` when editing `.cabal` metadata.
+
+```sh
+timeout 300 fourmolu --mode check app src test
+timeout 300 hlint app src test
+timeout 600 cabal build all
+timeout 600 cabal test all:tests
+```
+
+## Keep this skill current
+
+These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.

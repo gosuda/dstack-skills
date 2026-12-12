@@ -11,8 +11,8 @@ This skill is read-only planning in chat. It makes no repository or remote chang
 
 ## What you need
 
-- `repo` (required): the project with its actual current state (README, license, contributing docs, issue and pull request posture).
-- `capacity` (optional): maintainer time available. When omitted, plan to a low sustainable band.
+- `repo` (required): the project with its actual current state (README, license, contributing docs, issue and pull request activity).
+- `capacity` (optional): maintainer time available. When omitted, plan to a low sustainable pace.
 
 ## Walk the newcomer path
 
@@ -24,7 +24,7 @@ Design issue and pull request onboarding (templates, labels, response expectatio
 
 ## Sequence the launch, measure what exists
 
-Plan the launch sequence as an ordered list of surfaces, each with readiness criteria and what must be true before it, and never through coordinated voting or brigade behavior. Set value metrics only from observable facts the team already measures (merges from newcomers, time to first contribution, docs-driven arrivals), with each metric naming its existing measurement source.
+Plan the launch sequence as an ordered list of channels, each with readiness criteria and what must be true before it, and never through coordinated voting or brigade behavior. Set value metrics only from observable facts the team already measures (merges from newcomers, time to first contribution, docs-driven arrivals), with each metric naming its existing measurement source.
 
 ## What you hand back
 

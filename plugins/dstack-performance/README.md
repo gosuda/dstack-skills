@@ -2,7 +2,7 @@
 
 DStack workflows for measured performance: hardware kernels, profilers, byte budgets, and optimization proof.
 
-7 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+8 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -44,6 +44,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-performance:
 
 | Skill | Trigger |
 |---|---|
+| benchmark-checklist | Use when vetting a benchmark number, speedup, regression claim, measurement harness, or library or config comparison before reporting or acting on it. |
 | cpu-kernel-authoring | Use when writing, optimizing, or benchmarking a C++ CPU kernel with AVX2 or AVX512 intrinsics for the Hugging Face kernels ecosystem. |
 | fastopt | Use when a suspected hot path or named code region should get cheaper now, without a benchmark campaign. |
 | first-load-byte-reduction | Use when a first screen needs lower transfer bytes without visual or behavioral change. |

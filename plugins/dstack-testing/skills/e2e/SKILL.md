@@ -7,7 +7,7 @@ description: 'Use when user journeys must be proven end to end through the real 
 
 An end-to-end test proves a user journey through the real system: the real entry point, the real services behind it, and the real data store, with nothing faked inside the boundary the user crosses. You pick the journeys that matter, give each one a verdict the system itself supplies, run them against a stack you started, and report what held and what broke.
 
-You write e2e test files, their seed data, and harness configuration in the project's e2e location, plus local evidence such as traces, screenshots, and logs. Product source stays untouched: a product defect that a journey exposes is a finding with a reproduction, never a patch. Everything is local and reversible, and rollback is deleting the added files. Nothing remote changes and no credential is read. Nothing runs against production or a shared environment unless the request names that environment and says it is safe to write to.
+You write e2e test files, their seed data, and harness configuration in the project's e2e location, plus local evidence such as traces, screenshots, and logs. Product source stays untouched: a product defect that a journey exposes is a finding with a reproduction, never a patch. Use only a local or disposable stack and data that belong to this run. Never touch production, a shared environment, or a real credential. When the run ends, stop what you started and dispose of the run's data. Identify what you started by the port, data directory, or handle you launched it with, never by process name. Rollback is deleting the files you added and restoring your edits to existing files.
 
 ## What you need before starting
 
@@ -19,7 +19,7 @@ You write e2e test files, their seed data, and harness configuration in the proj
 
 ## The budget
 
-Agents overrun this work: more journeys, more reruns, more repairs. A budget the user states replaces the matching default. Write the budget down before the first action, count every unit as it is spent, and never raise a line yourself.
+A budget the user states replaces the matching default. Write the budget down before the first action, count every unit as it is spent, and never raise a line yourself.
 
 | Line | Default | One unit is |
 |---|---|---|
@@ -42,7 +42,7 @@ A saved page or response used as the expected output is not a verdict. Neither i
 
 ## Start the real stack
 
-Start the system the way a deployment does: real services, the real database engine, migrations applied, and a fresh data set that belongs to this run alone. Replace only what sits outside the system boundary and cannot run locally, such as a payment provider or an SMS gateway, with a fake that obeys the real wire contract, and list every replacement. Wait for readiness by polling a health signal for at most two minutes; a stack that is not ready by then is `environment-blocked`. This step is done when the system answers its health check and the replacement list is written.
+Before the first start, run a read-only environment check: the runtime and toolchain versions the project pins are present, the port is free, and the required services are reachable. Repair what it reports before starting anything. Start the system the way a deployment does: real services, the real database engine, migrations applied, and a fresh data set that belongs to this run alone. Replace only what sits outside the system boundary and cannot run locally, such as a payment provider or an SMS gateway, with a fake that obeys the real wire contract, and list every replacement. Wait for readiness by polling a health signal for at most two minutes; a stack that is not ready by then is `environment-blocked`. This step is done when the system answers its health check and the replacement list is written.
 
 ## Write and run the journeys
 
@@ -59,18 +59,16 @@ This step is done when every budgeted journey is passing with its failing-once e
 | Class | Sign | What you do |
 |---|---|---|
 | Test defect | The system did the right thing and the test missed it: a selector, a wait, a seed, the harness | Repair inside the repair budget |
-| Flake | An unchanged rerun passes | Find the source: an unawaited condition, shared state, order dependence, or time. Fix that source inside the repair budget, or report `flake-suspect`. Never add a retry or a sleep to hide it |
+| Flake | An unchanged rerun passes | Find the source: an unawaited condition, shared state, order dependence, or time. Fix that source inside the repair budget, or report `flake-suspect` |
 | Product defect | The system did the wrong thing at a step | Record reproduction steps, the expected outcome with its source, the observed outcome, and the evidence. Keep the test as written |
 | Environment failure | The stack will not start or dies mid-run | Stop as `environment-blocked` |
 
-Never weaken an assertion, skip a test, or widen a wait to reach green.
-
 ## When the run stops early
 
-- A budget line is spent: `budget-spent`, with covered and uncovered journeys.
+- The next action a journey needs would pass a budget line: `budget-spent`, with covered and uncovered journeys. Finishing the plan exactly at a line is not an early stop.
 - The stack cannot start or stay up: `environment-blocked`, with the command and its output.
-- The run would need a real credential, or a production or shared environment the request did not name: stop and name the need.
+- The run would need a real credential, production, or a shared environment: stop and name the need.
 
 ## What you hand back
 
-The budget, allowed against spent. One row per journey: status (`pass`, `product-defect`, `flake-suspect`, `cut`, or `not-reached`), its oracle, the fault it catches, and its failing-once result. The replaced dependencies, the test files written, the commands that rerun them, the product findings, and the journeys left out. One overall result: `pass` when every budgeted journey passed, `defects-found`, `partial` when a journey was cut or stayed `flake-suspect` and nothing failed, `budget-spent`, or `environment-blocked`. A journey that did not run is never reported as passing.
+The budget, allowed against spent. One row per journey: status (`pass`, `product-defect`, `flake-suspect`, `test-defect` for a journey whose test or harness still needs repair, `cut`, or `not-reached`), its oracle, the fault it catches, and its failing-once result. The replaced dependencies, the test files written, the commands that rerun them, the product findings, and the journeys left out. One overall result: `pass` when every budgeted journey passed, `defects-found`, `partial` when a journey was cut or stayed `flake-suspect` or `test-defect` and nothing failed, `budget-spent`, or `environment-blocked`. A journey that did not run is never reported as passing.

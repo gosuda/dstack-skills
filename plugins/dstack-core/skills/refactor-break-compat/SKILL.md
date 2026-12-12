@@ -5,7 +5,7 @@ description: 'Use when modernizing APIs, removing compat shims, killing feature 
 
 # Breaking refactors
 
-Tear out an old API shape and move every caller to its replacement in one clean cutover, leaving no shim, flag, or adapter behind. This skill demolishes the old path, so if the old path must survive, use a regular additive refactor instead. Everything here is local: writes touch only version-tracked refactor targets, rollback is version control, and nothing reaches the network. The demolition owner migrates every consumer in the same cutover and never hands migration work to consumers or keeps a compatibility alias behind.
+Tear out an old API shape and move every caller to its replacement in one clean cutover, leaving no shim, flag, or adapter behind. This skill demolishes the old path, so if the old path must survive, use simplify's behavior-preserving restructure instead. Everything here is local: writes touch only version-tracked refactor targets, rollback is version control, and nothing reaches the network. The demolition owner migrates every consumer in the same cutover and never hands migration work to consumers or keeps a compatibility alias behind.
 
 You need the old surface (compat shims, legacy adapters, feature flags, version gates, backward-compatible interfaces) and the new contract every caller must adopt. If the request does not name the old surface or the new contract, stop and ask one question naming the missing item; a word such as AGGRESSIVE is neither. An optional file or module scope bounds the work; without one, the blast-radius map sets the boundary, and nothing outside the approved manifest gets touched no matter what a review finding suggests.
 
@@ -15,7 +15,7 @@ Before touching code, write down the consumer contract the replacement must sati
 
 ## Map everything the old shape touches
 
-Enumerate every file, module, and caller of the old shape with `ast-grep` or `rg`. This demolition manifest is the scope: every file and caller that will be deleted or rewritten, every test that will change, every flag or config key going away.
+Enumerate every file, module, and caller of the old shape with `ast-grep` or `rg`. This demolition manifest is the scope: every file and caller that will be deleted or rewritten, every test that will change, every flag or config key going away. For a planned multi-step migration with explicit phase boundaries, also name where temporary intermediate breakage is acceptable.
 
 ## Show the demolition and wait for a yes
 
@@ -24,6 +24,8 @@ Present the manifest and its consequences to the human and wait for explicit con
 ## Cut over atomically: delete, then migrate
 
 Remove the compat layers, adapters, legacy branches, and flags used only by the old path. Delete means delete, never comment out. Spare any flag that also controls the replacement or another live path. Treat this deletion and the caller migration below as one atomic unit: if a gap surfaces mid-cutover, either finish inside the approved scope or restore the whole affected cutover to the pre-change baseline. A half-migrated tree is never shipped and never reported as success.
+
+Converge directly on the target architecture instead of adding throwaway compatibility code to keep every intermediate step green. During a planned, scoped, reversible migration with explicit phase boundaries, temporary breakage between phases is acceptable when declared in the manifest; keep high-signal checks on actively touched areas while migrating, and require full static and runtime verification once the cutover finishes.
 
 Migrate every reference from the manifest to the new contract. After each batch, run the strongest static enumerator the project has (compiler or typechecker, including opt-in `mypy`, `pyright`, `tsc --checkJs`, Sorbet). A clean static pass is never sufficient on its own, because no static pass sees reflective, dynamically dispatched, string-constructed, or generated references, nor code excluded from the build. Enumerate those by hand and name them in the report.
 

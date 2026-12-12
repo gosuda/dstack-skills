@@ -1,9 +1,9 @@
-# Interpretation Guide
+# Interpretation guide
 
 How to read the 12 Houses of the Zodiac Tarot spread and map it to technical
 decisions.
 
-## The Spread Positions
+## The spread positions
 
 Each house contains 3 cards:
 
@@ -29,9 +29,9 @@ Each house contains 3 cards:
 | 11 - Community | Groups and systems | Ecosystem fit, shared tooling, team impact |
 | 12 - The Hidden | Blind spots and endings | Unknown risks, cleanup, deferred costs |
 
-## Reading the Cards
+## Reading the cards
 
-### Step 1: Read Each House and Card File
+### Step 1: Read each house and card file
 
 For each house, read its house file. For each drawn card, read its meaning
 file. Note both the upright and reversed meanings. Use whichever matches the
@@ -42,7 +42,7 @@ not a replacement for the orientation. If that technical note sounds too
 decisive for the card's reversed meaning, adapt it through the reversed text
 instead of following the sentence literally.
 
-### Step 2: Map to Context
+### Step 2: Map to context
 
 Translate the card's archetypal meaning into the current technical situation:
 
@@ -68,7 +68,7 @@ supports. This keeps the reading grounded in the actual mode of work: audit
 pipeline stage, evidence type, technical domain, failure class, or stakeholder
 coordination.
 
-### Step 3: Synthesize the Story
+### Step 3: Synthesize the story
 
 Read all 12 houses as a narrative:
 
@@ -89,7 +89,7 @@ When time is tight, prioritize House 1 for the initial stance, House 6 for
 execution quality, House 8 for risk, House 10 for delivery, and House 12 for
 blind spots.
 
-### Step 4: Make a Decision
+### Step 4: Make a decision
 
 The reading should bias you toward one of the viable approaches. State:
 - Which approach the reading supports
@@ -101,7 +101,7 @@ be about where to investigate next or which hypothesis to test. The reading can
 prioritize attention, but it cannot prove safety, dismiss a finding, or replace
 reproduction, testing, formal reasoning, or source-level evidence.
 
-## Reversed Cards
+## Reversed cards
 
 Reversed cards don't mean "bad." They indicate:
 - The energy is internalized rather than expressed
@@ -109,20 +109,20 @@ Reversed cards don't mean "bad." They indicate:
 - An alternative or inverted interpretation applies
 - Shadow aspects of the card's theme
 
-## Special Patterns
+## Special patterns
 
 The 12-house spread deals 12 Major Arcana, 24 Minor Arcana, and an
 independent reversal flag per card. The patterns below are calibrated to those
 baselines (one Major per house is guaranteed, so "multiple Majors" is not a
 signal in this spread).
 
-### Heavy Reversal Count
+### Heavy reversal count
 The spread averages 18 reversed cards out of 36. If 24 or more are reversed
 (roughly the top 3% of draws), the reading is telling you that many
 things are blocked, inverted, or shadowed. Step back and reconsider the
 assumptions driving the work before proceeding.
 
-### Heavy Minor Suit Concentration
+### Heavy minor suit concentration
 Each Minor suit is expected to contribute about 6 of the 24 Minor draws. If
 one suit contributes 10 or more, the reading carries that suit's thematic
 emphasis across many houses:
@@ -131,19 +131,19 @@ emphasis across many houses:
 - Heavy Swords: Focus on analysis, conflict, and clear thinking
 - Heavy Pentacles: Focus on craft, resources, and practical quality
 
-### Weighty Majors in Critical Houses
+### Weighty majors in critical houses
 Death, The Tower, The Devil, Judgement, or The World landing in House 1
 (Self), House 8 (Transformation), or House 12 (The Hidden) amplifies themes
 of identity, deep change, or unseen factors. Treat these as cues to slow
 down and investigate before committing.
 
-### Court Cards Clustering in People Houses
+### Court cards clustering in people houses
 Court cards (Page, Knight, Queen, King) appearing in Houses 3 (Communication),
 7 (Partnership), or 11 (Community) reinforce a people-oriented reading: the
 work hinges on collaboration, contracts, or social dynamics rather than purely
 technical execution.
 
-## What the Reading Is NOT
+## What the reading is NOT
 
 - Not a substitute for requirements gathering when requirements are gettable
 - Not permission to ignore best practices

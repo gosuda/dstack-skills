@@ -45,7 +45,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-testing:<nam
 | Skill | Trigger |
 |---|---|
 | agent-evals | Use when an LLM feature, prompt, skill, or tool-using agent needs an eval: a task set with graders, run over repeated trials, that says whether a change helped or broke something. |
-| behavior-testing | Use when a requirement or business rule must become executable scenarios of observable behavior at a public seam, written as given, when, then examples. |
 | browser-testing | Use when building, debugging, or verifying browser or Electron UI behavior with live before-and-after evidence, or running browser tests for PR- or branch-affected pages. |
 | chaos-testing | Use when a running system must show that it withstands real faults (a killed process, a lost dependency, latency, a full disk) through a chaos experiment against a steady-state hypothesis on a local or disposable environment. |
 | control-cli | Use when asked to reproduce, profile, or verify CLI/TUI behavior. |
@@ -53,9 +52,10 @@ Each row states when to reach for the skill. Invoke one as `/dstack-testing:<nam
 | e2e | Use when user journeys must be proven end to end through the real running system, by authoring, running, or repairing e2e tests or by verifying a finished feature through its real entry point. |
 | e2e-light | Use when a change needs a fast near-end-to-end check and full e2e discipline costs more than the answer is worth. |
 | exploratory-testing | Use when a feature or build needs an unscripted search for defects under a charter: explore a target with chosen techniques to discover a named kind of problem, in one bounded session with notes and reproduced findings. |
+| formal-verification-skill | Use when code needs a reusable project local skill that states one property over a stated scope and checks it with a model checker, prover, or code verifier plus a rerun record. |
 | lighter-checks | Use when verification is looping, would re-run untouched code, or duplicates an established proof. |
 | load-testing | Use when a service must show how it behaves under load: its latency percentiles and error rate at a target arrival rate, the rate where it stops meeting its bar, or its behavior under a spike or a long soak, measured open-loop on a local or disposable target. |
-| metamorphic-testing | Use when code has no practical expected output to check against (search and ranking, numeric and scientific code, compilers, machine-learning or LLM features) and needs metamorphic relations that tie the outputs of related inputs together. |
+| metamorphic-testing | Use when code has no practical expected output to check against (search and ranking, numeric and scientific code, compilers) and needs metamorphic relations that tie the outputs of related inputs together. |
 | run-smoke-tests | Use when asked to run smoke tests or verify a local build, applying only minimal unblocking fixes. |
 | simulation-testing | Use when a concurrent, distributed, or stateful system needs deterministic simulation testing: the whole system run on one seed with time, network, storage, and scheduling simulated, faults injected from that seed, and invariants checked on every step. |
 | writing-tla-plus-specs | Use when a protocol, concurrent algorithm, or design needs a model-checked TLA+ or Alloy spec, split into modules that check inside a complexity and compute budget, or a TLC or Apalache trace needs reading. |

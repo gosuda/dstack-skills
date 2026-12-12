@@ -1,3 +1,0 @@
-interface:
-  display_name: "Typescript Best Practices"
-  short_description: "Use when TypeScript needs shaping toward narrow types, unions, exhaustive variants, and strict flags, or when fixing tsc errors, failing inference, and generic, mapped, or branded type mechanisms."

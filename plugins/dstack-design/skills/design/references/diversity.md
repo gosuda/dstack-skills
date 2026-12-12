@@ -1,7 +1,7 @@
 # Diversity
 
-The model defaults toward centroid output. Diversity is engineered, not wished. This file documents six techniques for engineering it; combine them, none alone is sufficient. Skipping any one technique re-anchors the candidate set to the centroid; the techniques compound, they do not substitute.
-Counts, temperatures, and gains below are tuned defaults fitted to the model's failure modes, not formal guarantees; keep them unless the surface gives a reason to move.
+The model defaults toward centroid output. Diversity has to be engineered. This file documents six techniques for engineering it; combine them, none alone is sufficient. Skipping any one technique re-anchors the candidate set to the centroid; the techniques compound.
+Counts, temperatures, and gains below are tuned defaults fitted to the model's failure modes; keep them unless the surface gives a reason to move.
 
 ## §1. Verbalized sampling
 
@@ -23,14 +23,14 @@ For each, name 1-2 taste anchors and rate the probability you would have generat
 Rank by probability descending. The highest-probability direction is the centroid; drop it. The lowest-probability survivor is often the most useful.
 ```
 
-The sampling rule above resolves a question reviewers raise: "rank descending" plus "lowest is most useful" sounds contradictory if read as "drop the bottom of the ranked list." It is not, drop the **top** (the centroid), keep everything below it, and within the survivors the bottom often holds the strongest direction. High probability == high suspicion. The verbalized probability is not calibrated, but the *ordering* is informative, that is what the technique exploits.
+The sampling rule above resolves a question reviewers raise: "rank descending" plus "lowest is most useful" sounds contradictory if read as "drop the bottom of the ranked list." It is not. Drop the **top** (the centroid), keep everything below it, and within the survivors the bottom often holds the strongest direction. High probability == high suspicion. The verbalized probability is not calibrated, but the *ordering* is informative, that is what the technique exploits.
 
 Operating notes:
 
 - If all probabilities cluster within ~0.1 of each other, the model is hedging; re-prompt with explicit instruction to spread the distribution.
-- If a candidate is rated below 0.05 it is usually noise, not signal: verify it has a defensible taste anchor before keeping it.
+- If a candidate is rated below 0.05 it is usually noise: verify it has a defensible taste anchor before keeping it.
 - Re-running VS with the dropped centroid named as a forbidden direction tightens the surviving set on the second pass.
-- VS works on prompts that ask for one direction too: the prompt structure (rank-with-probabilities) is the lever, not the cardinality of the request. A single-direction surface still benefits from naming the centroid before committing.
+- VS works on prompts that ask for one direction too: the lever is the prompt structure (rank-with-probabilities). A single-direction surface still benefits from naming the centroid before committing.
 
 Worked example. Surface: a settings panel for a developer tool. VS returns:
 
@@ -51,7 +51,7 @@ After VS produces N candidates, for EACH candidate explicitly record:
 
 The candidate survives only if all three are answerable AND the weakness is acceptable for the surface. A direction with no answerable weakness is suspect, either the model is shielding the centroid, or the candidate has not been pushed hard enough. Run the critique a second time if all three axes return "none."
 
-Skipping actor-critic produces directions that look diverse on paper but collapse under one round of critique. The critique is the load-bearing step; VS without it is decoration. Critique should be written in the same pass as the candidate, not deferred, deferred critique tends to rationalize rather than test.
+Skipping actor-critic produces directions that look diverse on paper but collapse under one round of critique. The critique is the load-bearing step; VS without it is decoration. Critique should be written in the same pass as the candidate; deferred critique tends to rationalize rather than test.
 
 A candidate that survives actor-critic with all three axes named and acceptable is *load-bearing*: the team can defend it, iterate on it, or kill it on principle. A candidate without named weaknesses cannot be defended, only repeated.
 
@@ -78,20 +78,20 @@ Anchor each VS candidate to a named persona / studio / aesthetic. The persona fo
 - Swiss/International Style: grid-driven, sans-serif, asymmetric balance
 - Editorial print: serif body, generous leading, columnar discipline
 
-Pick personas that pull in opposite directions. If three of the four candidates are anchored on similar personas (e.g., Linear + Stripe + Vercel, all "clean SaaS"), the diversity is illusory. Cross-check persona choices against the taste anchors named in `references/anti-slop.md` §1; the persona's anchor must not collapse onto the default centroid. Personas are levers, not labels, the candidate's tokens, type, and density must actually shift to match. A "Linear" candidate that ships purple gradients is not a Linear candidate; it is the centroid wearing a label.
+Pick personas that pull in opposite directions. If three of the four candidates are anchored on similar personas (e.g., Linear + Stripe + Vercel, all "clean SaaS"), the diversity is illusory. Cross-check persona choices against the taste anchors named in `references/anti-slop.md` §1; the persona's anchor must not collapse onto the default centroid. Personas are levers, not labels: the candidate's tokens, type, and density must actually shift to match. A "Linear" candidate that ships purple gradients is the centroid wearing a label.
 
 Persona-pair heuristic: if two candidates' personas could plausibly co-exist in the same studio's portfolio, they are too close. Linear and Vercel: too close. Linear and Are.na: opposed. Stripe and Brutalist: opposed. Force opposition at the persona-selection step, not after.
 
-Avoid rotating through the same persona list across sessions; the personas listed above are starting points, not a fixed roster. New personas should be drafted from current studios the surface's audience already trusts, the persona's authority is what makes its register stick.
+Avoid rotating through the same persona list across sessions; the personas above are starting points only. New personas should be drafted from current studios the surface's audience already trusts; the persona's authority is what makes its register stick.
 
 ## §4. Two-pass temperature
 
 - **Direction-setting pass: temperature 1.2.** The pass that produces the candidate directions runs hotter than default. Higher temperature explores away from centroid, but only AFTER VS structure has surfaced the centroid as an explicit, named candidate. Without VS, temperature 1.2 just produces louder slop.
-- **Execution pass: temperature 0.7.** The pass that derives tokens, types, and code from the picked direction runs cooler than default. Tighter execution prevents drift away from the committed direction; the direction is fixed, the artifacts must be consistent with it.
+- **Execution pass: temperature 0.7.** The pass that derives tokens, types, and code from the picked direction runs cooler than default. Tighter execution prevents drift away from the committed direction; the direction is fixed, so the artifacts must stay consistent with it.
 
 Two-pass temperature is the inverse of "temperature 1.0 throughout" (which under-diversifies the direction pass and over-rigidifies the execution pass). The two passes have opposite goals, exploration vs. fidelity, and should not share a temperature. If the runtime exposes only a single temperature, prefer 0.9 as a compromise but expect both passes to underperform their two-pass equivalents.
 
-Temperature is a coarse lever; VS and persona injection do most of the work. Treat the two-pass setting as a multiplier, not a substitute, for the structural techniques.
+Temperature is a coarse lever; VS and persona injection do most of the work. Treat the two-pass setting as a multiplier on the structural techniques.
 
 Edge cases. Temperature 1.5+ on the direction pass crosses from exploration into incoherence, candidates start violating their own taste anchors. Temperature below 0.5 on the execution pass starts producing verbatim restatements of the prompt; the artifacts lose room to breathe. Stay inside 1.0-1.3 for direction and 0.5-0.8 for execution.
 
@@ -101,7 +101,7 @@ Standard prompt: "What is a good direction for X?", model returns the centroid (
 
 Reframed prompt: "What is the most *unlikely* good direction for X, one that a typical AI assistant would not propose first?", model is forced to search away from the centroid because the prompt has named it as undesirable.
 
-This pairs with VS: VS makes the centroid visible as a ranked candidate; this pattern explicitly devalues it. Use both for stronger displacement. The "good" qualifier is load-bearing, without it, the unlikely answer collapses into noise rather than displaced taste. "Unlikely AND defensible" is the operative shape; either word alone is insufficient. The pattern fails if the surface is so constrained that only one direction is defensible, in that case, drop diversity and commit. See `references/soul.md` for the principle that conviction beats spurious choice.
+This pairs with VS: VS makes the centroid visible as a ranked candidate; this pattern explicitly devalues it. Use both for stronger displacement. The "good" qualifier is load-bearing, without it, the unlikely answer collapses into noise. "Unlikely AND defensible" is the operative shape; either word alone is insufficient. The pattern fails if the surface is so constrained that only one direction is defensible. In that case, drop diversity and commit. See `references/soul.md` for the principle that conviction beats spurious choice.
 
 Worked reframe. Standard prompt → "high-density rows, mono labels, semantic role color." Reframed prompt → "Swiss-grid editorial layout with serif column heads on a settings surface, unconventional, but the surface is read in long sessions and a serif column head signals section depth in a way sans does not." The reframed answer is more defensible *because* it had to argue for itself; the standard answer arrived without friction.
 
@@ -111,12 +111,12 @@ Pair this pattern with VS only after VS has produced a working set; running it f
 
 Five anti-patterns the model must NOT use as substitutes for the techniques above:
 
-1. **Naive temperature-up**: temp=1.5 without VS structure produces noise, not diversity. The "candidates" trade slop for incoherence; the centroid is still the modal output, just blurrier.
+1. **Naive temperature-up**: temp=1.5 without VS structure produces noise. The "candidates" trade slop for incoherence; the centroid is still the modal output, just blurrier.
 2. **"Be creative" / "be original" directives**: under RLHF, "creative" maps to the same centroid the model already produces; the directive is a no-op or worse (intensifies cliché). The phrase has been trained into a synonym for "produce the expected output."
-3. **Single-shot aggregation**: generating one direction with "include several aesthetics" produces a Frankenstein direction (the multi-paradigm mash from `references/anti-slop.md` §2 row 4), not diversity. Diversity is across candidates, not within one.
-4. **RLHF over-alignment to purple**: every "creative" prompt that does not explicitly forbid purple gets purple; treat purple as default-banned, second-order forbid Space Grotesk + Geist (ban-and-also-ban from `references/anti-slop.md` §3 technique #1). Bans are part of the diversity stack, they prune the centroid before VS runs.
+3. **Single-shot aggregation**: generating one direction with "include several aesthetics" produces a Frankenstein direction (the multi-paradigm mash from `references/anti-slop.md` §2 row 4). Diversity lives across candidates, and a single direction cannot supply it.
+4. **RLHF over-alignment to purple**: every "creative" prompt that does not explicitly forbid purple gets purple; treat purple as default-banned, second-order forbid Space Grotesk + Geist (ban-and-also-ban from `references/anti-slop.md` §3 technique #1). Bans are part of the diversity stack; they prune the centroid before VS runs.
 5. **Skipping actor-critic**: VS with no critique surfaces directions that look distinct on paper but converge after one round of pressure-testing. The critique is what makes the diversity load-bearing.
 
-Each anti-pattern shares a common shape: it substitutes a single intervention for the stack. Diversity is not a setting to flip; it is a composition of structural prompt design (VS, personas), behavioral discipline (actor-critic), and runtime configuration (two-pass temperature). Removing any layer and amplifying another does not work; the layers address different failure modes.
+Each anti-pattern shares a common shape: it substitutes a single intervention for the stack. Diversity is a composition, not a setting to flip: structural prompt design (VS, personas), behavioral discipline (actor-critic), and runtime configuration (two-pass temperature). Removing any layer and amplifying another does not work; the layers address different failure modes.
 
-The six techniques are a stack, not a menu. VS surfaces the centroid as a ranked candidate; the centroid is dropped; personas anchor each survivor to an opposing register; actor-critic stress-tests each one; two-pass temperature splits exploration from fidelity; the "most unlikely good" reframe re-runs displacement when the survivors still cluster. Apply all six; the diversity is in the composition, not any single step.
+The six techniques form one stack. VS surfaces the centroid as a ranked candidate; the centroid is dropped; personas anchor each survivor to an opposing register; actor-critic stress-tests each one; two-pass temperature splits exploration from fidelity; the "most unlikely good" reframe re-runs displacement when the survivors still cluster. Apply all six; the diversity comes from the composition as a whole.

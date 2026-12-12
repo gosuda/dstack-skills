@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice Lua"
+  short_description: "Use when writing, reviewing, or refactoring Lua code, tests, or rockspecs."

@@ -90,7 +90,7 @@ Signs of the AI-generic look:
 - Inter alone as the type system, the default of every template, with no commitment and no contrast.
 - Centered hero plus three-column feature grid, the landing-page silhouette that reads as preset.
 - Glassmorphism on every surface, where translucence loses meaning because nothing stays opaque.
-- Uniform `rounded-lg` on every element, where radius without hierarchy is decoration, not signal.
+- Uniform `rounded-lg` on every element, where uniform radius stops signaling hierarchy.
 - Uniform `shadow-md` across the surface, where elevation conveys nothing.
 - Blanket `transition: all`, which animates layout, color, and transform together and guarantees jank.
 - `font-family: system-ui`, which abdicates the type decision.
@@ -103,5 +103,5 @@ Signs of overkill compensation, the louder cousin of slop:
 - Sprites on every empty pixel, decorating where information density is missing.
 - A gradient on every section background, where every section marked important means none is.
 - Animation on every element entrance, which spends a budget that should be spent once.
-- Multi-paradigm mash (neo-brutalism shadow on a glass card on a Material 3 button), where paradigm conflict reads as confusion, not eclecticism.
+- Multi-paradigm mash (neo-brutalism shadow on a glass card on a Material 3 button), where clashing paradigms read as confusion.
 - Decorative noise compensating for a thin idea. When the surface earns its weight, restraint amplifies it.

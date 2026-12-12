@@ -33,7 +33,7 @@ High Stars can put a repository near the top of the inspection list and break ti
 
 ## When to split work across subagents
 
-Subagents are conditional. Use them when the problem spans independent ecosystems, query families, repositories, versions, or evidence surfaces. Skip them when the task has one obvious repository or API surface, when local context must be understood first, or when authorization, private repositories, secrets, sensitive logs, or production data would make delegation risky.
+Subagents are conditional. Use them when the problem spans independent ecosystems, query families, repositories, versions, or evidence sources. Skip them when the task has one obvious repository or API, when local context must be understood first, or when authorization, private repositories, secrets, sensitive logs, or production data would make delegation risky.
 
 When subagents are used, rank only after merging and deduplicating repeated reports of the same repo, issue, PR, discussion, code path, or release. The controller must directly verify the strongest claims before presenting them as evidence.
 
@@ -63,7 +63,7 @@ For each issue/PR/code/release evidence item, capture:
 If subagents were used, also capture:
 
 - subagent scope and assigned query family;
-- evidence surfaces searched;
+- evidence sources searched;
 - key findings and direct links;
 - rejected candidates and rejection reasons;
 - deduplication results;

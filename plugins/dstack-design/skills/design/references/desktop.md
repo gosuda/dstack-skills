@@ -6,7 +6,7 @@ Surface reference for native desktop apps that are not built on Electron. Covers
 
 ## 1. Posture
 
-Native desktop beats Electron for any app whose users care about cold-start, RAM, or battery. The four cross-platform options that avoid web-rendering, Tauri, Slint, egui, Iced, partition along two axes: language fit (Rust-only vs polyglot frontend) and render model (retained vs immediate). Pick by render model and language fit, not by aesthetics, the picked direction (paradigm + tokens) drives aesthetics, while the framework constrains the *render model* the tokens flow through.
+Native desktop beats Electron for any app whose users care about cold-start, RAM, or battery. The four cross-platform options that avoid web-rendering, Tauri, Slint, egui, Iced, partition along two axes: language fit (Rust-only vs polyglot frontend) and render model (retained vs immediate). Pick by render model and language fit. The picked direction (paradigm + tokens) drives aesthetics; the framework constrains the *render model* the tokens flow through.
 
 The paradigms in `references/paradigms.md` map cleanly onto desktop: post-minimalism is the operator-tool default; Material 3 Expressive and Fluent 2 fit native OS shells; neo-brutalism reads loud on a desktop window. Cross-platform color slop tells documented in `references/anti-slop.md` §1 apply doubly here, a desktop app that hardcodes macOS accent blue on Windows reads as web-port-pretending-to-be-native.
 
@@ -22,7 +22,7 @@ Tauri 2.0 stable shipped on **October 2 2024**. The 2.x mobile track, iOS and An
 
 The trade is a small binary (typically <10 MB vs Electron's ~150 MB baseline) and a fast cold-start, at the cost of webview drift across platforms. Treat the webview as a minimum-baseline target, not a uniform base.
 
-IPC pattern, frontend invokes a named Rust command, awaits a JSON-serializable result:
+IPC pattern: the frontend invokes a named Rust command and awaits a JSON-serializable result:
 
 ```rust
 #[tauri::command]
@@ -44,7 +44,7 @@ import { invoke } from '@tauri-apps/api/core';
 const value = await invoke<string>('read_config', { key: 'HOME' });
 ```
 
-Native menu construction via muda, declarative, OS-native rendering, keyboard-shortcut wiring inherited from the platform:
+Native menu construction via muda is declarative: OS-native rendering and keyboard-shortcut wiring come from the platform.
 
 ```rust
 use tauri::menu::{MenuBuilder, MenuItemBuilder, SubmenuBuilder};
@@ -126,9 +126,9 @@ Design-token integration via global properties, declare a `global Theme` block, 
 
 ## 4. egui
 
-egui 0.37.0 is the current release line. Render model is immediate-mode, re-render the whole frame each tick, which inverts the assumption every retained-mode framework makes. Cross-platform via web (WASM through `eframe`), desktop (`eframe`), and game-engine integrations (Bevy, Macroquad).
+egui 0.37.0 is the current release line. Render model is immediate-mode: the whole frame re-renders each tick, which inverts the assumption every retained-mode framework makes. Cross-platform via web (WASM through `eframe`), desktop (`eframe`), and game-engine integrations (Bevy, Macroquad).
 
-Immediate-mode contract, there is no scene graph; the `update()` callback is called every frame, and widgets are painted directly. State lives outside the UI tree. Use `egui::Context::request_repaint` to force a repaint when external state changes between input frames.
+Immediate-mode contract: there is no scene graph. The `update()` callback is called every frame, and widgets are painted directly. State lives outside the UI tree. Use `egui::Context::request_repaint` to force a repaint when external state changes between input frames.
 
 ```rust
 use eframe::egui;
@@ -146,7 +146,7 @@ fn main() -> Result<(), eframe::Error> {
 }
 ```
 
-Theming via `egui::Style` mutation, clone the current style, mutate, install via `Context::set_style`. Tokens are re-read every frame, so runtime theme switches are free; the cost is that style state is global per `Context`, not per widget.
+Theming via `egui::Style` mutation: clone the current style, mutate it, and install it via `Context::set_style`. Tokens are re-read every frame, so runtime theme switches are free; the cost is that style state is global per `Context`, not per widget.
 
 ## 5. Iced
 
@@ -181,7 +181,7 @@ Posture, native beats custom for menus, dialogs, and notifications on every plat
 - Slint: platform integrations expose native menus on macOS / Windows; on Linux the menu protocol depends on the desktop environment.
 - egui / Iced: delegate to the host platform via `rfd` (file dialogs) and `notify-rust` (notifications); menus are typically host-driven (the windowing crate, e.g. `winit`, owns the menu bar).
 
-Custom-painted menus are reserved for surfaces where the menu *is* the product (e.g. a creative tool's tool palette), not as a stylistic preference for stock app chrome.
+Custom-painted menus are reserved for surfaces where the menu *is* the product (e.g. a creative tool's tool palette). A stylistic preference for stock app chrome does not qualify.
 
 ## 7. Retained-mode token discipline
 

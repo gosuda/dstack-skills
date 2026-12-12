@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice SQL"
+  short_description: "Use when writing, reviewing, or refactoring SQL, PostgreSQL schema, or migration files."

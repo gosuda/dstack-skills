@@ -1,11 +1,11 @@
 ---
 name: observability
-description: 'Use when adding telemetry, composing an observability surface, reviewing alerts, shipping a production feature, or diagnosing a production issue. Not for live failures, profiling, or launch runbooks.'
+description: 'Use when adding telemetry, setting up observability, reviewing alerts, shipping a production feature, or diagnosing a production issue. Not for live failures, profiling, or launch runbooks.'
 ---
 
 # Observability
 
-When a production feature ships, or an opaque production issue needs diagnosis, the system needs the smallest telemetry surface that still lets on-call answer what broke and why. This skill builds that surface: structured logs, RED/USE metrics, traces, symptom-based alerts, and a dashboard where every panel maps to a failure mode. It covers adding telemetry, composing the surface, reviewing alerting rules, shipping a production feature, or diagnosing an opaque production issue. It does not cover live failures, profiling, or launch runbooks.
+When a production feature ships, or an opaque production issue needs diagnosis, the system needs the smallest set of telemetry that still lets on-call answer what broke and why. This skill builds that setup: structured logs, RED/USE metrics, traces, symptom-based alerts, and a dashboard where every panel maps to a failure mode. It covers adding telemetry, setting up observability, reviewing alerting rules, shipping a production feature, or diagnosing an opaque production issue. It does not cover live failures, profiling, or launch runbooks.
 
 You work reversibly and locally here. Write only instrumentation code and local telemetry configuration in the working tree. Rolling back means discarding the edits. Never mutate anything remote.
 
@@ -15,7 +15,7 @@ Name the target source files or endpoints to instrument and their runtime (langu
 
 ## Confirm the target
 
-Read the named target code and confirm its runtime and the surface you will write to. If you cannot identify the target, stop without writing anything.
+Read the named target code and confirm its runtime and the files you will edit. If you cannot identify the target, stop without writing anything.
 
 ## Ask what on-call needs to know
 
@@ -55,11 +55,11 @@ Build the dashboard from the failure modes your signals and traces revealed. Eve
 
 ## Keep only the surface the team will maintain
 
-Remove any instrumentation, label, span, or panel that duplicates another or that no owner will keep current. A surface no one maintains is not durable, so reuse an existing signal instead of adding a duplicate.
+Remove any instrumentation, label, span, or panel that duplicates another or that no owner will keep current. Telemetry that no one maintains goes stale, so reuse an existing signal instead of adding a duplicate.
 
 ## Verify the surface emits locally
 
-Run the system or a representative test and confirm the surface compiles, loads, and emits: structured logs appear as JSON with the correlation ID intact (no `[object Object]`); metric series appear with the expected labels and sane values; one request traces end to end with no broken spans. If the system cannot run locally, say so plainly and mark local emission unverified. When a check fails (unstructured log output, missing or mislabeled metric series, broken spans), treat it as an instrumentation bug, fix the instrumentation, and re-run the failed checks. Never claim completion with a failing or unexecuted check. All changes are working-tree edits, so rollback is discarding or reverting them.
+Run the system or a representative test and confirm the instrumentation compiles, loads, and emits: structured logs appear as JSON with the correlation ID intact (no `[object Object]`); metric series appear with the expected labels and sane values; one request traces end to end with no broken spans. If the system cannot run locally, say so plainly and mark local emission unverified. When a check fails (unstructured log output, missing or mislabeled metric series, broken spans), treat it as an instrumentation bug, fix the instrumentation, and re-run the failed checks. Never claim completion with a failing or unexecuted check. All changes are working-tree edits, so rollback is discarding or reverting them.
 
 ## What you hand back
 

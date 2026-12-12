@@ -1,6 +1,6 @@
 ---
 name: wait-what
-description: 'Use when the user says "wait, what", "the explanation is unclear", "say that again", or asks to restate the last response in plain language. Not for tasks that require source or remote-system changes.'
+description: 'Use when the user says "wait, what", "the explanation is unclear", "say that again", rejects an explanation or framing, or asks to restate the last response in plain language. Not for tasks that require source or remote-system changes.'
 ---
 
 # Wait, what
@@ -25,11 +25,12 @@ All three produce a single re-pitched message in the conversation.
 
 1. Identify the failed explanation: the last assistant message immediately before the trigger.
 2. Restate the same claim with its substance and conclusions intact, without hedging or substituting a simpler point.
-3. Lead with the missing frame in one or two sentences (where the conversation is and what the message was answering), then give the claim in ISO 24495-1 English: short sentences, active voice, direct address, common words in place of jargon, and the project's own ubiquitous language for its concepts.
+3. Lead with the missing frame in one or two sentences (where the conversation is and what the message was answering), then give the claim in ISO 24495-1 English: short sentences, active voice, direct address, common words in place of jargon, and the project's own ubiquitous language for its concepts. State what matters and why up front without pre-narration, and leave out file paths, symbol names, and regular expressions unless the reader needs them to act, unless the user asks to go deep or walk the full chain.
 
 ## When to stop instead
 
 - If the user signals they still do not follow after one re-pitch, stop and report non-converged. The user is the authority on whether the explanation landed, so do not elaborate, restate a third time, or widen scope.
+- User taste vetoes bind: if the user rejects an explanation, phrasing, or framing as wrong or says they dislike it, drop it and change direction immediately without defending or justifying the discarded version.
 - If no prior assistant message exists, stop and say there is nothing to restate. Never invent a prior explanation.
 - If the confusion signal is ambiguous about which part was hard to follow, ask which part before re-pitching.
 - If the re-pitch would require teaching a whole prerequisite topic, state that boundary and offer to cover it separately instead of widening into a tutorial.

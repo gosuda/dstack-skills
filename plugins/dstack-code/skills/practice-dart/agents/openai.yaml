@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice Dart"
+  short_description: "Use when writing, reviewing, or refactoring Dart code such as CLIs, servers, packages, and SDK upgrades."

@@ -6,11 +6,11 @@ Use this catalogue to map evidence into operational taste anchors. The catalogue
 
 An influence may become an anchor only when it has:
 
-1. **Portable principle across at least two domains**: the principle can shape prose, code, design, decisions, or adjacent work, not only the original medium.
-2. **Recognizable Side A and Side B failure modes**: it can diagnose both slop/default convergence and overkill/compensatory excess.
-3. **Concrete exemplar**: a specific work, method, artifact, paper, object, or practice can be cited.
-4. **Contrast value**: it adds a distinct diagnostic lens not already covered by a stronger candidate.
-5. **Non-fandom operational framing**: the anchor names a usable discipline; admiration alone is not evidence.
+1. Portable principle across at least two domains: the principle can shape prose, code, design, decisions, or adjacent work, not only the original medium.
+2. Recognizable Side A and Side B failure modes: it can diagnose both slop/default convergence and overkill/compensatory excess.
+3. Concrete exemplar: a specific work, method, artifact, paper, object, or practice can be cited.
+4. Contrast value: it adds a distinct diagnostic lens not already covered by a stronger candidate.
+5. Non-fandom operational framing: the anchor names a usable discipline; admiration alone is not evidence.
 
 Obey these criteria before selecting anchors. If evidence names a beloved figure but lacks operational signal, do not include that figure. Map the signal to a better-supported candidate or ask for confirmation.
 
@@ -28,7 +28,7 @@ Obey these criteria before selecting anchors. If evidence names a beloved figure
 | Derivational naming | Philology / worldbuilding | Names derive from roots, sound, and system. | Defer-names such as helper/util/manager. | Pseudo-resonant naming with no underlying contract. | *The Etymologies*. | Evidence dwells on naming, lexicons, resonance, or contract between name and body. |
 | Living structure | Architecture / systems | Good form resolves forces into living structure. | Pattern cargo-culting. | Grand pattern language with no local fit. | *A Pattern Language*. | Evidence talks about fit, forces, centers, repair, or human-scale systems. |
 | Jane Jacobs | Urbanism | Preserve local knowledge and emergent street-level order. | Top-down generic planning. | Master-plan overreach that erases use. | *The Death and Life of Great American Cities*. | Evidence distrusts abstract plans and values observation of actual use. |
-| Don Norman | UX / cognition | Affordances and feedback make operation legible. | Hidden state and mystery controls. | Onboarding and chrome explaining what design should show. | *The Design of Everyday Things*. | Evidence criticizes confusing interfaces or asks that surfaces teach use. |
+| Don Norman | UX / cognition | Affordances and feedback make operation legible. | Hidden state and mystery controls. | Onboarding and chrome explaining what design should show. | *The Design of Everyday Things*. | Evidence criticizes confusing interfaces or asks that interfaces teach use. |
 | Data-ink discipline | Information design | Maximize data-ink and expose comparisons honestly. | Chartjunk and decorative dashboards. | Dense statistical theater without a readable question. | *The Visual Display of Quantitative Information*. | Evidence bans dashboards, asks for evidence density, or cares about honest visualization. |
 | Susan Kare | Interface graphics | Small icons carry personality through disciplined pixel constraints. | Generic icon packs. | Illustrative excess at UI scale. | Original Macintosh icon set. | Evidence values tiny expressive details and functional charm. |
 | Massimo Vignelli | Graphic systems | Design by disciplined systems and typographic conviction. | Arbitrary style changes. | Rigid system worship that ignores context. | New York City Subway map and Vignelli Canon. | Evidence prizes grids, type discipline, and coherent identity. |

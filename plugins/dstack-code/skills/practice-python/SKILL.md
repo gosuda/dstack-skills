@@ -1,0 +1,70 @@
+---
+name: practice-python
+description: 'Use when writing, reviewing, or refactoring Python code. Not for another language or runtime.'
+---
+
+# Python practice
+
+This skill changes the Python forms an agent writes from memory and the tools it checks them with.
+
+## Before you write
+
+Read `pyproject.toml`, `uv.lock`, `.python-version`, `ty.toml`, and the `[tool.ruff]` section. The project's pinned version and existing tools win. `requires-python` sets the syntax ceiling: every form in this skill is gated on that floor, not on the interpreter you happen to run.
+
+Project settings that are easy to get wrong:
+
+- `uv.lock` is the lockfile. Commit it and never edit it by hand.
+- Dev-only packages go in `[dependency-groups]`, not in `[project] dependencies`.
+- `ty` reads `ty.toml` or the `[tool.ty]` table and falls back to the `requires-python` floor as its Python version. `--target-version` overrides it.
+- New project sets `requires-python = ">=3.14"` in `pyproject.toml`; framework skills defer to this floor.
+- `ruff` lint rules are selected under `[tool.ruff.lint]` with `select`. The documented popular set is `E`, `F`, `UP`, `B`, `SIM`, `I`.
+
+Grounded on 2026-12-12 against Python 3.15.3, `uv` 0.13.14, `ruff` 0.17.7, `ty` 1.4.0.
+
+## Picks for new code
+
+| Pick | Replaces | Why |
+| --- | --- | --- |
+| `uv` | `pip`, `poetry`, `venv`, `pyenv` | One tool installs the interpreter, resolves the tree, and writes `uv.lock`. |
+| `ruff format` and `ruff check` | `black`, `flake8`, `isort`, `pyupgrade` | Formatter and nine hundred plus lint rules from one binary. |
+| `ty check` | `mypy`, `pyright` | Stable since 1.0. It checks typed and untyped code and takes the Python version from `requires-python`. |
+| `polars` | `pandas` | Active upkeep; `pandas` stays only in projects that already use it. |
+
+Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+
+## What changed
+
+| Stale form | Current form | Changed in |
+| --- | --- | --- |
+| `from __future__ import annotations` in a new file | Bare annotations. They defer by default; read them at runtime with `annotationlib`. | 3.14 |
+| f-string SQL, shell, or HTML | A `t"..."` template passed to a renderer that escapes each part. | 3.14 |
+| Third-party zstd packages | `compression.zstd`. | 3.14 |
+| A class that converts to `int` through `__trunc__` | Define `__int__` or `__index__`; `int()` no longer calls `__trunc__`. | 3.14 |
+| `MappingProxyType({...})` constants | `frozendict(x=1, y=2)`. | 3.15 |
+| `isinstance(x, dict)` to accept a mapping | `isinstance(x, collections.abc.Mapping)`. | 3.15 |
+| `MISSING = object()`, or `None` as the missing marker | `MISSING = sentinel("MISSING")`. It compares with `is`, accepts `\|` in type expressions, and pickles when the variable name matches the module-level name. | 3.15 |
+| Imports moved into functions for startup speed | `lazy import heavy` at module scope only. Inside a function, in a `try` block, with `*`, or on a `__future__` import it raises `SyntaxError`. Failures surface at first use. | 3.15 |
+| `lazy import` where one codebase runs mixed versions | `__lazy_modules__ = ["heavy"]`. | 3.15 |
+| `typing.ByteString` or `collections.abc.ByteString` | `bytes \| bytearray \| memoryview`. Both names left `__all__`. | 3.15 |
+| Open `TypedDict` payloads | `class Payload(TypedDict, closed=True)`, or `extra_items=int` for typed extras. | 3.15 |
+| Keyword arguments to a `NamedTuple` constructor | Class-based or functional `NamedTuple` syntax. | 3.15 |
+| A record copied field by field | `copy.replace(record, field=value)`. A custom class joins by defining `__replace__`. | 3.13 |
+| `import cgi`, `telnetlib`, `crypt`, `pipes`, `imghdr`, `nntplib`, `uu`, `xdrlib`, or the rest of the removed batteries | Delete the import. The full list is below. | 3.13 |
+| `import profile` | Remove it; the module is deprecated and leaves in 3.17. | deprecated, removal 3.17 |
+| A text open with no `encoding` | The default is now UTF-8. Pass `encoding="utf-8"` anyway when the project also runs on older interpreters. | 3.15 |
+
+Removed in 3.13: `aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, `mailcap`, `msilib`, `nis`, `nntplib`, `ossaudiodev`, `pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu`, `xdrlib`, plus `lib2to3`, `tkinter.tix`, `typing.io`, `typing.re`, and chained `classmethod` descriptors.
+
+## Check the work
+
+Run each gate under `timeout`. The project's own scripts win when they define the same gate.
+
+- `timeout 180 uv sync --locked`
+- `timeout 120 ruff check .`
+- `timeout 120 ruff format --check .`
+- `timeout 300 ty check --error-on-warning`
+- `timeout 600 pytest`
+
+## Keep this skill current
+
+These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.

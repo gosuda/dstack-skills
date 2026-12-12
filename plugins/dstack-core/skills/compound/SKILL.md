@@ -34,7 +34,7 @@ Default: write nothing. A record is earned only when all six preconditions hold:
 1. Solved, not in progress (an abandoned attempt qualifies only as an anti-pattern invariant naming the failure cause and retry condition).
 2. Generalized, well-abstracted invariant: a reusable mechanism, never an incident retelling, project name, command, version, or path.
 3. Scope-qualified to evidence without overgeneralizing; repo-local quirks stay marked local.
-4. Observed enforcement or independent proof (guardrail, check, or invariant-exercising test that fails on violation; never a fixture snapshot or mock echo; reusable inputs are allowed when the test still proves the invariant).
+4. Observed enforcement or independent proof (guardrail, check, or invariant-exercising test that fails on violation; never a fixture snapshot or mock echo; reusable inputs are allowed when the test still proves the invariant). Prefer the highest level that works: architecture (one owner and one supported way, so the wrong import fails), then types (bad states do not compile), then a lint or CI check whose error names the replacement, then an invariant-exercising test, and docs last for judgment calls only.
 5. Material consequence: prevents a plausible significant failure or improves a recurring decision.
 6. Not already covered (prefer updating an existing invariant in place), with explicit write approval (`consent:write` when headless).
 
@@ -57,7 +57,7 @@ Never mix `rationale` fields (`type`, `confidence`) onto `solution` records or `
 
 ## 4. Preview, write atomically, and validate
 
-Present the complete record preview and wait for explicit approval (`consent:write` when headless), then write atomically to a semantic slug filename under `docs/solutions/` (no ADR numbers, dates, or hashes), or follow the target repository's native naming and supersession rules inside `docs/decisions/` or `docs/adr/`. Reconcile `CONCEPTS.md` per `references/concepts.md` when a qualifying term surfaced, capturing inter-concept relationships (ownership, lifecycle, cardinality) rather than isolated glossary blurbs, without scaffolding an empty file.
+Present the complete record preview and wait for explicit approval (`consent:write` when headless), then write atomically to a semantic slug filename under `docs/solutions/` (no ADR numbers, dates, or hashes), or follow the target repository's native naming and supersession rules inside `docs/decisions/` or `docs/adr/`. Reconcile `CONCEPTS.md` per `references/concepts.md` when a qualifying term surfaced, capturing inter-concept relationships (ownership, lifecycle, cardinality) rather than isolated glossary blurbs, without scaffolding an empty file. Encode the invariant structurally where possible: a lint, a metadata flag, a runtime check, or a script beats more text, and a structural fix replaces the instruction it encodes. Keep prose only for judgment calls nothing enforces. When a record or agent instruction file pairs a rule with its enforcement, keep the pair together and drop the rule once its mistake cannot happen.
 
 Verify every code claim against current source, confirming referenced symbols by name and flagging cited line numbers that exceed a file's actual line count on the target tree. For `docs/solutions/` records (and native directories that use `odin-learning/v1`), run the validator from this skill's directory against the absolute record path:
 

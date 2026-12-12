@@ -3,7 +3,7 @@
 Agent skills for agentic engineering, installable as plugin modules in Claude Code, Codex, Cursor, Grok, Kimi Code, Hermes Agent, Antigravity, and omp.
 
 Each skill is a `SKILL.md` file authored once under `plugins/<plugin>/skills/<slug>/`; every supported
-agent reads that same tree, so a fix lands everywhere without a second copy or a registry release.
+agent reads that same tree, so a fix reaches every agent without a second copy or a registry release.
 Install the base plugins, then invoke skills by name:
 
 ```text
@@ -12,7 +12,7 @@ Install the base plugins, then invoke skills by name:
 
 `dstack-guide` answers with one route: which skills, in which order, what each step does, and what must
 exist first. It recommends and runs none of it.
-284 skills in 20 plugins.
+329 skills in 20 plugins.
 
 ## Why use it
 
@@ -219,14 +219,14 @@ sentence in its `description` field.
 | dstack-security | Security | dstack-performance | Coding |
 | dstack-research | Research | dstack-marketing | Marketing |
 
-`catalog/plugins.json` is the identity ledger: it holds each plugin's name, description, category,
+`catalog/plugins.json` is the single record of plugin identity: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every
-marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.7, held in
+marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.8, held in
 `catalog/plugins.json`; the `"2"` at the top of `.kimi-plugin/marketplace.json`
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.
 
-The largest plugins are `dstack-core` at 83, `dstack-marketing` at 26, and `dstack-planning` at 20.
+The largest plugins are `dstack-core` at 85, `dstack-code` at 43, and `dstack-marketing` at 26.
 
 ## Output styles
 

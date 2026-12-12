@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice Csharp"
+  short_description: "Use when writing, reviewing, or refactoring C# and .NET code, project files, tests, and NuGet dependencies."

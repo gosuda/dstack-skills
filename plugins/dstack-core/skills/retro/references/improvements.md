@@ -14,7 +14,7 @@ Write rules for the edits a retro makes. `SKILL.md` decides which findings becom
 
 ## A new skill
 
-Create a skill only when both hold: workflows mode classed the procedure `extracted`, and the skill-gap check shows no installed skill owns the job. When the check has not run for that workflow in this report, run it first. A gap with no extracted procedure stays a missing-skill brief.
+Create a skill only for a workflow classed `extracted` that has a `gap` verdict in this report. When skill-gap mode did not run in this report, recommend the check and create nothing. A `near-duplicate` verdict, and a gap with no extracted procedure, stay a missing-skill brief.
 
 - Put the skill where the user's own skills live, following the conventions of that location: its directory layout, its frontmatter fields, and its registration files.
 - Name the directory and the skill for the job, in lowercase hyphenated words.

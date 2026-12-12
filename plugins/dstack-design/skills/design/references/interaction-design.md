@@ -1,6 +1,6 @@
 # Interaction design
 
-Cross-runtime interactive-element grammar: states, focus, dropdowns, modals, keyboard navigation. Surface-specific references (`web.md`, `react.md`, `tui.md`, `qt.md`, `desktop.md`) build on this; load this file first when an interaction pattern needs to land correctly across runtimes.
+Cross-runtime rules for interactive elements: states, focus, dropdowns, modals, keyboard navigation. Surface-specific references (`web.md`, `react.md`, `tui.md`, `qt.md`, `desktop.md`) build on this; load this file first when an interaction pattern needs to land correctly across runtimes.
 
 **Grounded: 2026-08-26**
 
@@ -105,7 +105,7 @@ For tooltips, dropdowns, and non-modal overlays, use native popovers.
 
 What the API gives you for free: top-layer placement (escapes z-index and overflow), light-dismiss on outside click, automatic focus restoration when the popover closes, no portal needed.
 
-What you still must wire yourself: proper ARIA roles for interactive content (`role="menu"` + `role="menuitem"` for menus, `role="listbox"` + `role="option"` for selectors), keyboard navigation between items (arrow keys, Home / End, type-ahead), and `aria-haspopup` / `aria-expanded` on the trigger. The Popover API is infrastructure, not a complete accessible component.
+What you still must wire yourself: proper ARIA roles for interactive content (`role="menu"` + `role="menuitem"` for menus, `role="listbox"` + `role="option"` for selectors), keyboard navigation between items (arrow keys, Home / End, type-ahead), and `aria-haspopup` / `aria-expanded` on the trigger. The Popover API is infrastructure only; you still build the accessible component on top.
 
 ---
 

@@ -11,4 +11,4 @@ Overwhelmed, disorganized, and overcommitted. Too many spinning plates lead
 to dropped responsibilities and burnout.
 
 ## In Technical Context
-Juggle the competing priorities. Balance speed and quality—neither can be zero.
+Juggle the competing priorities. Balance speed and quality. Neither can be zero.

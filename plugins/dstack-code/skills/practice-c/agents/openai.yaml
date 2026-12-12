@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice C"
+  short_description: "Use when writing, reviewing, or refactoring C23 userland code or Linux kernel C, including allocation, bounds, error paths, build wiring, and tests."
