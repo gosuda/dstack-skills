@@ -5,6 +5,10 @@ All notable changes to Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.10] - 2026-12-13
+### Fixed
+- Completed the two component test setups in `practice-svelte` so each acts on the component and asserts a result worked out from its props, and named a test that ends at `mount` or `render` with no `expect` as a test smell.
+
 ## [2.2.9] - 2026-12-12
 ### Added
 - Added `practice-powershell` to `dstack-code`: the PowerShell 7.6 and 7.7, Windows PowerShell 5.1, Pester 6, PSScriptAnalyzer, and PSResourceGet changes an agent gets wrong from memory, with check commands that can fail and time-bounded in PowerShell; dated versions, advisories, and sources sit in `references/versions-and-sources.md`.
