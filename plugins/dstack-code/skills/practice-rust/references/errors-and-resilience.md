@@ -32,9 +32,9 @@ Use `expect` when earlier logic establishes the invariant and failure means a de
 
 Replace `unwrap` and `expect` with structured control flow:
 
-* Guard clauses with `let-else` flatten function bodies by handling failure with an early return or break:
+* `let-else` with an early return:
 ```rust
-let Ok(payload) = serde_json::from_str::<Payload>(&input) else {
+let Ok(payload) = sonic_rs::from_str::<Payload>(&input) else {
     return Err(ServiceError::InvalidPayload);
 };
 ```
@@ -76,7 +76,7 @@ pub enum StorageError {
     #[error(transparent)]
     Io(#[from] std::io::Error),
     #[error(transparent)]
-    Serialization(#[from] serde_json::Error),
+    Serialization(#[from] sonic_rs::Error),
 }
 ```
 
@@ -166,7 +166,7 @@ Reject string-based error assertions:
 * String formatting reflects human presentation, not machine contracts. String assertions fail refactor resilience by breaking on harmless wording adjustments while failing to catch dropped causal links or misclassified error variants.
 
 When error types do not implement `PartialEq` or `Eq`:
-* Use `std::assert_matches!` (stabilized in Rust 1.96+, imported via `use std::assert_matches;`) or `matches!` to assert variant classification and extract structured fields.
+* Use `std::assert_matches!` or `matches!` to assert variant classification, and add an `if` guard to check payload fields; the import form is in [testing](./testing.md).
 * Verify causal chain preservation by querying `.source()` and downcasting via `source.downcast_ref::<E>()`.
 * Assert state invariants to prove that a failed operation left external state unmutated or successfully rolled back transactions.
 
@@ -252,7 +252,7 @@ This avoids creating single-variant enums while preserving typed introspection a
 
 ## Async errors and runtime thread safety
 
-Asynchronous runtimes (such as Tokio) execute futures and tasks across multi-threaded thread pools. Errors that cross task spawn boundaries, channel sends, or `.await` suspension points must implement `Send + Sync + 'static`:
+Asynchronous runtimes (such as Tokio) execute futures and tasks across multi-threaded thread pools. `tokio::spawn` requires the task output to be `Send + 'static`, so an error returned from a spawned task must be `Send + 'static`. The API guidelines (C-GOOD-ERR) also ask for `Sync`: an error that is not `Sync` cannot be passed across threads using an `Arc`, and `std::io::Error::new` requires `Error + Send + Sync`:
 
 ```rust
 pub async fn execute_task<F, T>(job: F) -> Result<T, Box<dyn std::error::Error + Send + Sync + 'static>>
@@ -264,11 +264,11 @@ where
 }
 ```
 
-When implementing custom error types for async libraries, ensure they derive or implement `Send` and `Sync` by avoiding thread-bound interior mutability types (such as `Rc` or `RefCell`) in error fields.
+Keep `Rc`, `Cell`, and `RefCell` out of error fields: an `Rc` field makes the error lose `Send`, and a `Cell` or `RefCell` field makes it lose `Sync` (see the matrix in [pointers and thread safety](./pointers-and-thread-safety.md)).
 
 ## Sources
 https://docs.rs/thiserror/latest/thiserror/
 https://docs.rs/anyhow/latest/anyhow/
 https://doc.rust-lang.org/std/macro.assert_matches.html
-https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/
-https://doc.rust-lang.org/stable/releases.html
+https://docs.rs/tokio/latest/tokio/task/fn.spawn.html
+https://rust-lang.github.io/api-guidelines/interoperability.html

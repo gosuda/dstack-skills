@@ -90,7 +90,7 @@ fn config_default() {
 #[test]
 fn deserialize_rejects_missing_required_field() {
     let json = r#"{"name": "alice"}"#;  // missing required "id"
-    let err = serde_json::from_str::<User>(json).unwrap_err();
+    let err = sonic_rs::from_str::<User>(json).unwrap_err();
     assert!(err.is_data(), "expected missing field data error, got {err:?}");
 }
 ```

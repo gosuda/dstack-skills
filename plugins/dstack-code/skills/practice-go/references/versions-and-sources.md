@@ -10,7 +10,8 @@ Loaded only when refreshing the skill or checking where a fact came from.
 |---|---|---|---|---|
 | Go | 1.27.5 | 2026-12-08 | Go 1.29 ships | `https://go.dev/doc/devel/release` |
 | Go previous line | 1.26.12 | 2026-12-08 | Go 1.28 ships | `https://go.dev/doc/devel/release` |
-| `golangci-lint` | v2.16.0 | 2026-12-09 | current release, no EOL policy | `https://github.com/golangci/golangci-lint/releases` |
+| `gglint` | v0.1.5 | 2026-12-09 | current release, no EOL policy | `https://github.com/gosuda/gglint/releases` |
+| `golangci-lint` (existing projects only) | v2.16.0 | 2026-12-09 | current release, no EOL policy | `https://github.com/golangci/golangci-lint/releases` |
 | `govulncheck` (`golang.org/x/vuln`) | v1.11.0 | 2026-12-10 | current release, no EOL policy | `https://proxy.golang.org/golang.org/x/vuln/@latest` |
 | `rapid` | v1.3.0 | 2026-04-30 | current release, no EOL policy | `https://github.com/flyingmutant/rapid/releases` |
 | `golang.org/x/sync` (`errgroup`) | v0.25.0 | 2026-10-15 | current tag, no EOL policy | `https://proxy.golang.org/golang.org/x/sync/@latest` |
@@ -39,6 +40,7 @@ Go publishes no LTS line. Each major is supported until two newer majors ship. G
 - `https://golangci-lint.run/docs/formatters/`
 - `https://golangci-lint.run/docs/product/migration-guide/`
 - `https://github.com/golangci/golangci-lint/releases`
+- `https://github.com/gosuda/gglint/releases`
 - `https://github.com/flyingmutant/rapid/releases`
 - `https://proxy.golang.org/golang.org/x/sync/@latest`, `https://proxy.golang.org/golang.org/x/vuln/@latest`
 - `https://proxy.golang.org/github.com/stretchr/testify/@latest`, `https://proxy.golang.org/github.com/google/go-cmp/@latest`, `https://proxy.golang.org/github.com/google/uuid/@latest`
