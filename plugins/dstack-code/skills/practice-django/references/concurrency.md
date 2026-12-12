@@ -27,7 +27,10 @@ from django.db import transaction
 
 def claim_next_job():
     with transaction.atomic():
-        job = Job.objects.select_for_update(skip_locked=True).order_by("pk").first()
+        job = (
+            Job.objects.select_for_update(skip_locked=True)
+            .filter(status=Job.Status.PENDING).order_by("pk").first()
+        )
         if job is not None:
             job.status = Job.Status.RUNNING
             job.save(update_fields=["status"])

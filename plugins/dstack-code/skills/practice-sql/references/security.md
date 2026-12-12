@@ -52,7 +52,8 @@ See `SKILL.md` safeguard 9 for the role rule. These rows add the engine checks.
 |---|---|
 | PostgreSQL | `CREATE POLICY name ON t FOR SELECT TO analyst USING (owner = current_user)` with `WITH CHECK` on writes; `PERMISSIVE` policies add up, `RESTRICTIVE` policies all must pass; with no policy after `ENABLE ROW LEVEL SECURITY`, the default-deny policy hides every row; set `row_security = off` for backups or dumps so PostgreSQL errors instead of silently omitting filtered rows |
 | SQL Server | `CREATE SECURITY POLICY` over an inline table-valued function; `FILTER` predicates hide rows from reads, `BLOCK` predicates fail writes; policies are created with `SCHEMABINDING = ON` by default; predicates on a temporal current table do not automatically apply to its history table (bind both), and avoid error-based side channels or session-`SET`-dependent predicates |
-| MySQL, MariaDB, SQLite | MySQL 8.4, MariaDB Server, and SQLite list no `CREATE POLICY` statement in their SQL DDL references; enforce row scoping with views plus grants instead |
+| MySQL, MariaDB | MySQL 8.4 and MariaDB Server list no `CREATE POLICY` statement in their SQL DDL references; enforce row scoping with views plus grants instead |
+| SQLite | SQLite has no `CREATE POLICY` and does not implement `GRANT` or `REVOKE`, so a view does not stop a caller from reading the table under it. Put the row predicate in the application query, or install an authorizer that allows reads only from the approved views (see `references/sqlite.md`) |
 
 ## Secrets never sit in committed text
 
