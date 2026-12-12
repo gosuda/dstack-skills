@@ -15,14 +15,22 @@ Read this file when the task writes or repairs tests. Unity is the picked framew
 | Measure line coverage of the unit tests | the GCC gcov manual documents the coverage tool; add a coverage preset next to the asan preset |
 
 ```c
-void setUp(void)
-{
-    Counter = 0x5a5a;
-}
+#include <stddef.h>
+#include "unity.h"
 
-void test_example(void)
-{
-    TEST_ASSERT_EQUAL(0x5a5a, FunctionWhichReturnsLocalVariable());
+void ring_reset(size_t cap);
+int ring_push(int value);
+int ring_pop(int *out);
+
+void setUp(void) { ring_reset(4); }
+void tearDown(void) {}
+
+void test_ring_push_then_pop_returns_oldest_item(void) {
+    int out = 0;
+    TEST_ASSERT_EQUAL(0, ring_push(10));
+    TEST_ASSERT_EQUAL(0, ring_push(20));
+    TEST_ASSERT_EQUAL(0, ring_pop(&out));
+    TEST_ASSERT_EQUAL(10, out);
 }
 ```
 

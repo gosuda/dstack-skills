@@ -52,16 +52,16 @@ Do this: fuzz `[]byte`, decode inside, and assert a property (round-trip here).
 func FuzzRoundTrip(f *testing.F) {
     f.Add([]byte(`{"id":1,"name":"a"}`))
     f.Fuzz(func(t *testing.T, data []byte) {
-        var u User
-        if err := json.Unmarshal(data, &u); err != nil {
+        u, err := DecodeUser(data)
+        if err != nil {
             return
         }
-        out, err := json.Marshal(u)
+        out, err := EncodeUser(u)
         if err != nil {
-            t.Fatalf("re-marshal of valid value failed: %v", err)
+            t.Fatalf("encode of decoded user failed: %v", err)
         }
-        var u2 User
-        if err := json.Unmarshal(out, &u2); err != nil {
+        u2, err := DecodeUser(out)
+        if err != nil {
             t.Fatalf("round-trip broke decodability: %v", err)
         }
         if u != u2 {
@@ -110,11 +110,12 @@ import "pgregory.net/rapid"
 func TestSortIdempotent(t *testing.T) {
     rapid.Check(t, func(t *rapid.T) {
         xs := rapid.SliceOf(rapid.Int()).Draw(t, "xs")
-        sort.Ints(xs)
-        once := slices.Clone(xs)
-        sort.Ints(xs)
-        if !slices.Equal(xs, once) {
-            t.Fatalf("double-sort changed result: %v vs %v", xs, once)
+        once := SortIDs(xs)
+        if !slices.Equal(once, slices.Sorted(slices.Values(xs))) {
+            t.Fatalf("SortIDs(%v) = %v, want the sorted input", xs, once)
+        }
+        if twice := SortIDs(once); !slices.Equal(twice, once) {
+            t.Fatalf("second pass changed result: %v vs %v", twice, once)
         }
     })
 }
@@ -398,17 +399,17 @@ What counts as "durably blocked" (the whole mental model): a channel send/recv o
 Forbidden inside a bubble: `t.Run`, `t.Parallel`, `t.Deadline`. A `sync.WaitGroup` declared as a *package var* (`var wg sync.WaitGroup`) can't associate with the bubble and won't block durably; use `var wg = new(sync.WaitGroup)` or a local. Cleanups/finalizers (`runtime.AddCleanup`/`SetFinalizer`) run **outside** any bubble.
 
 ```go
-func TestAfterFunc(t *testing.T) {
+func TestReleaseOnDone(t *testing.T) {
     synctest.Test(t, func(t *testing.T) {
         ctx, cancel := context.WithCancel(t.Context())
-        fired := false
-        context.AfterFunc(ctx, func() { fired = true })
+        released := false
+        ReleaseOnDone(ctx, func() { released = true })
 
         synctest.Wait()
-        if fired { t.Fatal("fired before cancel") }
+        if released { t.Fatal("released before cancel") }
         cancel()
         synctest.Wait()
-        if !fired { t.Fatal("must fire after cancel") }
+        if !released { t.Fatal("must release after cancel") }
     })
 }
 ```
@@ -449,12 +450,17 @@ Build state inside the subtest: parallel subtests need per-case isolated state.
 
 ```go
 func TestHandlers(t *testing.T) {
-    cases := []struct{ name, in, want string }{ /* ... */ }
+    cases := []struct{ name, in, want string }{
+        {name: "trims", in: " a ", want: "a"},
+        {name: "empty", in: "", want: ""},
+    }
     for _, tc := range cases {
         t.Run(tc.name, func(t *testing.T) {
             t.Parallel()
             db := newPostgres(t)
-            // ...assert...
+            if got := SaveTitle(db, tc.in); got != tc.want {
+                t.Errorf("SaveTitle(%q) = %q, want %q", tc.in, got, tc.want)
+            }
         })
     }
 }

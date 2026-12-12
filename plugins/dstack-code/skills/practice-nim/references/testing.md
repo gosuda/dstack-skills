@@ -32,7 +32,10 @@ To reproduce a `drchaos` crash, recompile the fuzz target with `-d:debug` and pa
 ## Seeded property test and Testament compile-reject spec
 
 ```nim
-import std/[random, unittest]
+import std/[random, strutils, unittest]
+
+proc encodeDecimal(n: int): string = $n
+proc decodeDecimal(s: string): int = parseInt(s)
 
 test "round-trip property":
   let seed = 0x5EED_1234'i64
@@ -40,15 +43,20 @@ test "round-trip property":
   checkpoint("seed=" & $seed)
   for _ in 0..<500:
     let n = rng.rand(-10_000..10_000)
-    check decode(encode(n)) == n
+    check decodeDecimal(encodeDecimal(n)) == n
 ```
 
 ```nim
 discard """
   action: "reject"
+  errormsg: "type mismatch"
   matrix: "--mm:orc; --mm:orc --strings:sso"
 """
-proc bad(x: int) = discard x + "a"
+type Port* = distinct uint16
+
+proc listenOn*(port: Port) = discard port
+
+listenOn(8080)
 ```
 
 ## Nim-specific test smells

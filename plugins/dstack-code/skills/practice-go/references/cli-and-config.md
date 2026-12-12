@@ -436,10 +436,10 @@ func main() {
 func TestRun(t *testing.T) {
     t.Run("serve reports on stdout with stderr silent", func(t *testing.T) {
         var out, errb bytes.Buffer
-        if err := run([]string{"serve", "-port", "0"}, strings.NewReader(""), &out, &errb); err != nil {
+        if err := run([]string{"serve", "-port", "8080"}, strings.NewReader(""), &out, &errb); err != nil {
             t.Fatalf("run: %v", err)
         }
-        if out.Len() == 0 { t.Error("success must emit primary output on stdout") }
+        if !strings.Contains(out.String(), "8080") { t.Errorf("stdout must report the requested port, got %q", out.String()) }
         if errb.Len() != 0 { t.Errorf("stderr must stay empty on success, got %q", errb.String()) }
     })
     t.Run("unknown command returns error and keeps usage off stdout", func(t *testing.T) {

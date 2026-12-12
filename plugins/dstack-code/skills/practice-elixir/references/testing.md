@@ -38,23 +38,40 @@ mix test --cover
 ## Property test and async HTTP stub
 
 ```elixir
-defmodule MyApp.ClientTest do
+defmodule MyApp.Codec do
+  def encode(map), do: JSON.encode!(map)
+  def decode(text), do: JSON.decode(text)
+end
+
+defmodule MyApp.CodecTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
-  property "round-trips string maps through JSON" do
+  property "encode/1 and decode/1 round-trip string maps" do
     check all map <- map_of(string(:alphanumeric, min_length: 1), integer()) do
-      assert {:ok, ^map} = map |> JSON.encode!() |> JSON.decode()
+      assert {:ok, ^map} = MyApp.Codec.decode(MyApp.Codec.encode(map))
     end
   end
 end
 ```
 
 ```elixir
-defmodule MyApp.ClientTest do
+defmodule MyApp.Weather do
+  def rating(city) do
+    %{"celsius" => celsius} = Req.get!("https://weather.example/#{city}", plug: {Req.Test, MyApp.Weather}).body
+
+    cond do
+      celsius < 18.0 -> :too_cold
+      celsius < 30.0 -> :nice
+      true -> :too_hot
+    end
+  end
+end
+
+defmodule MyApp.WeatherTest do
   use ExUnit.Case, async: true
-  test "stubs HTTP concurrently" do
-    Req.Test.stub(MyApp.API, &Req.Test.json(&1, %{"ok" => true}))
-    assert {:ok, %{"ok" => true}} = MyApp.API.fetch()
+  test "rates a 25 degree day as nice" do
+    Req.Test.stub(MyApp.Weather, &Req.Test.json(&1, %{"celsius" => 25.0}))
+    assert MyApp.Weather.rating("krakow") == :nice
   end
 end
 ```

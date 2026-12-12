@@ -40,9 +40,17 @@ HTTPX.with(timeout: {request_timeout: 10}).get(url)
 ```ruby
 require "prop_check"
 
+def encode_id(id)
+  id.to_s(36)
+end
+
+def decode_id(text)
+  Integer(text, 36)
+end
+
 G = PropCheck::Generators
-PropCheck.forall(G.integer) do |n|
-  raise "not an involution" unless n.succ.pred == n
+PropCheck.forall(G.integer) do |id|
+  raise "round trip lost #{id}" unless decode_id(encode_id(id)) == id
 end
 ```
 

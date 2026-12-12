@@ -48,7 +48,7 @@ timeout 300 pg_prove -U postgres sql/*.sql
 timeout 600 sqlsmith --verbose --target="<connstr>"
 timeout 300 sqlcmd -b -Q "EXEC tSQLt.RunAll"
 timeout 600 bundle exec rails db:migrate
-timeout 600 reladiff <db1-uri> <table1> <db2-uri> <table2>
+out=$(timeout 600 reladiff <db1-uri> <table1> <db2-uri> <table2> -k <key> -c <column> 2>&1) && ! printf '%s\n' "$out" | grep -qE 'ERROR|^[+-] '
 ```
 
 Dialect labels for `sqlfluff`: `postgres`, `mysql`, `mariadb`, `sqlite`, `tsql`. `sqlfluff lint` exits 1 on a rule violation or an unparsable file and 2 on a configuration or internal error. The `.squawk.toml` key `fail_on_violations = true` sits under `[upload_to_github]`; the docs publish no numeric exit code, so gate CI on `--reporter json` output. `eugene lint` exits with failure on any hint; `--accept-failures` disables that. `atlas migrate lint` exits non-zero when a check configured as an error fails; `<scratch-url>` is an empty scratch database, never the live one. `python manage.py lintmigrations` exits 1 when any migration has errors. `skeema lint` exits 0 only when no errors or warnings were emitted. `semgrep` exits 1 on findings with `--error` and 2 on failure. `gosec` exits 1 on an unsuppressed finding; `-no-fail` forces 0. `sqlc vet`, `pg_prove`, `sqlsmith`, `reladiff`, and `bundle exec rails db:migrate` report through their output; treat any reported error as failure. `sqlcmd -b -Q "EXEC tSQLt.RunAll"` fails when the suite raises its statistics error, which `-b` turns into a non-zero exit. `bundle exec rails db:migrate` fails when `strong_migrations` raises on a dangerous operation.

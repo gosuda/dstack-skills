@@ -29,15 +29,18 @@ lake check-test
 | Using `guard_target =` when default unfolding is required, or `=ₛ` when binder names are irrelevant | `=` checks reducible defeq only (failing on semireducible `def`s), while `=ₛ` rejects alpha-equivalent binder renames <https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Guard.lean> | Pick the exact relation (`=` reducible, `=~` default, `=ₐ` alpha, `=ₛ` syntactic) that matches the tactic contract |
 
 ```lean
-/-- info: 6 -/
+def clampPort (p : Nat) : Nat := min p 65535
+
+/-- info: 65535 -/
 #guard_msgs in
-#eval [1, 2, 3].foldl (· + ·) 0
+#eval clampPort 70000
 
-#guard_expr (1 + 2 : Nat) =~ 3
+#guard_expr clampPort 8080 =~ 8080
 
-example (xs : List Nat) : xs.reverse.reverse = xs := by
-  guard_target =ₛ xs.reverse.reverse = xs
-  simp
+example (p : Nat) : clampPort p ≤ 65535 := by
+  guard_target =ₛ clampPort p ≤ 65535
+  unfold clampPort
+  omega
 ```
 
 ## Sources

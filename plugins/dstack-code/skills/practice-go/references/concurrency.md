@@ -573,7 +573,9 @@ func TestTimeout(t *testing.T) {
         start := time.Now() // fake clock starts 2000-01-01 00:00 UTC
         ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
         defer cancel()
-        <-ctx.Done()
+        if err := AwaitReply(ctx); !errors.Is(err, context.DeadlineExceeded) {
+            t.Fatalf("got err %v, want context.DeadlineExceeded", err)
+        }
         if time.Since(start) != time.Minute { // exactly 1m on the fake clock
             t.Fatalf("got %v", time.Since(start))
         }

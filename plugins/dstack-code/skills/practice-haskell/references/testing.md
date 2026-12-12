@@ -14,14 +14,20 @@ The `hspec` driver convention and `QuickCheck` properties. `SKILL.md` already co
 module Main where
 
 import Test.Hspec
+import Test.Hspec.QuickCheck (prop)
 
 main :: IO ()
 main = hspec spec
 
+parsePort :: String -> Maybe Int
+parsePort s = case reads s of
+  [(n, "")] | n >= 0 && n <= 65535 -> Just n
+  _ -> Nothing
+
 spec :: Spec
-spec = describe "driver" $ do
-  it "loads" $ do
-    (1 + 1) `shouldBe` (2 :: Int)
+spec = describe "parsePort" $ do
+  prop "round-trips random port numbers" $ \n ->
+    let port = abs n `mod` 65536 in parsePort (show port) `shouldBe` Just port
 ```
 
 ## Sources

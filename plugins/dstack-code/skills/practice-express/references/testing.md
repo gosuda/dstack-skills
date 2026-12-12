@@ -11,15 +11,32 @@ Drive the exported `app` with `supertest` in process. Never bind a port in tests
 ```js
 const request = require("supertest");
 const app = require("../app");
-await request(app).get("/calendar").expect(200);
+await request(app)
+  .get("/calendar")
+  .expect(200)
+  .expect("Content-Type", /json/)
+  .expect((res) => {
+    if (!Array.isArray(res.body)) throw new Error("calendar must return a JSON array of events");
+  });
 ```
 
 Use these patterns for the branches that happy-path tests miss.
 
 ```js
 const buf = Buffer.from("fake-image");
-await request(app).options("/products/1").expect(204);
-await request(app).post("/profile").attach("avatar", buf, "a.png").expect(201);
+await request(app)
+  .options("/products/1")
+  .set("Origin", "https://shop.example")
+  .set("Access-Control-Request-Method", "PATCH")
+  .expect(204)
+  .expect("Access-Control-Allow-Origin", "https://shop.example");
+await request(app)
+  .post("/profile")
+  .attach("avatar", buf, "a.png")
+  .expect(201)
+  .expect((res) => {
+    if (res.body.avatar !== "a.png") throw new Error("profile must store the uploaded avatar name");
+  });
 ```
 
 ## Test smells specific to this stack

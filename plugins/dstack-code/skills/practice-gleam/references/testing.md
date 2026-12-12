@@ -14,6 +14,7 @@ The `gleeunit` runner and `qcheck` property tests. `SKILL.md` already covers the
 | 7 | Nested `given` or `run` calls to combine generators | One `given` over a single generator built with `bind`, `map`, `map2`, or `tuple2` | The qcheck docs say not to nest `given` or `run`; one combined generator shares one input space <https://qcheck.hexdocs.pm/qcheck.html> |
 
 ```gleam
+import gleam/int
 import gleeunit
 import qcheck
 
@@ -21,10 +22,16 @@ pub fn main() {
   gleeunit.main()
 }
 
-pub fn addition_is_commutative_test() {
-  let two_ints = qcheck.tuple2(qcheck.uniform_int(), qcheck.uniform_int())
-  use #(a, b) <- qcheck.given(two_ints)
-  assert a + b == b + a
+fn parse_port(text: String) -> Result(Int, Nil) {
+  case int.parse(text) {
+    Ok(port) if port <= 65535 -> Ok(port)
+    _ -> Error(Nil)
+  }
+}
+
+pub fn port_round_trip_test() {
+  use port <- qcheck.given(qcheck.bounded_int(from: 0, to: 65535))
+  assert parse_port(int.to_string(port)) == Ok(port)
 }
 ```
 

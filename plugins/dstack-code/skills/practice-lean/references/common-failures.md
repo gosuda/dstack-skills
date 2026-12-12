@@ -26,11 +26,14 @@ Load this file when a Lean build, test, or run fails and the cause is not yet kn
 | `lake check` or `lake comparator` exits with code `2` | Exit code 2 means the check could not run at all; the sandbox model is in `references/security.md` <https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/> | Run on Linux with `bubblewrap` available, or pass a prebuilt `leanexport` file via `--from-export=FILE` / `--solution-from-export=FILE` (never use `--inadvisably-no-sandbox` for untrusted code) | Command returns exit code `0` (or `1` on a genuine proof rejection) |
 
 ```lean
+def clampPort (p : Nat) : Nat := min p 65535
+
 set_option trace.Meta.synthInstance true in
 #synth Nonempty (Nat ⊕ Empty)
 
 set_option diagnostics true in
-example (n : Nat) : n + 0 = n := by omega
+example (p : Nat) : clampPort p ≤ 65535 := by
+  unfold clampPort; omega
 ```
 
 ## Sources

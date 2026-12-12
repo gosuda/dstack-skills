@@ -29,12 +29,15 @@ async def override_github_client():
         yield client
 
 
-app.dependency_overrides[github_client] = override_github_client
-try:
-    with TestClient(app) as client:
-        response = client.get("/version")
-finally:
-    del app.dependency_overrides[github_client]
+def test_version():
+    app.dependency_overrides[github_client] = override_github_client
+    try:
+        with TestClient(app) as client:
+            response = client.get("/version")
+        assert response.status_code == 200
+        assert "1.2.3" in response.text
+    finally:
+        del app.dependency_overrides[github_client]
 ```
 
 ## Test smells specific to this stack

@@ -25,15 +25,21 @@ Eris ports QuickCheck-style testing to PHPUnit. It supports PHP 8.1 through 8.6 
 <?php
 use Eris\Generators;
 
-class ReadmeTest extends \PHPUnit\Framework\TestCase
+function wrap_index(int $position, int $size): int
+{
+    return (($position % $size) + $size) % $size;
+}
+
+class WrapIndexTest extends \PHPUnit\Framework\TestCase
 {
     use \Eris\TestTrait;
 
-    public function testNaturalNumbersMagnitude(): void
+    public function testWrapIndexStaysInRange(): void
     {
-        $this->forAll(Generators::choose(0, 1000))
-            ->then(function (int $number): void {
-                $this->assertTrue($number < 42, "$number is not less than 42");
+        $this->forAll(Generators::choose(-1000, 1000))
+            ->then(function (int $position): void {
+                $index = wrap_index($position, 7);
+                $this->assertTrue($index >= 0 && $index < 7 && ($index - $position) % 7 === 0, "$position wrapped to $index");
             });
     }
 }
@@ -47,7 +53,7 @@ Eris draws a sample from the generator, checks the property on each value, and s
 |---|---|---|---|
 | Asserting two `password_hash()` outputs are equal | A random salt is generated for each hashed password, so equal inputs give different hashes | Assert with `password_verify($pw, $hash)` instead | <https://www.php.net/manual/en/function.password-hash.php> |
 | Feeding invalid JSON to `json_decode()` and asserting `null` | `null` is returned both for the JSON literal `null` and for undecodable input, so a test that asserts `null` passes for either | Call with `JSON_THROW_ON_ERROR` and assert the `JsonException` path | <https://www.php.net/manual/en/function.json-decode.php> |
-| A property assertion without the failing value in the message | Eris checks a large sample of generated values per run; a bare `assertTrue` hides which input broke the property | Interpolate the input, as in `"$number is not less than 42"` | <https://github.com/giorgiosironi/eris> |
+| A property assertion without the failing value in the message | Eris checks a large sample of generated values per run; a bare `assertTrue` hides which input broke the property | Interpolate the input, as in `"$position wrapped to $index"` | <https://github.com/giorgiosironi/eris> |
 
 ## Sources
 

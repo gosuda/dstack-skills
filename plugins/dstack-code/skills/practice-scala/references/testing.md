@@ -35,15 +35,21 @@ In MUnit CI logs, search for `==> X` to jump to failed tests, `==> i` for ignore
 
 ```scala
 import munit.ScalaCheckSuite
+import org.scalacheck.Gen
 import org.scalacheck.Prop.forAll
 
-class ReverseSuite extends ScalaCheckSuite:
+object Tags:
+  def dedupe(tags: List[String]): List[String] = tags.distinctBy(_.toLowerCase)
+
+class TagSuite extends ScalaCheckSuite:
   override def scalaCheckTestParameters =
     super.scalaCheckTestParameters.withMinSuccessfulTests(200)
 
-  property("reversing twice restores the input") {
-    forAll { (s: String) =>
-      assertEquals(s.reverse.reverse, s)
+  property("dedupe keeps one tag per lowercase key") {
+    forAll(Gen.listOf(Gen.oneOf("a", "A", "bc", "BC"))) { tags =>
+      val kept = Tags.dedupe(tags).map(_.toLowerCase)
+      assertEquals(kept.distinct, kept)
+      assertEquals(kept.toSet, tags.map(_.toLowerCase).toSet)
     }
   }
 ```

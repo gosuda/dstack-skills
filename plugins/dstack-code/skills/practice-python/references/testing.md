@@ -28,9 +28,13 @@ Test smells specific to this stack:
 ```python
 import pytest
 
-def test_division() -> None:
+def share(part: float, total: float) -> float:
+    return part / total
+
+def test_share() -> None:
+    assert share(1, 4) == 0.25
     with pytest.raises(ZeroDivisionError, match="division by zero"):
-        1 / 0
+        share(1, 0)
 ```
 
 ```python

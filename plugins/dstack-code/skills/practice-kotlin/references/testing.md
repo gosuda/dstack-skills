@@ -40,11 +40,14 @@ JAZZER_FUZZ=1 ./gradlew test --tests 'org.example.ParserTests'
 | Ignoring unconsumed Flow events | A flow emitting extra values or errors goes unnoticed in manual collectors | Use Turbine `.test { ... }`, which calls `ensureAllEventsConsumed()` automatically (or call `cancelAndIgnoreRemainingEvents()` explicitly) <https://github.com/cashapp/turbine/blob/trunk/README.md> |
 
 ```kotlin
+fun positiveQuotes(raw: Flow<Int>): Flow<Int> =
+    raw.filter { it > 0 }.distinctUntilChanged()
+
 class PriceFeedSpec : FunSpec({
     isolationMode = IsolationMode.InstancePerRoot
     coroutineTestScope = true
-    test("emits quotes in order") {
-        flowOf(10, 20).test {
+    test("drops non-positive and consecutive duplicate quotes") {
+        positiveQuotes(flowOf(-5, 10, 10, 0, 20)).test {
             awaitItem() shouldBe 10
             awaitItem() shouldBe 20
             awaitComplete()

@@ -14,13 +14,19 @@ Write each test against an observable property, not against incidental text such
 require "minitest/autorun"
 require "prop_check"
 
-class SortTest < Minitest::Test
+def ascending_unique(numbers)
+  numbers.uniq.sort
+end
+
+class AscendingUniqueTest < Minitest::Test
   G = PropCheck::Generators
 
-  def test_sort_orders_every_element
+  def test_ascending_unique_keeps_order_and_members
     PropCheck.forall(G.array(G.integer)) do |numbers|
-      sorted = numbers.sort
-      sorted.each_cons(2) { |a, b| raise "unsorted" if b < a }
+      result = ascending_unique(numbers)
+      raise "not strictly ascending" unless result.each_cons(2).all? { |a, b| a < b }
+      raise "lost a member" unless numbers.all? { |n| result.include?(n) }
+      raise "added a member" unless result.all? { |n| numbers.include?(n) }
     end
   end
 end

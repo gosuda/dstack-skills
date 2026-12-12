@@ -21,11 +21,24 @@ Test smells specific to this stack:
 ```jsx
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { expect, test, vi } from 'vitest';
 
-test('submits the form', async () => {
+function SignupForm({ onSubmit }) {
+  return (
+    <form onSubmit={(event) => { event.preventDefault(); onSubmit(new FormData(event.currentTarget).get('email')); }}>
+      <input name="email" aria-label="Email" />
+      <button>Submit</button>
+    </form>
+  );
+}
+
+test('submits the typed email', async () => {
   const user = userEvent.setup();
-  render(<MyComponent />);
+  const onSubmit = vi.fn();
+  render(<SignupForm onSubmit={onSubmit} />);
+  await user.type(screen.getByLabelText('Email'), 'ada@example.com');
   await user.click(screen.getByRole('button', { name: /submit/i }));
+  expect(onSubmit).toHaveBeenCalledWith('ada@example.com');
 });
 ```
 

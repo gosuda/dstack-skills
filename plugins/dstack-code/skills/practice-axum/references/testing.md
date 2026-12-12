@@ -13,26 +13,28 @@ Axum adds no test runner of its own. Test routers in process with tower, drive e
 | One database per test | Mark the test `#[sqlx::test]` and take `PgPool` (or another pool) as the argument; migrations in `migrations/` apply automatically (needs sqlx's `migrate` feature, and `DATABASE_URL` for Postgres and MySQL) | Each test sees a fresh database, so parallel tests do not share rows |
 | Connection exhaustion under parallel database tests | Take `PoolOptions` plus connect options in `#[sqlx::test]` and set `max_connections(1)`, or lower the runner with `cargo test -- --test-threads N` | `PoolTimedOut` failures disappear |
 
-Keep an `app()` factory with no listener inside it so every test builds the same router the binary serves. The example needs sqlx's `macros`, `migrate`, `postgres`, and `runtime-tokio` features and a `DATABASE_URL`.
+Keep an `app()` factory with no listener inside it so every test builds the same router the binary serves. The example needs sqlx's `macros`, `migrate`, `postgres`, and `runtime-tokio` features, a `DATABASE_URL`, and a `migrations/` file that creates `items (name TEXT NOT NULL)`.
 
 ```rust
-use axum::{Router, routing::get, body::Body, http::{Request, StatusCode}};
+use axum::{Router, body::Body, extract::{Path, State}, http::{Request, StatusCode}, routing::post};
 use sqlx::PgPool;
 use tower::ServiceExt;
 
+async fn create_item(State(pool): State<PgPool>, Path(name): Path<String>) -> Result<StatusCode, StatusCode> {
+    sqlx::query("INSERT INTO items (name) VALUES ($1)").bind(name).execute(&pool).await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    Ok(StatusCode::CREATED)
+}
 fn app(pool: PgPool) -> Router {
-    Router::new()
-        .route("/", get(|| async { "Hello, World!" }))
-        .with_state(pool)
+    Router::new().route("/items/{name}", post(create_item)).with_state(pool)
 }
 
 #[sqlx::test]
-async fn hello_world(pool: PgPool) {
-    let response = app(pool)
-        .oneshot(Request::get("/").body(Body::empty()).unwrap())
-        .await
-        .unwrap();
-    assert_eq!(response.status(), StatusCode::OK);
+async fn create_item_persists_row(pool: PgPool) -> sqlx::Result<()> {
+    let res = app(pool.clone()).oneshot(Request::post("/items/widget").body(Body::empty()).unwrap()).await.unwrap();
+    assert_eq!(res.status(), StatusCode::CREATED);
+    let count: i64 = sqlx::query_scalar("SELECT count(*) FROM items WHERE name = $1").bind("widget").fetch_one(&pool).await?;
+    assert_eq!(count, 1);
+    Ok(())
 }
 ```
 

@@ -12,13 +12,15 @@ Read this file when the task writes or repairs tests. Commands run under `timeou
 | MySQL, MariaDB | restore the dump to a scratch server, then `CHECK TABLE app.orders` per table | any final `status` row whose `Msg_text` is not `OK` or `Table is already up to date`; the client exits 0 even when the check fails, so read the output |
 | SQL Server | `tSQLt` via `sqlcmd -b -V 16 ... -Q "EXEC tSQLt.RunAll;"` against a scratch database | any failing or erroring test: `tSQLt.RunAll` raises `Msg 50000, Level 16` with the summary, and `sqlcmd -b` exits `1` on severity > 10 |
 
-## Data diffs prove a backfill changed exactly what it should
+## Data diffs prove a backfill left the other columns alone
 
 `reladiff` 0.6.0 compares two tables by hash and needs Python 3.8 or newer (`pip install reladiff`).
 
 ```sh
-timeout 600 reladiff "$BEFORE_URL" orders "$AFTER_URL" orders -k id -c total_cents
-# -k names the key column, -c adds a compared column; empty output means no diff
+out=$(timeout 600 reladiff "$BEFORE_URL" orders "$AFTER_URL" orders -k id -c customer_id -c status -c created_at 2>&1) \
+  && ! printf '%s\n' "$out" | grep -qE 'ERROR|^[+-] '
+# -k names the key column; each -c names a column the backfill must not change.
+# Any "+" or "-" line is a diff; any ERROR line fails, because reladiff exits 0 after an error.
 ```
 
 | Check | Shape |

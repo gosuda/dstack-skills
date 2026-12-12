@@ -17,12 +17,18 @@ Load when the task reviews existing code or designs a public API.
 ```zig
 const std = @import("std");
 
-test "list frees its buffer through the caller's allocator" {
+fn upperCopy(allocator: std.mem.Allocator, text: []const u8) ![]u8 {
+    var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(allocator);
+    for (text) |c| try out.append(allocator, std.ascii.toUpper(c));
+    return out.toOwnedSlice(allocator);
+}
+
+test "upperCopy returns caller-owned upper-case text" {
     const gpa = std.testing.allocator;
-    var list: std.ArrayList(u8) = .empty;
-    defer list.deinit(gpa);
-    try list.append(gpa, 'a');
-    try std.testing.expectEqualStrings("a", list.items);
+    const result = try upperCopy(gpa, "abc");
+    defer gpa.free(result);
+    try std.testing.expectEqualStrings("ABC", result);
 }
 ```
 
