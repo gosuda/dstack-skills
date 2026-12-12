@@ -59,7 +59,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | ci-fix | Use when "CI is red", "fix the checks", or "make CI green" on a PR, branch, or default branch (Main CI), one check needs classifying, or a bounded sweep runs. |
 | clarify | Use when the user says "clarify", "what is ambiguous here", or when a prompt or spec reads as under-specified before planning. |
 | commit | Use when asked to commit working-tree changes as typed atomic local commits. |
-| commit-push-pr | Use when asked to commit and push a feature branch, with or without a pull request or merge request. |
+| commit-push-pr | Use when asked to commit and push a feature branch, open or update a pull request or merge request, add review evidence to a PR body, or reshape and annotate a pull request for review. |
 | complexity-grill | Use when a user wants to identify the true sources of complexity qualitatively before counting metrics. |
 | compound | Use when a verified fix or closed knowledge-work session yields a generalized well-abstracted invariant with enforcement or proof and material consequence, or existing solution docs need bounded refresh. |
 | constraint-driven | Use when no quality bar is written down, when setting up constraints, or when implementing under non-negotiable budgets, limits, or API rules. |

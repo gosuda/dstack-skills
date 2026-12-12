@@ -2,7 +2,7 @@
 
 Git workflows for commits, branches, GitHub pull requests, GitLab merge requests, review feedback, and issues.
 
-12 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+11 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -44,12 +44,11 @@ Each row states when to reach for the skill. Invoke one as `/dstack-git:<name>` 
 
 | Skill | Trigger |
 |---|---|
-| atomic-issues-prs | Use when the user says "atomic PRs" or requests one issue or PR per logical change. |
+| atomic-issues-prs | Use when the user says "atomic PRs" or requests splitting a body of work into atomic issues and pull requests or merge requests, with one concern per unit. |
 | commit-push-current | Use when a human explicitly asks to commit and push to the checked-out branch (including the default branch when named) with no branch creation and no pull request. |
 | gate-and-merge | Use when landing a queue of open PRs: gate each PR, sweep its review feedback to root cause, then merge, repair, hold, or close it. |
 | git-branchless | Use when asked for multi-commit stack edits, rebases, fixups, or stacked-PR publishing with branchless git idioms. |
 | git-cleanup | Use when the user explicitly invokes branch or worktree cleanup for a repo with accumulated local branches. |
-| make-pr-easy-to-review | Use when a human explicitly asks to reshape or annotate one pull request for review. |
 | modernize | Use when a human explicitly asks whether an aging pull request should still land, whether an old PR should be rebased, or whether a stale branch should be revived. |
 | post-merge-cleanup | Use when a landed merge, release, or completed change needs its cleanup surface reconciled. |
 | propose-issue | Use when the user asks to propose an issue, file or open a bug report, or turn a reported defect into a tracked issue. |

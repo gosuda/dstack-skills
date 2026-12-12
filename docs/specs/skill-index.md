@@ -13,7 +13,7 @@
 | assembly-arm | dstack-native | Coding | Use when reading or writing AArch64 or AArch32 Thumb assembly, inline asm in C, AAPCS64 register roles, or NEON and SVE vector code. |
 | assembly-x86 | dstack-native | Coding | Use when reading GCC or Clang x86-64 assembly, writing inline asm, decoding AT&T syntax, or applying System V AMD64 register rules. |
 | ast-grep | dstack-code | Coding | Use when asked to run AST-based structural search, lint, or rewrite of code when regex is too fragile. |
-| atomic-issues-prs | dstack-git | Coding | Use when the user says "atomic PRs" or requests one issue or PR per logical change. |
+| atomic-issues-prs | dstack-git | Coding | Use when the user says "atomic PRs" or requests splitting a body of work into atomic issues and pull requests or merge requests, with one concern per unit. |
 | audit-project | dstack-core | Coding | Use when the user says "audit my code", "find all the bugs", "review until clean", or "grill my changes". |
 | autodecide | dstack-core | Coding | Use when the user wants every fork decided and applied without being asked, under directives they name: skills such as breaking-driven, minimalism-driven, or offensive-driven, or a goal, an agenda, or rules in their own words. |
 | automatic-freeform-graphs-design | dstack-planning | Productivity | Use when a user wants a looser conceptual graph for exploratory work. |
@@ -41,7 +41,7 @@
 | codeql-security-analysis | dstack-security | Security | Use when building or reusing a CodeQL database, running CodeQL security analysis, or modeling project-specific sources and sinks. |
 | commit | dstack-core | Coding | Use when asked to commit working-tree changes as typed atomic local commits. |
 | commit-push-current | dstack-git | Coding | Use when a human explicitly asks to commit and push to the checked-out branch (including the default branch when named) with no branch creation and no pull request. |
-| commit-push-pr | dstack-core | Coding | Use when asked to commit and push a feature branch, with or without a pull request or merge request. |
+| commit-push-pr | dstack-core | Coding | Use when asked to commit and push a feature branch, open or update a pull request or merge request, add review evidence to a PR body, or reshape and annotate a pull request for review. |
 | competitive-intelligence | dstack-marketing | Marketing | Use when mapping the competitive landscape and battlecards for a developer product from authoritative sources. |
 | compile-3d-workflow | dstack-planning | Productivity | Use when the user asks for direction and a compilable 3D workflow from an interview. |
 | compiler-frontend | dstack-native | Coding | Use when building a lexer, Pratt or recursive-descent parser, AST, symbol table, type checker, or LLVM IR emitter for a language or DSL. |
@@ -149,7 +149,6 @@
 | lighter-checks | dstack-testing | Coding | Use when verification is looping, would re-run untouched code, or duplicates an established proof. |
 | load-testing | dstack-testing | Coding | Use when a service must show how it behaves under load: its latency percentiles and error rate at a target arrival rate, the rate where it stops meeting its bar, or its behavior under a spike or a long soak, measured open-loop on a local or disposable target. |
 | make | dstack-native | Coding | Use when writing or debugging Makefiles, understanding pattern rules and automatic dependency generation, managing CFLAGS/LDFLAGS, or diagnosing incremental build, phony targets, or recursive make. |
-| make-pr-easy-to-review | dstack-git | Coding | Use when a human explicitly asks to reshape or annotate one pull request for review. |
 | map-corpus | dstack-learn | Productivity | Use when the user points to a study-material folder and asks to make it teachable. |
 | marketing-behavior-audit | dstack-marketing | Marketing | Use when diagnosing observed buyer or market behavior with evidence before changing copy, offer, or interface. |
 | marketing-decision-map | dstack-marketing | Marketing | Use when a marketing initiative is too broad for a brief and needs its decisions charted before action. |

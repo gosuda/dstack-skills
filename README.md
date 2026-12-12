@@ -12,7 +12,7 @@ Install the base plugins, then invoke skills by name:
 
 `dstack-guide` answers with one route: which skills, in which order, what each step does, and what must
 exist first. It recommends and runs none of it.
-321 skills in 20 plugins.
+320 skills in 20 plugins.
 
 ## Why use it
 

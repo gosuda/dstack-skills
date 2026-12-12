@@ -1,84 +1,222 @@
 ---
 name: commit-push-pr
-description: 'Use when asked to commit and push a feature branch, with or without a pull request or merge request. Description-only and description-update modes draft or refresh the body without committing.'
+description: 'Use when asked to commit and push a feature branch, open or update a pull request or merge request, add review evidence to a PR body, or reshape and annotate a pull request for review. Not for direct pushes to the checked-out or default branch without a PR: use commit-push-current.'
 ---
 
 # Commit, push, and open the pull request
 
-Commit the working tree and push the feature branch to `origin`. In pull-request or merge-request mode, open or update the PR (GitHub, `gh`) or MR (GitLab, `glab`); in no-PR mode stop after the push. Description-only and description-update modes compose or refresh the body without committing. Commit authoring belongs to `commit`; title and body composition (evidence section, preserved `Related:` / `Fixes` trailers, diff taken against the resolved base) is owned here. This skill adds branch placement, PR/MR-target resolution, evidence placement, the push, and the `gh` / `glab` call.
+Commit the working tree on a feature branch, optionally reshape local commit history for reviewers, compose a risk-oriented title and body with review evidence, push to `origin`, and open or update a GitHub pull request (`gh`) or GitLab merge request (`glab`).
 
-## Yours and not yours
+## Modes and boundaries
 
-This skill owns branch placement, the push-set statement, PR/MR-target choice, title and body composition, the push, and PR/MR create and edit plumbing. It does not invent message conventions (`commit`) and does not watch CI (`watch-and-repair-pr`).
+Five execution shapes live here:
 
-Everything remote is human-gated: local commits, at most one local feature branch, and one push to `origin/<branch>`; pull-request or merge-request mode also creates or edits one PR through `gh` or one MR through `glab`. No remote action happens without an exact preview and approval. Rollbacks are `git reset --hard <prior-HEAD>` on the feature branch this run committed to, `git branch -D <created-branch>`, and `gh pr close` / `glab mr close` or a body-restoring edit. Never move, reset, or delete the default branch ref. Never force-push. No `STRATEGY.md`, no `Compound` config layers, no guessed default branch, no guessed forge.
+- `pull-request` (default): commit, optional local review reshape, verify, attach evidence, push, and create or update one PR (`gh`) or MR (`glab`).
+- `no-pull-request`: commit, verify, and push the feature branch; stop after the push.
+- `description-only`: map risk, pick review evidence, and draft a review-ready title, body, and reviewer order without committing or mutating remotes (applied only when asked).
+- `description-update`: refresh an existing PR or MR body after explicit approval, without committing or pushing.
+- `review-prep` (local only): annotate and optionally reshape local commits on a named branch for review with zero remote writes and no push.
 
-No-PR mode is done when `git status --porcelain` is empty and `git rev-list --left-right --count origin/<branch>...HEAD` prints `0 0`. Pull-request or merge-request mode adds the GitHub `gh pr view --json url,title,state` returning `OPEN`, or the GitLab `glab mr view <iid|branch> -F json` returning state `opened`, with the previewed title and matching head SHA. Description-only is done when a drafted title and body are returned (applied only when asked). Description-update is done when the existing body is refreshed after approval.
+Stacks are opt-in only when the user explicitly asks for stacked PRs or MRs; never propose a stack for one logical change. A request whose push target is the checked-out branch without a PR (including a direct push to the default branch) belongs to `commit-push-current` (user only): stop before any commit, name `commit-push-current` for the user to invoke, and change nothing. Watching CI, approvals, or review threads belongs to `watch-and-repair-pr`. A request to split one body of work into several issues or PRs belongs to `atomic-issues-prs`.
 
-## Four ways to run
+Everything remote is human-gated. Local work touches at most local commits, one feature branch, and a recovery ref during an approved history reshape. Remote work touches at most one push to `origin/<branch>` and one PR/MR create or update. No remote action happens without an exact preview and explicit human approval. Rollbacks are `git reset --hard <prior-HEAD>` on the feature branch committed here, restoring the recovery ref after a local history reshape, `git branch -D <created-branch>`, and `gh pr close` / `glab mr close` or a body-restoring edit. Never move, reset, or delete the default branch ref. Never force-push. Never invent a default branch, remote, or forge.
 
-The mode is `pull-request` (the default full workflow, also covering GitLab MRs), `no-pull-request`, `description-only`, or `description-update`. A stack is an opt-in modifier only when the user explicitly asks for stacked PRs or MRs. Never propose a stack for one logical change. A request whose push target is the checked-out branch without a pull request (including a direct push to the default branch) belongs to `commit-push-current`, which runs only when the user invokes it by name: stop before any commit, name `commit-push-current` for the user to type, and change nothing.
+## 1. Inspect the repository, forge, and auth
 
-Other things you need: the working tree, branch, history, remotes, remote default, existing PR/MR, and `gh` / `glab` auth (gathered by you, see below). The forge (GitHub or GitLab) comes from the verified request URL or remote URL, never assumed; ambiguity stops the run, so never guess GitHub. GitHub open state is `OPEN`, GitLab is `opened`; GitLab IIDs are project-scoped, never global node IDs, and GitHub status names do not apply to GitLab. User-supplied evidence (URL, embed, path) is optional. Human decisions cover detached HEAD, unpushed default-branch commits, ambiguous target, and description rewrite approval. The PR/MR target (origin versus upstream, base, head) is required in pull-request mode.
+Run each context probe as its own call: `git status`, `git diff HEAD`, `git branch --show-current`, `git log --oneline -10`, `git remote`, and `git ls-remote --symref origin HEAD 2>/dev/null || echo DEFAULT_BRANCH_UNRESOLVED`.
 
-## First, see exactly what exists
+Derive the forge (GitHub or GitLab) from the verified request URL or remote URL; ambiguity stops the run, so never guess GitHub. GitHub open state is `OPEN` and GitLab open state is `opened`; GitLab IIDs are project-scoped rather than global node IDs, and GitHub status names do not apply to GitLab.
 
-Gather context, each probe as its own call: `git status`, `git diff HEAD`, `git branch --show-current`, `git log --oneline -10`, `git remote`, `git ls-remote --symref origin HEAD 2>/dev/null || echo DEFAULT_BRANCH_UNRESOLVED`. On GitHub in pull-request modes also run `gh pr view --json url,title,state 2>/dev/null || echo NO_OPEN_PR` and `gh auth status >/dev/null 2>&1 || echo GH_NOT_AUTHENTICATED`; on GitLab run `glab mr view 2>/dev/null || echo NO_OPEN_MR` and `glab auth status >/dev/null 2>&1 || echo GLAB_NOT_AUTHENTICATED`. `glab` emits whole REST resources as `-F json` with no field selection, so filter with `--jq`. Self-managed hosts need explicit `--hostname` / GITLAB_HOST config with per-host auth, and older instances may lack newer commands, so verify each command against the installed `glab --help` first. When no `origin` exists, skip remote-default and PR/MR-target resolution; after any detached-HEAD decision, commit on the current branch and end with a local-only report. Otherwise take the default from `git ls-remote --symref origin HEAD` alone, because the `origin/HEAD` cache can be stale; on failure try the verified forge viewer (`gh repo view --json defaultBranchRef` on GitHub, `glab repo view -F json` reading `default_branch` on GitLab). When every resolver fails, report `DEFAULT_BRANCH_UNRESOLVED` and stop; never guess. Description-only and description-update with a pasted PR/MR ref skip working-tree gating and resolve that ref directly.
+In `pull-request` or `description-update` mode:
 
-Do not classify a nonzero aggregate auth status exit as no authentication without reading which account failed and which is active, on either forge. Before any `gh` write, run `gh api user --jq .login`. When the user named an account, stop unless the login equals it; otherwise show the login in the preview. Public repository visibility proves neither authentication nor write permission; API authentication proves neither Git credential-helper behavior nor permission to push the intended ref.
+- On GitHub, run `gh pr view --json url,title,state 2>/dev/null || echo NO_OPEN_PR` and `gh auth status >/dev/null 2>&1 || echo GH_NOT_AUTHENTICATED`. Before any `gh` write, run `gh api user --jq .login`; stop if the user named an account and the login differs, otherwise show the login in the preview.
+- On GitLab, run `glab mr view 2>/dev/null || echo NO_OPEN_MR` and `glab auth status >/dev/null 2>&1 || echo GLAB_NOT_AUTHENTICATED`. `glab` emits full REST resources with `-F json`, so filter with `--jq`. Self-managed hosts need `--hostname` or `GITLAB_HOST` with per-host auth, and older instances may lack newer flags, so check installed `glab --help` before relying on a flag.
 
-## Find the open PR or MR, or prove there is none
+Do not treat a nonzero aggregate auth status exit as unauthenticated without reading which account failed and which account is active. Public repository visibility proves neither authentication nor write permission, and API authentication proves neither Git credential-helper behavior nor permission to push the target ref.
 
-On GitHub run `gh pr list --head <branch> --state open --json number,url,title,body,state,isDraft,headRefName,headRepositoryOwner` only when the branch name is non-empty; on detached HEAD skip it until a branch exists. On GitLab run `glab mr list --source-branch <branch> -F json` (default scope is open; page with `-P` / `--per-page` and `-p` / `--page` and enumerate all pages before concluding). Exit 0 with `[]` means no open PR/MR. Non-zero means unknown (missing CLI, unauthenticated, offline): never treat it as none; resolve auth or connectivity and stop until presence is known. On a GitHub fork checkout target the base with `-R <base-owner>/<repo>` and pass the branch name only; `--head <owner>:<branch>` silently returns `[]` and opens a duplicate. On a GitLab fork select the head repository with `-H <head-group>/<head-project>` (glab takes the head repo while the branch travels via `--source-branch`; `--head <owner>:<branch>` syntax does not exist). With results, match the head owner and name and head ref to the current head; on an ambiguous multi-fork match stop and show candidates.
+Resolve the default branch from `git ls-remote --symref origin HEAD` alone, because the local `origin/HEAD` cache can be stale. On failure, fall back to `gh repo view --json defaultBranchRef` on GitHub or `glab repo view -F json` reading `default_branch` on GitLab. When every resolver fails, stop with `DEFAULT_BRANCH_UNRESOLVED` and never guess. When no `origin` remote exists, skip remote-default and PR/MR target resolution; after any detached-HEAD decision, commit locally and end with a local-only report. In `description-only` or `description-update` with a pasted PR/MR ref, skip working-tree gating and resolve that ref directly.
 
-## Decide where the PR lands
+Finish condition: forge, active account (when remote writes apply), branch state, and resolved default branch (or `local-only` / pasted ref) are recorded with no unresolved ambiguity.
 
-The branch always pushes to `origin`; this step decides only where the PR/MR is filed. A base or target the user names in the request wins over any resolved default, and the preview prints the base used. With an `upstream` remote the target is `upstream`. On GitHub otherwise read `gh repo view <origin-slug> --json nameWithOwner,parent,defaultBranchRef`; a non-null `parent` is the target candidate. On GitLab bind source project, target project, host, and base as separate values from the verified remotes: file the MR with `-R <target-group>/<target-project>` and, on a fork checkout, the head repo with `-H <head-group>/<head-project>` (without a local clone every input must be a flag; `--push` and `--fill` need the clone). Ask only when no single target is clear (no upstream and two or more non-origin candidates, parent disagrees with upstream, or origin shares no merge-base with the target). A fork that is only behind its parent is not ambiguous. For an organization-owned origin where `gh --head` cannot file, push then report the compare URL and stop.
+## 2. Check for an existing pull request or merge request
 
-## Sort out the branch
+Skip this step in `no-pull-request` and local `review-prep` modes, or on a detached HEAD until a branch exists.
 
-Detached HEAD: ask whether to create a branch; on yes create and continue, on no stop. Default branch with no work: stop. Default branch with work: create a feature branch from a fresh default tip (`git fetch --no-tags origin refs/heads/<default>:refs/remotes/origin/<default>`, then `git checkout -b <branch> <base>`; on uncommitted-overwrite refusal stop and report the dirty paths without stashing, resetting, or discarding them; on fetch failure stop rather than branching from HEAD). Never silently carry foreign commits: when `git log origin/<default>..HEAD` is non-empty, ask whether to carry them or base on `origin/<default>`. Feature branch: continue.
+- On GitHub, run `gh pr list --head <branch> --state open --json number,url,title,body,state,isDraft,headRefName,headRepositoryOwner`. On a fork checkout, target the base repository with `-R <base-owner>/<repo>` and pass the bare branch name; `--head <owner>:<branch>` silently returns `[]` and causes duplicate PRs.
+- On GitLab, run `glab mr list --source-branch <branch> -F json` and enumerate all pages with `-P` / `--per-page` and `-p` / `--page` before concluding. On a GitLab fork, `glab mr list` has no head-repository flag. Run `glab mr list -R <target-group>/<target-project> --source-branch <branch> -F json` and match each returned MR's source project and branch to the current head before concluding. Never treat another fork's MR as this branch's.
 
-## Commit, then state the push set
+Exit 0 with `[]` proves no open PR or MR exists. Any nonzero exit means unknown (missing CLI, unauthenticated, offline): stop until presence is known and never treat unknown as none. When candidates return, match head owner, head repository name, and head ref to the current head; stop and show candidates on an ambiguous multi-fork match.
 
-Author commits with `commit` (one logical concern per commit, named-file staging with a message file, no AI attribution). Description-only and description-update skip this step.
+Finish condition: you hold either the exact matching open PR/MR record or an exit-0 empty result proving none exists.
 
-Before stating the push set, verify the tree about to be pushed with fresh command output and exit status from this session (via `verification-before-completion` unless fresh verification evidence for that exact tree already exists in this session); a red result stops before any push and names the failure. State the push set. New to origin (`git ls-remote --heads origin <branch>` empty): list `git log --oneline origin/<default>..HEAD`, materializing the tracking ref first when this skill created the branch. Existing: refresh the tracking tip (`git fetch --no-tags origin refs/heads/<branch>:refs/remotes/origin/<branch>`; on failure stop without pushing) and list `git log --oneline origin/<branch>..HEAD`. On no `origin`, report local-only with the commit list and stop. On failed fetch with no fetched base, stop; never preview from HEAD alone.
+## 3. Resolve the target repository and base branch
 
-## Put evidence in the body
+Skip this step in `no-pull-request` and local `review-prep` modes unless a remote base ref is needed.
 
-User-supplied artifact goes into the body as `## Demo`, `## Screenshots`, or `## Evidence` by kind. User asked but supplied none: ask for it or tell them to capture it; do not invent it. No observable behavior (internal plumbing, type-only, pure refactor, inert docs): skip without asking, classified by runtime purpose, not extension. Otherwise add a concise validation note of what was exercised and its result, or state plainly why no run was possible. Never label test output `Demo` or `Screenshots`. Do not block the PR/MR on a missing visual.
+The branch pushes to `origin`. `atomic-issues-prs` fork mode is the only path in these skills that pushes elsewhere, and only after its own approval. This skill never creates a fork. A base branch or target repository named by the user wins over any resolved default and appears in the preview.
 
-## Write the title and body against the right base
+- If an `upstream` remote exists, the target is `upstream`.
+- Otherwise on GitHub, run `gh repo view <origin-slug> --json nameWithOwner,parent,defaultBranchRef,viewerPermission`; a non-null `parent` is the target candidate. `WRITE`, `MAINTAIN`, or `ADMIN` on the target means direct filing. Anything else means the fork path, which `atomic-issues-prs` owns.
+- On GitLab, bind source project, target project, host, and base branch as separate values from verified remotes. File the MR with `-R <target-group>/<target-project>` and, on a fork, `-H <head-group>/<head-project>`. Without a local clone, pass every input as flags (`--push` and `--fill` require a local clone).
 
-Compose the title and body here against the base resolved above so the diff is taken against the right base. The title names the outcome; the body carries the evidence section plus the validation note, and preserves any existing `Related:` or `Fixes` trailer on rewrite. Description-only: compose against the pasted or resolved PR/MR ref and print the draft; apply only when asked. Description-update: resolve the open PR/MR, compose against its current body, preview, confirm, then apply with `gh pr edit` or `glab mr update [<iid>|<branch>]` (`-t`, `-d` / `--description-file` from a body file; `-y` only after approval; `--draft` / `--ready` for draft transitions; labels via `-l` / `-u`).
+Ask the user only when no single target is clear: no `upstream` and two or more non-origin candidates, `parent` disagrees with `upstream`, or `origin` shares no merge-base with the target. A fork that is only behind its parent is not ambiguous. For an organization-owned `origin` where `gh --head` cannot file directly, push the branch, report the compare URL, and stop.
 
-## Preview, approval, push, create, verify it landed
+Finish condition: target forge host, target repository, source repository, and base branch are unambiguously bound.
 
-Preview the exact remote mutations and wait for approval. Show push target plus commit list; in pull-request mode add forge, host, target project, base, head, title, and the first two sentences of the body. No MR command has a general dry-run mode, so this preview is the dry run. On refusal, silence, a timeout, or an auto-selected answer, stop with nothing pushed and no PR/MR created or edited. A timeout or auto-selection is never consent. On approval re-run the push-set listing; on any difference re-preview and wait again.
+## 4. Place the work on a feature branch
 
-Then push with `git push -u origin HEAD`, never force-push. Write the body to a temp file and pass `--body-file` (`gh`) or `--description-file` (`glab`), never inline `--body` / `-m` or stdin. New same-repo PR: `gh pr create --base <default> --title "<TITLE>" --body-file "$BODY_FILE"`. New upstream PR: add `--repo <upstream-slug> --base <default> --head <fork-owner>:<branch>`. New same-project MR: `glab mr create --source-branch <branch> --target-branch <default> --title "<TITLE>" --description-file "$BODY_FILE"` (`--draft` / `--wip` for draft; `--push` only with a local clone). New fork MR: add `-R <target-group>/<target-project> -H <head-group>/<head-project>`. Existing PR: pushed commits are already on it; ask whether to rewrite the description, then `gh pr edit --title "<TITLE>" --body-file "$BODY_FILE"` (add `--repo` for upstream). Existing MR: pushed commits are already on it; ask whether to rewrite the description, then `glab mr update [<iid>|<branch>] --title "<TITLE>" --description-file "$BODY_FILE" -y` (add `-R` for a non-local target). Escape `"`, backticks, `$`, and `\` in the title.
+Skip this step in `description-only`, `description-update`, and local `review-prep` modes when operating on an existing named branch.
 
-Re-verify PR/MR presence immediately before create with the presence reads above on the active forge: a matching item takes the existing path, exit-0 `[]` creates, non-zero blocks. After create, read back the complete body and target identity (`gh pr view --json body` or `glab mr view <iid> -F json`); a matching phrase or URL alone is not verification. When empty or mismatched, re-apply from the same body file and confirm with a fresh read.
+- Detached HEAD: ask whether to create a feature branch; create and continue on yes, stop on no.
+- Default branch with no local work: stop with nothing to do.
+- Default branch with work: fetch a fresh default tip with `git fetch --no-tags origin refs/heads/<default>:refs/remotes/origin/<default>`, then run `git checkout -b <branch> <base>`. On uncommitted-overwrite refusal, stop and report the dirty paths without stashing, resetting, or discarding them. On fetch failure, stop rather than branching from HEAD.
+- Never carry foreign commits silently: when `git log origin/<default>..HEAD` is non-empty before creating the branch, ask whether to carry those commits or base cleanly on `origin/<default>`.
+- Feature branch: continue.
 
-## Confirm it is really up there
+Finish condition: HEAD sits on a named feature branch whose base is known and confirmed.
 
-No-PR needs empty porcelain and `0 0` counts. Pull-request or merge-request also needs the previewed title on an open item with a matching head SHA: GitHub `OPEN`, GitLab `opened` (the IID is project-scoped, not a global node ID). Report branch, hashes, subjects, PR/MR URL, created versus updated, and verification. Approvals, unresolved discussions, draft state, project merge policies, and pipeline-to-head-SHA matching are distinct gates this step does not prove; the watch path owns them. When MR pipeline state is needed, `python3 scripts/inspect_mr_checks.py --host <host> --project <GROUP/PROJECT> --mr <IID> --json` reports it keyed by head SHA.
+## 5. Commit and optionally reshape local history for review
+
+Skip committing in `description-only`, `description-update`, and local `review-prep` modes.
+
+When uncommitted work exists, author commits with `commit` (one logical concern per commit, named-file staging, message file, no AI attribution). Do not restate those rules here.
+
+Record the branch tip (`git rev-parse HEAD`), merge base (`git merge-base <base> HEAD`), commit range (`<merge-base>..HEAD`), changed paths (`git diff --name-status <merge-base>..HEAD`), and final tree identifier (`git rev-parse HEAD^{tree}`). If any of those remain ambiguous or the base ref does not resolve locally, stop with `blocked` and name the unresolved input before any mutation.
+
+Rewriting local commit history is optional and separately gated. If the existing commit sequence and a clear PR description already tell the story, make no history rewrite and continue (in local `review-prep` mode this returns `annotated`).
+
+When the user asks to reshape commits for review, or when splitting, reordering, or squashing would materially clarify review:
+
+1. Require a clean working tree first; if dirty files exist, stop with `blocked` and list the dirty paths before any mutation.
+2. Design a commit sequence where each commit has one coherent purpose, dependency order holds, and each change carries the tests or evidence that belong to it.
+3. Preview the exact source commit range, proposed commit sequence, local branch to rewrite, recovery ref to create (for example `refs/backup/<branch>-pre-reshape`), and the fact that commit hashes will change.
+4. Wait for explicit human consent to that exact preview. Without consent, change no history and report `not-authorized` alongside the annotation draft.
+5. With consent, create the recovery ref at the original tip and execute only the approved rewrite. Never widen the changed path set or alter the intended final file contents. If the rewrite stops partway, restore the original tip from the recovery ref and stop with `blocked`, naming the failed operation and recovery state; never present a partial sequence as complete.
+6. Prove tree identity after the rewrite: compare `git rev-parse HEAD^{tree}` byte for byte with the pre-rewrite tree identifier and verify commit order and messages match the approved sequence. If they differ, restore the original tip from the recovery ref and stop with `tree-mismatch` and both tree identifiers. If they match, keep the recovery ref and record old tip, new tip, recovery ref, and identical tree identifier (`ready-local`). In local `review-prep` mode, proceed to step 8 to emit the review surface and stop without pushing.
+
+Finish condition: local commits are complete, tree hash and commit range against the merge base are recorded, and any history reshape is either skipped or proven tree-identical.
+
+## 6. Verify the tree and state the push set
+
+Skip this step in `description-only`, `description-update`, and local `review-prep` modes.
+
+Run fresh verification commands for the exact tree about to be pushed and confirm exit status 0 in this session, unless fresh verification output for that exact tree hash already exists in this session. A failing check stops the run before any push and reports the exact failure.
+
+State the exact push set:
+
+- New branch on `origin` (`git ls-remote --heads origin <branch>` is empty): list `git log --oneline origin/<default>..HEAD`, materializing the remote-tracking ref first when this run created the branch.
+- Existing branch on `origin`: refresh the tracking tip with `git fetch --no-tags origin refs/heads/<branch>:refs/remotes/origin/<branch>` (stop without pushing on failure) and list `git log --oneline origin/<branch>..HEAD`.
+- No `origin`: report local-only with the commit list and stop.
+- Fetch failure with no fetched base: stop and never preview from HEAD alone.
+
+Finish condition: fresh green verification exists for the current tree and the exact list of unpushed commits is known.
+
+## 7. Choose review evidence
+
+Pick review evidence from what the change actually alters, classified by observable behavior and structure rather than file extension:
+
+| What changed | Required evidence | Section heading |
+|---|---|---|
+| Visible behavior over time (UI interaction, animation, streaming, multi-step CLI flow) | Short screen recording (`.mp4`, `.webm`, or `.gif` for a short terminal clip) | `## Demo` |
+| Visible static state (layout, styling, rendered output, terminal output) | Screenshot or terminal capture (`.png`) | `## Screenshots` |
+| Structure or flow (architecture, data flow, state machine, request path, schema relations) | Diagram written in D2 and rendered to SVG; never a Mermaid block and never unrendered `.d2` source alone | `## Architecture` |
+| No observable behavior or structural flow change (internal plumbing, type-only edits, pure refactor, inert docs) | Skip visual evidence without asking; include a concise validation note of what ran and its result | `## Validation` |
+
+Rules that always apply to evidence:
+
+- Load `references/review-evidence.md` whenever the PR or MR includes, generates, or uploads a recording, screenshot, terminal capture, or D2 diagram. Follow it for D2 render and validation commands, terminal and browser capture picks, GitHub and GitLab upload commands, size and format limits, SVG theme handling, and fallbacks. Skip loading it when no visual evidence applies.
+- Never invent artifacts, and never label test output as `Demo` or `Screenshots`.
+- When the user asked for visual evidence but supplied none and capture is not available in the environment, ask the user to capture or supply it; do not block opening the PR or MR on a missing visual, and state plainly what is missing and why.
+- Never claim a file was uploaded when the CLI or API cannot upload it for the active forge, host, or permission level. When CLI upload is unsupported (for example a GitHub fork PR where the author has only `READ` permission on upstream, GitHub Enterprise Server, or an older `gh` without `--attach`), use the real fallback documented in `references/review-evidence.md`: commit rendered SVG files on the PR branch under an explicit path and link them by commit SHA, or insert a clearly marked placeholder asking the user to drag the video or screenshot into the browser PR box. Never commit video binaries to git history unless the repository already tracks them.
+- If the fallback commits rendered SVG or source files, make that commit with `commit`, then return to step 5 for it and to step 6 for fresh verification and the push-set listing. The step 9 preview must list those files.
+
+Finish condition: every needed evidence artifact is captured or rendered and verified (or explicitly marked for user capture/drag-and-drop), and its storage destination is decided.
+
+## 8. Map risk and compose the title and body
+
+Read the full diff (`<merge-base>..HEAD`) and commit sequence against the resolved base. Assess these six risk areas and tie every finding to exact changed paths and real observed evidence:
+
+| Risk area | What to examine |
+|---|---|
+| Behavior | What changes for callers or users |
+| Data and migration | Stored data, schema, or migration impact |
+| Trust boundary | Authentication, authorization, input parsing, or permission crossings |
+| Concurrency and lifecycle | Ordering, races, startup, shutdown, and cleanup |
+| Compatibility | Breaks for callers, wire formats, configs, or supported versions |
+| Tests and evidence | Which tests, runs, or artifacts cover each risk above |
+
+Mark any claim with no supporting evidence as unverified. A passing test command alone never proves a review is complete.
+
+Compose the title and body against the resolved base:
+
+- Title: concise statement of the outcome.
+- Purpose: one short paragraph stating what changes and why.
+- Risk map: put the riskiest areas first, mapping each active risk to its paths and real evidence (and naming any unverified claim).
+- Reviewer path: short ordered walkthrough across commits or key files so a reviewer reads the change in dependency order.
+- Evidence: the section chosen in step 7 plus a concise validation note stating what was exercised and its result (or why no run was possible).
+- Trailers: preserve any existing `Related:` or `Fixes` trailer on rewrites.
+
+In `description-only` mode (or local `review-prep`), print the drafted title, body, reviewer path, and risk table here and stop with no remote mutation unless the user asks to apply it. Return `annotated` if history was not rewritten or `ready-local` if step 5 completed an approved tree-identical rewrite.
+
+Finish condition: the drafted title and body cover purpose, ordered risks with paths and evidence, reviewer walkthrough, chosen media or validation note, and preserved trailers, written to a temp body file for remote modes.
+
+## 9. Preview, get approval, push, and write the PR or MR
+
+Preview the exact remote mutations and wait for explicit human approval. Show:
+
+- Push target (`origin/<branch>`) and exact commit list.
+- Authenticated GitHub login from `gh api user --jq .login` (on GitHub).
+- In `pull-request` and `description-update` modes: forge, host, target project, base branch, head branch, title, the first two sentences of the body, and every media file with its size and exact storage location (GitHub `user-attachments` via `gh --attach`, GitLab project uploads via `POST /projects/:id/uploads`, committed branch path and commit SHA, or local file awaiting user browser drag-and-drop).
+
+No `glab` command has a dry-run mode, and `gh pr create --dry-run` may still push git changes, so never use a dry-run flag. This preview is the dry run. On refusal, silence, a timeout, or an auto-selected answer, stop with nothing pushed and no PR or MR created or edited. A timeout or auto-selection is never consent. The number placeholders that `atomic-issues-prs` fills are the only exception, and only in that skill.
+
+After approval, re-run the push-set listing; if anything changed since the preview, re-preview and wait for fresh approval.
+
+Execute the approved remote writes:
+
+1. In `pull-request` and `no-pull-request` modes, push with `git push -u origin HEAD`; never force-push.
+2. In `no-pull-request` mode, go straight to step 10.
+3. Re-verify PR/MR presence with the step 2 read immediately before create: a matching open item takes the update path, exit-0 `[]` takes the create path, and nonzero blocks.
+4. On GitLab, upload each file to the target project first with `glab api`, then write the returned Markdown into the body file. On GitHub, keep local paths in the body and pass `--attach` at create or edit. Before any GitHub `--attach`, run `gh repo view <target-slug> --json viewerPermission` and continue only when the value is `WRITE`, `MAINTAIN`, or `ADMIN` on github.com or a ghe.com tenant. Otherwise use the fallback in `references/review-evidence.md` and name it in the preview. Before GitLab uploads, a 403 or a blocked upload also triggers that fallback. Write the body to a temp file and pass `--body-file "$BODY_FILE"` (`gh`) or `--description-file "$BODY_FILE"` (`glab`), never inline `--body` / `-m` or stdin. Escape `"`, backticks, `$`, and `\` in the title.
+5. Create or update:
+   - New same-repo GitHub PR: `gh pr create --base <base> --title "<TITLE>" --body-file "$BODY_FILE"` (plus any `--attach` flags).
+   - New upstream GitHub PR: add `--repo <upstream-slug> --head <fork-owner>:<branch>`.
+   - Existing GitHub PR: pushed commits are already on it; ask whether to rewrite the description. A yes approves only the title and body shown in the step 9 preview. Any other body change needs a new preview and fresh approval. Then run `gh pr edit --title "<TITLE>" --body-file "$BODY_FILE"` (add `--repo` for upstream and any `--attach` flags).
+   - New same-project GitLab MR: `glab mr create --source-branch <branch> --target-branch <base> --title "<TITLE>" --description-file "$BODY_FILE" -y` (`--draft` for draft; `--push` only with a local clone).
+   - New fork GitLab MR: add `-R <target-group>/<target-project> -H <head-group>/<head-project>`.
+   - Existing GitLab MR: pushed commits are already on it; ask whether to rewrite the description. A yes approves only the title and body shown in the step 9 preview. Any other body change needs a new preview and fresh approval. Then run `glab mr update [<iid>|<branch>] --title "<TITLE>" --description-file "$BODY_FILE" -y` (add `-R` for a non-local target; `--draft` / `--ready` for draft transitions; `-l` / `-u` for labels).
+
+Finish condition: the approved push and create or update commands have returned, with any partial-upload error captured for step 10.
+
+## 10. Read back and confirm landing
+
+- `no-pull-request`: confirm `git status --porcelain` is empty and `git rev-list --left-right --count origin/<branch>...HEAD` prints `0 0`.
+- `pull-request` and `description-update`: read back the complete body and target identity (`gh pr view --json url,title,body,state,headRefOid` on GitHub, or `glab mr view <iid> -F json` on GitLab). A URL or matching phrase alone is not verification. Confirm open state (`OPEN` on GitHub, `opened` on GitLab), previewed title, matching head SHA, and every expected media URL or placeholder in the body. When the body is empty or mismatched, re-apply from the same `"$BODY_FILE"` and confirm with a fresh read.
+
+Approvals, unresolved discussions, draft state, project merge policies, and pipeline-to-head-SHA matching are separate gates this skill does not claim to prove. When GitLab MR pipeline state keyed by head SHA is needed, run `python3 scripts/inspect_mr_checks.py --host <host> --project <GROUP/PROJECT> --mr <IID> --json`.
+
+Finish condition: read-back proves the remote branch and PR/MR state match the approved preview.
 
 ## When it goes wrong
 
-- `gh` / `glab` missing or not authenticated in pull-request or merge-request modes: stop before any commit; instruct install or `gh auth login` / `glab auth login --hostname <host>`.
-- Clean tree with nothing to push: report nothing to do; no mutation.
-- Detached HEAD declined, preview declined, ambiguous target unanswered, commit list changed since approval: stop with nothing pushed.
-- Fetch, tracking-refresh, or no-base failures: stop before the push; never fall back to an unanchored listing.
-- No `origin`: local-only report; never add or guess a remote.
-- Diverged push rejection: report counts; never force-push.
-- PR/MR create failure after push: report the exact `gh` / `glab` error; the branch stays for retry.
-- Empty or mismatched body after create: re-apply from the same body file and confirm with a fresh read; never leave a silent empty body.
-- Transport failure: retain the exact approved body and target. Before retrying over an equivalent path, confirm the prior write did not already land and that the response is a transport or endpoint issue, not an explicit rate-limit, abuse restriction, or permission denial; never switch transports to bypass such restrictions. Read back the complete body and target identity. On an uncertain outcome preserve the draft and report partial-result without a compensating overwrite. (`glab mr create --recover` is EXPERIMENTAL persistence for a failed create; it does not replace read-back.)
-
-On a push failure, retain the sanitized exact remote error and distinguish authentication, authorization, protection policy, divergence, local resource denial, and unresolved transport evidence. Do not display tokens, change accounts or credential helpers, pool credentials, invent a fork, or retry mutation to test access. Never rewrite content to evade secret or push protection; report the blocked push instead. Report the precise missing permission or user-side authentication action supported by the observed error. A local-path remote is identified as such, not silently replaced.
+- `gh` or `glab` missing or unauthenticated in PR/MR modes: stop before any commit and instruct installing or running `gh auth login` / `glab auth login --hostname <host>`.
+- Clean tree with nothing to push: report nothing to do and make no mutation.
+- Detached HEAD declined, preview declined, ambiguous target unanswered, or commit list changed after approval: stop with nothing pushed.
+- Local history reshape failures: dirty worktree or unresolved base stops with `blocked`; declined preview returns `not-authorized` with annotation draft; mid-rewrite failure or differing post-rewrite tree hash restores the recovery ref and reports `blocked` or `tree-mismatch` with both tree hashes.
+- Fetch, tracking-refresh, or base-resolution failure: stop before pushing and never fall back to an unanchored listing.
+- No `origin`: report local-only with the commit list and never add or guess a remote.
+- Diverged push rejection: report ahead/behind counts and never force-push.
+- PR/MR create failure after push: report the exact `gh` or `glab` error; leave the pushed branch for retry.
+- Partial attachment upload failure (`gh --attach`): uploads stop at the first failure, while earlier uploaded files are still written to the PR and `gh` exits non-zero while printing the PR URL. Read back the PR body to see which attachments landed before retrying only the remaining files, and note that removing a link from the body does not delete an uploaded `user-attachments` file.
+- Empty or mismatched body after create or update: re-apply from the same body file and confirm with a fresh read; never leave a silent empty body.
+- Transport failure: retain the exact approved body and target. Before retrying over an equivalent path, confirm the prior write did not already land and that the response is a transport or endpoint failure rather than a rate limit, abuse restriction, or permission denial; never switch transports to bypass restrictions. On an uncertain outcome, preserve the draft and report partial result without a compensating overwrite (`glab mr create --recover` is experimental persistence and does not replace read-back).
+- Push failure: retain the sanitized exact remote error and classify authentication, authorization, protection policy, divergence, local resource denial, or unresolved transport evidence. Never display tokens, alter accounts or credential helpers, pool credentials, create a fork outside an approved `atomic-issues-prs` plan, or retry mutation to probe access. Never rewrite commits to evade secret or push protection; report the blocked push and the exact user-side action supported by the error. Identify local-path remotes explicitly instead of replacing them.
 
 ## What you hand back
 
-No-PR: pushed branch plus verification report. Pull-request or merge-request: pushed branch plus created or updated PR/MR with verification. Description-only: drafted title and body with no remote mutation unless asked. Description-update: refreshed body after approval with verification. Local-only or declined paths report commits left unpushed.
+- `pull-request`: pushed branch, commit hashes and subjects, PR/MR URL, created versus updated, media storage summary, and read-back verification.
+- `no-pull-request`: pushed branch, commit hashes and subjects, and ahead/behind verification.
+- `description-only` or local `review-prep` without rewrite: proposed title, body, ordered reviewer path, risk-to-path-and-evidence table, and status `annotated` with no remote mutation.
+- Local `review-prep` with approved rewrite: original and rewritten tip hashes, recovery ref, identical pre- and post-rewrite tree hash, review surface, and status `ready-local` with no push.
+- `description-update`: refreshed PR/MR URL and read-back verification.
+- Local-only, declined, or failure paths: exact status (`local-only`, `blocked`, `not-authorized`, `tree-mismatch`, or exact remote error), recovery state, and commits left unpushed.
