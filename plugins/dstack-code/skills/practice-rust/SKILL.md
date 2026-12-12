@@ -1,0 +1,73 @@
+---
+name: practice-rust
+description: 'Use when writing, reviewing, or refactoring Rust code under edition 2024 and current stable pins. Not for build tooling outside Cargo or for other languages.'
+---
+# Rust practice
+
+This skill supplies the Rust facts newer than an agent writes from memory: the 1.96 to 1.100 stabilizations, the edition 2024 hard errors, and where typed errors replace `anyhow`.
+
+## Before you write
+
+Read the project's pins first: `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, and `.cargo/config.toml`. The pinned toolchain and edition win: never raise either unasked, and work inside the pinned behavior.
+
+Grounded on 2026-12-12 against Rust 1.100.1, Edition 2024, cargo-nextest 0.9.152.
+
+## Picks for new code
+
+| Pick | Replaces | Why |
+|---|---|---|
+| Error handling | `thiserror` in libraries, a typed error at each framework boundary, `anyhow` elsewhere in binaries | `anyhow` everywhere in a binary | the boundary type is what `IntoResponse` (Axum) and `Serialize` (Tauri) require; `practice-axum` and `practice-tauri` own the boundary rows |
+| `jiff` 1.1.1 for date and time | `chrono` 0.4 | `chrono` has no 1.x line; `jiff` is the maintained stable 1.x line |
+| `cargo nextest run` plus `cargo test --doc` | `cargo test` alone | per-test processes with timeout tracking; `nextest` does not run doc tests |
+| `serde` with `serde_json` | hand-rolled parsers, `sonic-rs` | derive-checked types reject a wrong shape at compile time; reach for `sonic-rs` only when a profile names JSON as the bottleneck |
+
+Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+
+## What changed
+
+| Stale form | Current form | Since |
+|---|---|---|
+| A private uninhabited enum for an impossible error | Write `!`, as in `Result<T, !>`. `std::convert::Infallible` is an alias of `!` | 1.100 |
+| Ignoring a `Result` from a generic function on a pre-2024 edition | Check the call. The never-type fallback changed from `()` to `!` | 1.100 |
+| A hand-rolled rollback guard, or a struct with a manual `Drop` impl | `std::mem::DropGuard` over all-or-nothing mutation; call `DropGuard::dismiss` on success | 1.100 |
+| Building a zero-sized value in `unsafe` code by hand | `std::mem::conjure_zst` | 1.100 |
+| A new project with no publish cooldown | Set `global-min-publish-age` in `.cargo/config.toml`. Cargo skips versions published inside the window and reports what it held back. `cargo install` ignores it, so pin install versions | 1.100 |
+| Reading `Cargo.toml` as the list of used dependencies | `cargo::unused_dependencies` warns by default | 1.100 |
+| No way to define a C-variadic function in Rust | `unsafe extern "C" fn f(args: ...)` with `VaList`; read arguments through `VaArgSafe` | 1.99 |
+| `strip_prefix` paired with `strip_suffix` | `str::strip_circumfix` and `[T]::strip_circumfix` | 1.98 |
+| Offset arithmetic to recover the range of a subslice | `str::substr_range` and `[T]::subslice_range` | 1.98 |
+| A lossy guess at UTF-16 endianness | `String::from_utf16le` and `String::from_utf16be` | 1.98 |
+| Matching `to_string()` output to assert an enum variant | `std::assert_matches!`, which also binds payloads | 1.96 |
+| `extern "C" { ... }` | `unsafe extern "C" { ... }` | edition 2024 |
+| `#[no_mangle]` | `#[unsafe(no_mangle)]` | edition 2024 |
+| `let gen = 1;` | `let r#gen = 1;` or rename. Run `cargo fix --edition` first; `keyword_idents_2024` rewrites `gen` for both editions | edition 2024 reserves `gen` |
+
+## Check the work
+
+Run the project scripts (`just`, `xtask`) when they exist. Otherwise each command must pass before the work is called done:
+
+- `timeout 300 cargo fmt --check`
+- `timeout 600 cargo clippy --workspace --all-targets --locked -- -D warnings`
+- `timeout 900 cargo nextest run` and `timeout 600 cargo test --doc`
+
+## Keep this skill current
+
+These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+No chapter is read by default. Open one only when the task is the kind named here.
+
+| File | Load when the task is |
+|---|---|
+| `references/coding-styles-and-idioms.md` | deciding between clone and borrow, whether to implement `Copy`, or iterator against loop |
+| `references/clippy-and-linting.md` | answering a Clippy lint, suppressing one with `#[expect]`, or setting workspace lint configuration |
+| `references/performance.md` | profiling Rust code after a profile or benchmark names it as the bottleneck |
+| `references/errors-and-resilience.md` | designing an error hierarchy across crates, or testing error state invariants |
+| `references/testing.md` | creating a test suite, a snapshot test, or a doc test, or isolating process-global state in tests |
+| `references/generics-and-dispatch.md` | choosing generics against `dyn Trait` at an API boundary |
+| `references/type-state-pattern.md` | moving an invalid-state check from runtime into types |
+| `references/comments-versus-documentation.md` | writing doc comments for a public API or a `SAFETY` justification |
+| `references/pointers-and-thread-safety.md` | choosing a pointer or sync primitive (`Rc`, `Arc`, `Mutex`, `OnceLock`), or proving `Send` and `Sync` |
+| `references/retention-contracts.md` | writing a retention bound for a cache or retained heap memory |
+| `references/json-boundaries.md` | changing a JSON representation on the wire |

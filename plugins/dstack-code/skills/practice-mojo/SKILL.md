@@ -1,0 +1,111 @@
+---
+name: practice-mojo
+description: 'Use when writing, reviewing, or refactoring Mojo code, including GPU kernels, standard library calls, and Python interop, against the Mojo 1.2 toolchain. Not for MAX model serving or Python-only work.'
+---
+
+# Mojo practice
+
+Write and review Mojo against the `1.2` syntax, standard library paths, and CLI instead of removed pre-`1.0` spellings.
+
+## Before you write
+
+Read the project's pins and config first: `pixi.toml`, `pixi.lock`, `conda.recipe/recipe.yaml` (`mojo-compiler` pin), `uv.lock` or `requirements.txt`, plus any `justfile`, `Makefile`, or `.pre-commit-config.yaml`. The project's pinned version and existing tools win; a project on Mojo `1.0` keeps `1.0` rules where `1.2` changed them, and you never raise a pin or migrate tools unless asked.
+
+- Keep MAX and Mojo aligned by installing `max-all` (`pixi` or `conda`) or `max[all]` (`uv` or `pip`); MAX and Mojo use separate version numbers.
+- For nightly PyPI installs, pass `--extra-index-url https://whl.modular.com/nightly/simple/` (never `--index-url`, which drops PyPI third-party dependencies).
+- `__init__.mojo` makes a directory an importable package and does not support top-level code; re-export with `from .utils import *`.
+
+Grounded on 2026-12-12 against Mojo `1.2.0` (MAX `26.7.0`).
+
+## Picks for new code
+
+| Pick | Replaces | Why |
+|---|---|---|
+| `pixi` on `https://conda.modular.com/max/` | `magic` (retired), `pip`, bare `conda`, `uv` | `magic` is retired and Modular's packaging path is conda-native |
+| `mojo` at `-Werror` plus `mojo doc --diagnose-missing-doc-strings` | standalone linter (not published) | static checks live inside compiler elaboration and doc validation |
+| `TestSuite.discover_tests[__functions_in_module()]()` under `mojo run` | `mojo test` (removed in `1.1`), `pytest` | only test runner shipped with the language |
+| Seeded loops over `std.random` Philox with `assert_*` | `Hypothesis`, `proptest` | no property-testing package ships in `std` (`std.random` is not cryptographic) |
+| Typed error structs with `raises ParseError` | bare `raises` (`Error` message strings) | callers and `assert_raises[T]` match the type instead of parsing text |
+| `mojo precompile` to `$PREFIX/lib/mojo/<name>.mojoc` via `rattler-build` | `.mojopkg`, wheels, source-only delivery | `.mojopkg` was removed in `1.1` and `.mojoc` is compiler-locked to a conda pin |
+| `std.benchmark.run()` and the `max` package (`TileTensor`) | hand-rolled timing loops, `std.gpu.*` | `std.benchmark` handles statistics and accelerator APIs left `std` in `26.5` |
+
+Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+
+## What changed
+
+| Stale form | Current form | Since |
+|---|---|---|
+| `fn` | `def` | `1.1.0`, parse error |
+| `alias X = ...` | `comptime X = ...` | `1.1.0` |
+| `@parameter if` / `@parameter for` | `comptime if` / `comptime for` | `1.1.0` |
+| `@parameter` on a closure | `@__parameter`, legacy closures only | `1.1.0` |
+| Bare assignment introducing a name in a branch | declare `var x: Int` before the branches | `1.1.0`, compile error |
+| `let x = ...` | `var x = ...` | no `let` keyword in any `1.x` release |
+| `borrowed` | `imm` | `1.0` |
+| `read` | `imm` | deprecated in `1.0`, hard error since `1.1.0` |
+| `inout` | `mut` | `1.0` |
+| `owned` (argument convention) | `var` | `1.0` |
+| `inout self` in `__init__` | `out self` | `1.0` |
+| `__copyinit__(inout self, existing: Self)` | `__init__(out self, *, copy: Self)` | `1.0` |
+| `__moveinit__(inout self, owned existing: Self)` | `__init__(out self, *, deinit move: Self)` | `1.0` |
+| `__del__(deinit self)` | `__deinit__(deinit self)` | `1.0` |
+| `@value` | `@fieldwise_init` plus explicit trait conformance | `1.0` |
+| `@register_passable` | `RegisterPassable` trait | `1.0` |
+| `Stringable`, `__str__` | `Writable`, `write_to` | `1.0` |
+| `escaping`, `capturing`, `@__copy_capture` | unified closures, capture list in `{}` | migration ongoing through `1.2` |
+| `constrained(cond, msg)` | `comptime assert cond, msg` | current in `1.2` |
+| `Trait where False` to opt out | `struct H(not Trait):` | `1.2`, old spelling still works |
+| `where (cond, "msg")` | `where cond else "msg"` | `1.2`, old spelling planned for deprecation |
+| `async def` / `await`, unstable | `__async def` / `__await` (do not use yet; runtime unfinished and private) | `1.2`, bare form warns |
+| `()` as a type | `Tuple[]`, because `()` is now a value | `1.2` |
+| `DynamicVector[T]` | `List[T]` | before `1.x` |
+| `InlineArray[T, N]` | `Array[T, N]` | `1.0` |
+| `[1, 2, 3]` assumed to be `List` | unannotated `[1, 2, 3]` is `Array[Int, 3]` (no `append`); annotate `List[Int]` or use a comprehension | `1.0` |
+| `StringSlice` | `StringSpan` | `1.0` |
+| `size` in type and member names | `length` | `1.0` |
+| `UnsafePointer[T, O]` | `Pointer[T, O]` | `1.0` |
+| `MutUnsafePointer` / `ImmUnsafePointer` | `MutPointer` / `ImmPointer` | `1.0` |
+| `OptionalPointer`, `OptionalUnsafePointer` | `Optional[Pointer[T, origin]]` | `1.0` |
+| `from collections import ...` | `from std.collections import ...` | `1.0` |
+| `std.hashlib` | `std.hash` | `1.2` |
+| `hash(text.ptr(), text.byte_length())` | `hash_bytes(text.as_bytes())` | `1.2` |
+| `String.isspace()` | `String.is_ascii_whitespace()` | `1.2`, old name deprecated |
+| `MutStringSpan`, `MutStringSlice`, `StringSpan[mut=True]` | immutable `StringSpan` | `1.2`, removed |
+| `UInt16.from_bytes[big_endian=True](b)` | `UInt16.from_bytes[endian=.big](b)` | `1.2` |
+| `is_big_endian()` / `is_little_endian()` | compare `Endian.native()` with `.big` | `1.2`, deprecated |
+| `v.reduce[add]()` | `v.reduce(add)`, `v.reduce[2](add)` | `1.2` |
+| `t^.consume_elements[handler]()` | `t^.consume_elements(handler)` | `1.2` |
+| `has_nvidia_gpu_accelerator()` | `default_accelerator().is_nvidia_gpu()` | `1.2`, removed |
+| `CoordLike.sum()`, `Coord.inner_product()` | `product()`, or iterate and add | `1.2`, removed |
+| `mojo test` | `mojo run` on a `TestSuite` file | `1.1` |
+| `.mojopkg` package files | `.mojoc` from `mojo precompile` | `1.1`, removed |
+| `std.gpu.{compute,host,memory,sync}` | the `max` package | `26.5` |
+| `magic` CLI | `pixi` CLI | retired |
+
+- Declarations and keywords: `var` and `ref` are hard keywords; `imm`, `read`, `mut`, `out`, and `deinit` are soft keywords valid as local names but invalid as argument names (`def cmp(got: T, imm: T)` fails). The walrus operator only assigns to an existing variable (`if var id := map.get("k"):` fails; declare `var id: Optional[Int]` first).
+- Compile-time work: `comptime assert` must sit inside a function body, not at module or struct scope. Passing a `comptime` value where a runtime `Int` is expected erases it.
+- Structs: qualify struct parameters with `Self` inside the struct body (`var data: Self.T`). Types without `ImplicitlyCopyable` (such as `Dict`) require `.copy()` or transfer `^`.
+- Pattern matching (stabilized in `1.2`): unwrap `Optional` with `guard case .some(x) = opt else: return -1` or `opt.or_else(default)`, never `.value()`. In `match`, a bare name binds (`case == W:` or `case == (e + 1):` to compare; dotted paths like `case .float32:` compare without `==`). Guards do not count toward exhaustiveness. `comptime match` binds parameters and rejects `var` and `ref`.
+- Strings: UTF-8 byte indexing uses `s[byte=i]` (`s[i]` and `s[0:10]` do not compile); `len(s)` is deprecated in favor of `s.byte_length()`, and `s.count_codepoints()` differs for non-ASCII. `split`, `removeprefix`, and `removesuffix` return `StringSpan` views (wrap in `String(...)` to own). Use t-strings (`t"x={x}"`).
+- Collections and memory: `List` has no variadic positional constructor (`List[Int](1, 2, 3)` fails) and rejects negative indices at compile time; `Dict` iteration yields entries directly (`entry.key`, not `entry[].key`). Default to `List[Float32](length=n, fill=0)` for owned buffers; `alloc` takes a `Layout` (`alloc(Layout[Int32](length=4))`) and returns a linear `Allocation` that must be consumed by `dealloc(allocation^)` on every path (or stored on a struct and freed in `__deinit__`). Write no `unsafe_alloc`, `unsafe_free`, or `Pointer.free()`.
+- Pointers, origins, and lifetimes: `Pointer` is non-nullable; use `ImmPointer[T, _]` for reads and `MutPointer[T, _]` for writes, and never write `AnyOrigin`, `UnsafeAnyOrigin`, or `.as_unsafe_any_origin()`. GPU kernel entry points are the exception (`enqueue_function` rejects `_` and takes `ImmUntrackedOrigin`/`MutUntrackedOrigin`; keep helpers on `_`). Mojo destroys values after last use, not at end of scope; keep async-read buffers alive with `_ = buf^`.
+- Numeric, SIMD, and FP: no implicit conversion between numeric variables (`Float32(my_int)`), while literals adapt to context. Write `SIMD[.float32, 4]` where the expected type is known. `min` and `max` are free functions in `std.math`; `v > 0.0` compares as a scalar, so use `v.gt(0.0)` and `mask.select(a, b)` for lane masks, and `v.reduce_add()`, `v.reduce_max()`, `v.reduce_min()`. `--fp-mode contract=fast` is the default and fuses FMA across statements; pass `--fp-mode contract=off` for strict IEEE behavior. Use `WARP_SIZE` instead of hard-coded `32` and `std.math` helpers (`ceildiv`, `align_up`, `divmod`, `sigmoid`); avoid redundant `rebind` or cross-layout `rebind`.
+- Errors, interop, and tooling: raise typed error structs in libraries (`def parse(s: String) raises ParseError -> Int:`) and keep plain `raises` for `main` and tests. `mojo build` does not bundle Python libraries (target machine must provide them). `.mojoc` files are compiler-version locked; recompile to rename a package. Treat `--experimental-fixit` as unsafe.
+- Testing and packaging: mirror `src/` with `test/test_<module>.mojo`. Pass at most one filter flag per invocation (`--skip`, `--only`, `--skip-all`; unmatched names exit non-zero); use `assert_raises[T]()`, `assert_raises(error=...)`, or `assert_raises(check=...)` for typed errors. In `conda.recipe/recipe.yaml`, `source.rev` must be a full 40-character commit SHA, write to `$PREFIX/lib/mojo/<name>.mojoc`, pin `mojo-compiler` in `requirements.build`, and use `${{ pin_compatible('mojo-compiler') }}` in `requirements.run`.
+
+## Check the work
+
+Run each command under `timeout` from the project root inside `pixi shell`. Prefer the project's own recipe, `justfile`, or pre-commit hook when one exists. `mojo format` documents no check-only flag, so format a temporary copy and diff it against the tree.
+
+```bash
+timeout 120 bash -c 'tmp=$(mktemp -d) && trap "rm -rf -- \"\${tmp:?}\"" EXIT && cp -a src test "$tmp/" && mojo format -l 80 "$tmp/src" "$tmp/test" && diff -ru src "$tmp/src" && diff -ru test "$tmp/test"'
+timeout 300 mojo precompile src/<package> -o /tmp/<package>.mojoc -Werror
+timeout 300 mojo doc --diagnose-missing-doc-strings -Werror -o /dev/null src/<package>
+timeout 300 mojo run -I src test/test_<module>.mojo --skip-all
+timeout 600 mojo run -I src test/test_<module>.mojo
+timeout 900 mojo build --sanitize address -g src/main.mojo -o /tmp/app
+```
+
+## Keep this skill current
+
+These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.

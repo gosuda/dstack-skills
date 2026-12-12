@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice Django"
+  short_description: "Use when writing, reviewing, or refactoring Django code, models, views, migrations, templates, or settings."

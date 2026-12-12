@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice Ocaml"
+  short_description: "Use when writing, reviewing, or refactoring OCaml code, interfaces, tests, and build files."

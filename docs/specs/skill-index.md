@@ -139,7 +139,6 @@
 | humanizer-plain | dstack-writing | Writing | Use when prose in English, Korean (기계 문체, 번역투, 행정 문체), or French needs rewriting into plain, clear, natural language while keeping meaning, facts, and register intact. |
 | humanizer-ste | dstack-writing | Writing | Use when rewriting technical English or Korean procedures, runbooks, manuals, or operating guides (절차서, 운영 지침, 매뉴얼, 장애 대응 문서) toward ASD-STE100 Simplified Technical English or controlled Korean: short sentences, one instruction per step, conditions before actions, unified terms, and warnings before risky steps. |
 | ideate-multiple-agents | dstack-core | Coding | Use when the user wants divergent ideas or an independently generated candidate pool grounded in the working repository. |
-| idiomatic-rust | dstack-rust | Coding | Use when writing, reviewing, or refactoring Rust code. |
 | implement-spec | dstack-run | Coding | Use when a ticket DAG from a complete specification needs parallel execution into a verified integration branch, with an optional green draft pull request or merge request on explicit approval. |
 | influence-and-negotiation | dstack-planning | Productivity | Use when the user invokes /influence-and-negotiation to prepare for, respond in, or debrief an agreement-seeking interaction. |
 | inits | dstack-core | Coding | Use when onboarding to a repository, capturing costly conventions, constraints, or rationale, or improving AGENTS.md. |
@@ -186,8 +185,46 @@
 | possible-worlds | dstack-planning | Productivity | Use when a design dispute has at least two live interpretations and the caller wants worlds made explicit or a plain-language recommendation. |
 | post-merge-cleanup | dstack-git | Coding | Use when a landed merge, release, or completed change needs its cleanup surface reconciled. |
 | pr-impact-quiz | dstack-review | Coding | Use when the user invokes this skill to generate targeted questions proving the author understands the change's codebase effect. |
+| practice-axum | dstack-code | Coding | Use when writing, reviewing, or refactoring Axum services in Rust: routing, extractors, state, error responses, middleware, and serving. |
+| practice-bash | dstack-code | Coding | Use when writing, reviewing, or refactoring Bash or POSIX shell scripts, shell test suites, and shell helper libraries. |
+| practice-c | dstack-code | Coding | Use when writing, reviewing, or refactoring C23 userland code or Linux kernel C, including allocation, bounds, error paths, build wiring, and tests. |
+| practice-cpp | dstack-code | Coding | Use when writing, reviewing, or refactoring C++ code, or when settling C++ design, ownership, error handling, test, or toolchain choices. |
+| practice-csharp | dstack-code | Coding | Use when writing, reviewing, or refactoring C# and .NET code, project files, tests, and NuGet dependencies. |
+| practice-dart | dstack-code | Coding | Use when writing, reviewing, or refactoring Dart code such as CLIs, servers, packages, and SDK upgrades. |
+| practice-django | dstack-code | Coding | Use when writing, reviewing, or refactoring Django code, models, views, migrations, templates, or settings. |
+| practice-elixir | dstack-code | Coding | Use when writing, reviewing, or refactoring Elixir code on the current stable line. |
+| practice-express | dstack-code | Coding | Use when writing, reviewing, or refactoring Express code on Node.js. |
+| practice-fastapi | dstack-code | Coding | Use when writing, reviewing, or refactoring FastAPI code. |
+| practice-gleam | dstack-code | Coding | Use when writing, reviewing, or refactoring Gleam code on the Erlang or JavaScript target, covering module design, Result error types, gleeunit tests, and Hex dependencies. |
+| practice-go | dstack-code | Coding | Use when writing, reviewing, or refactoring Go code, or settling a design question about errors, concurrency, modules, or tests. |
+| practice-haskell | dstack-code | Coding | Use when writing, reviewing, or refactoring Haskell code with GHC and Cabal, and when settling picks for formatting, linting, testing, errors, or libraries. |
+| practice-hono | dstack-code | Coding | Use when writing, reviewing, or refactoring Hono web applications, routes, middleware, validation, streaming, RPC clients, or tests. |
+| practice-java | dstack-code | Coding | Use when writing, reviewing, or refactoring Java code, from records and sealed types to virtual threads and nullness. |
+| practice-kotlin | dstack-code | Coding | Use when writing, reviewing, or refactoring Kotlin code. |
+| practice-lean | dstack-code | Coding | Use when writing, reviewing, or refactoring Lean 4 definitions, proofs, tactics, and Lake packages. |
+| practice-logos | dstack-code | Coding | Use when writing, reviewing, or refactoring LoGOs code in .lgo files, when a logos.toml sits beside go.mod, or when a Go module is migrated to LoGOs or ejected back to Go. |
+| practice-lua | dstack-code | Coding | Use when writing, reviewing, or refactoring Lua code, tests, or rockspecs. |
+| practice-mojo | dstack-code | Coding | Use when writing, reviewing, or refactoring Mojo code, including GPU kernels, standard library calls, and Python interop, against the Mojo 1.2 toolchain. |
+| practice-nestjs | dstack-code | Coding | Use when writing, reviewing, or refactoring NestJS backends built from modules, controllers, and providers. |
+| practice-next | dstack-code | Coding | Use when writing, reviewing, or refactoring Next.js 16 App Router code: routes, caching, Server Actions, proxy.ts, config, error boundaries, images, or tests. |
+| practice-nim | dstack-code | Coding | Use when writing, reviewing, or refactoring Nim code and toolchain setup. |
+| practice-ocaml | dstack-code | Coding | Use when writing, reviewing, or refactoring OCaml code, interfaces, tests, and build files. |
+| practice-odin | dstack-code | Coding | Use when writing, reviewing, or refactoring Odin code, or settling a design question about allocators, error handling, #soa layouts, or tests. |
+| practice-php | dstack-code | Coding | Use when writing, reviewing, or refactoring PHP code. |
+| practice-python | dstack-code | Coding | Use when writing, reviewing, or refactoring Python code. |
+| practice-react | dstack-code | Coding | Use when writing, reviewing, or refactoring React 19 components, hooks, effects, Actions, transitions, or refs, or when upgrading code that still uses forwardRef, Context.Provider, ReactDOM.render, or manual memoization. |
+| practice-ruby | dstack-code | Coding | Use when writing, reviewing, or refactoring Ruby code, from syntax and core classes to gems and tests. |
+| practice-rust | dstack-code | Coding | Use when writing, reviewing, or refactoring Rust code under edition 2024 and current stable pins. |
+| practice-scala | dstack-code | Coding | Use when writing, reviewing, or refactoring Scala source, sbt or Scala CLI builds, and their tests. |
+| practice-spring-boot | dstack-code | Coding | Use when writing, reviewing, or refactoring Spring Boot code, configuration, tests, and build files in Java. |
+| practice-sql | dstack-code | Coding | Use when writing, reviewing, or refactoring SQL, PostgreSQL schema, or migration files. |
+| practice-svelte | dstack-code | Coding | Use when writing, reviewing, or refactoring Svelte 5 or SvelteKit 3 code, including runes, load functions, form actions, adapters, and Vite config. |
+| practice-swift | dstack-code | Coding | Use when writing, reviewing, or refactoring Swift code, configuring Swift packages, or adopting Swift 6 concurrency and value types. |
+| practice-tauri | dstack-code | Coding | Use when writing, reviewing, or refactoring Tauri 2 desktop and mobile apps with a Rust backend and a web frontend. |
+| practice-typescript | dstack-code | Coding | Use when writing, reviewing, or refactoring TypeScript, JavaScript, or Node.js code, tightening strict flags and narrow types, checking JSDoc, or repairing tsc errors and broken inference. |
+| practice-vue | dstack-code | Coding | Use when writing, reviewing, or refactoring Vue 3 single-file components, composables, and Nuxt applications built with TypeScript, Vue Router, and Pinia. |
+| practice-zig | dstack-code | Coding | Use when writing, reviewing, or refactoring Zig code against the current stable toolchain. |
 | prism | dstack-planning | Productivity | Use when one reviewer angle is insufficient because failure modes are heterogeneous, a claim needs cross-lens pressure before shipping, or a direction seems tunnel-visioned or inherited. |
-| production-go | dstack-native | Coding | Use when writing, reviewing, debugging, or architecting Go code. |
 | project-findings-onto-graph | dstack-security | Security | Use when graph-backed security analysis is needed: project SARIF or reviewer findings onto a program graph; build or query a multi-language graph; summarize Trailmark structure; map smart-contract entry points; compare two refs or snapshots; or hunt confirmed vulnerability variants with pattern or graph seeding. |
 | proof | dstack-writing | Writing | Use when asked to publish, read, comment on, suggest to, or pull a Proof collaborative markdown document. |
 | proof-driven | dstack-core | Coding | Use when property-based testing, theorem proving in Lean or another prover, or formal proof tactics require zero unproven properties, built as modules that check inside a complexity and compute budget. |
@@ -263,7 +300,6 @@
 | triage | dstack-git | Coding | Use when issues or external pull requests must move through a category and state machine with verification, grilling, and agent-ready briefs. |
 | triage-security-finding | dstack-security | Security | Use when one concrete security finding with a source anchor needs a verdict before PoC work, or when a vulnerability report, CVE, bug-bounty submission, or scanner alert needs pre-verification triage. |
 | type-driven | dstack-core | Coding | Use when modeling a domain, encoding a state machine, hardening APIs, making invalid states unrepresentable, or parsing instead of validating. |
-| typescript-best-practices | dstack-typescript | Coding | Use when TypeScript needs shaping toward narrow types, unions, exhaustive variants, and strict flags, or when fixing tsc errors, failing inference, and generic, mapped, or branded type mechanisms. |
 | ui-animation | dstack-design | Design | Use when the user invokes /ui-animation to build spring, easing, gesture, and choreographed animations with correct physics and reduced-motion support. |
 | unslop | dstack-core | Coding | Use when prose is drafted or edited, reviewed for AI tells, or the user asks to remove AI patterns, humanize, or add voice. |
 | validation-first-driven | dstack-core | Coding | Use when protocols, workflows, concurrency, or lifecycle state need states, transitions, and temporal properties, modeled as small machines inside a complexity and compute budget. |

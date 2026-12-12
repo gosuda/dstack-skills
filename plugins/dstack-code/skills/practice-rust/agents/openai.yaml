@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice Rust"
+  short_description: "Use when writing, reviewing, or refactoring Rust code under edition 2024 and current stable pins."

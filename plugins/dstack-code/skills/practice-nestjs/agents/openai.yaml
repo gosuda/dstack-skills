@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice Nestjs"
+  short_description: "Use when writing, reviewing, or refactoring NestJS backends built from modules, controllers, and providers."

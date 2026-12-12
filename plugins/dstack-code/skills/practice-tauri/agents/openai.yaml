@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice Tauri"
+  short_description: "Use when writing, reviewing, or refactoring Tauri 2 desktop and mobile apps with a Rust backend and a web frontend."

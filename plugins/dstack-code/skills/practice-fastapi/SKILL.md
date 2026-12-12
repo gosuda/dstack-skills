@@ -1,0 +1,69 @@
+---
+name: practice-fastapi
+description: 'Use when writing, reviewing, or refactoring FastAPI code. Not for plain Starlette services or Django projects.'
+---
+
+# FastAPI practice
+
+This skill changes the FastAPI forms an agent writes from memory: dependency declaration, lifespan, sync and async paths, request limits, and auth.
+
+## Before you write
+
+Read `pyproject.toml`, `uv.lock`, `.python-version`, and the `[tool.ruff]` section. The project's FastAPI and Python pins win; never raise a pin unasked and never hand-edit `uv.lock`. Python tooling (`uv`, `ruff`, `ty`, `pytest`) follows the project's Python setup and `practice-python`.
+
+FastAPI `0.162.6` dropped Python 3.10, so its minimum is `requires-python = ">=3.11"`. That is only FastAPI's floor. A new project takes its Python floor from `practice-python`, which is higher; on `>=3.11` the newer syntax forms there do not apply.
+
+Grounded on 2026-12-12 against FastAPI 0.168.0, Starlette 1.10.0, Pydantic 2.14.4, SQLModel 0.0.50.
+
+## Picks for new code
+
+| Pick | Replaces | Why |
+| --- | --- | --- |
+| `httpx2` | `httpx`, `requests` | The current docs use it, and `fastapi[standard]` ships it beside `httpx`. |
+| `pwdlib` with `argon2`, plus `PyJWT` | `passlib`, hand-rolled JWT | Tutorial pair: `PasswordHash.recommended()` and allowlist decode. |
+| `SQLModel` | Raw SQL, hand-rolled sessions | One typed model family serves the table, the request, and the response. |
+| `pydantic-settings` | Inline `os.environ` reads | Typed `BaseSettings` with validation, `.env` support, and test overrides. |
+| `HTTPException` with `fastapi.status` | Ad hoc `JSONResponse` errors | Stable codes, and `WWW-Authenticate` where auth fails. |
+
+Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+
+## What changed
+
+| Stale form | Current form | Changed in |
+| --- | --- | --- |
+| `q: str = Depends(get_q)` | `Annotated[str, Depends(get_q)]`. A bare `= Depends()` default passes a `Depends` object on a direct call. | Current docs |
+| `Depends(fn)` repeated in `dependencies=[...]` | Reuse the `Annotated` dependency aliases in `dependencies=[...]` | 0.167.0 |
+| Setup in `@app.on_event("startup")` | A `lifespan` context manager, or `Depends(..., scope="lifespan")`. `on_event` is deprecated and skipped when `lifespan` is set. | Lifespan dependencies 0.166.0 |
+| A `@contextmanager` or `@asynccontextmanager` function wrapped in a second yield dependency | Pass the decorated function directly to `Depends()` | 0.168.0 |
+| Unbounded fan-out of one dependency | `Depends(get_pool, max_concurrency=...)` | 0.163.0 |
+| A yield dependency that skips cleanup on cancel | Code after `yield` also runs when cancelled | Fixed 0.162.5 and 0.162.7 |
+| `async def` on every path operation | `def` for blocking libraries, `async def` only to `await`. Sync paths run in a threadpool; a blocking call inside `async def` stalls every request on the loop. | Current docs |
+| No cap on uploads | `FastAPI(max_body_size=...)`, tightened per router or per path operation; over the limit returns 413 | 0.164.0 |
+| Unbounded multipart fields | `form_limits` with `max_fields`, `max_files`, `max_part_size`; defaults 1000, 1000, and 1 MiB | 0.165.0 |
+| An omitted `bool` form field read as `False` | Declare an explicit default; an omitted field uses it | 0.162.0 |
+| One model for table, input, and output | `HeroCreate`, `Hero`, and `HeroPublic`. Returning the table model leaks password hashes and internal fields. | Current docs |
+| `.dict()` on a model | `.model_dump()`, for example `model_dump(exclude_unset=True)` | 0.162.0 |
+| `passlib` context for hashing | `pwdlib` `PasswordHash.recommended()`; `passlib` only to read legacy hashes | Current docs |
+| JWT decode without an allowlist | `jwt.decode(token, key, algorithms=[ALGORITHM])` with `exp` and `sub` | Current docs |
+| A 401 without a header | `headers={"WWW-Authenticate": "Bearer"}` | Current docs |
+| An early return for an unknown user | Verify a `DUMMY_HASH` so timing stays constant | Current docs |
+| `BackgroundTask` singular as a path parameter | `BackgroundTasks` from `fastapi` | Current docs |
+| `TestClient` inside an `async def` test | `AsyncClient` with `ASGITransport(app=app)` and `@pytest.mark.anyio` | Current docs |
+| Tests that skip startup | Enter `with TestClient(app)` in sync tests, or wrap `AsyncClient` in `LifespanManager` from `asgi-lifespan` | Current docs |
+| Loop-bound objects built at import time | Build them inside async functions or in lifespan, to avoid `Task attached to a different loop` | Current docs |
+| A new `Settings()` per request | `pydantic-settings` `BaseSettings` subclass behind an `@lru_cache` dependency; override it in tests | Current docs |
+
+Rules without a table row:
+
+- `BackgroundTasks` holds small tasks only. Heavy work goes to a queue, because a slow task holds the worker past the response.
+- Import-time setup skips shutdown and breaks across event loops.
+- Middleware that reads the body before routing forces the app-level limit to be the largest upload; prefer limits per path operation.
+- `fastapi[standard]` ships OpenTelemetry tracing, metrics, and logs by default; configure a monitoring service to receive them.
+
+## Check the work
+
+FastAPI adds no gate of its own. Run the gates in `practice-python`, including its type check, unchanged.
+
+## Keep this skill current
+
+These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.

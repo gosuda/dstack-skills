@@ -2,7 +2,7 @@
 
 DStack workflows for modern TypeScript development.
 
-3 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+2 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -46,7 +46,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-typescript:<
 |---|---|
 | node-internals-diagnosis | Use when Node.js segfaults, addon crashes, leaks, event-loop anomalies, thread-pool saturation, V8 deoptimizations, or binding.gyp failures need diagnosis. |
 | nodejs-service-foundations | Use when asked to set up or harden Node.js service foundations (env validation, logging, typed errors, type stripping, shutdown wiring) or implement graceful SIGTERM/SIGINT connection draining and health-check signaling. |
-| typescript-best-practices | Use when TypeScript needs shaping toward narrow types, unions, exhaustive variants, and strict flags, or when fixing tsc errors, failing inference, and generic, mapped, or branded type mechanisms. |
 
 ## Workflows
 

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Practice Ruby"
+  short_description: "Use when writing, reviewing, or refactoring Ruby code, from syntax and core classes to gems and tests."
