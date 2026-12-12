@@ -15,6 +15,7 @@
 | ast-grep | dstack-code | Coding | Use when asked to run AST-based structural search, lint, or rewrite of code when regex is too fragile. |
 | atomic-issues-prs | dstack-git | Coding | Use when the user says "atomic PRs" or requests one issue or PR per logical change. |
 | audit-project | dstack-core | Coding | Use when the user says "audit my code", "find all the bugs", "review until clean", or "grill my changes". |
+| autodecide | dstack-core | Coding | Use when the user wants every fork decided and applied without being asked, under directives they name: skills such as breaking-driven, minimalism-driven, or offensive-driven, or a goal, an agenda, or rules in their own words. |
 | automatic-freeform-graphs-design | dstack-planning | Productivity | Use when a user wants a looser conceptual graph for exploratory work. |
 | autopilot | dstack-core | Coding | Use when a human has a delivery plan, or an approved one from autoplan or brainstorm, and wants the full chain run under phase gates, including a reply of approved, approve all, run it, or go on right after a plan was presented, or mode:idea to review an idea from four perspectives and execute under the same gates. |
 | autoplan | dstack-core | Coding | Use when the user runs /autoplan on a plan or idea. |

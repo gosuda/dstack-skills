@@ -9,7 +9,7 @@ Resolve a fork the user named and apply the pick in the same turn. The user says
 
 ## Make sure this is a decision to apply
 
-Use this only for a fork the user wants resolved and applied. Do not use it for a verdict of your own making, an exploration that ends in a document, a whole-session director-executor posture, a wide design tree handled in batches, or ambiguity inside a stated request. If any of those is what is really happening, stop and say where the run routes instead.
+Use this only for a fork the user wants resolved and applied. Do not use it for a verdict of your own making, an exploration that ends in a document, a whole-session director-executor posture (that posture belongs to `autodecide`), a wide design tree handled in batches, or ambiguity inside a stated request. If any of those is what is really happening, stop and say where the run routes instead.
 
 ## Ground the fork before framing it
 
