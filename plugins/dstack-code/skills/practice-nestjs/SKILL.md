@@ -25,7 +25,7 @@ Grounded on 2026-12-12 against NestJS 12.6.3.
 | CSRF | `app.enableCsrfProtection()` | `csurf`, `csrf-csrf` | built in since 12.1 |
 | Security headers | `app.useSecurityHeaders()` | the Helmet package | built in since 12.1 |
 | HTTP adapter | `NodeAdapter` from `@nestjs/platform-node`, passed explicitly | the implicit Express default | recommended since 12.3; v13 makes it the default, so pass it to `NestFactory.create()` and to `createNestApplication()` in e2e tests now. Use `FastifyAdapter` when the code needs Fastify plugins or route constraints |
-| Test runner in CommonJS projects | Jest on Node.js 24.9 or later | Vitest | CommonJS projects load ESM-only v12 packages through Jest only from Node.js 24.9 |
+| Test runner in CommonJS projects | Jest on Node.js 24.9 or later | Vitest | CommonJS projects load ESM-only v12 packages through Jest only from Node.js 24.9 (older versions fail with `ERR_REQUIRE_ASYNC_MODULE`) |
 | E2E driver | `supertest` on `app.getHttpServer()`, or `app.inject()` on the Fastify and Node adapters | a listening port | no server binds, so the test stays in process |
 
 Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
@@ -42,12 +42,12 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | a request-scoped controller by choice | `Scope.DEFAULT` singletons; request scope only when the lifetime must follow the request. A request-scoped dependency makes its controller request-scoped too; transient providers do not spread it that way | Always |
 | a custom `AsyncLocalStorage` module and middleware | `ObserveModule` with `ObserveInstrument` for the store, or `nestjs-cls` | 12 |
 | `@Optional()` declared once in a base class | redeclare `@Optional()` in each subclass constructor that needs it; v12 reads markers from the declaring class | 12 |
-| a provider that cannot run, such as an abstract class as an `APP_GUARD` value | fix the provider; v12 fails the application at startup | 12 |
+| a provider that cannot run, such as an abstract class as an `APP_GUARD` value | fix the provider; v12 fails the application at startup | 12.2 |
 | validation left to each handler | register one global pipe: `app.useGlobalPipes(new StandardSchemaValidationPipe())` | Always |
 | `csurf`, hand-written Helmet config, or calling the built-ins after `app.listen()` | `app.useSecurityHeaders()` then `app.enableCsrfProtection()` in `main.ts` before `app.listen()`; list a cross-origin frontend in `trustedOrigins`; calling them late throws | 12.1 |
 | a DTO as an interface or generic, or `import type` for a DTO (class-validator) | a concrete class, or a schema via `@Body({ schema: createUserSchema })`; type-only imports erase the metadata `ValidationPipe` reads | Always |
 | `@IsOptional()` for a field that must reject `null` (class-validator) | `@ValidateIf((_, value) => value !== undefined)`; `@IsOptional()` skips `null` too | Always |
-| `PartialType()` expected to reject `null` (class-validator) | `PartialType()` with `{ skipNullProperties: false }` as the second argument | 11, still current in 12 |
+| `PartialType()` expected to reject `null` (class-validator) | `PartialType()` with `{ skipNullProperties: false }` as the second argument | 10, still current in 12 |
 | array body typed `CreateUserDto[]` under `ValidationPipe` (class-validator) | `ParseArrayPipe` with `{ items: CreateUserDto }`, or a Standard Schema array | Always |
 | reading `error.target` in `exceptionFactory` (class-validator) | set `validationError: { target: true }`; the default is now `false` | 12.2 |
 | unbounded validation error messages (class-validator) | `maxErrorMessagesLength`, default `1000000`, shared by both validation pipes | 12.2 |
@@ -55,7 +55,7 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | an array or primitive body for a validated class | rejected with 400 | 12.2 |
 | plain objects from a handler behind `ClassSerializerInterceptor` | return entity instances, or `@SerializeOptions({ type: UserEntity })`; plain objects skip `@Exclude()`. Add `excludeExtraneousValues: true` and `@Expose()` when the type class must be the full allowlist | Always |
 | `StandardSchemaSerializerInterceptor` expected to serialize streams | one item schema applies per array element and per streamed line; `null`, `undefined`, primitives, and `StreamableFile` pass through; neither interceptor serializes `StreamableFile` | 12 |
-| clients that branch on message text | `throw new BadRequestException('Password is too weak', { errorCode: 'WEAK_PASSWORD' })` | Always |
+| clients that branch on message text | `throw new BadRequestException('Password is too weak', { errorCode: 'WEAK_PASSWORD' })` | 12 |
 | `onModuleInit` order assumed root first | v12 runs modules from the most deeply imported module to the root, ordered by hierarchy level | 12 |
 | shutdown hooks assumed on | call `app.enableShutdownHooks()`; without it, SIGTERM skips `onModuleDestroy`, `beforeApplicationShutdown`, and `onApplicationShutdown`. Request-scoped classes never receive lifecycle hooks | Always |
 | `validationSchema` assumed to need Zod | `validationSchema` accepts any Standard Schema object, so the Valibot pick applies here too. Joi needs v18 or later, and its settings move under `validationOptions.libraryOptions` | 12 |
@@ -64,8 +64,8 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | a forced ESM rewrite at upgrade | stay CommonJS unless the team wants ESM; v12 accepts both through `require(esm)` | 12 |
 | a CommonJS v12 app on AWS Lambda Node runtimes | `NODE_OPTIONS=--experimental-require-module` | 12 |
 | Webpack flags in the build | `--builder rspack`; the Webpack flags are deprecated | 12 |
-| NATS through the `nats` package | `@nats-io/transport-node`; the old package fails against v12 servers | 12 |
-| GraphQL subscriptions through the old transport | `graphql-ws`; the old package fails against v12 servers | 12 |
+| NATS through the `nats` package | `@nats-io/transport-node`; the transporter targets NATS v3: uninstall the legacy `nats` package | 12 |
+| GraphQL subscriptions through the old transport | `graphql-ws`; support for `subscriptions-transport-ws` is removed | 12 |
 | upgrading several majors in one step | one major at a time with `nest upgrade`, with every `@nestjs/*` package on the same major | Always |
 
 ## Check the work
@@ -83,3 +83,14 @@ Each changed handler needs an e2e case through `supertest` or `app.inject()`.
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |

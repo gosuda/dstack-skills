@@ -24,8 +24,6 @@ Grounded on 2026-12-12.
 
 ## Unconfirmed on 2026-12-12
 
-- The lock file: `RestorePackagesWithLockFile` and `packages.lock.json`. The lock file documentation page returned 404.
-- Passing a `TimeProvider` into code that reads the clock.
 - The FsCheck API shape for C# property methods.
 
 ## Sources
@@ -58,3 +56,4 @@ Grounded on 2026-12-12.
 - https://github.com/advisories?query=ecosystem%3Anuget+FsCheck
 - https://github.com/advisories?query=ecosystem%3Anuget+ErrorOr
 - https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-11.0/whatsnew
+- https://learn.microsoft.com/en-us/nuget/consume-packages/package-references-in-project-files

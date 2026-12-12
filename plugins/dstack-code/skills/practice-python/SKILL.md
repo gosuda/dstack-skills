@@ -17,7 +17,7 @@ Project settings that are easy to get wrong:
 - Dev-only packages go in `[dependency-groups]`, not in `[project] dependencies`.
 - `ty` reads `ty.toml` or the `[tool.ty]` table and falls back to the `requires-python` floor as its Python version. `--target-version` overrides it.
 - New project sets `requires-python = ">=3.14"` in `pyproject.toml`; framework skills defer to this floor.
-- `ruff` lint rules are selected under `[tool.ruff.lint]` with `select`. The documented popular set is `E`, `F`, `UP`, `B`, `SIM`, `I`.
+- `ruff` lint rules are selected under `[tool.ruff.lint]` with `select`. The documented default enables rules from `E`, `F`, `UP`, `B`, and `RUF`, as well as many more; consult the default-rules list instead of copying these categories into `select`.
 
 Grounded on 2026-12-12 against Python 3.15.3, `uv` 0.13.14, `ruff` 0.17.7, `ty` 1.4.0.
 
@@ -26,8 +26,8 @@ Grounded on 2026-12-12 against Python 3.15.3, `uv` 0.13.14, `ruff` 0.17.7, `ty` 
 | Pick | Replaces | Why |
 | --- | --- | --- |
 | `uv` | `pip`, `poetry`, `venv`, `pyenv` | One tool installs the interpreter, resolves the tree, and writes `uv.lock`. |
-| `ruff format` and `ruff check` | `black`, `flake8`, `isort`, `pyupgrade` | Formatter and nine hundred plus lint rules from one binary. |
-| `ty check` | `mypy`, `pyright` | Stable since 1.0. It checks typed and untyped code and takes the Python version from `requires-python`. |
+| `ruff format` and `ruff check` | `black`, `flake8`, `isort`, `pyupgrade` | Formatter and linter from one binary. |
+| `ty check` | `mypy`, `pyright` | Stable since 1.0.0, released 2026-12-01. It checks typed and untyped code and takes the Python version from `requires-python`. |
 | `polars` | `pandas` | Active upkeep; `pandas` stays only in projects that already use it. |
 
 Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
@@ -42,15 +42,15 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | A class that converts to `int` through `__trunc__` | Define `__int__` or `__index__`; `int()` no longer calls `__trunc__`. | 3.14 |
 | `MappingProxyType({...})` constants | `frozendict(x=1, y=2)`. | 3.15 |
 | `isinstance(x, dict)` to accept a mapping | `isinstance(x, collections.abc.Mapping)`. | 3.15 |
-| `MISSING = object()`, or `None` as the missing marker | `MISSING = sentinel("MISSING")`. It compares with `is`, accepts `\|` in type expressions, and pickles when the variable name matches the module-level name. | 3.15 |
-| Imports moved into functions for startup speed | `lazy import heavy` at module scope only. Inside a function, in a `try` block, with `*`, or on a `__future__` import it raises `SyntaxError`. Failures surface at first use. | 3.15 |
+| `MISSING = object()`, or `None` as the missing marker | `MISSING = sentinel("MISSING")`. It compares with `is`, accepts `\|` in type expressions, and pickles when importable by module and name. | 3.15 |
+| Imports moved into functions for startup speed | `lazy import heavy` at module scope only. Inside a function or a class body, in a `try`, `except`, or `finally` block, with `*`, or on a `__future__` import it raises `SyntaxError`. Failures surface at first use. | 3.15 |
 | `lazy import` where one codebase runs mixed versions | `__lazy_modules__ = ["heavy"]`. | 3.15 |
 | `typing.ByteString` or `collections.abc.ByteString` | `bytes \| bytearray \| memoryview`. Both names left `__all__`. | 3.15 |
 | Open `TypedDict` payloads | `class Payload(TypedDict, closed=True)`, or `extra_items=int` for typed extras. | 3.15 |
 | Keyword arguments to a `NamedTuple` constructor | Class-based or functional `NamedTuple` syntax. | 3.15 |
 | A record copied field by field | `copy.replace(record, field=value)`. A custom class joins by defining `__replace__`. | 3.13 |
 | `import cgi`, `telnetlib`, `crypt`, `pipes`, `imghdr`, `nntplib`, `uu`, `xdrlib`, or the rest of the removed batteries | Delete the import. The full list is below. | 3.13 |
-| `import profile` | Remove it; the module is deprecated and leaves in 3.17. | deprecated, removal 3.17 |
+| `import profile` | Remove it; the module is deprecated and is removed in 3.17. | deprecated, removal 3.17 |
 | A text open with no `encoding` | The default is now UTF-8. Pass `encoding="utf-8"` anyway when the project also runs on older interpreters. | 3.15 |
 
 Removed in 3.13: `aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, `mailcap`, `msilib`, `nis`, `nntplib`, `ossaudiodev`, `pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu`, `xdrlib`, plus `lib2to3`, `tkinter.tix`, `typing.io`, `typing.re`, and chained `classmethod` descriptors.
@@ -70,3 +70,15 @@ Bare `ruff`, `ty`, or `pytest` resolves outside the synced `.venv` unless that e
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+| --- | --- |
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | refreshing this skill or checking where a fact came from |

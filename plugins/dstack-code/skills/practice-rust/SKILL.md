@@ -71,4 +71,7 @@ No chapter is read by default. Open one only when the task is the kind named her
 | `references/pointers-and-thread-safety.md` | choosing a pointer or sync primitive (`Rc`, `Arc`, `Mutex`, `OnceLock`), or proving `Send` and `Sync` |
 | `references/retention-contracts.md` | writing a retention bound for a cache or retained heap memory |
 | `references/json-boundaries.md` | changing a JSON representation on the wire |
+| `references/common-failures.md` | diagnosing a hang, an empty nextest run, or a channel or shutdown stall |
+| `references/security.md` | spawning a subprocess, adding a dependency, or touching the supply chain |
+| `references/concurrency.md` | adding async tasks, channels, locks, blocking work, or cancellation |
 | `references/versions-and-sources.md` | checking a pinned version, its release date, or its advisory status, or refreshing the grounding date |

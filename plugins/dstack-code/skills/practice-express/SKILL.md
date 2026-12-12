@@ -21,7 +21,7 @@ Grounded on 2026-12-12 against Express 5.3.0.
 | Error channel | `http-errors` | plain `Error` strings | a status code on the error maps to `res` in one place |
 | Security headers | `helmet` | hand-set headers | tested defaults for each header value |
 | CORS | `cors` | manual `Access-Control-*` headers | origin allowlist in one middleware |
-| Rate limiting | `express-rate-limit` | ad hoc counters | validates `trust proxy` and emits `RateLimit` headers |
+| Rate limiting | `express-rate-limit` | ad hoc counters | validates `trust proxy`; set `standardHeaders: 'draft-8'` for `RateLimit` headers |
 | Request logging | `pino-http` | `morgan` | async JSON logs keep the event loop free |
 | Sessions | `express-session` with a real store | `cookie-session` | `cookie-session` data stays visible to the client and under about 4093 bytes per domain; the default memory store is not for production |
 
@@ -58,7 +58,7 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | callback API error (such as `fs.readFile`) left to throw | pass it to `next(err)` yourself | Always |
 | error middleware with fewer than four args | four args `(err, req, res, next)`, registered last | Always |
 | error middleware that sends after `res.headersSent` | `if (res.headersSent) return next(err)` to delegate to the default handler | Always |
-| upstream work keeps running after client disconnect | cancel on `req.signal`; return without rethrowing when `req.signal.aborted` is true | Node.js 26.7.0 |
+| upstream work keeps running after client disconnect | cancel on `req.signal`; return without rethrowing when `req.signal.aborted` is true | Node.js 24.20.0 or newer on the 24 line, or 26.7.0 or newer on the 26 line |
 | `app.set('trust proxy', true)` | `'loopback'` or explicit subnets, unless the last proxy strips `X-Forwarded-For`, `X-Forwarded-Host`, and `X-Forwarded-Proto` | Always |
 | `res.redirect(userInput)` | check the target against an allowlist first; open redirects send users to hostile hosts | Always |
 | `express.static` serving dotfiles | dotfiles are ignored by default | 5.0.0 |
@@ -80,3 +80,14 @@ Each changed route needs a `supertest` case against the exported `app`, not a li
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |

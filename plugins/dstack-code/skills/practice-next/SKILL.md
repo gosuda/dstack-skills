@@ -103,7 +103,7 @@ A hand-written boundary catches the errors that `notFound()` and `redirect()` th
 
 | Stale form | Current form | Since |
 |---|---|---|
-| Parallel route slot without `default.js` | A `default.js` in every slot; the build fails without it | 16 |
+| Parallel route slot without `default.js` | A `default.js` in every slot; without it a hard navigation returns an error for named slots and a 404 page for the `children` slot | 16 |
 | `images.domains` | `images.remotePatterns` | 16 (deprecated) |
 | `next/legacy/image` | `next/image` | 16 (deprecated) |
 | `quality={90}` | Coerced to the nearest value in `images.qualities`, default `[75]` | 16 |
@@ -117,7 +117,6 @@ A hand-written boundary catches the errors that `notFound()` and `redirect()` th
 | Vitest for an async Server Component | Vitest does not support it; test it with Playwright against a running app | current |
 | Vitest with jsdom for App Router navigation | jsdom does not run the navigation runtime; verify navigation and pending state with Playwright | current |
 | Asserting on earlier pages after navigation with Cache Components | Earlier pages stay hidden in the DOM; use `getByRole` or `.filter({ visible: true })` | 16 |
-| `instant()` from `@next/playwright` in every test | It is experimental and needs Cache Components; wait for the destination URL before asserting on its UI | current |
 
 ## Check the work
 
@@ -135,3 +134,14 @@ timeout 600 pnpm build
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |

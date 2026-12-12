@@ -22,7 +22,7 @@ Grounded on 2026-12-12 against hono 5.0.1.
 | Request validation | `sValidator()` from `@hono/standard-validator` | `@hono/zod-validator`, `@hono/valibot-validator`, hand-written `hono/validator` | first-party Standard Schema middleware types `c.req.valid()` and `hc` |
 | Error channel | explicit `c.json(body, status)` for expected failures; `HTTPException` with `app.onError()` for the rest | raw `throw new Error()`, bare `c.notFound()` | explicit statuses keep every `hc` branch typed |
 | Route tests | `app.request()` or `testClient(app)` from `hono/testing` | live dev servers | runs the middleware chain in process without binding a port |
-| Local inspection | `@hono/cli` (`hono routes`, `hono request`, `hono batch`) | a background dev server plus `curl` | loads the app in process and prints JSON; needs Node.js 22.15 or later |
+| Local inspection | `@hono/cli` (`hono routes`, `hono request`, `hono batch`) | a background dev server plus `curl` | loads the app in process and prints JSON; its Node.js floor is in `references/versions-and-sources.md` |
 | Router | default `SmartRouter` | `hono/quick`, `hono/tiny` | `hono/quick` (LinearRouter) only for one-shot per-request environments; `hono/tiny` (PatternRouter) only under a bundle budget below 15 KB |
 
 Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
@@ -32,6 +32,9 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 Chain every route onto one expression, and export its type as `AppType`. Discarding an intermediate return drops routes from `hc<AppType>` and `testClient(app)`:
 
 ```ts
+import { Hono } from 'hono'
+import { sValidator } from '@hono/standard-validator'
+import * as v from 'valibot'
 const books = new Hono().post(
   '/',
   sValidator('json', v.object({ title: v.pipe(v.string(), v.minLength(1)) })),
@@ -46,7 +49,7 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | Stale or wrong form | Current form | Since |
 |---|---|---|
 | `hono/bun`, `hono/cloudflare-workers`, `hono/deno`, `hono/aws-lambda`, `hono/vercel`, `hono/netlify`, `hono/lambda-edge`, `hono/service-worker` (adapter subpaths), or `hono/cloudflare-pages` | `@hono/<runtime>` packages; `env()` and `getRuntimeKey()` stay in `hono/adapter`; `hono/cloudflare-pages` has no replacement, so deploy on Workers with static assets | 5.0.0 |
-| Node.js below 22.12.0, or CommonJS with legacy resolution | Node.js 22.12.0 or later and ESM; subpath imports such as `hono/cookie` fail on legacy resolution | 5.0.0 |
+| Node.js older than the floor in `references/versions-and-sources.md`, or CommonJS with legacy resolution | Node.js at the floor in `references/versions-and-sources.md` or later, and ESM; subpath imports such as `hono/cookie` fail on legacy resolution | 5.0.0 |
 | `app.mount('/sub', handler)` | `app.all('/sub/*', mount(handler))` from `hono/mount` | 5.0.0 |
 | `app.fire()` | `fire(app)` from `@hono/service-worker` | 5.0.0 |
 | `c.req.routePath`, `c.req.matchedRoutes` | `routePath(c)`, `matchedRoutes(c)` from `hono/route`; the old properties return `undefined` | 5.0.0 |
@@ -71,9 +74,9 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | numbers passed to `hc` `param` or `query` | strings; coerce in the server schema | Always |
 | `hc` `param` values containing slashes | `encodeURIComponent` the value, or match with `:id{.+}`; `hc` does not encode `param` values | Always |
 | slow IDE or `Type instantiation is excessively deep` in a monorepo | identical `hono` versions on client and server, TypeScript project references, and one precompiled `hcWithType` export | Always |
-| `/:id{^[0-9]+$}`, `/:id{[0-9]+}.json`, `/files/*/:name?`, `/x*y` | `/:id{[0-9]+}`; no `^` or `$`; keep `*` at the segment end; no optional param after a wildcard; the old forms throw `UnsupportedPathError` | 5.0.0 and 5.0.1 |
+| `/:id{^[0-9]+$}`, `/:id{[0-9]+}.json`, `/files/*/:name?`, `/x*y` | `/:id{[0-9]+}`; no `^` or `$`; no literal suffix after a regex parameter; `*` is a wildcard only at the end of a segment, so `/x*y` is a literal path; no optional param after a wildcard. `LinearRouter`, `RegExpRouter`, and `PatternRouter` throw `UnsupportedPathError` for the forms they reject, and the default `SmartRouter` falls back to `TrieRouter` | 5.0.0 and 5.0.1 |
 | `app.head('/items', ...)` | `app.get('/items', ...)`; check `c.req.method === 'HEAD'` in middleware to skip body work; Hono converts `HEAD` to `GET`, so `app.head()` never fires | Always |
-| `defineHandler()` in production | keep `sValidator()` with chained handlers until the Experimental badge goes (the badge is set in 5.0.1). `c.status(201)` before a plain object does not reach `hc` types; return `c.json(value, 201)` | 5.0.0 |
+| `defineHandler()` in production | keep `sValidator()` with chained handlers until the Experimental badge goes (the badge is set in 5.0.1) (unconfirmed on 2026-12-12). `c.status(201)` before a plain object does not reach `hc` types; return `c.json(value, 201)` | 5.0.0 |
 | `try { await next() } catch` in middleware | `await next()` never throws; errors go to `app.onError()` | Always |
 | non-`Error` throws from handlers | wrapped in an `Error` whose `err.cause` holds the original value | 5.0.0 |
 | `app.onError()` expected to catch sub-app errors | a sub-app's `onError()` takes precedence over the parent's; `app.notFound()` runs only on the top-level app | Always |
@@ -87,7 +90,6 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | `jwt()` without `alg`, `verification.iss`, or `verification.aud` | set all three; `jwt()` requires `alg`, and it does not check `iss` or `aud` by default (`exp`, `nbf`, and `iat` default on) | Always |
 | `basicAuth()` with a missing username or password | throws at setup since 4.13.22; assert the environment variables exist first | 4.13.22 |
 | `bodyLimit()` on Bun | raise `maxRequestBodySize` in `Bun.serve` above its 128 MiB default if the route needs it; otherwise Bun returns `413` before Hono runs | Always |
-| `getContext()` in a helper that may run outside a request | `tryGetContext()`; `contextStorage()` needs `AsyncLocalStorage`, so enable `nodejs_compat` or `nodejs_als` on Workers | Always |
 | a stream callback without the third-argument error callback | pass `(err, stream) => ...`, sync or async since 4.13.22; errors thrown inside the callback never reach `app.onError()` | Always |
 | `timeout()` middleware on a stream | `setTimeout(() => stream.close(), ms)`, cleared inside `stream.onAbort()` | Always |
 | Workers buffering streamed chunks | `c.header('Content-Encoding', 'Identity')` | Always |
@@ -108,8 +110,20 @@ timeout 30 pnpm exec hono routes src/app.ts
 timeout 30 pnpm exec hono request /books src/app.ts
 ```
 
-Each `@hono/cli` command prints `{ "ok": true, "data": ... }` on exit 0, except `snapshot`, which prints batch JSONL lines; check `ok` in the output, not only the exit code. The route tests use `app.request()` with an explicit `Content-Type` on JSON bodies.
+Each `@hono/cli` command prints `{ "ok": true, "data": ... }` on exit 0, except `snapshot`, which prints batch JSONL lines; check `ok` in the output, not only the exit code.
 
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task needs release dates, version floors, runtime package versions, or the advisories behind a pin |

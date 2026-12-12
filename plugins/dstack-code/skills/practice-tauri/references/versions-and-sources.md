@@ -11,26 +11,27 @@ Rust toolchain rows live in `practice-rust`; Node.js, TypeScript, Biome, Vitest,
 | Tauri (`tauri` crate) | 2.13.0 | 2026-11-28 | none published, rolling minors | Tauri release overview, crates.io |
 | Tauri CLI (`tauri-cli`, `@tauri-apps/cli`) | 2.13.0 | 2026-11-28 | same as core | Tauri release overview, crates.io, npm |
 | `@tauri-apps/api` | 2.13.0 | 2026-11-28 | same as core | Tauri release overview, npm |
-| Tauri MSRV floor | 1.92 | 2025-12-11 | superseded, use current stable | Tauri 2.13.0 changelog, endoflife.date rust |
+| Rust 1.92 as Tauri MSRV (set in Tauri 2.13.0 on 2026-11-28) | 1.92 | 2025-12-11 | superseded, use current stable | Tauri 2.13.0 release notes ('Set MSRV to 1.92'), crates.io `rust_version`, endoflife.date rust |
+| Rust 1.94 needed by `tauri-plugin-dialog` 2.9.0, `tauri-plugin-fs` 2.8.0, `tauri-plugin-http` 2.10.0 (plugins dated 2026-11-30) | 1.94 | 2026-03-06 | superseded, use current stable | endoflife.date rust, crates.io `rust_version` |
 | `tauri-plugin-updater` | 2.14.1 | 2026-10-28 | none published | Tauri release overview |
-| `tauri-plugin-opener` | 2.7.3 | unconfirmed on 2026-12-12 | none published | Tauri release overview |
-| `tauri-plugin-store` | 2.5.1 | unconfirmed on 2026-12-12 | none published | Tauri release overview |
-| `tauri-plugin-shell` | 2.6.0 | unconfirmed on 2026-12-12 | none published | crates.io API |
-| `tauri-plugin-dialog` | 2.9.0 | unconfirmed on 2026-12-12 | none published | crates.io API |
-| `tauri-plugin-fs` | 2.8.0 | unconfirmed on 2026-12-12 | none published | crates.io API |
-| `tauri-plugin-http` | 2.10.0 | unconfirmed on 2026-12-12 | none published | crates.io API |
-| `tauri-plugin-process` | 2.4.0 | unconfirmed on 2026-12-12 | none published | crates.io API |
-| `tauri-plugin-notification` | 2.8.1 | unconfirmed on 2026-12-12 | none published | crates.io API |
-| `tauri-plugin-clipboard-manager` | 2.5.0 | unconfirmed on 2026-12-12 | none published | crates.io API |
-| `@wdio/tauri-service` | 1.5.1 | unconfirmed on 2026-12-12 | unconfirmed on 2026-12-12 | npm registry |
-| `tauri-driver` (rival) | 2.2.0 | unconfirmed on 2026-12-12 | unconfirmed on 2026-12-12 | crates.io API |
-| `tauri-specta` (unpicked) | 1.0.2 stable; 2.x release candidates only | unconfirmed on 2026-12-12 | unconfirmed on 2026-12-12 | crates.io API |
+| `tauri-plugin-opener` | 2.7.3 | 2026-11-10 | none published | crates.io API |
+| `tauri-plugin-store` | 2.5.1 | 2026-11-10 | none published | crates.io API |
+| `tauri-plugin-shell` | 2.6.0 | 2026-10-28 | none published | crates.io API |
+| `tauri-plugin-dialog` | 2.9.0 | 2026-11-30 | none published | crates.io API |
+| `tauri-plugin-fs` | 2.8.0 | 2026-11-30 | none published | crates.io API |
+| `tauri-plugin-http` | 2.10.0 | 2026-11-30 | none published | crates.io API |
+| `tauri-plugin-process` | 2.4.0 | 2026-09-26 | none published | crates.io API |
+| `tauri-plugin-notification` | 2.8.1 | 2026-11-10 | none published | crates.io API |
+| `tauri-plugin-clipboard-manager` | 2.5.0 | 2026-10-14 | none published | crates.io API |
+| `@wdio/tauri-service` | 1.5.1 | 2026-10-24 | unconfirmed on 2026-12-12 | npm registry |
+| `tauri-driver` (rival) | 2.2.0 | 2026-11-28 | unconfirmed on 2026-12-12 | crates.io API |
+| `tauri-specta` (unpicked) | 1.0.2 stable; 2.0.0-rc.30 latest RC | 2026-12-09 (rc.30) | unconfirmed on 2026-12-12 | crates.io API |
 
 The updater serves signed updates from static JSON or a dynamic server with `{{current_version}}`, `{{target}}`, `{{arch}}` endpoint variables.
 
 ## Maintenance check
 
-Checked 2026-12-12: core, CLI, and `@tauri-apps/api` share one version and release date. `tauri-specta` 2.x stays unpicked until it leaves release candidates. Recheck `@wdio/tauri-service` and the plugin versions above, which carry no release date here.
+Checked 2026-12-12 against crates.io and npm: core, CLI, and `@tauri-apps/api` are 2.13.0; each plugin and `@wdio/tauri-service` row carries its latest stable release date. `tauri-specta` 2.x stays unpicked until it leaves release candidates.
 
 ## Sources
 
@@ -58,6 +59,8 @@ Checked 2026-12-12: core, CLI, and `@tauri-apps/api` share one version and relea
 - https://crates.io/api/v1/crates/tauri
 - https://crates.io/api/v1/crates/tauri-cli
 - https://crates.io/api/v1/crates/tauri-specta
+- https://crates.io/api/v1/crates/tauri-plugin-dialog
+- https://crates.io/api/v1/crates/tauri-plugin-process
 - https://registry.npmjs.org/@tauri-apps/api/latest
 - https://registry.npmjs.org/@tauri-apps/cli/latest
 - https://registry.npmjs.org/@wdio/tauri-service/latest

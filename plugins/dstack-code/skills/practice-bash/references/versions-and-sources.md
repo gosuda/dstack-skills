@@ -22,16 +22,17 @@ Grounded on 2026-12-12.
 | `bash` 5.3 | distro package, or the pinned tarball `bash-5.3.tar.gz` (dated 2025-07-30) from `https://ftp.gnu.org/gnu/bash/` |
 | `shellcheck` 0.12.0 | distro package, or the prebuilt binary from the release page |
 | `shfmt` 3.15.0 | distro package, `go install mvdan.cc/sh/v3/cmd/shfmt@latest` (needs Go only when built from source), or the prebuilt binary |
-| `bats` 1.14.0 | distro package, `brew install bats-core`, `npm install --save-dev bats`, `./install.sh`, or `bats/bats` from Docker Hub |
+| `bats` 1.14.0 | distro package, `brew install bats-core`, `npm install --save-dev bats` (npm serves 1.13.0 on 2026-12-12, not 1.14.0), `./install.sh`, or `bats/bats` from Docker Hub |
 | `bats-assert`, `bats-support`, `bats-file` | the same channels as `bats`, then `bats_load_library` with `BATS_LIB_PATH` |
 
 ## Maintenance checks for picks
 
-Before each refresh, check each pick for archive status, open advisories (an OSV batch query for packages that have one), and release cadence, then record the date of the check. The picks are `shellcheck`, `shfmt`, `bats-core`, `bats-assert`, `bats-support`, and `bats-file`. Check that the ShellCheck and shfmt changelogs still name the codes listed in SKILL.md (SC2002, SC2336, SC2337, SC3003, SC3012, SC3013, SC3040).
+Before each refresh, check each pick for archive status, open advisories (an OSV batch query for packages that have one), and release cadence, then record the date of the check. The picks are `shellcheck`, `shfmt`, `bats-core`, `bats-assert`, `bats-support`, and `bats-file`. Check that the ShellCheck and shfmt changelogs still name the codes listed in SKILL.md (SC2002, SC2336, SC2337, SC3003, SC3013, SC3040).
 
 ## Sources
 
 - https://tiswww.case.edu/php/chet/bash/NEWS
+- https://tiswww.case.edu/php/chet/bash/bashref.html
 - https://lists.gnu.org/archive/html/bug-bash/2025-07/msg00005.html
 - https://ftp.gnu.org/gnu/bash/
 - https://pubs.opengroup.org/onlinepubs/9799919799.2024edition/utilities/V3_chap02.html
@@ -51,3 +52,4 @@ Before each refresh, check each pick for archive status, open advisories (an OSV
 - https://bats-core.readthedocs.io/en/stable/writing-tests.html
 - https://bats-core.readthedocs.io/en/stable/installation.html
 - https://registry.npmjs.org/bats
+- https://bats-core.readthedocs.io/en/stable/warnings/BW02.html

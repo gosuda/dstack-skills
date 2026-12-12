@@ -6,14 +6,14 @@ Grounded on 2026-12-12.
 
 | Item | Version | Released | Supported until | Source |
 |---|---|---|---|---|
-| JDK, stable | 27 | 2026-09-15 | 2027-03-31 | `openjdk.org/projects/jdk/27`, endoflife.date `oracle-jdk` |
-| JDK, LTS | 25 | 2025-09-16 | 2030-09-30 | `openjdk.org/projects/jdk/25`, endoflife.date `oracle-jdk` |
-| JDK 21, LTS | 21 | not recorded | 2028-09-30 | endoflife.date `eclipse-temurin` |
-| JDK 26 | 26 | not recorded | end of life since 2026-09-18 | endoflife.date `oracle-jdk` |
-| JDK 17, LTS | 17 | not recorded | premier support ended 2026-09-30; extended support now | endoflife.date `oracle-jdk` |
+| JDK, stable | 27 | 2026-09-15 | March 2027 (premier support) | `openjdk.org/projects/jdk/27`, Oracle Java SE Support Roadmap |
+| JDK, LTS | 25 | 2025-09-16 | September 2030 (premier support) | `openjdk.org/projects/jdk/25`, Oracle Java SE Support Roadmap |
+| JDK 21, LTS | 21 | not recorded | September 2028 (premier support) | Oracle Java SE Support Roadmap |
+| JDK 26 | 26 | not recorded | premier support ended September 2026 | Oracle Java SE Support Roadmap |
+| JDK 17, LTS | 17 | not recorded | premier support ended September 2026; extended support to September 2029 | Oracle Java SE Support Roadmap |
 | Gradle | 9.9.4 | 2026-12-10 | maintained, no fixed end date | endoflife.date `gradle`, `docs.gradle.org` compatibility |
 | Maven | 3.10.3 | 2026-12-07 | maintained, no fixed end date | `maven.apache.org` history |
-| Maven 4 | 4.0.0-rc-7 | not GA | release candidate; reject for new projects | `maven.apache.org` |
+| Maven 4 | 4.0.0-rc-7 | 2026-09-24 | release candidate; reject for new projects | `maven.apache.org` |
 | JUnit | 6.1.3 | 2026-08-07 | maintained | `junit.org`, `junit-framework` releases |
 | JUnit, latest 5.x patch | 5.14.5 | not recorded | maintained | `junit-framework` releases |
 | Mockito | 5.25.0 | 2026-11-26 | maintained | `mockito` releases |
@@ -29,21 +29,19 @@ Grounded on 2026-12-12.
 
 ## Build and format notes
 
-- Gradle 9.9.4 runs on JVM 17 to 27, tests Java 8 to 27, and is tested against Kotlin 2.0 through 2.5.
+- Gradle 9.9.4 needs a JVM from 17 to 27, and JVM 28 and later are not yet supported; tests run on JVM 8 and above; Kotlin Gradle is tested with Kotlin 2.0.0 through 2.5.0-Beta1.
 - Maven 3.10.3 needs Java 8. The team maintains the 3.10.x and 3.9.x series.
-- Spotless runs `spotlessCheck` and `spotless:check` as build-failing checks.
 - NullAway is developed under `apache/nullaway`. JSpecify ships as `org.jspecify:jspecify`.
-- Error Prone is a `javac` plugin; its findings are compile errors.
 
 ## Test and library notes
 
-- JUnit 6.1.3 needs Java 17 or newer. 5.14.5 is the latest 5.x patch.
+- JUnit 6.1.3 needs Java 17 or newer, and 5.14.5 is the latest 5.x patch.
 - `mockito-junit-jupiter` resolves with JUnit 6, including OSGi.
 - AssertJ 3.27.7 fixes CVE-2026-24400 in XML assertions.
 - ph-unittest-property 12.9.1 is framework-independent, with shrinking, and needs Java 17 or newer.
 - Jackson 3.3.0 is the current branch. 2.23.0 is the current 2.x branch. 3.1 and 2.21 are the LTS lines for projects that pin older majors.
 - `java.net.http.HttpClient` gained HTTP/3 support in JDK 26 (JEP 517).
-- Dependency scanning: OSV-Scanner, unconfirmed on 2026-12-12. No scan tool could be confirmed that day; confirm before relying on this row.
+- Dependency scanning: OSV-Scanner v2.7.1 (google/osv-scanner) is the latest release, and the repository is not archived, as of 2026-12-12.
 
 ## Pick checks
 
@@ -83,3 +81,5 @@ For each pick in SKILL.md, open its release page, confirm the repository is not 
 - https://github.com/google/google-java-format/releases
 - https://github.com/FasterXML/jackson/wiki/Jackson-Releases
 - https://repo1.maven.org/maven2/
+- https://www.oracle.com/java/technologies/java-se-support-roadmap.html
+- https://github.com/google/osv-scanner/releases/tag/v2.7.1

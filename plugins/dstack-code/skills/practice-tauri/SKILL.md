@@ -12,14 +12,14 @@ Rust tooling follows the project's Rust setup and `practice-rust`; frontend tool
 
 Grounded on 2026-12-12 against Tauri 2.13.0, Tauri CLI 2.13.0, @tauri-apps/api 2.13.0.
 
-Scaffold with `create-tauri-app` (`pnpm create tauri-app`, or `cargo install create-tauri-app --locked`). `tauri add <plugin>` wires the Cargo dependency, the JS binding, and the capability permission together. Custom permissions are TOML under `src-tauri/permissions/` with `commands.allow` plus `scope.allow` and `scope.deny`; keep filesystem scopes to the smallest subtree the feature needs.
+Scaffold with `create-tauri-app` (`pnpm create tauri-app`, or `cargo install create-tauri-app --locked`). `tauri add <plugin>` wires the Cargo dependency, the JS binding, and the capability permission together. Custom permissions are TOML under `src-tauri/permissions/` (unconfirmed on 2026-12-12) with `commands.allow` plus `scope.allow` and `scope.deny`; keep filesystem scopes to the smallest subtree the feature needs.
 
 ## Picks for new code
 
 | Pick | Replaces | Why |
 |---|---|---|
-| WebdriverIO with `@wdio/tauri-service` 1.5.1 | hand-driven `tauri-driver` | adds macOS support and removes manual driver wiring, per the official guide |
-| `tauri-plugin-opener` 2.7.3, `tauri-plugin-store` 2.5.1, `tauri-plugin-updater` 2.14.1 | `shell.open`, custom download scripts | opener owns file and URL opening; the updater verifies signatures that cannot be disabled |
+| WebdriverIO with `@wdio/tauri-service` | hand-driven `tauri-driver` | the service runs on Windows, Linux, and macOS and exposes Tauri APIs through `browser.tauri.execute()`, per the official guide |
+| `tauri-plugin-opener`, `tauri-plugin-store`, `tauri-plugin-updater` (pins in references/versions-and-sources.md) | `shell.open`, custom download scripts | opener owns file and URL opening; the updater verifies signatures that cannot be disabled |
 | A `thiserror` 2.0.21 enum with a manual `Serialize` impl | untyped errors, `anyhow` | `invoke` accepts only errors that serialize. This is the typed boundary `practice-rust` names, so its `anyhow` pick does not reach the command |
 | `tokio` 1.54.2 (`tokio::fs`) in commands | blocking std IO | the official streaming example reads files with `tokio::fs`, so large transfers do not stall the main thread |
 | `serde` 1.0.230 derive, `tauri::ipc::Response` for bytes | manual JSON parsing, blobs inside JSON | `Response` skips JSON overhead |
@@ -35,34 +35,42 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | `@tauri-apps/api/tauri` | `@tauri-apps/api/core` (`invoke` lives there) | 2.0 |
 | `@tauri-apps/api/window` | `@tauri-apps/api/webviewWindow` | 2.0 |
 | `@tauri-apps/api/fs`, `dialog`, `http`, `shell`, `updater` | `@tauri-apps/plugin-*` packages | 2.0 |
-| `shell.open` | `tauri-plugin-opener` `openPath`, `openUrl`, `revealItemInDir`. `tauri-plugin-shell` is for spawned processes and sidecars behind an explicit scope | plugin 2.0.0 |
+| `shell.open` | `tauri-plugin-opener` `openPath`, `openUrl`, `revealItemInDir`. `tauri-plugin-shell` is for spawned processes and sidecars behind an explicit scope | plugin 2.0.0 (unconfirmed on 2026-12-12) |
 | `emit_all`, `listen_global` | `emit`, `listen_any` | 2.0 |
 | `TAURI_PRIVATE_KEY` | `TAURI_SIGNING_PRIVATE_KEY` (optional `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) exported in the shell; `.env` files are ignored by the signer | 2.0 |
 | `build.devPath`, `build.distDir` | `devUrl`, `frontendDist` | 2.0 |
 | `https://tauri.localhost` on Windows | `http://tauri.localhost`, or `useHttpsScheme` | 2.0 |
 | Tray `iconAsTemplate` names | `iconIsTemplate`, `set_icon_templated` | 2.13 |
 | `dataStoreIdentifier` | `profileIdentifier` | 2.13 |
-| Every window allowed every command | Deny first: grant each window only the `core:*` and plugin permissions it needs. A window listed in several capabilities merges every boundary, so scope `windows`, `platforms`, and `remote.urls` narrowly and prefer per-command permissions over `:default` sets | 2.0 |
-| A capability file assumed to be off until enabled | Files in `src-tauri/capabilities/` are auto-enabled unless `app.security.capabilities` names them; put one file per window or platform there | unconfirmed on 2026-12-12 |
-| App commands assumed restricted | They are allowed to every window unless `tauri_build::AppManifest::commands` in `build.rs` restricts them | unconfirmed on 2026-12-12 |
-| A `#[tauri::command]` that is public or left out of `generate_handler!` | Keep command functions private in `lib.rs` (or `pub` in a separate module) and register each in `generate_handler!`; names stay unique across modules | unconfirmed on 2026-12-12 |
-| Arguments passed positionally, or an error type without `Serialize` | Pass one camelCase JSON object (`rename_all = "snake_case"` only when the frontend already uses that shape) and return `Result<T, E>` where `E` is a `thiserror` enum with a manual `Serialize` impl. Plain error types do not serialize, so `invoke` cannot return them | unconfirmed on 2026-12-12 |
-| Blocking IO inside a command | Mark IO-bound commands `async` so they run on `tauri::async_runtime`, not the main thread. They reject borrowed `&str` and `State` parameters, so take owned `String` or wrap the return in `Result` | unconfirmed on 2026-12-12 |
-| Large payloads as JSON, progress as events | `tauri::ipc::Response` for payloads; `tauri::ipc::Channel` with `reader.send(&chunk)` for streams | unconfirmed on 2026-12-12 |
-| Secrets or bulk data in an event | Event payloads are always JSON strings with no capability control: keep them small, and use a `Channel` for streams | unconfirmed on 2026-12-12 |
-| A stored `listen` handle used before it resolves | `listen` returns a promise of the unlisten function: `await` it before storing the handle, and remove the listener on unmount. `emit` reaches every listener, `emit_to` one webview label, `emit_filter` selects by `EventTarget`, and `listen_any` catches all in Rust | unconfirmed on 2026-12-12 |
+| A capability file assumed to be off until enabled | Files in `src-tauri/capabilities/` are auto-enabled unless `app.security.capabilities` names them; put one file per window or platform there | 2.0 |
+| A `#[tauri::command]` that is public or left out of `generate_handler!` | Keep command functions private in `lib.rs` (or `pub` in a separate module) and register each in `generate_handler!`; names stay unique across modules | 2.0 |
+| Arguments passed positionally, or an error type without `Serialize` | Pass one camelCase JSON object (`rename_all = "snake_case"` only when the frontend already uses that shape) and return `Result<T, E>` where `E` is a `thiserror` enum with a manual `Serialize` impl. Plain error types do not serialize, so `invoke` cannot return them | 2.0 |
+| Blocking IO inside a command | Mark IO-bound commands `async` so they run on `tauri::async_runtime`, not the main thread. They reject borrowed `&str` and `State` parameters, so take owned `String` or wrap the return in `Result` | 2.0 |
+| Large payloads as JSON, progress as events | `tauri::ipc::Response` for payloads; `tauri::ipc::Channel` with `reader.send(&chunk)` for streams | 2.0 |
+| Secrets or bulk data in an event | Event payloads are always JSON strings with no capability control: keep them small, and use a `Channel` for streams | 2.0 |
+| A stored `listen` handle used before it resolves | `listen` returns a promise of the unlisten function: `await` it before storing the handle, and remove the listener on unmount. `emit` reaches every listener, `emit_to` one webview label, `emit_filter` selects by `EventTarget`, and `listen_any` catches all in Rust | 2.0 |
 | A hand-rolled global for state commands need | `.manage(state)` and `State<T>`; write handlers generic over `R: Runtime` when tests swap in the mock runtime | unconfirmed on 2026-12-12 |
-| No CSP, `withGlobalTauri` true, or `wasm-unsafe-eval` for a JS frontend | Set `app.security.csp`, keep `app.withGlobalTauri` false, and add `wasm-unsafe-eval` to `script-src` only for Rust or WASM frontends | unconfirmed on 2026-12-12 |
-| An unsigned or HTTP updater | Pin the updater `pubkey` and HTTPS `endpoints`, set `bundle.createUpdaterArtifacts` (`v1Compatible` only while v1 installs remain), and never enable `dangerousInsecureTransportProtocol` outside local testing | unconfirmed on 2026-12-12 |
-| `tauri.conf.json` in JSON5 or TOML without features | The `config-json5` or `config-toml` feature on both `tauri` and `tauri-build`. Platform files `tauri.linux.conf.json`, `tauri.windows.conf.json`, `tauri.macos.conf.json`, `tauri.android.conf.json`, and `tauri.ios.conf.json` merge over the base config | unconfirmed on 2026-12-12 |
+| `tauri.conf.json` in JSON5 or TOML without features | The `config-json5` or `config-toml` feature on both `tauri` and `tauri-build`. Platform files `tauri.linux.conf.json`, `tauri.windows.conf.json`, `tauri.macos.conf.json`, `tauri.android.conf.json`, and `tauri.ios.conf.json` merge over the base config | 2.0 (unconfirmed on 2026-12-12) |
 | An app held together in `main.rs` | `#[cfg_attr(mobile, tauri::mobile_entry_point)] pub fn run()` in `lib.rs` with a thin `main.rs`; new scaffolds target edition 2024 | unconfirmed on 2026-12-12 |
+| Deny-first capabilities (every window allowed every command) | Grant each window only its `core:*` and plugin permissions, scope `windows`, `platforms`, and `remote.urls` narrowly, and prefer per-command permissions over `:default` sets; the hazards are in references/security.md | 2.0 |
 
 `tauri-specta` is unpicked: crates.io shows max stable 1.0.2 while the 2.x line ships release candidates only, so generated bindings stay out until the 2.x line stabilizes.
 
 ## Check the work
 
-Run the `practice-rust` checks from `src-tauri` and the `practice-typescript` checks from the frontend root, each under its timeout, preferring `package.json` scripts when they exist. `cargo nextest run` and `cargo test --doc` in `src-tauri` use the mock runtime and need no webview. Frontend unit tests stand in for IPC with `@tauri-apps/api/mocks` (`mockIPC`, `clearMocks`), so they need no running app. Then run the release gate: `timeout 900 pnpm tauri build`.
+Run the `practice-rust` checks from `src-tauri` and the `practice-typescript` checks from the frontend root, each under its timeout, preferring `package.json` scripts when they exist. The Rust mock-runtime tests and the frontend IPC mocks are listed in references/testing.md. Then run the release gate: `timeout 900 pnpm tauri build`.
 
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | refreshing this skill or checking where a fact came from |

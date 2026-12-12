@@ -13,6 +13,7 @@ Grounded on 2026-12-12 against Lean `4.36.0`.
 
 - Read `lean-toolchain`, `lakefile.toml` or `lakefile.lean`, `lake-manifest.json`, and the module header (`import` and `open` lines) before editing.
 - The project's pinned version and existing tools win; never raise a toolchain pin or migrate a project to a pick unless asked. Run `lake +<version> <command>` only when targeting an explicit toolchain.
+- Keep proofs modular and split large developments across modules with explicit compute budgets (command timeouts and heartbeat limits) so proof elaboration stays bounded and fast.
 
 ## Picks for new code
 
@@ -54,7 +55,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | `simp [← p]` where `p` is a simproc | `simp [p]` | `4.36.0` | `←` on a simproc is now an error instead of ignored |
 | `leanArts` Lake facet | `elabArts` and `irArts` | `4.36.0` | `leanArts` is deprecated and now means `irArts` |
 | manual termination proof for nested-inductive recursion through `List.map`, `List.any`, `List.all` | plain structural recursion | `4.36.0` | Lean proves termination automatically |
-| `@[deprecated old]` without `since`, or pointing at a deprecated replacement | `@[deprecated new (since := "YYYY-MM-DD")]` | `4.31.0` (`since`), `4.35.0` (replacement) | triggers deprecation linter warnings |
+| `@[deprecated old]` without `since`, or pointing at a deprecated replacement | `@[deprecated new (since := "YYYY-MM-DD")]` | `4.31.0` (`since`), `4.35.0` (replacement), both unconfirmed on 2026-12-12 | triggers deprecation linter warnings |
 | `recall` imported from Mathlib | built-in `recall` and `recall?` | `4.35.0` | available in core |
 | computing `b ^ e % m` for large modular powers | `Nat.powMod b e m` | `4.35.0` | avoids computing `b ^ e` first |
 | tab indentation in Verso docstrings | spaces only in Verso docstrings | `4.36.0` | tabs are rejected in Verso docstrings |
@@ -76,10 +77,22 @@ timeout 300 lake shake
 ```
 
 - Pass `--fail-fast` (`4.35.0+`) to `lake build --wfail` when stopping on the first failing module is needed.
-- `lake check --paranoid` fails on any axiom outside `propext`, `Quot.sound`, `Classical.choice`, and `sorryAx`. A `native_decide` proof adds a bespoke axiom per call that `lake check` rejects; inspect one theorem with `#print axioms <name>`.
+- `lake check --paranoid` fails on any axiom outside `propext`, `Quot.sound`, and `Classical.choice`. A proof that uses `sorry` reports `sorryAx`, which is not a standard axiom and also fails. A `native_decide` proof reports an axiom with `_native` in its name; inspect one theorem with `#print axioms <name>`.
 - Run `lake exe fmt --check -r <Pkg>` only when the project uses `leanfmt`; do not reformat a tree without a formatter unless asked. Run `lake shake` without `--fix` unless the task asks for import edits.
 - Line coverage: Lean `4.36.0` and Lake ship no line-coverage command (verified on the `4.36.0` release notes and the Lake CLI reference on 2026-12-12). When running under `proof-driven`, do not invent a coverage percentage; unless the project defines its own coverage harness, report that no Lean line-coverage command exists so exit `14` has an explicit outcome.
 
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task needs a pinned version, a release date, or a support status |

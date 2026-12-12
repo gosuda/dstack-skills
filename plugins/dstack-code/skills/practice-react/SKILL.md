@@ -17,10 +17,10 @@ Grounded on 2026-12-12 against React 19.3.1 and React Compiler 1.0.0.
 
 | Job | Pick | Replaces | Why |
 |---|---|---|---|
-| Client-only app build | Vite 8 with `@vitejs/plugin-react` 6 | Create React App | CRA is deprecated for new apps; the React docs point from-scratch client-only apps at Vite. |
+| Client-only app build | Vite 8 with `@vitejs/plugin-react` 6 | Create React App | CRA is deprecated for new apps (React blog, 2025-02-14); the React docs point from-scratch client-only apps at Vite. |
 | Memoization | React Compiler 1.0 | manual `useMemo`, `useCallback`, `memo` | It memoizes from data flow, including values after an early return. |
-| Lint for React hooks | ESLint 10 with `eslint-plugin-react-hooks` 7.1 | `oxlint` for the react-hooks rules | Oxlint covers 14 of the 17 rules in the ESLint plugin's recommended preset: it has no `component-hook-factories` rule, and its docs mark `config` and `gating` not implemented. Oxlint 1.97.0 (tagged 2026-12-07) also has false negatives on `rules-of-hooks` and `exhaustive-deps`: hooks in assignment-target defaults, and the self-referencing `useCallback` shape, which oxc documents as unsupported. Oxc PRs 29832 and 30954 merged later that day, after the tag. Oxlint's `rules-of-hooks` is also in the Pedantic category, so it is off under a default correctness setup. Keep ESLint until oxlint covers all 17 rules and a release contains both PRs. Next.js apps follow this pick (practice-next). |
-| Routing | React Router 8 framework mode | a hand-rolled route switch, TanStack Router | Adds type-safe `href`, typed route modules, loaders, and actions. Requires Node 22+, Vite 7+, React 19+, and ESM only. Scaffold with `npx create-react-router@latest`. |
+| Lint for React hooks | ESLint 10 with `eslint-plugin-react-hooks` 7.1 | `oxlint` for the react-hooks rules | Oxlint does not yet cover all 17 rules in the ESLint plugin's recommended preset: its docs mark `config` and `gating` not implemented. Oxc issue 29823 closed 2026-12-07; Oxc PRs 29832 and 30954 merged later that day, after the 1.97.0 tag. Oxlint's `rules-of-hooks` is also in the Pedantic category, so it is off under a default correctness setup. Keep ESLint until oxlint covers all 17 rules and a release contains both PRs. Next.js apps follow this pick (practice-next). |
+| Routing | React Router 8 framework mode | a hand-rolled route switch, TanStack Router | Adds type-safe `href`, typed route modules, loaders, and actions. Requires Node >=22.22 and React >=19.2.7; `@react-router/dev` takes Vite ^7 or ^8; ESM only. Scaffold with `npx create-react-router@latest`. |
 | Server state | `@tanstack/react-query` 5 | `useEffect` plus `fetch` | Caches by `queryKey` and invalidates after a mutation. |
 | Error boundary outside Next | `react-error-boundary` 6 | class boundary boilerplate | Gives `fallback`, `fallbackRender`, `resetErrorBoundary`, and `useErrorBoundary`. In a Next.js app use `catchError` (practice-next). |
 
@@ -51,12 +51,12 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | `useFormState` from `react-dom` | `useActionState` from `react` | 19.0 |
 | Setting state synchronously in an effect | Set it in the handler or derive it in render; the `set-state-in-effect` lint reports the old form | Compiler lint, undated |
 | Manual `useMemo` on every value | React Compiler; keep existing manual memo unless tested, since removing it can change compiled output | Compiler 1.0, 2025-10-07 |
-| `babel` inline option on `@vitejs/plugin-react` | `babel({ presets: [reactCompilerPreset()] })` from `@rolldown/plugin-babel`, with the compiler first in the Babel pipeline; `react({ compiler: true })` uses an experimental Oxc transform | plugin-react 6 |
+| `babel` inline option on `@vitejs/plugin-react` | `babel({ presets: [reactCompilerPreset()] })`, where `babel` comes from `@rolldown/plugin-babel` and `reactCompilerPreset` from `@vitejs/plugin-react`; the compiler runs first in the Babel pipeline (unconfirmed on 2026-12-12); `react({ compiler: true })` uses an experimental Oxc transform | plugin-react 6 |
 | Assuming the compiler stops the whole app at a skipped component | The compiler skips only the components and hooks it cannot analyze and keeps compiling the rest; `eslint-plugin-react-hooks` reports the skips without the compiler installed | Compiler 1.0 |
 | `<ViewTransition>` around an update made outside a transition | Update inside `startTransition`; updates outside a transition are urgent and do not animate | undated |
 | One animation for opposite navigation directions | `addTransitionType('next')` inside the transition chooses an animation by cause | undated |
 | A promise created inside render and passed to `use` | A promise from a cache, a framework, or a Suspense-aware library; a promise created in render warns | undated |
-| Assuming a Suspense fallback waits for suspended siblings | React 19 commits the fallback at once, then pre-warms the suspended siblings | undated |
+| Assuming a Suspense fallback waits for suspended siblings | React 19 commits the fallback at once, then pre-warms the suspended siblings | 19.0 |
 | `ReactDOM.render(<App />, root)` | `createRoot(root).render(<App />)` | 19.0 |
 | `ReactDOM.hydrate(<App />, root)` | `hydrateRoot(root, <App />)` | 19.0 |
 | `ReactDOM.unmountComponentAtNode(root)` | `root.unmount()` | 19.0 |
@@ -65,7 +65,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | `act` from `react-dom/test-utils` | `act` from `react` | 19.0 |
 | `fireEvent` for typing and clicks | `userEvent.setup()` then `await user.click(...)`; every `user-event` 14 call is awaited | undated |
 | `import '@testing-library/jest-dom'` in a Vitest setup | `import '@testing-library/jest-dom/vitest'` in a `setupFiles` entry | jest-dom 8.0 with Vitest 5 |
-| Component tests in the default Vitest environment | Set `test.environment: 'jsdom'`; Vitest defaults to `node` | Vitest 5 |
+| Component tests in the default Vitest environment | Set `test.environment: 'jsdom'`; Vitest defaults to `node` | Vitest config default (undated) |
 
 ## Check the work
 
@@ -81,3 +81,15 @@ timeout 300 pnpm exec vite build
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | refreshing this skill or checking where a fact came from |

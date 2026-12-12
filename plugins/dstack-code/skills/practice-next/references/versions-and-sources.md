@@ -21,7 +21,7 @@ Node.js, TypeScript, Vitest, and the Biome and oxlint lint pick belong to practi
 | Requirement | Value |
 |---|---|
 | Node.js minimum for Next.js 16 | 20.9 |
-| TypeScript minimum | 5.1; `eslint-config-next` 16.5.1 declares `typescript` `>=4.8.4 <6.1.0` as an optional peer |
+| TypeScript minimum | 5.1.3 or higher for async Server Components; `eslint-config-next` 16.5.1 declares `typescript` `>=4.8.4 <6.1.0` as an optional peer |
 | React | `^18.2.0` or `^19.0.0` |
 | Browsers | Chrome 111+, Edge 111+, Firefox 111+, Safari 16.4+ |
 | Vitest 5 with jsdom 31 (for Next.js testing guide) | Node.js 24.15 or later, with `@types/node@24` |

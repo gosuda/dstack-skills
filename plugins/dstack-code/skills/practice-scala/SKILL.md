@@ -9,7 +9,7 @@ This skill makes the agent write Scala 3 as the current compiler reads it, with 
 
 ## Before you write
 
-Read the project's own pins first: `build.sbt` for `scalaVersion` and `scalacOptions`, the sbt version file, `project/plugins.sbt`, `.scalafmt.conf`, `.scalafix.conf`, `.jvmopts`, and any `//> using` directive at the top of a source file. Scala 3.8 and later need JDK 17 or newer. The project's version wins over this skill; never raise a pin unasked. Grounded on 2026-12-12 against Scala 3.10.1.
+Read the project's own pins first: `build.sbt` for `scalaVersion` and `scalacOptions`, the sbt version file, `project/plugins.sbt`, `.scalafmt.conf`, `.scalafix.conf`, `.jvmopts`, and any `//> using` directive at the top of a source file. Scala 3.8 and later need JDK 17 or newer (<https://www.scala-lang.org/news/3.8/>; <https://docs.scala-lang.org/overviews/jdk-compatibility/overview.html>). The project's version wins over this skill; never raise a pin unasked. Grounded on 2026-12-12 against Scala 3.10.1.
 
 ## Picks for new code
 
@@ -94,3 +94,15 @@ To format, run `sbt scalafmtAll` or `scala-cli fmt .`, then run the check again;
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task needs a version pin, a release date, or a source URL |

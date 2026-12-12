@@ -112,4 +112,6 @@ These facts age. When the grounding date is more than 90 days old, or a command 
 | `references/ebpf.md` | the task writes eBPF programs |
 | `references/distributed-systems.md` | the task builds consensus, leader election, or replication |
 | `references/ai-ml-beyond-llm.md` | the task uses ML or vector search beyond LLM calls |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/practices.md` | the task reviews existing code or designs a public API |
 | `references/versions-and-sources.md` | the task refreshes this skill or checks where a fact came from |

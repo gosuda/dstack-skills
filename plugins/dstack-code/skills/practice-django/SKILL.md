@@ -24,7 +24,7 @@ Django `5.2` does not support Python `3.15`. Code written for a `5.2` project mu
 Project settings that are easy to get wrong:
 
 - `ty` infers Django fields and relations only with `django-stubs` `6.1.3+` installed in the project environment.
-- `ruff` selects the Django rules as `DJ`. `S` adds `S308` (`mark_safe`), `S610` (`extra()`), and `S611` (`RawSQL`). `ASYNC`, `DTZ`, and `RUF` complete the set.
+- `ruff` selects the Django rules as `DJ`, the security rules as `S` (their detectors are in `references/security.md`), and `ASYNC`, `DTZ`, and `RUF` as well.
 - `pytest` finds the settings through a TOML table:
 
 ```toml
@@ -122,6 +122,10 @@ Security defaults:
 Settings blocks:
 
 ```python
+import os
+
+SMTP_HOST = os.environ["SMTP_HOST"]
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -137,7 +141,7 @@ STORAGES = {
 MAILERS = {
     "default": {
         "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-        "OPTIONS": {"host": settings.smtp_host, "use_tls": True},
+        "OPTIONS": {"host": SMTP_HOST, "use_tls": True},
     },
 }
 TASKS = {
@@ -169,3 +173,15 @@ timeout 60 uv run python manage.py makemigrations --check --dry-run
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+| --- | --- |
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task pins a package, checks a release or support date, or needs the fixed version of a CVE |

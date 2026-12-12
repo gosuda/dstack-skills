@@ -7,19 +7,19 @@ Grounded on 2026-12-12.
 | Item | Version | Released | Supported until | Source |
 |---|---|---|---|---|
 | NestJS (`@nestjs/core`, `@nestjs/platform-node`, `@nestjs/testing`) | 12.6.3 | 2026-11-26 | no published EOL, maintained | `https://endoflife.date/api/v1/products/nestjs/` |
-| `@nestjs/cli` | 12.0.15 | unconfirmed on 2026-12-12 | follows Nest 12 | `https://registry.npmjs.org/@nestjs/cli/latest` |
-| `@nestjs/config` | 12.1.1 | unconfirmed on 2026-12-12 | follows Nest 12 | `https://registry.npmjs.org/@nestjs/config/latest` |
-| `@nestjs/drizzle` with `drizzle-orm` | 0.0.2 with 0.45.4 | unconfirmed on 2026-12-12 | none published | `https://registry.npmjs.org/@nestjs/drizzle/latest` |
-| `@nestjs/authentication` | 1.0.0 | unconfirmed on 2026-12-12 | none published | `https://registry.npmjs.org/@nestjs/authentication/latest` |
-| `@nestjs/observe` | 0.3.30 | unconfirmed on 2026-12-12 | none published | `https://registry.npmjs.org/@nestjs/observe/latest` |
-| `@nestjs/passport` (for Passport strategies) | 12.0.2 | unconfirmed on 2026-12-12 | none published | `https://registry.npmjs.org/@nestjs/passport/latest` |
-| `class-validator` (legacy DTOs only) | 0.15.1 | unconfirmed on 2026-12-12 | none published | `https://registry.npmjs.org/class-validator/latest` |
-| RxJS | 7.8.2, peer range `^7.1.0` | unconfirmed on 2026-12-12 | none published | `https://registry.npmjs.org/rxjs/latest` |
+| `@nestjs/cli` | 12.0.15 | 2026-11-20 | follows Nest 12 | `https://registry.npmjs.org/@nestjs/cli/latest` |
+| `@nestjs/config` | 12.1.1 | 2026-11-06 | follows Nest 12 | `https://registry.npmjs.org/@nestjs/config/latest` |
+| `@nestjs/drizzle` with `drizzle-orm` | 0.0.2 with 0.45.4 | 2026-10-12 | none published | `https://registry.npmjs.org/@nestjs/drizzle/latest` |
+| `@nestjs/authentication` | 1.0.0 | 2026-12-04 | none published | `https://registry.npmjs.org/@nestjs/authentication/latest` |
+| `@nestjs/observe` | 0.3.30 | 2026-12-02 | none published | `https://registry.npmjs.org/@nestjs/observe/latest` |
+| `@nestjs/passport` (for Passport strategies) | 12.0.2 | 2026-11-13 | none published | `https://registry.npmjs.org/@nestjs/passport/latest` |
+| `class-validator` (legacy DTOs only) | 0.15.1 | 2026-02-26 | none published | `https://registry.npmjs.org/class-validator/latest` |
+| RxJS | 7.8.2, peer range `^7.1.0` | 2025-02-22 | none published | `https://registry.npmjs.org/rxjs/latest` |
 
 Runtime floors:
 
 - Nest 12 runs on Node.js 20.19 or later, or 22.12 or later on the 22.x line.
-- CLI generators need Node.js 22.22.3 or later, 24.15 or later, or 26 or later (unconfirmed on 2026-12-12).
+- CLI generators need Node.js 22.22.3 or later, 24.15 or later, or 26 or later.
 - Nest 11 stays maintained, with active support ended 2026-08-27. Nest 10 and older are end of life.
 
 ## Maintenance checks

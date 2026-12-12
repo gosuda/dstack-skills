@@ -7,16 +7,16 @@ Grounded on 2026-12-12.
 | Item | Version | Released | Supported until | Source |
 |---|---|---|---|---|
 | `hono` | 5.0.1 | 2026-12-10 | no EOL published (unconfirmed on 2026-12-12) | `https://github.com/honojs/hono/releases/tag/v5.0.1` |
-| `hono` v4 line | 4.13.24 | 2026-12-08 | 2027-04-30, security fixes only | `https://github.com/honojs/hono/issues/5707` |
+| `hono` v4 line | 4.13.24 | 2026-12-08 | End of April 2027, security fixes only; the policy ends when Node.js 22 reaches end of life | `https://github.com/honojs/hono/issues/5707` |
 | `@hono/node-server` | 2.1.11 | 2026-11-20 | no EOL published (unconfirmed on 2026-12-12) | `https://registry.npmjs.org/@hono/node-server` |
 | `@hono/cli` | 1.0.0 | 2026-12-08 | no EOL published (unconfirmed on 2026-12-12) | `https://registry.npmjs.org/@hono/cli` |
 | `create-hono` | 0.20.0 | 2026-12-08 | no EOL published (unconfirmed on 2026-12-12) | `https://registry.npmjs.org/create-hono` |
 | `@hono/standard-validator` | 0.4.1 | 2026-10-26 | no EOL published (unconfirmed on 2026-12-12) | `https://registry.npmjs.org/@hono/standard-validator` |
 | `@hono/zod-openapi` (OpenAPI 3.1 when an external schema is required; unpicked for TypeScript-only RPC) | 1.6.4 | 2026-12-04 | no EOL published (unconfirmed on 2026-12-12) | `https://registry.npmjs.org/@hono/zod-openapi` |
-| `hono-openapi` (avoid on Hono v5) | 1.6.0 | unconfirmed on 2026-12-12 | no EOL published | `https://registry.npmjs.org/hono-openapi` |
+| `hono-openapi` (avoid on Hono v5) | 1.6.0 | 2026-11-14 | no EOL published (unconfirmed on 2026-12-12) | `https://registry.npmjs.org/hono-openapi` |
 | `@cloudflare/vitest-plugin` | 1.11.3 | 2026-12-10 | no EOL published (unconfirmed on 2026-12-12) | `https://registry.npmjs.org/@cloudflare/vitest-plugin` |
-| `wrangler` | 4.173.1 | unconfirmed on 2026-12-12 | no EOL published | `https://registry.npmjs.org/wrangler` |
-| `@cloudflare/vite-plugin` | 2.0.3 | unconfirmed on 2026-12-12 | no EOL published | `https://registry.npmjs.org/@cloudflare/vite-plugin` |
+| `wrangler` | 4.173.1 | 2026-12-10 | no EOL published (unconfirmed on 2026-12-12) | `https://registry.npmjs.org/wrangler` |
+| `@cloudflare/vite-plugin` | 2.0.3 | 2026-12-10 | no EOL published (unconfirmed on 2026-12-12) | `https://registry.npmjs.org/@cloudflare/vite-plugin` |
 | Bun | 1.4.5 | 2026-11-19 | no EOL published (unconfirmed on 2026-12-12) | `https://endoflife.date/api/v1/products/bun/` |
 | Deno | 2.9.9 | 2026-12-08 | no EOL published (unconfirmed on 2026-12-12) | `https://endoflife.date/api/v1/products/deno/` |
 
@@ -35,24 +35,23 @@ Runtime adapters, each on the `hono` v5 line (peer `hono` `>=4.13.9 || ^5.0.0-0`
 | Service Worker | `@hono/service-worker` | 1.0.1 | 2026-10-08 |
 | Ant | `@hono/ant` | 1.0.0 | 2026-12-07 |
 
-Runtime floors and notes:
+Runtime floors:
 
-- Hono v5 requires Node.js 22.12.0 or later. Node.js 22 reaches end of life on 2027-04-30.
-- `@hono/cli` 1.0.0 requires Node.js 22.15.0 or later.
-- Keep `hono` and third-party middleware on the same registry in `deno.json`.
-- Router sizes: `hono/tiny` (PatternRouter) fits budgets under 15 KB; `hono/quick` (LinearRouter) suits one-shot environments.
+- Hono v5 requires Node.js 22.12.0 or later (`engines` of `hono` 5.0.1). Node.js 22 reaches end of life on 2027-04-30 (endoflife.date).
+- `@hono/cli` 1.0.0 requires Node.js 22.15.0 or later (`engines` of `@hono/cli` 1.0.0).
 
 ## Maintenance evidence
 
 | Pick or package | Latest checked | Archive status | Advisories seen |
 |---|---|---|---|
-| `hono` 5.0.1 | release tag `v5.0.1` | active | Nov 2026 advisories `GHSA-586x-c76g-h528`, `GHSA-656w-x92q-369m`, and `GHSA-mhwf-w6q6-q58w` patched in 4.13.23; OSV reports no vulnerabilities for 5.0.1 |
-| `@hono/node-server` 2.1.11 | registry | active | `GHSA-8wcc-wqxr-28qp` and `GHSA-qhm2-7mpr-ghjp` fixed in 2.1.10 and 2.1.11; peer `hono` `^4 \|\| ^5.0.0-0` |
-| `@hono/cli` 1.0.0 | registry | active | 0 published |
+| `hono` 5.0.1 | release tag `v5.0.1` | active | No advisory range on the GitHub advisory pages covers 5.x (the ranges end in the 4.13 line, see the v4 row); OSV reports no vulnerabilities for 5.0.1 (unconfirmed on 2026-12-12) |
+| `hono` v4 pins (advisory ranges stop at the 4.13 line, so 5.0.1 is not listed) | v4 release line | active | GHSA-586x-c76g-h528, GHSA-656w-x92q-369m, GHSA-mhwf-w6q6-q58w patched in 4.13.23. GHSA-74fm-fwc7-3fwp (`>= 4.13.11, <= 4.13.17`) and GHSA-39q9-qp46-w8xg (`>= 4.12.16, <= 4.13.17`) patched in 4.13.18. GHSA-4h7h-rv7c-7m2v (`>= 4.5.1, <= 4.13.15`) patched in 4.13.16. GHSA-92p4-j3wq-jmqx (`>= 4.5.1, <= 4.13.17`) and GHSA-h25j-2p75-qj33 (`>= 4.13.16, <= 4.13.17`) patched in 4.13.18. GHSA-46wx-v44x-9hh2 and GHSA-4m76-xfj5-7975 (`< 4.13.16`) patched in 4.13.16 |
+| `@hono/node-server` 2.1.11 | registry | active | `GHSA-8wcc-wqxr-28qp` fixed in 2.1.10 and `GHSA-qhm2-7mpr-ghjp` fixed in 2.1.11; peer `hono` `^4 \|\| ^5.0.0-0` |
+| `@hono/cli` 1.0.0 | registry | active | 0 published (unconfirmed on 2026-12-12) |
 | `@hono/standard-validator` 0.4.1 | registry | active | 0 for validator packages; advisories affect `@hono/oauth-providers`; peer `hono` `>=4.11.2` |
-| `@hono/zod-openapi` 1.6.4 | registry | active | `GHSA-mrhx-c7xc-m3w5` and `GHSA-m95q-7qp3-xv42` do not affect `zod` 4.6.7; peer `hono` `>=4.10.0` |
+| `@hono/zod-openapi` 1.6.4 | registry | active | `GHSA-mrhx-c7xc-m3w5` and `GHSA-m95q-7qp3-xv42` do not affect `zod` 4.6.7 (unconfirmed on 2026-12-12); peer `hono` `>=4.10.0` |
 | `hono-openapi` 1.6.0 | registry | active | peer range `^4.11.2` does not cover Hono v5; avoid |
-| `@cloudflare/vitest-plugin` 1.11.3 | registry | active | advisories checked |
+| `@cloudflare/vitest-plugin` 1.11.3 | registry | active | advisories checked (unconfirmed on 2026-12-12) |
 | Bun 1.4.5, Deno 2.9.9 | endoflife | maintained | none checked |
 
 Adoption evidence: none recorded on 2026-12-12.
@@ -60,11 +59,22 @@ Adoption evidence: none recorded on 2026-12-12.
 ## Sources
 
 - `https://github.com/honojs/hono/releases/tag/v5.0.1`
+- `https://github.com/honojs/hono/security/advisories/GHSA-74fm-fwc7-3fwp`
+- `https://github.com/honojs/hono/security/advisories/GHSA-39q9-qp46-w8xg`
+- `https://github.com/honojs/hono/security/advisories/GHSA-4h7h-rv7c-7m2v`
+- `https://github.com/honojs/hono/security/advisories/GHSA-92p4-j3wq-jmqx`
+- `https://github.com/honojs/hono/security/advisories/GHSA-46wx-v44x-9hh2`
+- `https://github.com/honojs/hono/security/advisories/GHSA-4m76-xfj5-7975`
+- `https://github.com/honojs/hono/security/advisories/GHSA-h25j-2p75-qj33`
 - `https://github.com/honojs/hono/releases/tag/v5.0.0`
 - `https://github.com/honojs/hono/issues/5707`
+- `https://github.com/honojs/hono/security/advisories/GHSA-586x-c76g-h528`
+- `https://github.com/honojs/hono/security/advisories/GHSA-656w-x92q-369m`
+- `https://github.com/honojs/hono/security/advisories/GHSA-mhwf-w6q6-q58w`
+- `https://github.com/honojs/node-server/security/advisories/GHSA-qhm2-7mpr-ghjp`
+- `https://github.com/honojs/node-server/security/advisories/GHSA-8wcc-wqxr-28qp`
 - `https://github.com/honojs/hono/security/advisories`
 - `https://github.com/honojs/node-server/releases`
-- `https://github.com/honojs/node-server/security/advisories`
 - `https://github.com/honojs/middleware/security/advisories`
 - `https://github.com/honojs/cli/security/advisories`
 - `https://github.com/cloudflare/workers-sdk/security/advisories`

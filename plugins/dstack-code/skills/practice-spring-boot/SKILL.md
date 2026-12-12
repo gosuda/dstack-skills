@@ -41,7 +41,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | Jackson | `com.fasterxml.jackson.databind.ObjectMapper` | `tools.jackson.databind.json.JsonMapper`; `jackson-annotations` keeps `com.fasterxml.jackson.annotation` | 4.0 |
 | Jackson | an `ObjectMapper` bean meant to override auto-configuration (silently ignored) | a `JsonMapper` or `XmlMapper` bean | 4.0 |
 | Jackson | `@JsonComponent`, `@JsonMixin`, `Jackson2ObjectMapperBuilderCustomizer` | `@JacksonComponent`, `@JacksonMixin`, `JsonMapperBuilderCustomizer` | 4.0 |
-| Jackson | `spring.jackson.read.*`, `spring.jackson.write.*` | `spring.jackson.json.read.*`, `spring.jackson.json.write.*`; the read and write settings then apply to CBOR, JSON, and XML | 4.0, 4.1 |
+| Jackson | a JSON-only setting used for a feature that CBOR, JSON, and XML share | `spring.jackson.read.*` and `spring.jackson.write.*` for features common to CBOR, JSON, and XML; `spring.jackson.json.read.*` and `spring.jackson.json.write.*` stay for JSON-only features | 4.1 |
 | Jackson | only well-known modules registered | every Jackson module on the classpath is registered; disable with `spring.jackson.find-and-add-modules=false` | 4.0 |
 | Jackson | `com.fasterxml.jackson.core:jackson-databind` in Security | `tools.jackson.core:jackson-databind` | Security 7.0 |
 | Jackson | `SecurityJackson2Modules` | `SecurityJacksonModules` on a `JsonMapper.Builder` | Security 7.0 |
@@ -55,7 +55,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | HTTP | read timeout `0` rejected on some clients | `0` means no timeout; negative values are rejected; set a timeout on every outbound call | Framework 7.1 |
 | HTTP | `WebClient` ignoring JVM proxy properties | `WebClient` on Reactor Netty applies `https.proxyHost` | Framework 7.1 |
 | HTTP | cookies handled by hand for auto-configured clients | `spring.http.clients.cookie-handling` | 4.1 |
-| Web | `server.forward-headers-strategy: native` | `server.request.header.forwarded.strategy: web-server`, or `framework` on Tomcat and Jetty | Boot 4.2 |
+| Web | `server.forward-headers-strategy: native` | `server.request.header.forwarded.strategy` with `web-server` (formerly `native`), `framework`, or `none` | Boot 4.2 |
 | Web | `X-Forwarded-Prefix` honored by default | ignored unless `server.request.header.forwarded.use-prefix: true` | Boot 4.2 |
 | Web | the `Forwarded` header as the default | `X-Forwarded-*` is the default; `server.request.header.forwarded.naming: rfc-7239` switches to `Forwarded` | Boot 4.2 |
 | Web | `server.tomcat.use-relative-redirects` (default false), `server.tomcat.additional-tld-skip-patterns`, `server.tomcat.redirect-context-root` | `server.tomcat.servlet.use-relative-redirects` (default true), and the other two under `server.tomcat.servlet.` | Boot 4.2 |
@@ -65,12 +65,12 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | Web | `ProblemDetail.instance` set by the framework to the request path | not set; set `instance` yourself | Framework 7.1 |
 | Web | unhandled exceptions rendered only by `ResponseEntityExceptionHandler` | `configurer.renderUnhandledExceptions(true)` in `WebMvcConfigurer` | Framework 7.1 |
 | Web | `HandlerMappingIntrospector` as a `CorsConfigurationSource` | removed, with no replacement | Framework 7.1 |
-| Web | unlimited nested request parameters | depth 5 for `WebDataBinder`; deeper paths return 400 | Framework 7.1.1 |
+| Web | unlimited nesting depth in property paths | a nesting depth limit of 100 for `DataBinder` and `WebDataBinder` by default; deeper request parameter paths return 400 Bad Request | Framework 7.1 |
 | Web | duplicate or valueless MIME parameters accepted | rejected with `InvalidMediaTypeException` | Framework 7.1 |
 | Web | `spring.session.redis.*` | `spring.session.data.redis.*` | Boot 4.0 |
 | Web | `spring.dao.exceptiontranslation.enabled` | `spring.persistence.exceptiontranslation.enabled` | Boot 4.0 |
 | Web | `@DefaultValue` with a literal placeholder | `@DefaultValue` may hold `${...}` placeholders, resolved at binding | Boot 4.2 |
-| Observability | `management.tracing.enabled` | `management.tracing.export.enabled` | Boot 4.0 |
+| Observability | `management.tracing.enabled` | `management.tracing.export.enabled` | Boot 4.0 (old name unconfirmed on 2026-12-12; the new name is in the Boot 4.2 property appendix) |
 | Observability | `http.server.requests` error `none` for a handled 5xx | the error tag holds the exception name | Framework 7.1 |
 | Observability | default observation names | `management.observations.conventions=open-telemetry` opts into OpenTelemetry semantic conventions | Boot 4.2 |
 | Observability | health probe groups as the only health setup | liveness and readiness groups are on by default; disable with `management.endpoint.health.probes.enabled=false` | Boot 4.0 |
@@ -101,7 +101,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | Security | a separate Spring Authorization Server version property | `spring-security.version` | Boot 4.0 |
 | Security | JWT authorities taken from one claim name only | `spring.security.oauth2.resourceserver.jwt.authorities-claim-expressions` | Boot 4.1 |
 | Build | `-DskipTests` expected to skip AOT test processing | only `-Dmaven.test.skip=true` skips it | Boot 4.1 |
-| Build | `jarmode=layertools` | `jarmode=tools`; layertools is removed | Boot 4.1 |
+| Build | `jarmode=layertools` | `jarmode=tools` (unconfirmed on 2026-12-12); layertools is removed | Boot 4.1 |
 | Build | `<loaderImplementation>CLASSIC</loaderImplementation>` | removed | Boot 4.0 |
 | Build | fully executable jar launch scripts | removed; run `java -jar` | Boot 4.0 |
 | Build | `spring-boot.run.useTestClasspath` | `spring-boot.run.testClasspath` with `off`, `dependencies`, or `all` | Boot 4.2 |
@@ -112,7 +112,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | Build | `spring.devtools.livereload.enabled` on by default | disabled by default; the feature is deprecated | Boot 4.0, 4.1 |
 | Build | `org.springframework.boot.env.EnvironmentPostProcessor` | `org.springframework.boot.EnvironmentPostProcessor` | Boot 4.0 |
 | Build | `org.springframework.boot.BootstrapRegistry` | `org.springframework.boot.bootstrap` | Boot 4.0 |
-| Build | a run image pinned by the builder | set both `builder` and `runImage` to fixed versions for reproducible images; the builder no longer pins the run image (version unconfirmed on 2026-12-12) | unconfirmed |
+| Build | a run image left to the builder default | set `runImage` to a fixed tag for a reproducible image; Boot 4.2 defaults to `paketobuildpacks/ubuntu-resolute-run-tiny:latest` | 4.2 |
 
 ## Check the work
 
@@ -127,3 +127,15 @@ Maven: `-DskipTests` no longer skips AOT test processing (4.1); use `-Dmaven.tes
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task needs a version pin, a release date, or a source URL |

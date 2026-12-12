@@ -17,10 +17,10 @@ Read `composer.json` and `composer.lock` first, then `phpunit.xml`, `phpstan.neo
 
 | Pick | Replaces | Why |
 |---|---|---|
-| Type checker: PHPStan 2.4.0 at level `max`, with `phpstan-strict-rules` | Psalm | 28.8M monthly downloads against Psalm's 2.8M; `max` is the strictest of the levels 0 to 10 |
-| Test runner: PHPUnit 13.5.2 | Pest 5.4.0 | Pest 5.4.0 requires PHPUnit `^13.4.7`; PHPUnit has 38.0M monthly downloads against Pest's 14.7M |
-| Formatter: PHP-CS-Fixer 3.95.33 with `@PER-CS` | `PHP_CodeSniffer` 4.0.4 | `@PER-CS` is the PER Coding Style 2.0 that replaces PSR-12; `PHP_CodeSniffer` 4.0.4 ships only PSR-12 |
-| Property testing: Eris 1.4.0 | `innmind/black-box` 7.0.1 | 296k monthly downloads against black-box's 28k |
+| Type checker: PHPStan 2.4.0 at level `max`, with `phpstan-strict-rules` | Psalm | 28.9M monthly downloads against Psalm's 2.8M; `max` is the strictest of the levels 0 to 10 |
+| Test runner: PHPUnit 13.5.2 | Pest 5.4.0 | Pest 5.4.0 requires PHPUnit `^13.4.7`; PHPUnit has 38.2M monthly downloads against Pest's 14.7M |
+| Formatter: PHP-CS-Fixer 3.95.33 with `@PER-CS` | `PHP_CodeSniffer` 4.0.4 | `@PER-CS` tracks the PER Coding Style (php-fig.org publishes PER Coding Style 3.1; PHP-CS-Fixer 3.95.33 aliases `@PER-CS` to `@PER-CS3x0`, which its rule-set docs call PER 3.0) that replaces PSR-12; `PHP_CodeSniffer` 4.0.4 ships PSR-1, PSR-2, and PSR-12 with no PER standard |
+| Property testing: Eris 1.4.0 | `innmind/black-box` 7.0.1 | 298k monthly downloads against black-box's 28k |
 | Upgrade codemods: Rector 2.9.4; `vendor/bin/rector src --dry-run` first, then drop `--dry-run` to apply | manual version upgrades | automates version upgrades |
 
 Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
@@ -38,7 +38,7 @@ Syntax and types:
 | `array_key_last()` to read the last value | `array_first()` and `array_last()` | 8.5 |
 | Integer microsecond delays | `Time\Duration` values | 8.6 |
 | `max(0, min($v, 100))` bounds | `clamp($v, 0, 100)` | 8.6 |
-| Integer `SORT_ASC` flags in new APIs | `SortDirection` enum cases; integer flags accept wrong values without complaint | 8.6 |
+| Integer `SORT_ASC` flags in new APIs | `SortDirection` enum cases; integer flags accept wrong values without complaint | 8.6 (unconfirmed on 2026-12-12) |
 | Silently dropped return values | `#[\NoDiscard]` on the function | 8.5 |
 | Userland deprecation in a docblock only | `#[\Deprecated]` on functions, methods, and class constants | 8.4 |
 
@@ -92,3 +92,14 @@ timeout 600 vendor/bin/phpunit --no-coverage
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task checks a pinned version, a support date, or the source behind a claim |

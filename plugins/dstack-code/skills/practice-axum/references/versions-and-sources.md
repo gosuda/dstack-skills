@@ -26,7 +26,7 @@ No crate in this table has a published end-of-support date; each row holds until
 
 ## Maintenance check
 
-Checked 2026-12-12: every pinned crate is stable, not yanked, with 0 OSV vulns. Downloads: `sqlx` 216M against `diesel` 51M and `sea-orm` 32M; `utoipa` 74M against `okapi` 2M; `argon2` 92M against `bcrypt` 28M; `jsonwebtoken` 277M. `axum` docs name `tokio` and `hyper` as its targets.
+Checked 2026-12-12: every pinned crate is stable, not yanked, with 0 OSV vulns. Downloads: `sqlx` 216M against `diesel` 51M and `sea-orm` 32M; `utoipa` 74M against `okapi` 2M; `argon2` 92M against `bcrypt` 28M; `jsonwebtoken` 277M.
 
 ## Sources
 

@@ -6,7 +6,7 @@ Repair a concrete TypeScript type problem: a `tsc` error, an `any` to eliminate,
 
 ## Record the baseline first
 
-Run `tsc --noEmit` and capture the full error output before any edit. If unrelated errors already exist, also run a scoped `tsc --noEmit` over the target files and record both counts. Measure "no new errors" against the scoped baseline when the tree is dirty, and report pre-existing errors separately.
+Run `tsc --noEmit` and capture the full error output before any edit. If unrelated errors already exist, filter the `tsc --noEmit` output to the target files (rather than passing file paths to `tsc`) and record both the full and target-file counts. Measure "no new errors" against the target-file baseline when the tree is dirty, and report pre-existing errors separately.
 
 ## Apply the narrowest mechanism per item
 
@@ -24,7 +24,7 @@ Classify each error or requested repair and apply the narrowest fix without wide
 - Array or index access: take element types with `T[number]`, using `as const` or `satisfies` for readonly tuple inference and variadic tuples (`[...T, U]`) for push or prepend.
 - Deep inference: recurse with conditional types bounded by a depth counter generic to avoid instantiation-depth errors.
 
-After each edit, re-run `tsc --noEmit` scoped to changed files; revert and try a narrower fix if new errors appear outside the baseline.
+After each edit, re-run `tsc --noEmit` and filter diagnostics to the changed files; revert and try a narrower fix if new errors appear outside the baseline.
 
 ## Cover each mechanism with type tests
 
@@ -40,12 +40,11 @@ TS 7 adopts the 6.0 defaults and turns removed options into hard errors, so repa
 - Out-of-scope call-site breakage: revert, list broken call sites and required contract changes, and wait for scope approval.
 - Instantiation depth exceeded: bound recursion with a counter generic, or report the limit and propose a runtime fallback if unbounded depth is genuinely required.
 
-Report in order: baseline count, final count, `any` eliminated, mechanisms applied, scoped per-edit run status, and full-project run status.
+Report in order: baseline count, final count, `any` eliminated, mechanisms applied, per-edit filtered run status, and full-project run status.
 
 ## Sources
 
-- `https://registry.npmjs.org/typescript/latest`
-- `https://github.com/microsoft/TypeScript/releases`
-- `https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/`
-- `https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/`
-- `https://oxc.rs/docs/guide/usage/linter/type-aware`
+- https://registry.npmjs.org/typescript/latest
+- https://github.com/microsoft/TypeScript/releases
+- https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/
+- https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/

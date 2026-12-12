@@ -83,7 +83,7 @@ let handle = thread::spawn(move || {
     worker_data.iter().sum::<u32>()
 });
 
-let total = handle.join().expect("thread panicked");
+let total = handle.join().expect("worker thread does not panic");
 ```
 
 ### Interior mutability: Cell<T> and RefCell<T>
@@ -132,11 +132,11 @@ let shared_counter = Arc::new(Mutex::new(0usize));
 let worker_counter = Arc::clone(&shared_counter);
 
 let handle = thread::spawn(move || {
-    let mut guard = worker_counter.lock().expect("lock poisoned");
+    let mut guard = worker_counter.lock().expect("counter lock is not poisoned");
     *guard += 1;
 });
 
-handle.join().expect("thread failed");
+handle.join().expect("worker thread does not panic");
 ```
 
 ### Thread-safe initialization: OnceLock<T> and LazyLock<T>
@@ -175,7 +175,6 @@ Raw pointers bypass borrow checker invariants. They can be null, dangling, unali
 2. Alignment: The pointer must be properly aligned for `T`.
 3. Validity and initialization: The pointer must point to an initialized instance of `T` within a live allocation that has not been deallocated.
 4. Aliasing rules: No mutable raw pointer may alias active references or concurrent accesses that violate exclusivity.
-5. Safety rationale: Precede every `unsafe` block with an explicit `// SAFETY:` explanation detailing why these invariants hold, satisfying `clippy::undocumented_unsafe_blocks`.
 
 ```rust
 let value: i32 = 100;
@@ -187,20 +186,24 @@ let raw_pointer: *const i32 = &value;
 let inspected_value = unsafe { *raw_pointer };
 ```
 
-## References
+## Leaks and unsafe trait promises
 
-- [The Rust Reference: Send and Sync Traits](https://doc.rust-lang.org/reference/special-types-and-traits.html#send-and-sync)
-- [The Rust Standard Library: std::sync::LazyLock](https://doc.rust-lang.org/std/sync/struct.LazyLock.html)
-- [The Rust Standard Library: std::cell::Cell](https://doc.rust-lang.org/std/cell/struct.Cell.html)
-- [The Rust Standard Library: std::cell::RefCell](https://doc.rust-lang.org/std/cell/struct.RefCell.html)
-- [The Rust Standard Library: std::sync::RwLock](https://doc.rust-lang.org/std/sync/struct.RwLock.html)
-- [The Rust Standard Library: std::sync::Mutex](https://doc.rust-lang.org/std/sync/struct.Mutex.html)
-- [The Rustonomicon - The Dark Arts of Unsafe Rust](https://doc.rust-lang.org/nomicon/)
-- [Rust Atomics and Locks](https://marabos.nl/atomics/)
+- Leaks are memory safe, so the compiler does not stop them. Two `Rc<T>` values that point at each other through `RefCell<T>` form a cycle whose strong counts never reach 0, so neither value is dropped. Make the back edge a `Weak<T>` from `Rc::downgrade`: weak references do not express ownership, and a cycle that includes them is broken once the strong counts reach 0. `std::sync::Weak` does the same for `Arc`, for example child-to-parent links in a tree.
+- Unsafe code cannot rely on destructors to run. `mem::forget` is safe, and a reference-counted cycle skips destructors in safe code.
+- `Send` and `Sync` are unsafe traits. A manual `unsafe impl Send` or `unsafe impl Sync` is a promise the compiler does not check, and an incorrect one can cause undefined behavior.
+- `LazyLock` poisoning cannot be recovered: when the initialization closure panics, every later access panics, while a poisoned `Mutex` still hands back its data through `PoisonError::into_inner()`.
 
 ## Sources
-https://blog.rust-lang.org/2026/10/01/Rust-1.99.0/
-https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/
-https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-extern.html
-https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-attributes.html
-https://doc.rust-lang.org/stable/releases.html
+https://doc.rust-lang.org/reference/special-types-and-traits.html#send-and-sync
+https://doc.rust-lang.org/std/sync/struct.LazyLock.html
+https://doc.rust-lang.org/std/sync/struct.OnceLock.html
+https://doc.rust-lang.org/std/cell/struct.Cell.html
+https://doc.rust-lang.org/std/cell/struct.RefCell.html
+https://doc.rust-lang.org/std/sync/struct.RwLock.html
+https://doc.rust-lang.org/std/sync/struct.Mutex.html
+https://doc.rust-lang.org/std/sync/struct.Weak.html
+https://doc.rust-lang.org/std/ptr/index.html
+https://doc.rust-lang.org/book/ch15-06-reference-cycles.html
+https://doc.rust-lang.org/nomicon/poisoning.html
+https://doc.rust-lang.org/nomicon/leaking.html
+https://doc.rust-lang.org/nomicon/send-and-sync.html

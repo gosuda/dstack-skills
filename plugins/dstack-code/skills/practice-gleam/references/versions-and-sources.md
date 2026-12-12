@@ -6,14 +6,14 @@ Grounded on 2026-12-12.
 
 | Item | Version | Released | Supported until | Source |
 |---|---|---|---|---|
-| Gleam | `1.19.2` | 2026-10-12 | Latest minor only, no LTS line | https://github.com/gleam-lang/gleam/releases |
+| Gleam | `1.19.2` | 2026-10-12 | Typically the latest minor; no LTS line | https://github.com/gleam-lang/gleam/releases |
 | Erlang/OTP | `29` | 2026-05-11 | 2029-05-11 | https://endoflife.date/api/v1/products/erlang/ |
 | `gleam_stdlib` | `1.3.1` | 2026-12-07 | Current `1.x` line | https://hex.pm/api/packages/gleam_stdlib |
 | `gleeunit` | `1.11.0` | 2026-06-07 | Current `1.x` line | https://hex.pm/api/packages/gleeunit |
 | `glinter` | `2.19.2` | 2026-07-26 | Current `2.x` line | https://hex.pm/api/packages/glinter |
 | `qcheck` | `1.0.5` | 2026-08-19 | Current `1.x` line | https://hex.pm/api/packages/qcheck |
 
-Gleam releases roughly every one to three months; only the latest minor receives bug and security fixes. Gleam `1.18` and later support Erlang/OTP `29` and `28`. The JavaScript target requires ECMAScript `2022` or newer.
+Gleam ships a new minor release every 1 to 3 months. Typically only the latest minor receives bug and security fixes. Gleam `1.18` and later support Erlang/OTP `29` and `28`. The JavaScript target requires ECMAScript `2022` or newer.
 
 ## Pick maintenance checks
 

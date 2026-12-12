@@ -91,11 +91,9 @@ Pass data by value when:
 
 ### When to avoid ownership transfer
 
-- Accept borrowed slices (`&[T]`, `&str`) in public APIs instead of owned containers (`Vec<T>`, `String`) when data is only read.
-- Iterate over collections by reference (`&collection`) instead of cloning the collection.
 - Mutate existing buffers in place via `&mut T` rather than allocating replacement values.
 
-### Copy-on-Write with `Cow`
+### Copy on write with `Cow`
 
 Use `std::borrow::Cow` when data is frequently read without transformation, but occasionally requires mutation or owned allocation:
 
@@ -122,7 +120,7 @@ Stack allocation provides constant-time allocation and cache locality. Heap allo
 ### Allocation guidelines
 
 - Place small, fixed-size data structures on the stack.
-- Avoid transferring large types (>512 bytes) by value across call boundaries. Passing large structures by value generates multi-word memory copies across stack frames. Pass them by reference (`&T`, `&mut T`).
+- Pass large `Copy` types by reference (`&T`, `&mut T`). Clippy's pedantic `large_types_passed_by_value` lint flags by-value `Copy` arguments of at least `pass-by-value-size-limit` bytes (default `256`); it skips exported functions by default.
 - Break infinite size in recursive data structures with `Box`:
   ```rust
   enum OctreeNode<T> {
@@ -134,21 +132,20 @@ Stack allocation provides constant-time allocation and cache locality. Heap allo
   ```rust
   let heap_buffer: Box<[u8]> = vec![0u8; 65536].into_boxed_slice();
   ```
-- Use small-vector optimization libraries (`smallvec`, `arrayvec`) when collections contain few elements in the common case, remaining stack-allocated until capacity thresholds spill to the heap.
+- When collections hold few elements in the common case, `smallvec::SmallVec` stores them inline and spills to a heap allocation past its inline capacity (`spilled()` reports it). `arrayvec::ArrayVec` has a fixed capacity and never spills: `push` panics when the vector is full, and `try_push` returns a `CapacityError`.
 
 ### Function inlining strategy
 
 - Inlining within a single crate is determined automatically by compiler optimization passes.
-- Functions called across crate boundaries cannot be inlined unless marked with `#[inline]` or compiled with Link-Time Optimization (LTO).
+- Since Rust 1.75.0, rustc makes small functions cross-crate inlinable automatically in optimized builds. Larger non-generic functions called from another crate need `#[inline]` or Link-Time Optimization (LTO) to be inlined there.
 - Apply `#[inline]` to small, performance-critical accessor functions and generic abstractions across crate boundaries.
 - Avoid speculative `#[inline(always)]` annotations without profiling proof; forcing inlining can bloat code size, causing instruction cache misses.
 
 ## Zero-cost abstractions and iterators
 
-Rust iterators are evaluated lazily and compile into tight loops equivalent to or faster than manual indexing:
+Iterator pipelines compile into tight loops:
 
 - Prefer iterator pipelines over indexed `for` loops. The compiler eliminates bounds checking during sequential iterator consumption.
-- Avoid creating intermediate collections. Chaining `.map()`, `.filter()`, and `.take()` does not allocate. Do not call `.collect::<Vec<_>>()` unless an explicit intermediate allocation or indexed random access is necessary.
 
 ```rust
 fn compute_total(records: &[u32]) -> u32 {
@@ -163,6 +160,10 @@ fn compute_total(records: &[u32]) -> u32 {
 
 ## Sources
 https://docs.rs/criterion/latest/criterion/
-https://doc.rust-lang.org/stable/clippy/lints.html
-https://blog.rust-lang.org/2026/10/01/Rust-1.99.0/
-https://doc.rust-lang.org/stable/releases.html
+https://github.com/flamegraph-rs/flamegraph
+https://www.brendangregg.com/flamegraphs.html
+https://clippy.rust-lang.org/stable/index.html
+https://doc.rust-lang.org/stable/releases.html#version-1750-2023-12-28
+https://doc.rust-lang.org/reference/attributes/codegen.html#the-inline-attribute
+https://docs.rs/smallvec/latest/smallvec/struct.SmallVec.html
+https://docs.rs/arrayvec/latest/arrayvec/struct.ArrayVec.html

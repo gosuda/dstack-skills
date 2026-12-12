@@ -20,7 +20,7 @@ Grounded on 2026-12-12 against `svelte` `5.60.2` and `@sveltejs/kit` `3.5.2`.
 | Formatter (`.svelte`) | Prettier `3` with `prettier-plugin-svelte` `4` | `biome` | Overrides TypeScript practice for `.svelte` files: plugin `4` is the only line formatting Svelte `5` syntax, while `biome` reports false positives on `.svelte` files |
 | Linter (`.svelte`) | ESLint `9` with `eslint-plugin-svelte` `3` | `oxlint` and `biome` | Overrides TypeScript practice for `.svelte` files: adds Svelte and a11y rules plus type-aware checks via `typescript-eslint` on TypeScript `6`, while `biome` leaves Svelte rules off and reports false positives on `.svelte` files |
 | Type checker | `svelte-check` `4.8` (via `sv check` or `svelte-check`) | `tsc --noEmit` | Overrides TypeScript practice: checks `.svelte` markup, CSS, and TypeScript in one pass |
-| TypeScript pin | `typescript` `6.0.3` | `typescript` `7.0.2` | Overrides TypeScript practice: `svelte-check` `4.8.0` runs TypeScript `7` mode (`--tsgo`) only on pre-release `7.1+`, which is experimental and leaves SvelteKit route files untyped |
+| TypeScript pin | `typescript` `6.0.3` | `typescript` `7.0.2` | Overrides TypeScript practice: `svelte-check` `4.8.0` runs TypeScript `7` mode (`--tsgo`) only on pre-release `7.1+`, which is experimental and does not implicitly type SvelteKit route files (exports need explicit annotations from `./$types`) |
 | Route errors | `error` and `fail` with `App.Error` in `src/app.d.ts` | `throw new Error` inside `load` | Kit renders the nearest `+error` boundary and types `App.Error` once |
 
 Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
@@ -38,14 +38,14 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | `<svelte:component this={C} />` | `<C />` | Svelte `5.0` |
 | `<svelte:self />` | Import the component file and render `<Self />` | Svelte `5.0` |
 | `class:active={on}` | `class={{ active: on }}` or `class={[...]}` | Svelte `5.16` |
-| `use:action` for DOM sync | `{@attach}` from `svelte/attachments` | Svelte `5.29` |
+| `use:action` for DOM sync | `{@attach}` (with types and helpers in `svelte/attachments`) | Svelte `5.29` |
 | `compilerOptions.experimental.async` or `experimental.remoteFunctions` enabled for new code | Keep both off for new code (`async` defaults on only in Svelte `6`); where already enabled, use `<svelte:boundary>` (`pending`, `failed`, `onerror`) and `$effect.pending()`, and keep `await` out of bindings, transitions, animations, and attachments (compile error) | Svelte `5.36` / SvelteKit `3.0` |
 | `setContext` with string keys | `createContext<T>()` returning `[get, set, has]` | Svelte `5.40` (`has` in `5.57`) |
 | `{@const total = ...}` | `{const total = ...}` declaration tag | Svelte `5.56` |
 | `{@debug value}` | `$inspect(value)` or `$inspect.trace()` | Svelte `5.60` |
 | Invalid modifiers on `transition:`, `in:`, or `out:` | Valid transition modifiers only (compile error otherwise) | Svelte `5.60` |
 | `kit` options in `svelte.config.js`; generated `$lib` alias | Pass options to `sveltekit({ adapter: adapter() })` in `vite.config.js` (top-level `csrf.trustedOrigins`, `paths.origin`, `tracing: { server: true }` with `src/instrumentation.server.js`; Vercel `edge` runtime is removed); import `#lib/format.js` with an explicit extension under `package.json` `imports` | SvelteKit `3.0` |
-| `$app/stores` (`$page`), `base`, `assets`, `resolveRoute` | Read `page.url.pathname` from `$app/state` during render only (never inside `load`); build asset paths with `asset('logo.svg')` (no leading slash) and route paths with `resolve('/blog/[slug]', { slug })` (keeps leading slash) | SvelteKit `3.0` |
+| `$app/stores` (`$page`), `base`, `assets`, `resolveRoute` | Read `page.url.pathname` from `$app/state` during render only (never inside `load`); build asset paths with `asset('logo.svg')` (no leading slash) and route IDs with `resolve('/blog/[slug]', { slug })` (only route IDs keep a leading slash; pathnames drop it) | SvelteKit `3.0` |
 | `$env/*` modules | Declare in `src/env.ts` with `defineEnvVars` from `@sveltejs/kit/env`; import `$app/env/private` or `$app/env/public` | SvelteKit `3.0` |
 | `error(404, { message: '...' })` | `error(404, 'Not found', { code })` (string message second, extra data third); `handleError` now receives every error | SvelteKit `3.0` |
 | `invalidateAll()`, `pushState()`, `replaceState()` | `refreshAll()`; `goto(path, { shallow: true, state })` | SvelteKit `3.0` |
@@ -55,7 +55,6 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 - State and typing helpers: pass `$state.snapshot(value)` to `structuredClone` or external APIs that cannot read a proxy; use `$state.eager(value)` only for immediate feedback to a user action; use `$state` class fields instead of stores; use `createSubscriber` to observe external state; type page and layout props with `PageProps` and `LayoutProps` from `./$types`.
 - Config files: `tsconfig.json` extends `$app/tsconfig` (keep `isolatedModules` and `verbatimModuleSyntax` on, with explicit `include` and `exclude`); service workers use `src/service-worker/tsconfig.json` extending `$app/tsconfig/service-worker`. Flat `eslint.config.js` needs `extraFileExtensions: ['.svelte']` and `projectService: true` for `.svelte` files (`npx sv add eslint prettier vitest playwright` wires configs).
 - Minimum floors and packaging: `@sveltejs/kit` `3.5.2` requires Node `>= 22.17`, TypeScript `>= 6`, Vite `>= 8.0.12`, Svelte `>= 5.57.1`, and `@sveltejs/vite-plugin-svelte` `7`. `@sveltejs/package` `3.0.3` reads `package.json` instead of generating one.
-- Component and rune tests: mount with `mount(Component, { target, props })` and `unmount` from `svelte`, or `@testing-library/svelte` with `@testing-library/user-event` for dynamic markup; wrap runes tests in `.svelte.test.ts` with `$effect.root(() => ...)` and flush with `flushSync()`. Manual Vitest setup needs `test.environment: 'jsdom'` and `resolve.conditions: ['browser']` while `VITEST` is set.
 
 ## Check the work
 
@@ -74,3 +73,15 @@ Pass `--fail-on-warnings` to `svelte-check` when warnings must fail the check, o
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds async tasks, shared state, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | refreshing a tool version or checking where a fact came from |
