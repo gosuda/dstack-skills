@@ -1,6 +1,6 @@
 ---
 name: ci-cd
-description: 'Use when setting up or modifying CI/CD pipelines, quality gates, test runners, or deployment pipeline configuration through workflow files. Not for triggering a deployment.'
+description: 'Use when setting up or modifying CI/CD pipelines, quality gates, test runners, or deployment pipeline configuration through workflow files, built minimal, fast, and inside a time budget by default. Not for triggering a deployment.'
 ---
 
 # Author pipelines and deployment configuration that stay local
@@ -19,7 +19,37 @@ Gather the rest of the inputs before authoring: the quality gates the project re
 
 Every PR or MR and every push to main passes the same sequence: lint, type check, unit tests, build, integration tests, E2E (optional at construction; when included, blocking), security audit, bundle size. The order is fixed across ecosystems; only the commands change. Representative commands: Node with `pnpm exec biome check .`, `pnpm exec tsc --noEmit`, `pnpm exec vitest run`, `pnpm run build`; Python with `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright`, `uv run pytest`, `uvx pip-audit`; Rust with `cargo clippy`, `cargo test`, `cargo build`, `cargo audit`. On GitLab the same order becomes `stages:` in `.gitlab-ci.yml` (one stage per gate, same sequence) with merge request pipelines scoped by `rules: - if: $CI_PIPELINE_SOURCE == 'merge_request_event'` (https://docs.gitlab.com/ci/pipelines/merge_request_pipelines/). Add no stages the user did not request.
 
-Every gate blocks. No gate may be skipped. When lint fails, fix lint; when a test fails, fix the code. Never disable the rule or skip the test, and never re run a flaky test instead of fixing the flakiness.
+Every gate blocks. No applicable gate may be skipped. When lint fails, fix lint; when a test fails, fix the code. Never disable the rule or skip the test, and never re run a flaky test instead of fixing the flakiness.
+
+## Keep the pipeline minimal, fast, and inside a time budget
+
+These defaults apply to every pipeline you write or change, without being asked. A budget the user states replaces the matching default, and you never raise a line yourself.
+
+| Line | Default | What it bounds |
+|---|---|---|
+| One job | 10 minutes | The job timeout, written into the file (`timeout-minutes` on GitHub, `timeout` on GitLab); never leave the provider default |
+| Pull request pipeline | 10 minutes | Wall time from trigger to the last blocking gate |
+| Workflow files | 1 for gates, 1 more per deployment target | The number of files that run on a change |
+| Matrix entries | 1 per supported target the user names | Operating systems, runtimes, and versions |
+
+Minimal:
+
+- Write the fewest workflows, jobs, and steps that run every applicable gate. A gate with nothing to check in this project, such as bundle size for a library that ships no bundle, gets no job; list it as not applicable with the reason.
+- Add each action, service, cache, and matrix entry only for a requirement you can name in one sentence. Prefer a plain command over a third-party action.
+- Trigger each run once: a pull request and its push must not start the same jobs twice.
+- When you change a pipeline, delete the jobs, steps, and variables the change makes dead.
+
+Fast:
+
+- Run the cheap gates first so a lint or type error fails in seconds, and run gates that do not depend on each other in parallel.
+- Cancel the superseded run when a pull request gets a new push. Never cancel a run on the default branch or a deployment.
+- Cache dependencies keyed on the lockfile, and cache the compiler's incremental output where the toolchain supports it. Install from the lockfile only.
+- Build once and hand the artifact to the later jobs; never rebuild per job.
+- Fetch the shallowest history the jobs need.
+- Split the tests into a fast tier and a slow tier. Shard a tier only when its measured time is over the job line.
+- Skip a job by changed paths only when the forge still reports the required check as passed; a skipped required check blocks the merge.
+
+A pipeline that cannot meet the pull request line with every gate blocking is not fixed by dropping a gate. Report the slowest jobs with the time each needs, and propose the cut: a cache, a split, or moving a named slow gate to the default branch, which needs the user's word. With no pipeline history to measure, write the timeouts, state that the wall time is unmeasured, and say which job you expect to be slowest.
 
 ## Reference secrets, never store them
 
@@ -52,8 +82,8 @@ Stop with a report naming exactly what is missing and what was tried, leaving ed
 
 Keep all completed gate configuration on a partial result, but never commit a pipeline missing a blocking gate, a secret boundary, or a rollback. Platform side merge gates (required approvals, unresolved discussions, draft state, project merge policy) are enforced by the forge, not authored here; never treat CI green as merge approval and never bypass those gates from pipeline configuration.
 
-Before handing back, verify every element: all gates present in order, the pipeline running on every PR or MR and push to main, secrets referenced via env vars, deployment carrying a rollback mechanism, and local schema validation passing.
+Before handing back, verify every element: every applicable gate present in order, the job timeouts written, the pipeline running on every PR or MR and push to main, secrets referenced via env vars, deployment carrying a rollback mechanism, and local schema validation passing.
 
 ## What you hand back
 
-The written `.github/workflows/*.yml` or `.gitlab-ci.yml` (per the detected provider) plus deployment configuration files implementing the fixed gate order, blocking gates, secret references via environment variables, a deployment rollback mechanism with local schema validation, plus a report listing files written and per check pass or fail status. No deployment triggered.
+The written `.github/workflows/*.yml` or `.gitlab-ci.yml` (per the detected provider) plus deployment configuration files implementing the fixed gate order, blocking gates, secret references via environment variables, a deployment rollback mechanism with local schema validation, plus a report listing files written, per check pass or fail status, the time budget with the measured or unmeasured wall time, and the gates listed as not applicable. No deployment triggered.

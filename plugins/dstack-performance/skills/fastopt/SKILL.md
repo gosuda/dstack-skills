@@ -1,34 +1,65 @@
 ---
 name: fastopt
-description: 'Use when a suspected hot path or named code region needs read-only optimization hypotheses, benchmark designs, and complexity-neutral cold simplifications without waiting for benchmarks or changing code. Not for a single measured fix: use optimize. Not for measured-floor campaigns: use optimize-extremely.'
+description: 'Use when a suspected hot path or named code region should get cheaper now, without a benchmark campaign. Applies the changes that remove work and add no complexity, proves behavior unchanged, and measures on a short or small-set workload. Not for a single measured fix that may add complexity: use optimize. Not for measured-floor campaigns: use optimize-extremely.'
 ---
 
 # Fastopt
 
-Your job is to turn suspected hot paths or a named code region into labeled optimization hypotheses, falsifiable benchmark designs, and (when analyzing hot and cold paths together) complexity-neutral cold simplifications while refusing complexity theater. This skill is read-only: no file, VCS, credential, paid, published, deployed, or remote change. Everything leaves as chat output, and you make no speed claim. A single measured fix belongs to `optimize`, and a full measured campaign belongs to `optimize-extremely`; naming a peer never runs it. A path that stays blocked is reported as blocked with its reason, never reshaped into success.
+Your job is to make a named path cheaper now. Read it, find the work it does that it need not do, remove that work, and prove the behavior did not change. Fastopt applies only changes that pass two tests together: the path does less work by construction, and the code is no more complex than before. Such a change needs no benchmark campaign, because it is cheap to check and leaves the code no worse. Every optimization that buys speed with complexity (a cache, an index, a new layer, a concurrency scheme) stays a labeled hypothesis with the benchmark design that would settle it; that trade needs a measurement first, and the measured fix belongs to `optimize`.
+
+You edit source inside the named path or region and nothing else. The work is local and reversible, rollback is reverting the edits, and nothing is committed, published, or changed remotely. Changes the user already made to the target stay as they are.
 
 ## Name and bound the paths
 
-Work only on the suspected paths, file, function, call site, or named code region the user supplies, plus the workload or input shape that makes a path potentially hot. Do not widen to unrelated code or drift into a repository-wide survey. Prior measurements, profiling traces, or environment constraints are welcome when offered; absent measurements mean unmeasured, never evidence of slowness. If the target path or region is missing or ambiguous, ask the user to name it and stop rather than guess or analyze from memory.
+Work only on the paths, file, function, call site, or region the user names, plus the workload or input shape that makes a path hot. Do not widen to unrelated code or drift into a repository-wide survey. Prior measurements and profiles are welcome when offered; a path with no measurement is unmeasured, never proven slow. If the target is missing or ambiguous, ask the user to name it and stop.
 
-## Read each path before theorizing
+## Read each path before changing it
 
-Read the source and surrounding call graph read-only, and record the call frequency, loop depth, allocation density, branches, and I/O or syscall blocking that plausibly dominate cost. Every named path gets read and its cost-plausible elements recorded before any hypothesis is written. If a path in a hot-and-cold region sweep cannot be classified from available evidence, label it unclassified and exclude it from simplification proposals.
+Read the source and the surrounding call graph. Record what plausibly dominates cost: call frequency, loop depth, allocation density, branches, and blocking I/O or system calls.
 
-## Label every cost a hypothesis, never a finding
+Find the checks that assert the path's results, and run them once before any edit so a later failure is yours to explain. A check that only reaches the path, or that compares it with a saved output, does not cover it. A path whose checks are red before any edit, or that has no such check, gets no edit: report it, leave its changes as proposals, and go on with the other paths. This step is done when every named path is read, its cost elements are recorded, and its covering checks are green or the path is set aside.
 
-Each hot-path observation carries its assumed workload, its assumed dominant operation, its basis, and its assumed magnitude rank, with no speed claim attached. Anything unmeasured is marked unmeasured; do not infer slowness from absence of data.
+## Apply the changes that remove work
 
-## Design the benchmark that could settle it
+A change is admitted only when all three hold, and you state each in one line:
 
-Every hypothesis gets a benchmark design naming the metric, baseline (explicitly unmeasured when absent, never invented), variant, workload generator, warm-up, repetition count, noise controls, and falsification condition under which the hypothesis is rejected. Keep any implied change scoped to the named path; do not propose edits outside it or assume a fix is correct. If a hypothesis cannot be tested without mutating code, state the minimal mutation that would unblock measurement and the reason it blocks, then stop before performing it.
+- Less work by construction: name the passes, allocations, calls, copies, or complexity class that go away. Count the work the change adds as well, on every input shape the path takes, the empty one included.
+- No added complexity: no new abstraction, wrapper, flag, cache layer, indirection, or shared state.
+- Same behavior: results, ordering, error semantics, and side effects are unchanged.
 
-## Propose only complexity-neutral cold simplifications
+A change whose balance of work is unclear is a hypothesis, not an edit. Changes of the admitted kind:
 
-When evaluating cold paths in a named region, accept a cold candidate only if the change adds no new abstraction, wrapper, configuration flag, caching layer, or indirection: the result must be no more complex than the original. For example, removing a redundant intermediate collection qualifies when removal preserves behavior, reduces allocations, and adds no branch, wrapper, cache, flag, or indirection. State each accepted candidate's specific simplification and why it adds no complexity; treat it as a proposal only, with no edit and no measured-savings claim.
+| Change | Work removed |
+|---|---|
+| Merge passes over the same data into one | A full traversal per merged pass |
+| Hoist a loop-invariant computation out of the loop | The repeated computation on every later iteration |
+| Drop an intermediate collection, or size it once | Allocations and copies |
+| Reuse a value already computed in scope | A repeated lookup or call |
+| Return or break as soon as the answer is known | The iterations after the answer |
+| Use the standard operation with the lower complexity class when the data already fits it | The difference between the classes |
+| Send one batched call where the interface already offers it | The extra round trips |
+| Delete work whose result nothing reads | All of it |
 
-Refuse complexity theater: reject any proposed optimization that introduces a new abstraction, wrapper, flag, caching layer, or indirection whose complexity cost exceeds the gain it claims, recording both the complexity cost and the claimed gain as refused rather than valid.
+Make one change at a time. After each change, rerun the covering checks, measure it as the next section says, and keep or revert it before you start the next change. A change that fails a check is reverted at once. This step is done when every admitted change is kept and green, or reverted with its reason.
+
+## Measure on a short workload or a small set
+
+A short workload exercises the path and finishes in under ten seconds. A small set counts: when the full workload or the full validation run is too big or heavy, use a scaled-down input or a subset that still exercises the path, and label its numbers `small-set`.
+
+Measure before and after with the same command and the same input, at least five runs each, and report the medians with their spread. Revert a change whose median is slower by more than the spread of the before runs. A change inside that spread stays, labeled `no measurable difference`, because it removed work and added nothing.
+
+With no short workload and no small set, label the change `unmeasured` and say what it removes by construction. Make no speed claim for an unmeasured change.
+
+## Leave the trades as hypotheses
+
+An optimization that fails the admission test is not applied. Record it as a hypothesis with its assumed workload, its assumed dominant operation, its basis, its assumed magnitude rank, and the complexity it would add. Give it a benchmark design: the metric, the baseline (marked unmeasured when absent, never invented), the variant, the workload generator, warm-up, repetitions, noise controls, and the condition under which the hypothesis is rejected.
+
+A candidate that would change behavior is rejected, and listed with the behavior it would change.
+
+## Simplify the cold paths in the region
+
+When the named region holds cold paths, give them the same admission test, the same checks, and the same measurement. A cold path you cannot classify from the evidence is labeled unclassified and left alone.
 
 ## What you hand back
 
-A chat report with, per suspected hot path, one labeled hypothesis (workload, dominant operation, basis, magnitude rank, no speed claim) and one benchmark design (metric, baseline status, variant, workload generator, warm-up, repetitions, noise controls, falsification condition); plus, when cold-path analysis applies, complexity-neutral cold simplification proposals, explicit complexity-theater refusals (cost and claimed gain), and unclassified paths marked excluded. Blocked paths are reported as blocked with the reason. No mutation, no speed claim.
+The changes kept, each with the work it removed and its label: measured with before and after medians (marked `small-set` where that applies), `no measurable difference`, or `unmeasured`. The changes reverted, each with its reason. The hypotheses not applied, each with its added complexity and its benchmark design. The candidates rejected for changing behavior. The unclassified paths and the paths set aside for lack of a covering check. The check commands and their results after the last edit. A path that stays blocked is reported as blocked with its reason.

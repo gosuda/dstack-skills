@@ -4,6 +4,7 @@
 | abi-and-calling-conventions | dstack-native | Coding | Use when explaining System V AMD64, ARM AAPCS, RISC-V psABI, stack frames, variadic calls, or FFI register rules. |
 | abstract-well | dstack-core | Coding | Use when the user wants to classify abstractions as useful, bad, or busy and keep one shallow level. |
 | accessibility-engineering | dstack-design | Design | Use when auditing an existing web interface for WCAG 2.2 AA conformance, triaging accessibility findings, or remediating keyboard, screen-reader, contrast, and focus violations. |
+| agent-evals | dstack-testing | Coding | Use when an LLM feature, prompt, skill, or tool-using agent needs an eval: a task set with graders, run over repeated trials, that says whether a change helped or broke something. |
 | append-run-log | dstack-run | Coding | Use when a completed agent run must be recorded as durable, queryable evidence. |
 | architect | dstack-core | Coding | Use when non-trivial code needs a design, codebase architecture needs improving through survey and deepening, or one module needs targeted interface narrowing, seams, or testability. |
 | architecture-simplification | dstack-core | Coding | Use when the user explicitly asks to simplify an architecture, collapse modules or crates, or cut a dependency graph within approved boundaries. |
@@ -19,6 +20,7 @@
 | autoplan | dstack-core | Coding | Use when the user runs /autoplan on a plan or idea. |
 | autowatch | dstack-core | Coding | Use when the user asks for autonomous end-to-end work from request to an open PR or MR, or asks to watch and iteratively or continuously resolve PR comments, PR CIs, PR conflicts, and Main CI across one PR, all open PRs, or a repository. |
 | bakeoff | dstack-planning | Productivity | Use when choosing well needs developing competing solutions or artifact implementations (`fidelity: artifact`) to a defined brief beyond their current form. |
+| behavior-testing | dstack-testing | Coding | Use when a requirement or business rule must become executable scenarios of observable behavior at a public seam, written as given, when, then examples. |
 | brainstorm | dstack-core | Coding | Use when capturing or refining notes, a transcript, a brain dump, or an existing idea, or when a concrete visual question is clearer shown in a local browser. |
 | breaking-driven | dstack-core | Coding | Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". |
 | browser-testing | dstack-testing | Coding | Use when building, debugging, or verifying browser or Electron UI behavior with live before-and-after evidence, or running browser tests for PR- or branch-affected pages. |
@@ -30,7 +32,8 @@
 | cascade-dedup | dstack-skills | Productivity | Use when prompt-doctrine is duplicated, drifted, or conflicting across output-style embeds and external harness AGENTS files. |
 | catchup | dstack-core | Coding | Use when the human returns after a gap, cannot follow the project, asks what happened, wants to recover prior session work and current status before resuming, or wants a visual HTML recap page. |
 | chain-vulnerability-scanner | dstack-security | Security | Use when an Algorand, Cairo, Cosmos SDK, Solana, Substrate, or TON codebase needs vulnerability scanning with reachability-backed findings. |
-| ci-cd | dstack-infra | Infrastructure | Use when setting up or modifying CI/CD pipelines, quality gates, test runners, or deployment pipeline configuration through workflow files. |
+| chaos-testing | dstack-testing | Coding | Use when a running system must show that it withstands real faults (a killed process, a lost dependency, latency, a full disk) through a chaos experiment against a steady-state hypothesis on a local or disposable environment. |
+| ci-cd | dstack-infra | Infrastructure | Use when setting up or modifying CI/CD pipelines, quality gates, test runners, or deployment pipeline configuration through workflow files, built minimal, fast, and inside a time budget by default. |
 | ci-fix | dstack-core | Coding | Use when "CI is red", "fix the checks", or "make CI green" on a PR, branch, or default branch (Main CI), one check needs classifying, or a bounded sweep runs. |
 | clarify | dstack-core | Coding | Use when the user says "clarify", "what is ambiguous here", or when a prompt or spec reads as under-specified before planning. |
 | code-generation-and-backends | dstack-native | Coding | Use when reading llc output, tracing IR through legalization and instruction selection, or scoping a new LLVM target. |
@@ -58,7 +61,7 @@
 | dedup-skills | dstack-skills | Productivity | Use when asked to deduplicate a skill tree, fold overlapping skills, or cut the skill count: analyze, gate per family, then fold. |
 | deep-research | dstack-research | Research | Use when the user asks to research a topic and produce a thorough sourced report. |
 | define-goalstate | dstack-planning | Productivity | Use when the user wants the finished-system contract for a piece of work: behavior, protocols, allowed, forbidden, and impossible states with a state-space proof. |
-| deps-upgrade | dstack-code | Coding | Use when dependency upgrades need batching for CVEs, a major release, forced compatibility, a scheduled or vulnerability-triggered sweep. |
+| deps-upgrade | dstack-core | Coding | Use when dependency upgrades need batching for CVEs, a major release, forced compatibility, a scheduled or vulnerability-triggered sweep. |
 | design | dstack-design | Design | Use when starting UI work, defining palettes or tokens, fixing AI-generic UI, or persisting a design system to DESIGN.md (modes: implement, persist). |
 | design-gate-brainstorming | dstack-planning | Productivity | Use when creative work is requested with no approved design, or a raw idea or repository must be developed into an approved design document. |
 | developer-advocacy | dstack-marketing | Marketing | Use when preparing a conference talk, workshop, demo, podcast appearance, or building-in-public brief. |
@@ -80,6 +83,7 @@
 | developer-video | dstack-marketing | Marketing | Use when preparing a developer video script, storyboard, demo runbook, and accessibility checklist. |
 | diagnose-loop-health | dstack-run | Coding | Use when a configured loop misbehaves, produces unexpected results, or its setup soundness is questioned. |
 | diamond-task | dstack-run | Coding | Use when one issue or PR is too large for a worker and partitions into disjoint write sets. |
+| differential-testing | dstack-testing | Coding | Use when one implementation must be checked against a reference (an older version, a port, an upstream tool, a second engine) by running both over a corpus and classifying every difference. |
 | dimensional-analysis | dstack-code | Coding | Use when code mixes units, fixed-point precisions, scaling factors, rates, prices, shares, or conversions. |
 | do-it-now | dstack-core | Coding | Use when the user asks to finish the whole task now, clear active todos, or unblock undone implementation without deferred phases or follow-up remainders, or says do it now, do all, or don't ask. |
 | docs-practices | dstack-core | Coding | Use when deciding whether a durable document, ADR, plan, or spec is needed, checking its invariant quality, scope, and naming, extracting lasting contracts or ADRs from work, or checking active contracts and ADRs bidirectionally against code. |
@@ -89,14 +93,17 @@
 | drift-detect | dstack-research | Research | Use when roadmap, plans, or docs may have drifted from code, or when restarting a stalled project. |
 | dstack-guide | dstack-core | Coding | Use when the user asks which dstack skill or chain of skills to use for a situation and names no skill, which route to take across skills, or what must exist before a named skill. |
 | dynamic-linking | dstack-native | Coding | Use when debugging shared library load failures, setting RPATH or RUNPATH, applying soname versioning, writing dlopen plugins, or intercepting with LD_PRELOAD. |
+| e2e | dstack-testing | Coding | Use when user journeys must be proven end to end through the real running system, by authoring, running, or repairing e2e tests or by verifying a finished feature through its real entry point. |
+| e2e-light | dstack-testing | Coding | Use when a change needs a fast near-end-to-end check and full e2e discipline costs more than the answer is worth. |
 | elf-inspection | dstack-native | Coding | Use when examining ELF binaries with readelf, objdump, nm, or ldd: dependencies, symbols, sections, relocations, build IDs, or hardening, or when enabling RELRO, PIE, stack canaries, FORTIFY_SOURCE, CET, CFI, or seccomp filters, or checking a binary with checksec. |
 | enforce-workflow-constraints | dstack-run | Coding | Use when any bounded workflow starts or reaches an action, path, proposal, or merge boundary. |
 | environment-contract-audit | dstack-infra | Infrastructure | Use when environment-dependent code, templates, or deployment configuration changes, or when runtime configuration is missing. |
 | exhaustive | dstack-core | Coding | Use when asked to prove coverage, find missing cases, or enumerate state, decision, requirement, or behavior space. |
 | explain-concept | dstack-learn | Productivity | Use when a concept needs making clear rather than practising: explain simply, why does this exist, draw it, or simplify for a beginner. |
 | explainer-artifact | dstack-learn | Productivity | Use when asked to create an explainer document for a concept, diff, idea, or work recap. |
+| exploratory-testing | dstack-testing | Coding | Use when a feature or build needs an unscripted search for defects under a charter: explore a target with chosen techniques to discover a named kind of problem, in one bounded session with notes and reproduced findings. |
 | explore | dstack-core | Coding | Use when asked to explore the codebase to map structure, symbols, and dependencies. |
-| fastopt | dstack-performance | Coding | Use when a suspected hot path or named code region needs read-only optimization hypotheses, benchmark designs, and complexity-neutral cold simplifications without waiting for benchmarks or changing code. |
+| fastopt | dstack-performance | Coding | Use when a suspected hot path or named code region should get cheaper now, without a benchmark campaign. |
 | feedback-sweep | dstack-run | Coding | Use when asked to /feedback-sweep [setup\|reconfigure] [mode:non-interactive]. |
 | figure-it-out | dstack-run | Coding | Use when non-trivial work should run a matched playbook to verified real-surface completion, or a bespoke workflow when none fits. |
 | final-grain | dstack-design | Design | Use when asked to push an already-working artifact to finished composition, texture, and feel. |
@@ -131,7 +138,7 @@
 | how | dstack-research | Research | Use when the user asks "how does X work" and wants an architecture walkthrough of the code path or subsystem, including its gotchas. |
 | humanizer-plain | dstack-writing | Writing | Use when prose in English, Korean (기계 문체, 번역투, 행정 문체), or French needs rewriting into plain, clear, natural language while keeping meaning, facts, and register intact. |
 | humanizer-ste | dstack-writing | Writing | Use when rewriting technical English or Korean procedures, runbooks, manuals, or operating guides (절차서, 운영 지침, 매뉴얼, 장애 대응 문서) toward ASD-STE100 Simplified Technical English or controlled Korean: short sentences, one instruction per step, conditions before actions, unified terms, and warnings before risky steps. |
-| ideate-multiple-agents | dstack-planning | Productivity | Use when the user wants divergent ideas or an independently generated candidate pool grounded in the working repository. |
+| ideate-multiple-agents | dstack-core | Coding | Use when the user wants divergent ideas or an independently generated candidate pool grounded in the working repository. |
 | idiomatic-rust | dstack-rust | Coding | Use when writing, reviewing, or refactoring Rust code. |
 | implement-spec | dstack-run | Coding | Use when a ticket DAG from a complete specification needs parallel execution into a verified integration branch, with an optional green draft pull request or merge request on explicit approval. |
 | influence-and-negotiation | dstack-planning | Productivity | Use when the user invokes /influence-and-negotiation to prepare for, respond in, or debrief an agreement-seeking interaction. |
@@ -140,6 +147,7 @@
 | kernel-internals | dstack-native | Coding | Use when diagnosing scheduler latency, kmalloc vs vmalloc, page cache, meminfo under pressure, or OOM victim choice, or when reading kernel/sched, mm, or fs source. |
 | let-fate-decide | dstack-planning | Productivity | Use when the user says let fate decide, YOLO, dealer choice, surprise me, whatever, or delegates a vague choice in a casual or playful tone, or when you are about to pick arbitrarily between valid options. |
 | lighter-checks | dstack-testing | Coding | Use when verification is looping, would re-run untouched code, or duplicates an established proof. |
+| load-testing | dstack-testing | Coding | Use when a service must show how it behaves under load: its latency percentiles and error rate at a target arrival rate, the rate where it stops meeting its bar, or its behavior under a spike or a long soak, measured open-loop on a local or disposable target. |
 | make | dstack-native | Coding | Use when writing or debugging Makefiles, understanding pattern rules and automatic dependency generation, managing CFLAGS/LDFLAGS, or diagnosing incremental build, phony targets, or recursive make. |
 | make-pr-easy-to-review | dstack-git | Coding | Use when a human explicitly asks to reshape or annotate one pull request for review. |
 | map-corpus | dstack-learn | Productivity | Use when the user points to a study-material folder and asks to make it teachable. |
@@ -148,6 +156,7 @@
 | memories | dstack-knowledge | Productivity | Save durable memories from user statements or session history, and audit or clean stale, orphaned, or duplicate memories. |
 | memory-model | dstack-native | Coding | Use when choosing memory orderings for C++ or Rust atomics, reasoning about happens-before, writing lock-free patterns, or diagnosing data races. |
 | mermaid-to-proverif | dstack-security | Security | Use when a crypto Mermaid sequenceDiagram needs a ProVerif model for secrecy, authentication, replay, or forward-secrecy checks. |
+| metamorphic-testing | dstack-testing | Coding | Use when code has no practical expected output to check against (search and ranking, numeric and scientific code, compilers, machine-learning or LLM features) and needs metamorphic relations that tie the outputs of related inputs together. |
 | minimalism-driven | dstack-core | Coding | Use when writing or restructuring code, before adding a helper, wrapper, config key, or dependency, or when the user asks for minimal or DRY code. |
 | minimap | dstack-planning | Productivity | Use when the user needs a compact read-only current-work view from Git state, recorded test evidence, and optional graph.yaml. |
 | model-challenge | dstack-skills | Productivity | Use when a user requests an independent Codex or Gemini review of uncommitted code, a branch diff, or a specific commit. |
@@ -181,7 +190,7 @@
 | production-go | dstack-native | Coding | Use when writing, reviewing, debugging, or architecting Go code. |
 | project-findings-onto-graph | dstack-security | Security | Use when graph-backed security analysis is needed: project SARIF or reviewer findings onto a program graph; build or query a multi-language graph; summarize Trailmark structure; map smart-contract entry points; compare two refs or snapshots; or hunt confirmed vulnerability variants with pattern or graph seeding. |
 | proof | dstack-writing | Writing | Use when asked to publish, read, comment on, suggest to, or pull a Proof collaborative markdown document. |
-| proof-driven | dstack-core | Coding | Use when property-based testing, theorem proving, or formal proof tactics require zero unproven properties. |
+| proof-driven | dstack-core | Coding | Use when property-based testing, theorem proving in Lean or another prover, or formal proof tactics require zero unproven properties, built as modules that check inside a complexity and compute budget. |
 | propose-issue | dstack-git | Coding | Use when the user asks to propose an issue, file or open a bug report, or turn a reported defect into a tracked issue. |
 | prototype | dstack-design | Design | Use when committing the wrong product answer would be expensive to unwind and a cheap sketch cannot settle how it should work, feel, or read. |
 | punishing-practices | dstack-planning | Productivity | Use when a workflow, plan, diff, or completed work cycle must be checked for practices that punish the project later. |
@@ -194,7 +203,7 @@
 | resolve | dstack-core | Coding | Use when resolving local review feedback (analyze or reception), an audit-tool report batch, or mode-driven GitHub PR or GitLab MR feedback batches (summary, interactive, autonomous, parallel:open, or parallel:merged via follow-up PRs). |
 | resolve-merge-conflicts | dstack-core | Coding | Use when a merge, rebase, cherry-pick, or stash pop stops on conflicts. |
 | resolve-pr-comments | dstack-core | Coding | Use when resolving GitHub PR or GitLab MR review threads, top-level comments, and review bodies (single named PR/MR, current branch, comment/thread URL, or parallel:open and parallel:merged with auto-followup PRs). |
-| retro | dstack-core | Coding | Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back. |
+| retro | dstack-core | Coding | Use when finished work needs an evidence-backed look-back (a session, period, milestone, or cycle), when session history or skill invocations should be mined for friction, repeated workflows, preferences, or skill gaps, when a task needs proof that a skill does or does not cover it, or when skills, instructions, or setup should be improved from that evidence. |
 | reverse-engineering | dstack-native | Coding | Use when triaging an unknown binary, decompiling with Ghidra, scripting radare2, or diffing two builds for patched functions. |
 | review | dstack-core | Coding | Use when asked to review a named diff, pull request, merge request, code changes, snippet, or branch for bugs, regressions, tests, standards, or a deep multi-pass audit (standard or depth mode). |
 | review-fix-loop | dstack-core | Coding | Use when review and repair must repeat iteratively or continuously until green across local diffs, open GitHub PRs or GitLab MRs (comments, CIs, conflicts), Main CI, or auto-followup PRs for merged PRs. |
@@ -222,8 +231,8 @@
 | show-review | dstack-review | Coding | Use when the user wants a per-finding visual walk through a diff, PR, or MR. |
 | simd-intrinsics | dstack-performance | Coding | Use when reading auto-vectorization reports, writing SSE2, AVX2, or NEON intrinsics, or fixing vectorization failures. |
 | simplify | dstack-core | Coding | Use when the user asks to simplify a change-set, diff, branch, module, file set, or dependency slice without losing required behavior, removing dead code, unused settings, and redundant wrappers or routing structural cuts to the owning level. |
+| simulation-testing | dstack-testing | Coding | Use when a concurrent, distributed, or stateful system needs deterministic simulation testing: the whole system run on one seed with time, network, storage, and scheduling simulated, faults injected from that seed, and invariants checked on every step. |
 | size-the-run | dstack-run | Coding | Use when a run could be over- or under-powered, before dispatching a subagent, or the user asks how hard to think about a task. |
-| skill-gap-finder | dstack-core | Coding | Use when the user suspects no installed skill covers a task and wants proof. |
 | skill-scanner | dstack-core | Coding | Use when a user asks to scan, audit, or validate a skill for security issues. |
 | slicing-code-context | dstack-code | Coding | Use when an exact symbol, path, entrypoint, or line range can bound a focused code question or patch proposal under a fixed source budget. |
 | sloplint | dstack-core | Coding | Use when running sloplint, interpreting its findings or exit status, configuring an explicitly requested scan, or fixing reported code-quality defects in any of its thirty languages. |
@@ -243,7 +252,7 @@
 | teach | dstack-learn | Productivity | Use when the user wants a course, a learning workspace, or ongoing teaching across sessions, with cited lessons and retention-gated advancement. |
 | terraform-style-check | dstack-infra | Infrastructure | Use when writing, reviewing, or generating Terraform HCL that must pass fmt and validate. |
 | tests-adversarial | dstack-core | Coding | Use when hardening error handling, validating boundary behavior, or hunting silent failures. |
-| tests-practices | dstack-core | Coding | Use when developing a fix or feature test-first, plan a TDD build, or work red-to-green in slices. |
+| tests-practices | dstack-core | Coding | Use when developing a fix or feature test-first, plan a TDD build, work red-to-green in slices, or choose a testing style for a clause. |
 | tests-purge-unneeded | dstack-core | Coding | Use when a legacy, slow, or duplicate test suite needs purging, a post-refactor sweep is due, or types cover a contract. |
 | thumbnail-accuracy-scorecard | dstack-design | Design | Use when thumbnail concepts need real-size, accuracy-first scoring without misleading claims. |
 | to-greenfield | dstack-core | Coding | Use when the user says greenfield this or rescue this codebase, names a field (dark, red, blue, or brown), or diagnoses a subsystem. |
@@ -257,7 +266,7 @@
 | typescript-best-practices | dstack-typescript | Coding | Use when TypeScript needs shaping toward narrow types, unions, exhaustive variants, and strict flags, or when fixing tsc errors, failing inference, and generic, mapped, or branded type mechanisms. |
 | ui-animation | dstack-design | Design | Use when the user invokes /ui-animation to build spring, easing, gesture, and choreographed animations with correct physics and reduced-motion support. |
 | unslop | dstack-core | Coding | Use when prose is drafted or edited, reviewed for AI tells, or the user asks to remove AI patterns, humanize, or add voice. |
-| validation-first-driven | dstack-core | Coding | Use when protocols, workflows, concurrency, or lifecycle state need states, transitions, and temporal properties. |
+| validation-first-driven | dstack-core | Coding | Use when protocols, workflows, concurrency, or lifecycle state need states, transitions, and temporal properties, modeled as small machines inside a complexity and compute budget. |
 | vector-forge | dstack-security | Security | Use when crypto implementations and a vector harness need mutation-driven cross-implementation test vector expansion. |
 | verification-before-completion | dstack-core | Coding | Use when a task, feature, or fix is called done, complete, finished, or fixed, or before a commit, PR, or next task. |
 | viral-opportunity-scout | dstack-marketing | Marketing | Use when asked to find distribution opportunities for a template, tool, or artifact. |
@@ -270,10 +279,9 @@
 | weekly-review | dstack-knowledge | Productivity | Use when asked to summarize authored work over the last week or a named date range, commit range, or branch. |
 | wizard | dstack-run | Coding | Use when a human must perform steps only they can, such as provisioning infrastructure, entering credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. |
 | work-records-summary | dstack-knowledge | Productivity | Use when the user asks to discover, group, and summarize work records across multiple systems for a given period or project. |
-| workflow-evidence-mining | dstack-knowledge | Productivity | Use when mining authorized chat or workflow history for repeated processes (mode: replay-verified) or workflow preferences (mode: preferences). |
 | worktree | dstack-git | Coding | Use when work needs an isolated git worktree: new work, an existing ref, a gated feature workspace, a manifest-tracked loop run, or a candidate patch captured without touching the current checkout. |
 | writing-for-agents | dstack-core | Coding | Use when authoring or restructuring an agent-consumed document, a SKILL.md or skill directory, an AGENTS.md, CLAUDE.md, or rules file, writing skills, or deciding a skill split-or-monolith disclosure question. |
-| writing-tla-plus-specs | dstack-testing | Coding | Use when a protocol, concurrent algorithm, or design needs a model-checked TLA+ or Alloy spec, or a TLC or Apalache trace needs reading. |
+| writing-tla-plus-specs | dstack-testing | Coding | Use when a protocol, concurrent algorithm, or design needs a model-checked TLA+ or Alloy spec, split into modules that check inside a complexity and compute budget, or a TLC or Apalache trace needs reading. |
 | yara-rule-authoring | dstack-security | Security | Use when writing, reviewing, optimizing, validating, or migrating YARA or YARA-X malware-detection rules, including CRX or DEX rules. |
 | zeroize-audit | dstack-security | Security | Use when auditing C, C++, or Rust secret-handling code to verify zeroization survives compiler optimization. |
 | zig-cross | dstack-native | Coding | Use when building Zig or C for another platform with Zig: target triples, -mcpu features, zig cc cross-compiles, multi-target build.zig, bare-metal Cortex-M, or WebAssembly. |

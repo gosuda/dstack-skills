@@ -2,7 +2,7 @@
 
 DStack workflows for shaping intent into approved plans, specs, and task lists.
 
-21 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
+20 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -56,7 +56,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-planning:<na
 | from-perspective | Use when an answer is wanted from one named seat only: breaking, business, career, codebase, human, impact, innovation, moat, rent-seeking, skeptic, or stability. |
 | graph-backbone | Use when defining, revising, or gate-replanning the project structural backbone in project-root graph.yaml. |
 | gut-check | Use when a user asks for a gut-check on a decision or action, or asks whether enough is known to proceed. |
-| ideate-multiple-agents | Use when the user wants divergent ideas or an independently generated candidate pool grounded in the working repository. |
 | influence-and-negotiation | Use when the user invokes /influence-and-negotiation to prepare for, respond in, or debrief an agreement-seeking interaction. |
 | let-fate-decide | Use when the user says let fate decide, YOLO, dealer choice, surprise me, whatever, or delegates a vague choice in a casual or playful tone, or when you are about to pick arbitrarily between valid options. |
 | minimap | Use when the user needs a compact read-only current-work view from Git state, recorded test evidence, and optional graph.yaml. |

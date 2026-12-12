@@ -5,6 +5,21 @@ All notable changes to Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.7] - 2026-12-12
+### Added
+- Added ten testing skills to `dstack-testing`, each with a stated budget that ends the run when it is spent: `e2e`, `e2e-light`, `behavior-testing`, `chaos-testing`, `exploratory-testing`, `load-testing`, `simulation-testing`, `metamorphic-testing`, `differential-testing`, and `agent-evals`.
+
+### Changed
+- Made `fastopt` apply the changes that remove work and add no complexity instead of reporting hypotheses only, and pointed the `optimize` and `optimize-extremely` routes at the new job.
+- Merged `workflow-evidence-mining` and `skill-gap-finder` into `retro` as the `workflows` and `skill-gap` modes, and made `retro` apply confirmed improvements to skills, instruction files, and setup.
+- Moved `deps-upgrade` from `dstack-code` and `ideate-multiple-agents` from `dstack-planning` into `dstack-core`.
+- Made `ci-cd` write pipelines that are minimal, fast, and inside a time budget by default.
+- Let `fastopt`, `optimize`, and `optimize-extremely` measure on a small set when the full workload or validation run is too heavy, with every such number labeled `small-set`.
+- Added a test and CI time budget, a testing-styles reference, and a best-practices reference to `tests-practices`, and made a module split with a complexity and compute budget mandatory in `writing-tla-plus-specs`, `proof-driven`, and `validation-first-driven`.
+
+### Removed
+- Removed the `workflow-evidence-mining` and `skill-gap-finder` slugs; `retro` owns both jobs.
+
 ## [2.2.6] - 2026-12-12
 ### Changed
 - Limited the `Park UI` pick to the React row of the `system-prompt-baseline.md` picks table and removed it from the TypeScript row, then regenerated the six output styles.

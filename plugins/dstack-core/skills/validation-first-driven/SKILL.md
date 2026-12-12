@@ -1,6 +1,6 @@
 ---
 name: validation-first-driven
-description: 'Use when protocols, workflows, concurrency, or lifecycle state need states, transitions, and temporal properties. Not for domain models: use type-driven. Not for contracts: use contract-driven.'
+description: 'Use when protocols, workflows, concurrency, or lifecycle state need states, transitions, and temporal properties, modeled as small machines inside a complexity and compute budget. Not for domain models: use type-driven. Not for contracts: use contract-driven.'
 ---
 
 # Validation-first development
@@ -19,7 +19,8 @@ Work the steps in order:
 
 1. Confirm the work is state-heavy. If it turns out stateless, return it unaltered and stop.
 2. Extract every named state, state variable, action, guard, and side effect from the requirements. Catch each temporal property in its own terms: "always eventually", "never", "until", "leads-to".
-3. Choose one mechanism level, with a reason, defaulting to the strongest the language supports:
+3. Split the design into machines and set the budget. This step is mandatory: the state space of one machine multiplies with every concern it holds, so the split and the budget are design inputs, never repairs. Give each concern (a lifecycle, a protocol role, a resource) its own machine with its own states, variables, and invariants, and let machines interact only through named events. Hold each machine to the complexity budget: at most 7 states, 12 transitions, and 4 state variables. A machine over a line is split. For each invariant or temporal property that spans machines, name the machines it involves. That group is checked together. Compute the product of the group's state and variable domain sizes, counting the events in flight between the machines, and keep it inside the compute budget: 1,000,000 states and 5 minutes of wall time per check, with at most 3 redesigns per group. A budget the user states replaces a default, and you never raise a line yourself. This step is done when every machine is inside the complexity budget and every checked group has a written estimate inside the compute budget.
+4. Choose one mechanism level, with a reason, defaulting to the strongest the language supports:
 
    | Level | Mechanism | Use for |
    |---|---|---|
@@ -28,7 +29,7 @@ Work the steps in order:
    | Flat FSM | Enum plus match/switch | Order lifecycle, connection management |
    | Actor model | Independent entities, message passing | Distributed systems, Erlang/Elixir |
 
-4. Write the state machine specification in this shape:
+5. Write the state machine specification in this shape:
 
    ```
    STATE MACHINE: <Name>
@@ -39,12 +40,12 @@ Work the steps in order:
      INVARIANT: condition_that_always_holds
    ```
 
-5. Rank every invariant by enforcement strength, strongest first: type system, then state machine, then contract, then runtime check last.
-6. Push every invariant the type system can express into types: typestate, sealed classes, or discriminated unions that make invalid states unrepresentable.
-7. Model what types cannot express as an explicit state machine with states and transitions. High-risk designs also get a TLA+ or Alloy spec plus a model-checker run. High-risk means the design involves distributed consensus, lock-free concurrency, a protocol with liveness or safety guarantees, or multi-party state coordination. Anything below that threshold is served by the state machine spec and tests, with no model checker involved.
-8. Check every transition: invariants hold after each action, matching over states is exhaustive. Block on any violation.
-9. Write assertions and tests that map each temporal property to an assertion, a test, or a model-checker run, with every transition tested and every invariant carrying a verification point. Retryable state-changing operations carry an idempotency key derived from the intent, never from a fresh UUID, a timestamp, or a regenerated value: claim the key atomically, since a check followed by an act is a race; fail loudly when the same key arrives with a different payload; record intent before calling out; retain the key longer than the longest retry path including replays; and document the operation as unsafe to retry when no key can be honored.
-10. Implement against the spec: one authoritative definition per state and transition, one invariant check per concern, state kept beside the behavior it governs.
+6. Rank every invariant by enforcement strength, strongest first: type system, then state machine, then contract, then runtime check last.
+7. Push every invariant the type system can express into types: typestate, sealed classes, or discriminated unions that make invalid states unrepresentable.
+8. Model what types cannot express as an explicit state machine with states and transitions. High-risk designs also get a TLA+ or Alloy spec plus a model-checker run, one module per machine, each run under a timeout and inside the compute budget. High-risk means the design involves distributed consensus, lock-free concurrency, a protocol with liveness or safety guarantees, or multi-party state coordination. Anything below that threshold is served by the state machine spec and tests, with no model checker involved.
+9. Check every transition: invariants hold after each action, matching over states is exhaustive. Check each cross-machine property on its group of machines composed. Block on any violation.
+10. Write assertions and tests that map each temporal property to an assertion, a test, or a model-checker run, with every transition tested and every invariant carrying a verification point. Retryable state-changing operations carry an idempotency key derived from the intent, never from a fresh UUID, a timestamp, or a regenerated value: claim the key atomically, since a check followed by an act is a race; fail loudly when the same key arrives with a different payload; record intent before calling out; retain the key longer than the longest retry path including replays; and document the operation as unsafe to retry when no key can be honored.
+11. Implement against the spec: one authoritative definition per state and transition, one invariant check per concern, state kept beside the behavior it governs.
 
 ## When the work blocks
 
@@ -52,11 +53,11 @@ A design that meets the high-risk threshold but whose TLA+ or Alloy checker cann
 
 A specification syntax or type error returns exit 12 with the first error location, and implementation waits. A violated invariant returns exit 13 with the violating state or transition; never mask or suppress it. A test failure returns exit 14 with the failing test, and required tests gate the work. An implementation that no longer matches the spec returns exit 15 with the mismatched function or type, and finalization waits.
 
-When any gate fails, report the highest verification gate that passed with its exit code and evidence. Never claim the work is done while a blocking gate is red. If the state space proves undecidable or the checker never terminates, stop and report the open temporal properties with no coverage.
+When any gate fails, report the highest verification gate that passed with its exit code and evidence. Never claim the work is done while a blocking gate is red. A check that exceeds its compute budget is answered by splitting or abstracting the machines and running again; never weaken a property to fit. A group still over its budget after 3 redesigns, or whose estimate cannot fit before the first run, returns exit 16 with the open properties named as having no coverage.
 
 ## What you hand back
 
-The state machine specification, the implementation with assertions for every transition and invariant, the test suite covering all states and transitions, the TLA+ or Alloy model for high-risk designs (omitted below threshold), and the exit code: 0, or the blocking gate's code.
+The machine split with the budget and the state estimate of each checked group, the state machine specification, the implementation with assertions for every transition and invariant, the test suite covering all states and transitions, the TLA+ or Alloy model for high-risk designs (omitted below threshold), and the exit code: 0, or the blocking gate's code.
 
 ## Reach for more only when
 

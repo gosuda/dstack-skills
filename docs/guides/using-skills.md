@@ -49,7 +49,7 @@ Most descriptions end with a `Not for ...` clause that names the narrower skill.
 
 ## Prove a gap
 
-When no skill fits, run `skill-gap-finder`. It names the owning skill or writes a missing-skill brief that proves the gap. It never invokes the match; you decide what to do with the answer.
+When no skill fits, run `retro` in skill-gap mode. It names the owning skill or writes a missing-skill brief that proves the gap. It never invokes the match; you decide what to do with the answer.
 
 ## Install plugins and skills
 

@@ -45,6 +45,7 @@ const ACRONYMS = {
   npm: "NPM",
   pdf: "PDF",
   qa: "QA",
+  e2e: "E2E",
   sdk: "SDK",
 };
 

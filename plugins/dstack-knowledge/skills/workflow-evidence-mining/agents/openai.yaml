@@ -1,3 +1,0 @@
-interface:
-  display_name: "Workflow Evidence Mining"
-  short_description: "Use when mining authorized chat or workflow history for repeated processes (mode: replay-verified) or workflow preferences (mode: preferences)."

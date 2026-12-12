@@ -45,7 +45,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-performance:
 | Skill | Trigger |
 |---|---|
 | cpu-kernel-authoring | Use when writing, optimizing, or benchmarking a C++ CPU kernel with AVX2 or AVX512 intrinsics for the Hugging Face kernels ecosystem. |
-| fastopt | Use when a suspected hot path or named code region needs read-only optimization hypotheses, benchmark designs, and complexity-neutral cold simplifications without waiting for benchmarks or changing code. |
+| fastopt | Use when a suspected hot path or named code region should get cheaper now, without a benchmark campaign. |
 | first-load-byte-reduction | Use when a first screen needs lower transfer bytes without visual or behavioral change. |
 | heaptrack | Use when tracking heap allocations on Linux with heaptrack: allocation hotspots, peak heap, temporary allocations, leaks, or a diff of two runs via heaptrack_print. |
 | optimize | Use when one named path or performance symptom needs a single measured fix. |
