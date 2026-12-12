@@ -60,10 +60,12 @@ Removed in 3.13: `aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, 
 Run each gate under `timeout`. The project's own scripts win when they define the same gate.
 
 - `timeout 180 uv sync --locked`
-- `timeout 120 ruff check .`
-- `timeout 120 ruff format --check .`
-- `timeout 300 ty check --error-on-warning`
-- `timeout 600 pytest`
+- `timeout 120 uv run ruff check .`
+- `timeout 120 uv run ruff format --check .`
+- `timeout 300 uv run ty check --error-on-warning`
+- `timeout 600 uv run pytest`
+
+Bare `ruff`, `ty`, or `pytest` resolves outside the synced `.venv` unless that environment is active, so keep the `uv run` prefix.
 
 ## Keep this skill current
 

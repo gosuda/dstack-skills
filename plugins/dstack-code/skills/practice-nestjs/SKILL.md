@@ -70,6 +70,8 @@ Each row gives the stale or wrong form, the current form, and the version where 
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a script runs with your process access and `timeout` limits only its duration.
+
 Run the project's `lint`, `test`, and `test:e2e` scripts when `package.json` defines them. Each command runs under a timeout, with the project's package manager:
 
 ```

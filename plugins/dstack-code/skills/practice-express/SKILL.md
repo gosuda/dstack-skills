@@ -67,6 +67,8 @@ Each row gives the stale or wrong form, the current form, and the version where 
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the `check` and `test` scripts in `package.json` first. Run them only with the user's consent or in a sandbox that holds no credentials, because a script runs with your process access and `timeout` limits only its duration.
+
 Run the project's `check` script when `package.json` defines one, then the test script. Each command runs under a timeout:
 
 ```

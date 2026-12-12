@@ -69,6 +69,8 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a script runs with your process access and `timeout` limits only its duration.
+
 Run the project scripts when they exist. Run the type check and unit tests from practice-typescript. Run these under a timeout:
 
 ```sh

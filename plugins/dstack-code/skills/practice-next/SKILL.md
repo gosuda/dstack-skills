@@ -96,7 +96,7 @@ A hand-written boundary catches the errors that `notFound()` and `redirect()` th
 | `next lint` | ESLint with `eslint-config-next`, run directly | 16 (removed) |
 | `serverRuntimeConfig`, `publicRuntimeConfig` | Environment variables | 16 (removed) |
 | `useAmp`, `export const config = { amp: true }` | Removed; no replacement | 16 |
-| Manual `useMemo` and `useCallback` in a Next app | `reactCompiler: true` in the Next config with `babel-plugin-react-compiler` installed as a dev dependency; delete hand-written memo in touched files | current |
+| Manual `useMemo` and `useCallback` in a Next app | `reactCompiler: true` in the Next config with `babel-plugin-react-compiler` installed as a dev dependency; keep existing manual memo unless its removal is tested, since an effect that depends on a memoized value can start firing on unrelated renders | current |
 | `eslint-config-next` with TypeScript 7 | Its `typescript` peer range on 16.5.1 is `>=4.8.4 <6.1.0`, which excludes TypeScript 7.0.2; expect a peer warning. Whether its rules run on TypeScript 7 is unconfirmed on 2026-12-12 | current |
 
 ### Routes and images

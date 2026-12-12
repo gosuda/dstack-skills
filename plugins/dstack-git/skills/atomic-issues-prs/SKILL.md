@@ -54,6 +54,7 @@ Set order and base for each unit:
 Build and prove each unit locally before any remote write:
 - Preserve the full starting snapshot before extracting units (committed blobs for committed mixed input; full working-tree snapshot for dirty input). Never re-stage a dirty tree, which lets later units swallow earlier diffs.
 - Commit each unit into its own self-contained commit, using the `commit` skill's rules (no AI attribution, named-file staging, message file), on its intended parent boundary.
+- Make that commit the publication commit: its parent is the unit's resolved base, so Step 5 can point a branch at it without replaying it. A cherry-pick or rebase after approval records a new commit with a new SHA and voids the approval.
 - Run the repository's native typecheck, lint, and relevant tests on each unit's own committed tree. A green dirty union never proves an individual unit is green.
 
 Finish condition: every unit passes the atomic test, has a verified commit SHA, passes its own gate on its own committed tree, and sits in an acyclic dependency order with a known base.
@@ -94,9 +95,9 @@ Finish condition: explicit user approval is recorded for the exact previewed pla
 If fork mode requires creating the fork, run the approved fork command first and confirm the fork exists. If the plan uses one shared tracking issue, create it next from its approved body, capture `#N`, and use `Part of #N` (or `Refs #N`) in each PR/MR body.
 
 For each unit in dependency order:
-1. Create the branch from its resolved base (`<default>` for independent or fork-flattened units; `<parent-branch>` for direct stacked units) and cherry-pick the unit commit:
-   `git rev-parse --verify --quiet refs/heads/<branch>` must fail (stop if it exists), then `git switch -c <branch> <base-ref> && git cherry-pick <unit-commit>`
-   Then confirm the branch diff against its base equals the approved unit diff and re-run the unit gate on the branch. On mismatch or gate failure, stop before push.
+1. Create the branch at the approved unit commit, whose parent is the resolved base (`<default>` for independent or fork-flattened units; the parent unit's commit for direct stacked units):
+   `git rev-parse --verify --quiet refs/heads/<branch>` must fail (stop if it exists), then `test "$(git show -s --format=%P <unit-commit>)" = "$(git rev-parse <base-ref>)"` must pass, so the unit commit has exactly one parent and that parent is the resolved base tip, then `git switch -c <branch> <unit-commit>`. If the check fails, stop, rebuild the unit commit on the base, and return to Step 4 for a fresh preview.
+   Then confirm `git rev-parse HEAD` equals the approved SHA, that the branch diff against its base equals the approved unit diff, and re-run the unit gate on the branch. On mismatch or gate failure, stop before push.
 2. Push to the resolved push URL:
    `git push <push-url> <branch>:refs/heads/<branch>`
    Never force-push and never push to a protected branch without explicit user authorization.

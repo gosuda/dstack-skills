@@ -68,7 +68,7 @@ Fuzz targets build with the sanitizers too. Each run is bounded and fails on a f
 
 ```sh
 timeout 300 ./fuzz_target -max_total_time=60 corpus/
-timeout 300 afl-fuzz -V 60 -i seeds -o out -- ./fuzz_target @@; test -d out/default/fuzzer_stats && test -z "$(ls -A out/default/crashes 2>/dev/null)"
+timeout 300 afl-fuzz -V 60 -i seeds -o out -- ./fuzz_target @@ && test -s out/default/fuzzer_stats && test -d out/default/crashes && test -z "$(ls -A out/default/crashes)"
 ```
 
 The first line is for an existing libFuzzer target built with `-fsanitize=fuzzer`; the second is for a new AFL++ target. `-V 60` stops the AFL++ run after 60 seconds; a crash leaves a file in `out/default/crashes`, and `out/default/fuzzer_stats` shows that the run started. Kernel work runs:
