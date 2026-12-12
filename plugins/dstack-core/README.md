@@ -113,7 +113,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | sync-docs | Use when a behavioral diff may have left docs or CHANGELOG stale. |
 | tasty-abstraction | Use when a user wants to design an abstraction boundary that collapses a complex implementation into a simpler interface without leaking internal state. |
 | tests-adversarial | Use when hardening error handling, validating boundary behavior, or hunting silent failures. |
-| tests-practices | Use when developing a fix or feature test-first, plan a TDD build, or work red-to-green in slices. |
+| tests-practices | Use when developing a fix or feature test-first, plan a TDD build, work red-to-green in slices, or choose a testing style for a clause. |
 | tests-purge-unneeded | Use when a legacy, slow, or duplicate test suite needs purging, a post-refactor sweep is due, or types cover a contract. |
 | to-greenfield | Use when the user says greenfield this or rescue this codebase, names a field (dark, red, blue, or brown), or diagnoses a subsystem. |
 | todo-add | Use when a message contains `TODO ADD: <requirement>`. |

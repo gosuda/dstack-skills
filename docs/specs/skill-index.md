@@ -252,7 +252,7 @@
 | teach | dstack-learn | Productivity | Use when the user wants a course, a learning workspace, or ongoing teaching across sessions, with cited lessons and retention-gated advancement. |
 | terraform-style-check | dstack-infra | Infrastructure | Use when writing, reviewing, or generating Terraform HCL that must pass fmt and validate. |
 | tests-adversarial | dstack-core | Coding | Use when hardening error handling, validating boundary behavior, or hunting silent failures. |
-| tests-practices | dstack-core | Coding | Use when developing a fix or feature test-first, plan a TDD build, or work red-to-green in slices. |
+| tests-practices | dstack-core | Coding | Use when developing a fix or feature test-first, plan a TDD build, work red-to-green in slices, or choose a testing style for a clause. |
 | tests-purge-unneeded | dstack-core | Coding | Use when a legacy, slow, or duplicate test suite needs purging, a post-refactor sweep is due, or types cover a contract. |
 | thumbnail-accuracy-scorecard | dstack-design | Design | Use when thumbnail concepts need real-size, accuracy-first scoring without misleading claims. |
 | to-greenfield | dstack-core | Coding | Use when the user says greenfield this or rescue this codebase, names a field (dark, red, blue, or brown), or diagnoses a subsystem. |
