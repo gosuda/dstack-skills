@@ -54,7 +54,7 @@ Situations that create work and then join the main flow.
 - You want an audit rather than a fix: `/skill:audit-project` for bugs, `/skill:security-review` for security.
 - A repository is new to you or to the agent: `/skill:explore` maps it, `/skill:inits` records its costly conventions in AGENTS.md, `/skill:setup-repo` adds gitignore rules, hooks, and review rules, and `/skill:strict-validation-setup` sets up strict gates.
 - You are rebuilding or porting a codebase: `/skill:breaking-driven` with `/skill:refactor-break-compat`, then `/skill:wayfinder` when the rebuild cannot fit one session. `/skill:fromzero` replaces an attempt from a clean pad and needs that attempt committed first.
-- A dependency or version problem: `/skill:ground-latest` with `/skill:deps-upgrade` from dstack-code.
+- A dependency or version problem: `/skill:ground-latest` with `/skill:deps-upgrade`.
 - A pipeline or a build that costs too much time: `/skill:reduce-ci-time` tunes or audits pipeline wall time, capacity, and required-check safety from provider measurements, `/skill:reduce-compile-time` cuts build time from the tool's timing report.
 
 ## Stances
@@ -77,7 +77,7 @@ Upkeep, not feature work. `/skill:simplify` handles module-interior cleanup and 
 
 ## Writing and visuals
 
-`/skill:unslop` removes AI tells from prose. `/skill:writing-for-agents` shapes AGENTS.md files and other documents agents read. `/skill:show-me` turns an explanation into a table, chart, diagram, or mockup. `/skill:brainstorm` refines notes or a brain dump into an idea.
+`/skill:unslop` removes AI tells from prose. `/skill:writing-for-agents` shapes AGENTS.md files and other documents agents read. `/skill:show-me` turns an explanation into a table, chart, diagram, or mockup. `/skill:brainstorm` refines notes or a brain dump into an idea, and `/skill:ideate-multiple-agents` produces a divergent pool of candidates from an open subject.
 
 ## Skills themselves
 
@@ -94,7 +94,7 @@ Each plugin outside dstack-core has a reference beside this file. Read the one w
 | Reference | Read it when the situation involves |
 |---|---|
 | `references/dstack-planning.md` | framing a vague product idea, comparing options or viewpoints, a second opinion on a decision, an overbuilt plan that needs cutting, state machines, goal-state contracts, 3D direction workflows |
-| `references/dstack-code.md` | structural search and rewrite, dependency upgrades, unit mixing, a question about one symbol or file |
+| `references/dstack-code.md` | structural search and rewrite, unit mixing, a question about one symbol or file |
 | `references/dstack-review.md` | visual or per-finding review walkthroughs, adversarial interrogation, concealment patterns |
 | `references/dstack-testing.md` | end-to-end journeys, behavior scenarios, exploratory sessions, chaos, load, simulation, metamorphic and differential testing, agent evals, browser or Electron testing, CLI and TUI verification, smoke tests, TLA+ specs, verification loops that repeat |
 | `references/dstack-git.md` | pushing straight to a branch or to main, atomic pull request series, worktrees, stacked commits, gating and merging pull request queues, issue triage |

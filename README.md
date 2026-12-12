@@ -226,7 +226,7 @@ marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.
 
-The largest plugins are `dstack-core` at 81, `dstack-marketing` at 26, and `dstack-planning` at 21.
+The largest plugins are `dstack-core` at 83, `dstack-marketing` at 26, and `dstack-planning` at 20.
 
 ## Output styles
 

@@ -61,7 +61,7 @@
 | dedup-skills | dstack-skills | Productivity | Use when asked to deduplicate a skill tree, fold overlapping skills, or cut the skill count: analyze, gate per family, then fold. |
 | deep-research | dstack-research | Research | Use when the user asks to research a topic and produce a thorough sourced report. |
 | define-goalstate | dstack-planning | Productivity | Use when the user wants the finished-system contract for a piece of work: behavior, protocols, allowed, forbidden, and impossible states with a state-space proof. |
-| deps-upgrade | dstack-code | Coding | Use when dependency upgrades need batching for CVEs, a major release, forced compatibility, a scheduled or vulnerability-triggered sweep. |
+| deps-upgrade | dstack-core | Coding | Use when dependency upgrades need batching for CVEs, a major release, forced compatibility, a scheduled or vulnerability-triggered sweep. |
 | design | dstack-design | Design | Use when starting UI work, defining palettes or tokens, fixing AI-generic UI, or persisting a design system to DESIGN.md (modes: implement, persist). |
 | design-gate-brainstorming | dstack-planning | Productivity | Use when creative work is requested with no approved design, or a raw idea or repository must be developed into an approved design document. |
 | developer-advocacy | dstack-marketing | Marketing | Use when preparing a conference talk, workshop, demo, podcast appearance, or building-in-public brief. |
@@ -138,7 +138,7 @@
 | how | dstack-research | Research | Use when the user asks "how does X work" and wants an architecture walkthrough of the code path or subsystem, including its gotchas. |
 | humanizer-plain | dstack-writing | Writing | Use when prose in English, Korean (기계 문체, 번역투, 행정 문체), or French needs rewriting into plain, clear, natural language while keeping meaning, facts, and register intact. |
 | humanizer-ste | dstack-writing | Writing | Use when rewriting technical English or Korean procedures, runbooks, manuals, or operating guides (절차서, 운영 지침, 매뉴얼, 장애 대응 문서) toward ASD-STE100 Simplified Technical English or controlled Korean: short sentences, one instruction per step, conditions before actions, unified terms, and warnings before risky steps. |
-| ideate-multiple-agents | dstack-planning | Productivity | Use when the user wants divergent ideas or an independently generated candidate pool grounded in the working repository. |
+| ideate-multiple-agents | dstack-core | Coding | Use when the user wants divergent ideas or an independently generated candidate pool grounded in the working repository. |
 | idiomatic-rust | dstack-rust | Coding | Use when writing, reviewing, or refactoring Rust code. |
 | implement-spec | dstack-run | Coding | Use when a ticket DAG from a complete specification needs parallel execution into a verified integration branch, with an optional green draft pull request or merge request on explicit approval. |
 | influence-and-negotiation | dstack-planning | Productivity | Use when the user invokes /influence-and-negotiation to prepare for, respond in, or debrief an agreement-seeking interaction. |

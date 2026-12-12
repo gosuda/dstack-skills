@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Made `fastopt` apply the changes that remove work and add no complexity instead of reporting hypotheses only, and pointed the `optimize` and `optimize-extremely` routes at the new job.
 - Merged `workflow-evidence-mining` and `skill-gap-finder` into `retro` as the `workflows` and `skill-gap` modes, and made `retro` apply confirmed improvements to skills, instruction files, and setup.
+- Moved `deps-upgrade` from `dstack-code` and `ideate-multiple-agents` from `dstack-planning` into `dstack-core`.
 - Let `fastopt`, `optimize`, and `optimize-extremely` measure on a small set when the full workload or validation run is too heavy, with every such number labeled `small-set`.
 - Added a test and CI time budget, a testing-styles reference, and a best-practices reference to `tests-practices`, and made a module split with a complexity and compute budget mandatory in `writing-tla-plus-specs`, `proof-driven`, and `validation-first-driven`.
 
