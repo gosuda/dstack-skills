@@ -16,7 +16,7 @@ Single-PR feedback with no merge belongs in `grill-core`. Review-only passes do 
 
 - The set to land, as numbers (IIDs on GitLab), a stack, or "the queue".
 - The forge for the queue, taken from the verified request URL or repository remote (GitHub vs GitLab host, including self-managed). An unclear URL or remote means stop and ask. On GitLab, bind host, project, MR IID, and head SHA separately. GitHub node IDs never substitute for IIDs, discussion hex IDs, or note integer IDs.
-- One yes before the first merge.
+- One yes in the current turn before the first merge or any auto-merge enablement. Merge permission never carries across turns; without authorization in the current turn, stop at merge-ready.
 - One yes covering the previewed close set before any close.
 - Per-push authorization for any branch the user does not own.
 - `OWNER/REPO` (GitHub) or `GROUP/PROJECT` plus `--host` (GitLab) when the queue sits outside the current repository. The two read-only sweep scripts take it; the two thread-mutating ones need no repository argument.
@@ -32,7 +32,7 @@ gh pr list --state open --limit 100 --json number,title,url,headRefName,baseRefN
 
 On GitLab use `glab mr list --repo <GROUP/PROJECT> -P 100 -F json`, paging with `-p` until a page returns empty and filtering locally with `--jq` (`glab` emits whole REST resources with no per-field selection). Page through everything. One page is never the full queue. Never gate on a rolled-up value here: `detailed_merge_status` (not the deprecated `merge_status`), head-pipeline state, approvals, and `blocking_discussions_resolved` are read separately per MR at their gates.
 
-Build the stack order next. A GitHub PR whose `baseRefName` equals another open PR `headRefName` is that PR child; the rest are roots. The GitLab equivalent compares `target_branch` against other open MR `source_branch`. Order topologically, parents first, roots by ascending number or IID. Print the order as a tree and take one yes before the first merge. Parent merges retarget children on GitHub, so re-read each child `baseRefName` at its turn instead of trusting the opening graph. On GitLab re-read each child target branch and head SHA at its turn for the same reason.
+Build the stack order next. A GitHub PR whose `baseRefName` equals another open PR `headRefName` is that PR child; the rest are roots. The GitLab equivalent compares `target_branch` against other open MR `source_branch`. Order topologically, parents first, roots by ascending number or IID. Print the order as a tree and take one yes in the current turn before the first merge. Parent merges retarget children on GitHub, so re-read each child `baseRefName` at its turn instead of trusting the opening graph. On GitLab re-read each child target branch and head SHA at its turn for the same reason.
 
 ## Decide the terminal for each PR
 
@@ -110,15 +110,15 @@ Separate scanner execution, policy evaluation, required status checks, review re
 
 ## Repair, merge, and handle the race
 
-Check out the PR into an isolated worktree. Repair at the root, make one commit whose subject names the gate that caught it, and push.
+Check out the PR into an isolated worktree. Repair at the root, make one commit whose subject names the gate that caught it, and push. Update the existing PR branch for follow-ups and repairs rather than opening a duplicate PR for the same work.
 
 Cross-repo and fork limits change delivery, not the finding. GitHub `maintainerCanModify: false` on a cross-repo PR makes the push impossible, so the repair becomes a comment carrying the patch. A refused GitLab push to a fork-owned MR source branch becomes a note carrying the patch the same way.
 
 Merge with a race guard both forges provide. GitHub: `gh pr merge <n> --merge --match-head-commit <current headRefOid>`, which refuses if the head moved under a concurrent push. GitLab: `glab mr merge <iid> --sha <current sha> -y` after exact approval, with `--sha` refusing on head move. Re-read the head SHA and re-approve rather than retrying blindly. `glab mr merge` has no general dry run.
 
-Keep the landing queue serial at the merge boundary, because each merge changes later bases. Re-read each child actual base, head, and state at its turn. Conflict repairs never authorize rewriting the published branch. Use the permitted additive integration path unless a distinct rewrite was explicitly approved. Never recreate merged or closed refs, and verify the actual head repository before any repair push.
+Keep the landing queue serial at the merge boundary, because each merge changes later bases. Re-read each child actual base, head, and state at its turn. Conflict repairs never authorize rewriting the published branch. Use the permitted additive integration path unless a distinct rewrite was explicitly approved. Never recreate merged or closed refs, and verify the actual head repository before any repair push. When stacked PRs need combined testing, stack the real PR branches directly instead of building a throwaway combine branch.
 
-Merge queues and auto-merge are not interchangeable. On GitHub, when target rules require a merge queue, use the supported enqueue operation under the existing merge authorization and verify queue membership separately from final merge completion. GitLab has no GitHub-style merge queue: use `--auto-merge` (merge-when-pipeline-succeeds) under the existing merge authorization and verify separately (merge trains are Premium-tier and platform-managed, with no queue-position or bypass flag). Confirm the current ruleset and accepted API input rather than assuming one maps to the other. Required reviews and approvals stay required. Self-authored PRs never get self-approved by another credential or administrator bypass. Permitted bypasses need a separate exact preview with explicit authorization; otherwise hold for the required reviewer. Preserve the source branch unless deletion was separately requested (`-d` on GitLab only with explicit approval).
+Merge queues and auto-merge are not interchangeable. On GitHub, when target rules require a merge queue, use the supported enqueue operation under the current-turn merge authorization and verify queue membership separately from final merge completion. GitLab has no GitHub-style merge queue: use `--auto-merge` (merge-when-pipeline-succeeds) under the current-turn merge authorization and verify separately (merge trains are Premium-tier and platform-managed, with no queue-position or bypass flag). Confirm the current ruleset and accepted API input rather than assuming one maps to the other. Required reviews and approvals stay required. Self-authored PRs never get self-approved by another credential or administrator bypass. Permitted bypasses need a separate exact preview with explicit authorization; otherwise hold for the required reviewer. Preserve the source branch unless deletion was separately requested (`-d` on GitLab only with explicit approval).
 
 ## References worth opening
 

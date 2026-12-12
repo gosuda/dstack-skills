@@ -45,6 +45,8 @@ Subagent:
     5. Self-review (below).
     6. Report back.
 
+    The six steps above are the whole bar: add no check, gate, or review round above them. Block only on a failure your change caused or a bug a user would hit; note a pre-existing base failure in one line and continue.
+
     Work from: [directory]
     Verification command: [EXACT COMMAND: the one that proves the task works]
 

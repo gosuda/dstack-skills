@@ -35,7 +35,7 @@ If no source text is supplied or the file is empty or unreadable, stop and say t
 ## English rewrite rules
 
 - Put the answer, action, or main point first, then background; never move a warning, condition, or exception after the step it governs.
-- Give one main idea to each sentence and one topic to each paragraph; split any sentence the reader must backtrack through.
+- Prefer short declarative sentences with one main idea and one topic per paragraph; replace long dashes and colons used to join independent clauses with periods or commas, and split any sentence the reader must backtrack through.
 - Name the actor and use active voice when the actor matters; keep passive when the actor is unknown or irrelevant, and never invent an actor.
 - Prefer concrete verbs over abstract nouns (`review` instead of `conduct a review of`, `use` instead of `utilize`, `help` instead of `facilitate`) and cut empty filler (`in order to`, `due to the fact that`, `it is important to note that`).
 - Keep precise technical terms the reader needs and briefly define an unfamiliar term on first use; use one term per concept instead of rotating synonyms.
@@ -47,6 +47,7 @@ If no source text is supplied or the file is empty or unreadable, stop and say t
 These rules override every style preference above:
 
 - Keep facts, names, numbers, units, dates, ranges, and references exact.
+- Keep each factual claim tied to its evidence or epistemic label (measured, inferred, or guess); when rewriting technical updates or drafting from notes, never promote an inference or guess into an unqualified fact.
 - Preserve modal strength (`must` requirement, `should` recommendation, `may` permission/possibility, `can` ability).
 - Keep conditions attached to the clauses they govern (`Only if A, do B` is not `If A, do B`); repeat conditions or modals across split sentences when needed.
 - Preserve negation scope (`Not all requests are logged` is not `No requests are logged`) and hedge strength (`likely`, `in most cases`, `we think`).

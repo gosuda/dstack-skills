@@ -26,6 +26,8 @@ Work through these in order; each one gates the next.
 
 ## Trying repairs inside the budget
 
+When a candidate patch modifies state-changing operations (commands, lifecycle steps, or recovery loops), make those operations idempotent so retries or restarts after partial prior runs converge to the same end state. Derive each repaired operation from the state that exists rather than what a prior run assumed happened: read the current state, compare it to the target state, and apply only the difference. Write updated state files to a temporary path and rename them into place, and ensure any leftover lock, temporary file, half-written record, or claimed job is recognizable as stale from evidence that still holds wherever a prior run could have stopped. Check what happens if the repaired operation runs twice or resumes after a crash at any point; if the outcome depends on leftover state, include reconciliation in the candidate patch.
+
 While checks fail and budget remains, pick one failing result and apply the smallest candidate patch within the bounded scope that could restore it. Spend one budget unit, run the full frozen check set again, and record the patch with every result.
 
 Then compare that run against the immediately preceding retained state. Keep the candidate only when at least one previously failing check now passes and every previously passing check still passes. Anything else is a `candidate-regression`: revert that candidate exactly. The attempt still consumed its budget unit.

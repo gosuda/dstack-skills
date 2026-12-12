@@ -30,11 +30,11 @@ Push too little down and the top bloats. Push too much and material the agent ne
 
 ## Progressive disclosure and co-location
 
-Progressive disclosure moves material down the ladder, out of the main file and behind a pointer, so the top stays legible. Branching is the cleanest test: inline what every branch needs, push behind a pointer what only some branches reach. When a document has steps, reference that should be disclosed buries them and turns attending to them into a coin flip.
+Progressive disclosure moves material down the hierarchy, out of the main file and behind a pointer, so the top stays legible. Branching is the cleanest test: inline what every branch needs, push behind a pointer what only some branches reach. When a document has steps, reference that should be disclosed buries them and turns attending to them into a coin flip.
 
 Co-location keeps a concept's definition, rules, and caveats under one heading rather than scattered.
 
-Sprawl is the failure mode: a document too long even when every line is live and unique. The ladder is the cure.
+Sprawl is the failure mode: a document too long even when every line is live and unique. The hierarchy is the cure.
 
 ## Completion criteria
 
@@ -68,4 +68,4 @@ The environment is an authoritative place too: package scripts, config files, di
 
 Check every line for relevance. Ask whether it still bears on what the document does. Shorter documents stay relevant more easily.
 
-Without a pruning discipline the default fate is sediment: stale layers kept because adding felt safe and removing felt risky. Core down through them to what is still live, and delete sentences that fail the no-op test.
+Without a pruning discipline the default fate is leftovers: stale layers kept because adding felt safe and removing felt risky. Core down through them to what is still live, and delete sentences that fail the no-op test.

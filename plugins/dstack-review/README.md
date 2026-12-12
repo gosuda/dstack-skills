@@ -44,7 +44,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-review:<name
 
 | Skill | Trigger |
 |---|---|
-| interrogate | Use when asked to "interrogate" or run an adversarial multi-model review of a supplied code artifact. |
+| interrogate | Use when asked to "interrogate" or run an adversarial multi-model review of a supplied code artifact, where only findings proven by a run survive. |
 | no-hide | Use when the user asks to detect clever-concealment patterns that obscure real code structure. |
 | perspective-complete-review | Use when one named review viewpoint must run fix cycles until a fresh reviewer finds nothing. |
 | pr-impact-quiz | Use when the user invokes this skill to generate targeted questions proving the author understands the change's codebase effect. |

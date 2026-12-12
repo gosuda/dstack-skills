@@ -2,7 +2,7 @@
 
 DStack workflows for teaching, explaining, and onboarding.
 
-7 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
+8 skills, category Productivity. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -49,8 +49,9 @@ Each row states when to reach for the skill. Invoke one as `/dstack-learn:<name>
 | explainer-artifact | Use when asked to create an explainer document for a concept, diff, idea, or work recap. |
 | map-corpus | Use when the user points to a study-material folder and asks to make it teachable. |
 | onboard | Use when the user asks for onboarding, orientation, a repository tour, or where to start. |
+| reframe | Use when a user wants the established expert terms for what they are building, analogies from neighboring fields that solved the same shape of problem, and their description rewritten with verified citations. |
 | teach | Use when the user wants a course, a learning workspace, or ongoing teaching across sessions, with cited lessons and retention-gated advancement. |
-| wait-what | Use when the user says "wait, what", "the explanation is unclear", "say that again", or asks to restate the last response in plain language. |
+| wait-what | Use when the user says "wait, what", "the explanation is unclear", "say that again", rejects an explanation or framing, or asks to restate the last response in plain language. |
 
 ## Workflows
 

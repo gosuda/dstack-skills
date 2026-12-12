@@ -2,7 +2,7 @@
 
 DStack workflows for writing, changing, and simplifying code.
 
-42 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+43 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -45,6 +45,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-code:<name>`
 | Skill | Trigger |
 |---|---|
 | ast-grep | Use when asked to run AST-based structural search, lint, or rewrite of code when regex is too fragile. |
+| cli-for-agents | Use when designing, building, or reviewing a command-line interface so coding agents and scripts can run it headlessly, covering flags, help output, stdin, errors, idempotency, dry-run, and structured output. |
 | dimensional-analysis | Use when code mixes units, fixed-point precisions, scaling factors, rates, prices, shares, or conversions. |
 | practice-axum | Use when writing, reviewing, or refactoring Axum services in Rust: routing, extractors, state, error responses, middleware, and serving. |
 | practice-bash | Use when writing, reviewing, or refactoring Bash or POSIX shell scripts, shell test suites, and shell helper libraries. |

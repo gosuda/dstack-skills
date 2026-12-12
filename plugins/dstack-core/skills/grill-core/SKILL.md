@@ -29,7 +29,7 @@ For unknown or unverified failures, reproduce the symptom first and capture the 
 
 Read the failing path together with its callers, data transformations, and invariant owners. State one root-cause hypothesis in the evidence ledger, bound the read set, and add tagged instrumentation only where needed to confirm or refute it, redacting any secrets. When a repair premise is contradicted by actual code, report the contradiction without silently changing dispositions.
 
-This step is done when one sentence names the violated invariant, wrong assumption, or misplaced responsibility tied to observed source or reproduction evidence.
+This step is done when one sentence names the violated invariant, wrong assumption, or misplaced responsibility tied to observed source or reproduction evidence. When two or more fixes that share one premise have failed the same gate, write the premise down and test it directly before writing another fix that assumes it.
 
 ## 3. Select and apply the root repair
 

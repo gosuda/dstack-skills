@@ -1,6 +1,6 @@
 ---
 name: from-first-principle
-description: 'Use when a user wants to rebuild a design, organization, or API from primitives, or prune a design or codebase until only primitives remain as a first-principles map. Not for a perspective take: use from-perspective.'
+description: 'Use when a user wants to rebuild a design, organization, or API from primitives, integrate a new requirement by redesigning an existing design from scratch, or prune a design or codebase until only primitives remain as a first-principles map. Not for a perspective take: use from-perspective.'
 ---
 
 # From first principle
@@ -11,16 +11,16 @@ Nothing here touches remotes, credentials, publishing, deployment, or anything i
 
 ## What you start with
 
-- In `rebuild`: the design, organization, or API target with read-only access to its current form, plus any primitives the user insists on starting from.
+- In `rebuild`: the design, organization, or API target with read-only access to its current form, any new requirement being integrated, and any primitives the user insists on starting from.
 - In `prune`: exactly one bounded design artifact or codebase path, plus an optional trust boundary marking sections out of scope. If more than one target is named or the boundary is unclear, stop and ask for a single bounded target before listing anything.
 
 ## Rebuild from primitives (default)
 
-1. Name the target and say which of the three kinds it is (`design`, `organization`, or `api`). Done when the target type is stated.
-2. Enumerate the irreducible primitives: the concepts, data, or operations the target cannot exist without, none derivable from something smaller inside this target. If the target will not reduce to stated primitives, stop and report which concept resists reduction; never invent primitives to fill a gap. Done when every primitive is listed and confirmed irreducible.
+1. Name the target, say which of the three kinds it is (`design`, `organization`, or `api`), and read all affected files to understand the current design. Done when the target type is stated and all affected files are read.
+2. Enumerate the irreducible primitives: the concepts, data, or operations the target cannot exist without, none derivable from something smaller inside this target. When integrating a new requirement into an existing design, treat it as a foundational assumption from the start instead of appending it onto the current shape. If the target will not reduce to stated primitives, stop and report which concept resists reduction; never invent primitives to fill a gap. Done when every primitive is listed and confirmed irreducible.
 3. Derive the structure from those primitives alone, rejecting anything not forced by a primitive or a necessary composition of primitives. Done when every surviving element traces back to a primitive or composition.
 4. Record the primitive or composition forcing each derived element. Label any element without a primitive basis as an open assumption, never as primitive-forced.
-5. Write the rebuild specification to the local artifact: enumerated primitives, derived structure, per-element derivation steps, open assumptions, and a diff against the existing target showing what changed and what dropped as non-primitive. Emit completed sections plus open assumptions honestly if a section cannot be finished.
+5. Write the rebuild specification to the local artifact: enumerated primitives, derived structure, per-element derivation steps, open assumptions, and a diff against the existing target showing what changed and what dropped as non-primitive. When integrating a new requirement, propagate the redesign across every affected reference (types, docs, examples, and rationale) and sequence the full redesign into incremental delivery steps. Emit completed sections plus open assumptions honestly if a section cannot be finished.
 
 ## Prune to a primitives map
 
@@ -33,6 +33,6 @@ If decomposition circles without reaching primitives, stop and mark the conteste
 
 ## What you hand back
 
-In `rebuild`: the local rebuild specification ordered as enumerated primitives, derived structure, per-element derivation steps, change-and-elimination diff against the existing target, and open assumptions.
+In `rebuild`: the local rebuild specification ordered as enumerated primitives, derived structure, per-element derivation steps, change-and-elimination diff against the existing target (including affected types, docs, examples, rationale, and incremental delivery steps when integrating a new requirement), and open assumptions.
 
 In `prune`: `<target-name>-primitives.md` with primitive leaves, decision annotations, and any `loop-detected` or `non-converged` markers.

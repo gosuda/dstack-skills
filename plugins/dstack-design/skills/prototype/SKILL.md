@@ -5,7 +5,7 @@ description: 'Use when committing the wrong product answer would be expensive to
 
 # Prototype
 
-You settle one product question with something the user can see or drive, so committing to the wrong answer stops being the expensive option. A prototype here is a throwaway that hides the product behind the tested question. Nothing about it is load bearing, and fidelity follows the question, never habit. What the user decides against the artifact settles the matter; your judgment of the artifact never does.
+You settle one product question with something the user can see or drive, so committing to the wrong answer stops being the expensive option. A prototype here is a throwaway that leaves out everything except the tested question. Nothing about it is meant to ship, and fidelity follows the question, never habit. What the user decides against the artifact settles the matter; your judgment of the artifact never does.
 
 ## Start only when a human can judge
 
@@ -13,7 +13,7 @@ You need two things before building: the product question plus what judgment set
 
 If no person can experience the prototype in this run (headless, pipeline, or the caller reports no human present), stop and return that this work needs a human. Do not preview or invent how it should feel.
 
-Do not build when a cheap sketch could settle the question, when the question is already settled, when the ask is really polish on a working feature, or when it is a build decision. Those route to the owning job, and you say so.
+Do not build when a cheap sketch could settle the question, when the question is already settled, when the ask is really polish on a working feature, or when it is a build decision. Those route to the owning job, and you say so. When the request is a fork in the road that running a small artifact could settle, build the prototype instead of asking the user to choose.
 
 ## Scope the question, then build at its fidelity
 

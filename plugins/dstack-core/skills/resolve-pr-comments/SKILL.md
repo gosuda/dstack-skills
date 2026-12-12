@@ -39,6 +39,22 @@ Load and run `grill-core` on the matching PR/MR route:
 
 Enforce `grill-core`'s batch invariants: enumerate the complete resolved-inclusive census with verified pagination coverage and zero truncated threads before judging, judge every item against the code at the pinned revision, assign one verdict (`fixed`, `fixed-differently`, `replied`, `not-addressing`, `declined`, `needs-human`), repair valid findings at the owning boundary with regression proof where behavior changes, and stage exact mutations for approval before writing.
 
+### Review-automation thread triage
+
+Classify each review-automation thread before acting as one of:
+
+- `fix` (the comment names a plausible correctness, security, privacy, data-loss, auth, billing, migration, idempotency, race, or shipped-behavior issue; fix in the lowest owning PR, reply with the commit SHA, then resolve)
+- `dismiss` (the thread matches a documented low-risk noisy pattern and the current code proves no change is needed; reply with the short reason, then resolve)
+- `ask` (the thread is novel, high-severity, security or data related, or ambiguous)
+
+When in doubt, ask: skipping a noisy quality comment is cheap, skipping a real data or security bug is not.
+
+Never auto-dismiss, even when an earlier PR dismissed something similar: security, privacy, auth, billing, data-retention, migration, schema, idempotency, concurrency, and cross-system behavior findings; high-severity findings; and comments whose suggested fix is small and clearly risk-reducing.
+
+Close each triaged thread under the step 2 verdicts: fix becomes fixed or fixed-differently once the repair lands, dismiss becomes declined with the reason in the reply, and ask becomes needs-human.
+
+For each new dismissal pattern, record its pattern shape: confidence as `candidate`, `recurring`, or `strong`; skip-when conditions; do-not-skip-when boundaries; example signal; and source. Keep the pattern record in the thread closeout record from step 3.
+
 This step is done when all items are adjudicated, valid repairs are verified on the final tree, and authorized writes are staged or executed.
 
 ## 3. Verify receipts and reconcile

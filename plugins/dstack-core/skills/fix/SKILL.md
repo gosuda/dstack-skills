@@ -29,7 +29,7 @@ Load and run `grill-core` on its matching local repair path:
 | Flake, order-dependent polluter, concurrency race, metric regression, or multi-finding batch | Load `grill-core` with `references/diagnosis-paths.md` |
 | Authorization, untrusted-input, or cryptographic boundary defect | Load `grill-core` with `references/security-proof-matrix.md` |
 
-Hold `grill-core`'s root-repair contract throughout: repair the owning boundary so the general case absorbs the reported case, add or update a contract-derived regression test proving fail-before and pass-after where behavior changes, and reject symptom conditionals, catch-all wrappers, disabled lints, deleted assertions, or unrequested adjacent refactors.
+Hold `grill-core`'s root-repair contract throughout: repair the owning boundary so the general case absorbs the reported case, add or update a contract-derived regression test proving fail-before and pass-after where behavior changes, and reject symptom conditionals, catch-all wrappers, disabled lints, deleted assertions, or unrequested adjacent refactors. Before editing, record a `Root cause: <X> because <Y>` todo where Y names the mechanism seen in evidence such as runtime output or a compiler error, never a restated symptom.
 
 This step is done when `grill-core` finishes the repair and leaves zero temporary probes or shims in the diff.
 
@@ -37,4 +37,4 @@ This step is done when `grill-core` finishes the repair and leaves zero temporar
 
 Verify on the final tree with targeted checks and the repository-native verifier, reading actual output and exit status. If an untouched path fails, compare base and candidate under the same scenario rather than calling it pre-existing without evidence.
 
-Report each item as `verified`, `incomplete`, or `unverified` with the root cause in one sentence, changed files, verification commands and outcomes, and why the fault class cannot recur. An unresolved cause, contradicted premise, missing verifier, scope conflict, or exhausted explicit user limit stays `incomplete`, never fixed.
+Report each item as `verified`, `incomplete`, or `unverified` with the root cause in one sentence, changed files, verification commands and outcomes, and why the fault class cannot recur. An unresolved cause, contradicted premise, missing verifier, scope conflict, or exhausted explicit user limit stays `incomplete`, never fixed. When the real fix is out of scope, label the patch a stopgap in the report instead of presenting it as a repair.

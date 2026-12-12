@@ -1,6 +1,6 @@
 ---
 name: interrogate
-description: 'Use when asked to "interrogate" or run an adversarial multi-model review of a supplied code artifact. Not for tasks that require source or remote-system changes.'
+description: 'Use when asked to "interrogate" or run an adversarial multi-model review of a supplied code artifact, where only findings proven by a run survive. Not for tasks that require source or remote-system changes.'
 disable-model-invocation: true
 ---
 
@@ -20,13 +20,15 @@ If the artifact is missing or unreadable, stop and report `blocked: artifact mis
 
 ## Fan the reviews out
 
-1. Send one review request to each selected model at the same time, with the identical artifact, scope, and rubric.
+1. Send one review request to each selected model at the same time, with the identical artifact, scope, and rubric. Brief every model that each finding must carry the exact command, the output it printed, and the behavior the intent requires; unrun observations are dropped.
 2. Keep the models isolated. Do not show one model's output to another before every review is in.
 3. Collect what returns. When a model fails to answer, proceed with the reviews you have and record the missing model in the failure log. Never report full success while a review is missing. Disclose the gap.
 
 ## Turn reviews into a verdict
 
 Build an agreement map first. For every rubric criterion, record which models agreed, which dissented, and the substance of each position. Every criterion gets a per-model entry.
+
+A finding survives only when a run proves it. Rerun the command behind each finding; keep the finding only when the output shows the failure and the failure breaks the intent, and drop the rest. Merge findings that share a root cause.
 
 Then ask the lead judgment model, and only that model, for a synthesis that does all four of these things:
 

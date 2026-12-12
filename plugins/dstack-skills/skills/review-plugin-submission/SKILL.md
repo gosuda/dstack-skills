@@ -16,13 +16,13 @@ You need `plugin_root` (required), the absolute path to the plugin directory und
 
 Parse the gate rules file first when one is supplied. Record each named gate (a check, rule, or criterion block) with its pass condition and the exact failure message for its fail path. Also parse the allowlist section when present: each entry is a path prefix, and a file matches when its path relative to `plugin_root` starts with that prefix.
 
-Then confirm the manifest. Locate the plugin manifest at `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `plugin.yaml`, or `plugin.json` under `plugin_root` (reject with a failure report when none exists). Reject with a failure report when the manifest lacks `name`, `version`, or `description`, naming the missing fields.
+Then confirm the manifest. Locate the plugin manifest at `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `plugin.yaml`, or `plugin.json` under `plugin_root` (reject with a failure report when none exists). Reject with a failure report when the manifest lacks `name`, `version`, or `description`, naming the missing fields. Reject when `name` is not lowercase kebab-case, starting and ending with an alphanumeric character.
 
 ## Examining every file in scope
 
 Walk every file under `plugin_root` by traversing directories and following symlinks that resolve inside `plugin_root`. Skip any symlink whose resolved target falls outside `plugin_root`. Leave binary blobs, `node_modules`, and hidden paths out of scope.
 
-For each file in scope, verify syntactic validity for its declared format, then apply each applicable gate to its contents. A gate fails when any file violates its condition; it passes only when every in-scope file satisfies it. Keep evaluating after failures: a parse error for one file (report its path and the error) never halts the rest, and a gate violation marks that gate FAIL while the remaining gates still run.
+For each file in scope, verify syntactic validity for its declared format, then apply each applicable gate to its contents. Treat an absolute path, a `..` traversal that escapes `plugin_root`, a declared component path with no matching file, or a rule, skill, agent, or command file missing its `name` or `description` frontmatter as a gate violation. A gate fails when any file violates its condition; it passes only when every in-scope file satisfies it. Keep evaluating after failures: a parse error for one file (report its path and the error) never halts the rest, and a gate violation marks that gate FAIL while the remaining gates still run.
 
 An allowlisted violation becomes a warning, not a failure: when a violating file's path matches a parsed allowlist entry, record the file path with the matched entry. The gate still passes.
 

@@ -30,9 +30,9 @@ Subagent:
 
     ## Diff Under Review
 
-    **Base:** [BASE_SHA]
-    **Head:** [HEAD_SHA]
-    **Diff file:** [DIFF_FILE]
+    Base: [BASE_SHA]
+    Head: [HEAD_SHA]
+    Diff file: [DIFF_FILE]
 
     Read the diff file once: it holds the commit list, a stat summary, and the
     full diff with surrounding context, and it is your view of the change. The
@@ -65,13 +65,13 @@ Subagent:
     ## Part 1: Spec Compliance
 
     Compare the diff against What Was Requested:
-    - **Missing:** requirements skipped, missed, or claimed without implementing.
-    - **Extra:** features not requested, over-engineering, unneeded "nice to haves,"
+    - Missing: requirements skipped, missed, or claimed without implementing.
+    - Extra: features not requested, over-engineering, unneeded "nice to haves,"
       speculative generality or config the task didn't ask for, capability beyond
       what the brief specifies.
-    - **Misunderstood:** right feature built the wrong way, wrong problem solved.
-    - **Out of scope:** drive-by edits to code the brief didn't authorize touching.
-    - **Incomplete removal:** if the task removed something, check it's actually
+    - Misunderstood: right feature built the wrong way, wrong problem solved.
+    - Out of scope: drive-by edits to code the brief didn't authorize touching.
+    - Incomplete removal: if the task removed something, check it's actually
       gone: no dead import, orphaned caller, half-removed surface, or reference
       with no target left behind. Relocating rather than removing isn't done.
 
@@ -138,8 +138,8 @@ Subagent:
     For each: file:line, what's wrong, why it matters, how to fix (if not obvious).
 
     ### Assessment
-    **Task quality:** [Approved | Needs fixes]
-    **Reasoning:** [1-2 sentence technical assessment]
+    Task quality: [Approved | Needs fixes]
+    Reasoning: [1-2 sentence technical assessment]
 ```
 
 Placeholders:

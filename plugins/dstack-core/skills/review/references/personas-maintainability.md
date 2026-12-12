@@ -20,6 +20,8 @@ Flag tight coupling to volatile detail and abstractions leaking across a module 
 
 Flag comments that explain what instead of why, and stale comments that contradict the code. A comment restating the line below adds nothing. A comment describing behavior the code no longer has actively misleads. Quote the comment and cite the line it misdescribes.
 
+Push for the restructuring that removes branches, helpers, modes, or layers over a cleaner version of the same shape. Treat as findings a file pushed past 1000 lines without a compelling structural reason, new ad-hoc conditionals or one-off branches tangled into unrelated flows, brittle or magical behavior and thin wrappers hiding simple data assumptions, unclear type boundaries where an explicit typed boundary could exist, logic in the wrong layer or a bespoke one-off where a canonical helper owns the job, independent work serialized for no reason, and related updates that can land half-applied.
+
 ## How to grade what you find
 
 Maintainability is P2 at most unless you can name a concrete future-defect path: the specific later change that breaks and how. Pure style with no defect path is P3 advisory.
