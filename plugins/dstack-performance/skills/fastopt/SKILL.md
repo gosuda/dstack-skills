@@ -40,13 +40,13 @@ A change whose balance of work is unclear is a hypothesis, not an edit. Changes 
 | Send one batched call where the interface already offers it | The extra round trips |
 | Delete work whose result nothing reads | All of it |
 
-Make one change at a time. After each change, rerun the covering checks, measure it as the next section says, and keep or revert it before you start the next change. A change that fails a check is reverted at once. This step is done when every admitted change is kept and green, or reverted with its reason.
+Make one change at a time. Before each change, take the baseline measurement the next section describes on the code as it stands, or record why no workload fits. Apply the change, rerun the covering checks, take the matching after-measurement when they are green, and keep or revert the change before you start the next one. A change that fails a check is reverted at once. This step is done when every admitted change is kept and green, or reverted with its reason.
 
 ## Measure on a short workload or a small set
 
-A short workload exercises the path and finishes in under ten seconds. A small set counts: when the full workload or the full validation run is too big or heavy, use a scaled-down input or a subset that still exercises the path, and label its numbers `small-set`.
+A short workload exercises the path and finishes in under ten seconds, enforced by a timeout on every run. When the baseline times out, shrink the input or treat the change as unmeasured. When only the changed code times out, revert the change and report the timeout. A small set counts: when the full workload or the full validation run is too big or heavy, use a scaled-down input or a subset that still exercises the path, and label its numbers `small-set`.
 
-Measure before and after with the same command and the same input, at least five runs each, and report the medians with their spread. Revert a change whose median is slower by more than the spread of the before runs. A change inside that spread stays, labeled `no measurable difference`, because it removed work and added nothing.
+Measure before and after with the same command and the same input, at least five runs each, and report the medians with their spread. The spread is the slowest run minus the fastest run. Revert a change whose median is slower than the before median by more than the before spread. Claim a speedup only when the median is faster by more than that spread. A change inside the spread stays, labeled `no measurable difference`, because it removed work and added nothing.
 
 With no short workload and no small set, label the change `unmeasured` and say what it removes by construction. Make no speed claim for an unmeasured change.
 

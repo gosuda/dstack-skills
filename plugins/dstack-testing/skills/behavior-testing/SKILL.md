@@ -41,11 +41,11 @@ Each rule gets its scenarios in this order, stopping at the scenario budget: the
 2. When: one action. A scenario with two actions is two scenarios.
 3. Then: the observable outcome, with the expected value worked out from the requirement by hand. An expected value copied from a run of the code is not a check.
 
-Name each scenario as the behavior it states, in domain language, with no screen, table, or function name in it. State what happens and leave out how the interface gets there: "when the customer pays", never "when the pay button is clicked". This step is done when each budgeted rule has its scenarios and every expected value traces to a line of the requirement.
+Name each scenario as the behavior it states, in domain language, with no screen, table, or function name in it. State what happens and leave out how the interface gets there: "when the customer pays", never "when the pay button is clicked". This step is done when each clear budgeted rule has its scenarios, each unclear rule lists both readings and has none, and every expected value traces to a line of the requirement.
 
 ## Prove each scenario can fail
 
-Run each scenario. Then see its then-check fail once: run the check of the main example against the outcome of the rule's rejected example, where the requirement says the outcome differs. A check that accepts both outcomes checks nothing; sharpen it inside the repair budget, or cut it.
+Run each scenario. Then see its then-check fail once: give the check an outcome the requirement rules out, and confirm it fails for that mismatch. A check that accepts the wrong outcome checks nothing; sharpen it inside the repair budget, or cut it.
 
 ## Classify each failure
 
@@ -58,4 +58,4 @@ Never weaken a then-check or drop a scenario to reach green.
 
 ## What you hand back
 
-The budget, allowed against spent. One row per rule: its sentence, its scenarios with pass or fail, the requirement line behind each expected value, and the fail-once result. The findings of wrong behavior, the unclear rules with both readings, the rules left out, and one overall result: `pass`, `defects-found`, `budget-spent`, or `blocked` when no rule was clear enough to test.
+The budget, allowed against spent. One row per rule: its sentence, its scenarios with `pass`, `fail`, or `cut` and the reason for each cut, the requirement line behind each expected value, and the fail-once result. The findings of wrong behavior, the unclear rules with both readings, the rules left out, and one overall result: `pass`, `defects-found`, `partial` when a scenario was cut and nothing failed, `budget-spent`, or `blocked` when no rule was clear enough to test.

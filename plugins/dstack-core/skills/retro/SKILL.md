@@ -68,7 +68,7 @@ Every finding that qualifies gets its change in this run, without asking per cha
 
 | Target | Change | Evidence that earns it |
 |---|---|---|
-| Skill | Create one | A workflow classed `extracted` that the skill-gap check shows no skill owns |
+| Skill | Create one | A workflow classed `extracted` with a `gap` verdict in this report |
 | Skill | Change one | A `fix` verdict, a trigger finding, or a step agents rushed or misread |
 | Instruction file | Add or correct a rule | A correction the user gave more than once, or a standing rule the user stated |
 | Setup | Fix a setting | Friction with a configuration cause: a tool not connected, a hook that fails, a missing setting |

@@ -7,7 +7,7 @@ description: 'Use when a feature or build needs an unscripted search for defects
 
 Scripted tests find the problems someone predicted. An exploratory session finds the others: you learn the product while you test it, and each result decides the next probe. What keeps this from becoming wandering is the charter, one sentence that says where to look and what to look for, and the session budget that ends the search.
 
-You operate the running product through its real interface and write only session notes and evidence. No test code, no product change, no fix: a problem you find is a reproduced finding. Everything is local, and nothing runs against production or a shared environment unless the user names it.
+You operate the running product through its real interface and write only session notes and evidence. No test code, no product change, no fix: a problem you find is a reproduced finding. Use only an isolated local target and data that belong to this session. A probe that would need production, a shared environment, or another user's data is not run; report it, and mark the session `blocked` when the charter cannot go on without it.
 
 ## What you need before starting
 
@@ -27,7 +27,7 @@ Agents overrun this work by chasing every oddity. A budget the user states repla
 | Probes | 25 per charter | One interaction started, whatever its result; a repeated submission counts each time |
 | Reproduction attempts | 2 per suspected problem | One try to make a problem happen again from a clean state |
 
-When the probes are spent, the session ends, even mid-thread: report `budget-spent` with the threads left open. A suspected problem whose reproduction attempts are spent is reported as `unreproduced`.
+When the probes are spent, the session ends, even mid-thread: report `budget-spent` with the threads left open. Each interaction of a reproduction counts as a probe. A problem reproduced on any allowed attempt is a finding. Report `unreproduced` only when every attempt failed, and say so when the probe budget ended before an attempt could run.
 
 ## Write the charter
 
@@ -35,7 +35,7 @@ A good charter is narrow enough to finish and open enough to surprise: "explore 
 
 ## Run the session
 
-Spend the first three probes learning the target the way a user would. Then vary one thing at a time and let each result pick the next probe. Draw the variations from these families:
+Spend up to three probes learning the target the way a user would, and keep at least one probe for the charter. Then vary one thing at a time and let each result pick the next probe. Draw the variations from these families:
 
 | Family | Probes |
 |---|---|

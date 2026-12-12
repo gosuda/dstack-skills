@@ -41,13 +41,13 @@ Minimal:
 
 Fast:
 
-- Run the cheap gates first so a lint or type error fails in seconds, and run gates that do not depend on each other in parallel.
+- The fixed order decides what waits: a gate that needs an earlier gate's output starts after it, and the cheap gates come first so a lint or type error fails in seconds. Gates with no such dependency, and the shards of one gate, run in parallel. Every gate still blocks the merge.
 - Cancel the superseded run when a pull request gets a new push. Never cancel a run on the default branch or a deployment.
 - Cache dependencies keyed on the lockfile, and cache the compiler's incremental output where the toolchain supports it. Install from the lockfile only.
 - Build once and hand the artifact to the later jobs; never rebuild per job.
 - Fetch the shallowest history the jobs need.
-- Split the tests into a fast tier and a slow tier. Shard a tier only when its measured time is over the job line.
-- Skip a job by changed paths only when the forge still reports the required check as passed; a skipped required check blocks the merge.
+- Split the tests into a fast tier and a slow tier. Shard a tier when its measured time is over the job line, or when it is the longest path of a pipeline over its line and sharding shortens that path after setup cost.
+- Skip a job by changed paths only after you show the gate cannot apply to those paths, shared inputs included, and after you confirm how the forge treats the required check for a skipped job: a required check that never reports blocks the merge. Never skip a gate that applies.
 
 A pipeline that cannot meet the pull request line with every gate blocking is not fixed by dropping a gate. Report the slowest jobs with the time each needs, and propose the cut: a cache, a split, or moving a named slow gate to the default branch, which needs the user's word. With no pipeline history to measure, write the timeouts, state that the wall time is unmeasured, and say which job you expect to be slowest.
 

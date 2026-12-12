@@ -5,7 +5,7 @@ description: 'Use when code has no practical expected output to check against (s
 
 # Metamorphic testing
 
-Some programs have no known correct output. Nobody can say what the right top ten results are for a query, or the exact output of a simulation. Metamorphic testing checks such a program without one: you cannot say what one output should be, but you can say how two outputs must relate. Narrow a search filter and the full set of matches can only shrink. Convert the input units and the answer converts with them. A broken relation is a bug, found with no expected value at all.
+Some programs have no known correct output. Nobody can say what the right top ten results are for a query, or the exact output of a simulation. Metamorphic testing checks such a program without one: you cannot say what one output should be, but you can say how two outputs must relate. Narrow a search filter and the full set of matches can only shrink. Convert the input units and the answer converts with them. A broken relation is a candidate bug, found with no expected value at all; check the relation and its tolerance against the requirement before you blame the program.
 
 You write test files that hold the relations and their input generators. Product source stays untouched: a violated relation is a finding, never a patch. Everything is local and reversible.
 
@@ -53,7 +53,7 @@ Every relation has blind spots: reordering invariance holds for a search that re
 1. Generate source inputs across the input space the requirement covers: typical values, boundaries, empty and single-element cases, and large cases.
 2. Apply the transformation to get each follow-up input.
 3. Run the program on both and check the rule. For floating-point and learned outputs, state the tolerance before the run, and justify it from the requirement.
-4. Record the seed with every run so a violation replays.
+4. Record the generator seed and the input pair with every run. For a nondeterministic output, keep the settings and every trial's output as well, because the seed replays the inputs only. A rerun and a shrink attempt each count as a source input.
 
 For a nondeterministic feature such as an LLM call, fix every setting you can and state the relation over a sample: the rule holds in at least a stated share of repeated trials, with the share and the trial count, five by default, written before the run.
 
@@ -71,4 +71,4 @@ Never loosen a relation or a tolerance only to make a run pass.
 
 ## What you hand back
 
-The budget, allowed against spent. One row per relation: the transformation, the rule, the requirement sentence behind it, the fault it would catch, inputs run, and violations. Each triaged violation with its minimized input pair, both outputs, and its class. The violations not triaged and the seeds that replay them. One overall result: `relations-hold`, `violations-found`, or `budget-spent`. Relations that hold on the inputs run never prove the program correct.
+The budget, allowed against spent. One row per relation: the transformation, the rule, the requirement sentence behind it, the fault it would catch, inputs run, and violations. Each triaged violation with its minimized input pair, both outputs, and its class. The violations not triaged, with their input seeds. For a sampled relation, the passes out of the trials, the threshold, the settings, and the kept output pairs. One overall result: `relations-hold`, `violations-found`, or `budget-spent`. Relations that hold on the inputs run never prove the program correct.

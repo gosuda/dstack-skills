@@ -15,7 +15,7 @@ Bound the writable scope to the supplied target, the property and proof files, t
 
 ## Design the proof in modules, inside a budget
 
-This step is mandatory and comes before any property or proof is written. A proof built as one large development checks slowly, fails far from its cause, and rechecks everything after each edit. The module split and the budget are design inputs, never repairs.
+This step is mandatory. First list the obligations as the next section describes, then plan the modules, the lemma statements, and the budget from that list, before any property or proof is written. A proof built as one large development checks slowly, fails far from its cause, and rechecks everything after each edit. The module split and the budget are design inputs, never repairs.
 
 Split first:
 
@@ -34,7 +34,7 @@ A budget the user states replaces the matching default. Write the budget down be
 | One declaration | The prover's default step limit, such as the default `maxHeartbeats` in Lean; 60 seconds where the prover has none | Compute: never raised to make a proof pass |
 | One module check | 60 seconds | Compute: the time to check the module in hand |
 | The whole build | 10 minutes | Compute: every module from clean; a coverage run and a regression run each take this line too |
-| One property test | The framework's default case count, or 100 cases where it has none, and 10 seconds | Compute: one generated property |
+| One property test | The framework's default case count, or 100 cases where it has none, and 10 seconds | Compute: one generated property. Record the cases run and the seed; a passing run is sampled evidence, and an obligation that needs a proof for all inputs stays open until a checked proof or an exhaustive run over its domain closes it |
 | Repair attempts | 10 per failing proof or property | One edit followed by a check |
 
 Check only the module in hand while you iterate, for example `lake build` with the module's name in Lean, and run the whole build once at the end. Start every check under a timeout.
@@ -78,6 +78,6 @@ Finish only when the full property and proof set, the retained regression tests 
 - 12: no properties created. Claim no success. Report the requirement or oracle information that is missing.
 - 13: property failure or incomplete proof. Preserve the minimized counterexample and any valid passing artifacts, but classify the run as non-converged. Revert any remediation that introduced regressions by restoring only the bounded files, then report the failing property, the seed or proof goal, the smallest counterexample, and the last verified state.
 - 14: coverage or property gap. Report the uncovered requirement and the measured coverage. Never mark an obligation proven from execution that did not reach it.
-- 15: budget exceeded. A proof, a module check, the build, or a property test stayed over its line after the design answers above, or the repair attempts of one proof or property are spent. Report the unit, its measured cost, the line, and the split you tried. Never raise the line to pass.
+- 15: budget exceeded. A proof, a module check, the build, or a property test stayed over its line after the design answers above, or the repair attempts of one proof or property are spent. When a failure is also open, first keep its counterexample and revert its regressions as exit 13 describes. Report the unit, its measured cost, the line, the split you tried, and the last verified state. Never raise the line to pass.
 
 Out of scope remediation stops before writing: return a blocked result naming the required file or authority expansion. Never invent a proof, suppress an error, discard a counterexample, or claim completion from partial results.

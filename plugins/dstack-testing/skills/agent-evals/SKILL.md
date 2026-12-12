@@ -24,7 +24,7 @@ Agents overrun this work by adding tasks and trials, and here every unit costs m
 | Line | Default | One unit is |
 |---|---|---|
 | Tasks | 20 | One task with its grader |
-| Trials | 3 per task | One run of the agent on one task from a clean state |
+| Trials | 3 per task per version | One graded run of the agent on one task from a clean state, a timed-out run included |
 | Agent runs | 60 in total | Any single run of the agent, including reruns after a harness fix |
 | Trial limit | 10 minutes | The longest one trial runs, enforced by a timeout on its command; a trial that hits it is stopped and graded as failed |
 | Judge calls | 0 | One call to a model that grades an output; above zero only when the user states a number |
@@ -53,13 +53,13 @@ See each grader fail once: give it a wrong outcome and confirm it says fail. A g
 
 ## Run the trials
 
-Start every trial from a clean, isolated state so no trial reads another's leftovers. Run the trials per task, record the full transcript and the grade for each, and record the model, the settings, and the version of the thing under test. When a trial fails because the harness broke rather than the agent, fix the harness, rerun inside the agent-run budget, and say so.
+Start every trial from a clean, isolated state so no trial reads another's leftovers. Run the trials per task, record the full transcript and the grade for each, and record the model, the settings, and the version of the thing under test. When a trial fails because the harness broke rather than the agent, record it as `invalid` with the transcript evidence and keep it out of both pass measures. It still counts as an agent run. Fix the harness and replace the trial only inside the remaining agent-run budget.
 
 ## Read the result
 
 Report two numbers for the task set, because they answer different questions. The share of tasks passed in at least one trial shows what the agent can do. The share passed in every trial shows what it does reliably. An agent meant to run unattended is judged on the second.
 
-Read the transcripts of the failures, and of a few passes, before drawing any conclusion: a task can fail because the criterion was wrong, and pass for a reason that will not hold. For a before-and-after comparison, run both versions on the same tasks with the same trial count, and count the tasks that one version passed in every trial and the other did not, in each direction. A difference of one or two tasks is `inconclusive`: a set this small detects large changes only.
+Read the transcripts of the failures, and of a few passes, before drawing any conclusion: a task can fail because the criterion was wrong, and pass for a reason that will not hold. For a before-and-after comparison, run both versions on the same tasks with the same trial count, and count the tasks that one version passed in every trial and the other did not, in each direction. Before the first trial, write down how large a difference would count as a real change for this task set. Report both counts and the number of tasks, and report `inconclusive` when the difference is smaller than that: a set this small detects large changes only.
 
 ## What you hand back
 

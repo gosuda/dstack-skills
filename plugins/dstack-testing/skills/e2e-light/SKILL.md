@@ -57,8 +57,8 @@ A shortcut keeps everything the behavior under test depends on. Inject the role 
 2. Reach the starting state by the shortest honest route, using the table above.
 3. Perform the steps under test for real and capture the evidence: output, response, screenshot, or the stored record.
 4. Compare the observed outcome with the expected one.
-5. When a step blocks, spend one straight try. If it still blocks and sits outside the changed behavior, shortcut around it. If it is the changed behavior, that is the result: `light-fail`.
-6. Delete the throwaway scripts.
+5. When a step blocks, spend the straight tries the budget allows and stop at the first success. If it still blocks and sits outside the changed behavior, shortcut around it. Report `light-fail` only when you observed the behavior doing the wrong thing; a changed step you could not reach or observe is `blocked`.
+6. Put the decisive observation and the expected value into the report, then delete the throwaway scripts and scratch evidence, on every exit.
 
 ## What the result means
 
@@ -71,4 +71,4 @@ A shortcut keeps everything the behavior under test depends on. Inject the role 
 
 ## What you hand back
 
-A `LIGHT` block: the path, the result, the budget allowed against spent, every skip with its reason, every shortcut taken, the evidence, and what stays unproven, which is exactly what a full `e2e` run would add.
+A `LIGHT` block: the budget allowed against spent, and one row per path with its result, every skip with its reason, every shortcut taken, the evidence, and what stays unproven, which is exactly what a full `e2e` run would add. A path the budget did not reach is marked `budget-spent`.

@@ -42,7 +42,7 @@ A test run with no time limit can hang forever, and a slow one breaks the red-to
 | Line | Default | What it bounds |
 |---|---|---|
 | One test | 5 seconds in the fast tier; 60 seconds in the slow tier | A single test, enforced by the runner's timeout or a wrapper; a test that hits it has failed |
-| Inner loop | 30 seconds | The command you rerun during a slice: only the tests of the clause in hand |
+| Inner loop | 30 seconds | The fast-tier command you rerun during a slice: only the tests of the clause in hand. A slow-tier test run alone for its red, green, or mutation check takes the slow-tier line instead |
 | Slice gate | 5 minutes | The suite of the affected package, run once when the slice is green |
 | Full suite | 15 minutes | The whole suite or one CI job, run once at the end, never inside the loop |
 | Unchanged reruns | 2 per failing test | Reruns made only to tell a flake from a failure |
@@ -55,7 +55,7 @@ A test run with no time limit can hang forever, and a slow one breaks the red-to
 5. When the slice adds or edits a CI test job, order its stages cheapest first (static checks, fast tests, then the slow tier), give the job a timeout, and make it report skipped and quarantined counts. A silent skip counts as red.
 6. Never use CI as the loop. Reproduce a CI failure locally with the narrow command and iterate there.
 
-When a line cannot be met after one attempt to make the tests cheaper, or the attempts of a slice are spent, stop and report `budget-exceeded`: the tests over the line with their measured times, the attempts made, and the tiering or split that would bring the work inside. The red suite stays as it is.
+When a line cannot be met after one attempt to make the tests cheaper, or the attempts of a slice are spent, stop and report `budget-exceeded`: the tests over the line with their measured times, the attempts made, and the tiering or split that would bring the work inside. Before any stop, undo a mutation probe that is still in place and confirm the code is restored. The red suite stays as it is.
 
 ## Working a slice
 

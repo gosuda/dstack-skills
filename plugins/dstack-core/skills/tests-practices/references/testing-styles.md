@@ -19,7 +19,7 @@ The admission rules in `SKILL.md` bind every style: an independent oracle, one n
 
 ## Styles that run in the slow tier
 
-Mark these with the runner's slow tag. They run at the slice gate and in the full suite. One of them also runs alone, by name, for the red run, the green run, and the mutation probe of its own clause; routine reruns skip it.
+Mark these with the runner's slow tag. They run at the slice gate and in the full suite. Each slow test of the clause in hand also runs alone, by name, for its red run, its green run, and its mutation probe; routine reruns skip it.
 
 | Style | Fits a clause that | Oracle |
 |---|---|---|

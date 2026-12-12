@@ -7,7 +7,7 @@ description: 'Use when user journeys must be proven end to end through the real 
 
 An end-to-end test proves a user journey through the real system: the real entry point, the real services behind it, and the real data store, with nothing faked inside the boundary the user crosses. You pick the journeys that matter, give each one a verdict the system itself supplies, run them against a stack you started, and report what held and what broke.
 
-You write e2e test files, their seed data, and harness configuration in the project's e2e location, plus local evidence such as traces, screenshots, and logs. Product source stays untouched: a product defect that a journey exposes is a finding with a reproduction, never a patch. Everything is local and reversible, and rollback is deleting the added files. Nothing remote changes and no credential is read. Nothing runs against production or a shared environment unless the request names that environment and says it is safe to write to.
+You write e2e test files, their seed data, and harness configuration in the project's e2e location, plus local evidence such as traces, screenshots, and logs. Product source stays untouched: a product defect that a journey exposes is a finding with a reproduction, never a patch. Use only a local or disposable stack and data that belong to this run. Never touch production, a shared environment, or a real credential. When the run ends, stop what you started and dispose of the run's data. Rollback is deleting the files you added and restoring your edits to existing files.
 
 ## What you need before starting
 
@@ -67,10 +67,10 @@ Never weaken an assertion, skip a test, or widen a wait to reach green.
 
 ## When the run stops early
 
-- A budget line is spent: `budget-spent`, with covered and uncovered journeys.
+- The next action a journey needs would pass a budget line: `budget-spent`, with covered and uncovered journeys. Finishing the plan exactly at a line is not an early stop.
 - The stack cannot start or stay up: `environment-blocked`, with the command and its output.
-- The run would need a real credential, or a production or shared environment the request did not name: stop and name the need.
+- The run would need a real credential, production, or a shared environment: stop and name the need.
 
 ## What you hand back
 
-The budget, allowed against spent. One row per journey: status (`pass`, `product-defect`, `flake-suspect`, `cut`, or `not-reached`), its oracle, the fault it catches, and its failing-once result. The replaced dependencies, the test files written, the commands that rerun them, the product findings, and the journeys left out. One overall result: `pass` when every budgeted journey passed, `defects-found`, `partial` when a journey was cut or stayed `flake-suspect` and nothing failed, `budget-spent`, or `environment-blocked`. A journey that did not run is never reported as passing.
+The budget, allowed against spent. One row per journey: status (`pass`, `product-defect`, `flake-suspect`, `test-defect` for a journey whose test or harness still needs repair, `cut`, or `not-reached`), its oracle, the fault it catches, and its failing-once result. The replaced dependencies, the test files written, the commands that rerun them, the product findings, and the journeys left out. One overall result: `pass` when every budgeted journey passed, `defects-found`, `partial` when a journey was cut or stayed `flake-suspect` or `test-defect` and nothing failed, `budget-spent`, or `environment-blocked`. A journey that did not run is never reported as passing.
