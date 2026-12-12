@@ -65,7 +65,7 @@ Then run the per ecosystem CVE scanner and the secrets and history scanner from 
 
 ## Separate cover, blast radius, and adversarial depth (differential)
 
-Split production code changes from test changes and search for covering tests per changed function, then apply risk elevation: a new function with no tests moves MEDIUM to HIGH, modified validation with unchanged tests is HIGH, and complex logic over 20 lines with no tests is HIGH.
+Split production code changes from test changes and search for covering tests per changed function, then raise the risk: a new function with no tests moves MEDIUM to HIGH, modified validation with unchanged tests is HIGH, and complex logic over 20 lines with no tests is HIGH.
 
 Count callers per modified function in the language appropriate way and classify the blast.
 

@@ -2,7 +2,7 @@
 
 Surface reference for HTML and vanilla CSS. Companion to `references/anti-slop.md` for slop tells specific to web (uniform `rounded-lg`, `transition: all`, default Tailwind ramp, etc.).
 
-> **Grounded: 2026-08-26, with the anchor-positioning, scroll-driven, and `popover` rows corrected 2026-10-30.** Every Baseline status below is a snapshot, not a guarantee. Re-verify on https://web.dev/baseline and https://developer.mozilla.org **before** relying on any feature in production code. Baseline promotes a feature from Newly to Widely Available 30 months after the Newly date. Browser-conservative environments (enterprise IT, government, embedded) need an extra confirmation pass even on Widely Available features.
+> **Grounded: 2026-08-26, with the anchor-positioning, scroll-driven, and `popover` rows corrected 2026-10-30.** Each Baseline status below is a snapshot. Re-verify on https://web.dev/baseline and https://developer.mozilla.org **before** relying on any feature in production code. Baseline promotes a feature from Newly to Widely Available 30 months after the Newly date. Browser-conservative environments (enterprise IT, government, embedded) need an extra confirmation pass even on Widely Available features.
 
 ## 1. Posture
 
@@ -27,7 +27,7 @@ Baseline Newly Available 2023-02-14, Widely Available 2025-08-14.
   .card__body { display: grid; grid-template-columns: 12rem 1fr; }
 }
 ```
-Anti-pattern: viewport media queries on component-scoped layout, the component cannot be reused inside a sidebar without rewriting the breakpoints.
+Anti-pattern: viewport media queries on component-scoped layout. The component cannot be reused inside a sidebar without rewriting the breakpoints.
 
 ### `:has()` selector
 
@@ -186,21 +186,21 @@ As a default, exit durations run ~75% of entrance, quick to leave, deliberate to
 
 ## 3.6 OKLCH thresholds
 
-As a starting default, tinted neutrals carry chroma 0.005-0.015 toward the brand hue, pure greys (`oklch(L 0 H)`) read as institutional, not designed. Reduce chroma as lightness approaches 0 or 100; saturated extremes look garish at the boundaries of the lightness range and clip outside common gamuts.
+As a starting default, tinted neutrals carry chroma 0.005-0.015 toward the brand hue, pure greys (`oklch(L 0 H)`) read as institutional and undesigned. Reduce chroma as lightness approaches 0 or 100; saturated extremes look garish at the boundaries of the lightness range and clip outside common gamuts.
 
-Dark-mode surface scale uses three steps at lightness 15% / 20% / 25%, sharing the same hue and chroma so the steps read as elevation, not as separate colors. Light-on-dark text needs optical compensation: as a starting default, add +0.05-0.1 to line-height, then test the rendered result and adjust the committed token; tune weight and contrast against the committed typeface, size, and background, since the same glyphs can read heavier or lighter depending on rendering. Never ship light-mode metrics verbatim; pick one compensation direction for the surface and hold it.
+Dark-mode surface scale uses three steps at lightness 15% / 20% / 25%, sharing the same hue and chroma so the steps read as one surface at three elevations. Light-on-dark text needs optical compensation: as a starting default, add +0.05-0.1 to line-height, then test the rendered result and adjust the committed token; tune weight and contrast against the committed typeface, size, and background, since the same glyphs can read heavier or lighter depending on rendering. Never ship light-mode metrics verbatim; pick one compensation direction for the surface and hold it.
 
 ## 3.7 Typography vertical rhythm
 
 Within text blocks, line-height is the base unit for vertical spacing between consecutive lines, paragraphs, and adjacent headings. Body line-height 1.5 on 16px = 24px, so paragraph spacing inside prose composes from 24px increments and adjacent-element gaps inside long-form content snap to that grid. Vertical alignment between adjacent text blocks emerges for free.
 
-For component layout, padding, and inter-section spacing, defer to the `--space-*` tokens declared in §3 (4 / 8 / 12 / 16 / 24 / 32 / 48 / 64). The line-height rhythm and the spacing scale serve different roles, text rhythm is dense and prose-local; layout spacing is coarse and structural. Conflating them produces either airless prose or chunky layouts.
+For component layout, padding, and inter-section spacing, defer to the `--space-*` tokens declared in §3 (4 / 8 / 12 / 16 / 24 / 32 / 48 / 64). The line-height rhythm and the spacing scale serve different roles: text rhythm is dense and prose-local, and layout spacing is coarse and structural. Conflating them produces either airless prose or chunky layouts.
 
-Type size scale: five steps (xs / sm / base / lg / xl) with a single ratio, 1.25 (gentle), 1.333 (default), or 1.5 (loud). Pick one ratio at the start and commit; mid-build ratio swaps cascade through every component and re-break alignment. The ratio choice is a fitted default, not a perceptual constant.
+Type size scale: five steps (xs / sm / base / lg / xl) with a single ratio, 1.25 (gentle), 1.333 (default), or 1.5 (loud). Pick one ratio at the start and commit; mid-build ratio swaps cascade through every component and re-break alignment. The ratio is a fitted default, and no perceptual law sets it.
 
 ## 4. Layout patterns
 
-- Container queries over breakpoints. Component CSS sizes itself by container, not viewport. A card placed in a 280px sidebar collapses to single-column without the parent caring; placed in a 960px main column it expands. Reusability follows.
+- Container queries over breakpoints. Component CSS sizes itself by its container. A card placed in a 280px sidebar collapses to single-column without the parent caring; placed in a 960px main column it expands. Reusability follows.
 - Subgrid for nested grids. Subgrid is Widely Available as of March 15 2026: preserves alignment of grandchild grids against the root column tracks without re-declaring template columns. Use whenever a grandchild's columns must align to the grandparent's.
 - `:has()` for parent-state styling. `.card:has(:focus-visible)`, `.form:has(:invalid)`, `.row:has([aria-current])`: declarative parent reactions that previously required JS state mirroring. Fewer event handlers, fewer race conditions, fewer tests.
 - `text-wrap: balance` for headlines. Automatic visual balance on text blocks of ≤6 lines. Apply globally to `h1`, `h2`, and `.lede`-class blockquotes; do not apply to body paragraphs (browsers cap balanced blocks for performance and the cost on a long article is real).
@@ -211,15 +211,15 @@ Type size scale: five steps (xs / sm / base / lg / xl) with a single ratio, 1.25
 
 Inputs need `autocomplete` and `name` for autofill engines; semantic `type` and `inputmode` drive the right mobile keyboard. Labels are clickable via `<label for>` association. Submit buttons stay enabled until the request fires (disabling pre-submit blocks debugging); swap the label for a spinner during loading. Inline errors render under the offending field; focus moves to the first invalid input on submit failure.
 
-Placeholders end with `…` when they show a pattern (`Search by name…`, `123-45-6789…`); never substitute placeholders for labels. `autocomplete="off"` belongs on non-auth fields only (one-time codes, captchas); never on passwords or addresses. Warn before navigation with unsaved changes (`beforeunload` or framework equivalent). Never prevent paste, paste-blocking on password fields pushes users toward weaker passwords. Disable spellcheck (`spellcheck="false"`) on usernames, URLs, and code identifiers. Checkboxes and radios are a single hit target, whole label clickable, not just the box.
+Placeholders end with `…` when they show a pattern (`Search by name…`, `123-45-6789…`); never substitute placeholders for labels. `autocomplete="off"` belongs on non-auth fields only (one-time codes, captchas); never on passwords or addresses. Warn before navigation with unsaved changes (`beforeunload` or framework equivalent). Never prevent paste, paste-blocking on password fields pushes users toward weaker passwords. Disable spellcheck (`spellcheck="false"`) on usernames, URLs, and code identifiers. Make the whole label clickable, so checkboxes and radios form one hit target that includes the text.
 
 ## 4.6 Touch interaction
 
-`touch-action: manipulation` on tappable elements eliminates the 300ms double-tap-zoom delay on iOS. Set `-webkit-tap-highlight-color` intentionally (token color or `transparent`); default-blue is a Safari default, not a design choice. `overscroll-behavior: contain` on modals and drawers stops scroll-chaining into the page beneath. During drag, disable text selection (`user-select: none`) and apply `inert` to background content so screen readers don't pick up irrelevant nodes. `autoFocus` is desktop-only, on mobile it summons the keyboard and shifts the viewport before the user has read the form.
+`touch-action: manipulation` on tappable elements eliminates the 300ms double-tap-zoom delay on iOS. Set `-webkit-tap-highlight-color` intentionally (token color or `transparent`); default-blue is a Safari default, not a design choice. `overscroll-behavior: contain` on modals and drawers stops scroll-chaining into the page beneath. During drag, disable text selection (`user-select: none`) and apply `inert` to background content so screen readers don't pick up irrelevant nodes. `autoFocus` is desktop-only; on mobile it summons the keyboard and shifts the viewport before the user has read the form.
 
 ## 4.7 Safe areas + viewport
 
-`env(safe-area-inset-*)` for notch / dynamic-island / home-indicator padding on iOS and Android. The `env()` values resolve to non-zero only when the viewport meta opts into edge-to-edge layout, pair with `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`. Without `viewport-fit=cover`, the browser keeps content inside the safe area itself and `env()` returns `0`. `overflow-x: hidden` on full-bleed containers prevents accidental horizontal scrollbars from long unbreakable strings or transformed elements. `font-variant-numeric: tabular-nums` on numeric columns aligns digit widths so totals, timestamps, and prices stack cleanly.
+`env(safe-area-inset-*)` for notch / dynamic-island / home-indicator padding on iOS and Android. The `env()` values resolve to non-zero only when the viewport meta opts into edge-to-edge layout. Pair them with `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`. Without `viewport-fit=cover`, the browser keeps content inside the safe area itself and `env()` returns `0`. `overflow-x: hidden` on full-bleed containers prevents accidental horizontal scrollbars from long unbreakable strings or transformed elements. `font-variant-numeric: tabular-nums` on numeric columns aligns digit widths so totals, timestamps, and prices stack cleanly.
 
 ## 4.8 Dark mode native fixes
 
@@ -227,17 +227,17 @@ Placeholders end with `…` when they show a pattern (`Search by name…`, `123-
 
 ## 4.9 i18n + locale
 
-Use `Intl.DateTimeFormat` and `Intl.NumberFormat` for all dates, times, and numbers, never hardcode `MM/DD/YYYY`, `1,000.00`, or currency symbols. Detect locale via `Accept-Language` (server) or `navigator.languages` (client); never IP-based geolocation, which conflates location with language preference (a French speaker in Tokyo wants French, not Japanese). `translate="no"` on brand names, code identifiers, monospace tokens, and proper nouns, Google Translate will otherwise render `Stripe` as `Bande` in French; apply per-element, not site-wide.
+Use `Intl.DateTimeFormat` and `Intl.NumberFormat` for all dates, times, and numbers, never hardcode `MM/DD/YYYY`, `1,000.00`, or currency symbols. Detect locale via `Accept-Language` (server) or `navigator.languages` (client); never IP-based geolocation, which conflates location with language preference (a French speaker in Tokyo wants French). `translate="no"` on brand names, code identifiers, monospace tokens, and proper nouns; Google Translate will otherwise render `Stripe` as `Bande` in French; apply per-element, not site-wide.
 
-Plan text-expansion budgets per locale as defaults, not guarantees: German +30%, French +20%, Finnish +30-40%, Chinese -30%. Buttons, labels, and table headers must accommodate the swing without wrapping or truncating; design at the longest expected length and let other locales breathe.
+Plan text-expansion budgets per locale as rough defaults: German +30%, French +20%, Finnish +30-40%, Chinese -30%. Buttons, labels, and table headers must accommodate the swing without wrapping or truncating; design at the longest expected length and let other locales breathe.
 
 ## 4.10 Input method, breakpoints, responsive images
 
-**Detect input method, not just screen size.** A laptop with a touchscreen and a tablet with a keyboard expose the gap between viewport width and pointer fidelity. Pointer + hover queries gate per-input affordances. Two axes matter: `pointer` / `hover` describe the *primary* input; `any-pointer` / `any-hover` describe whether *any* attached input has that capability: the hybrid-device case. Treat hover as strictly additive (a decoration *added* when supported), never a replacement for functionality.
+**Detect input method as well as screen size.** A laptop with a touchscreen and a tablet with a keyboard expose the gap between viewport width and pointer fidelity. Pointer + hover queries gate per-input affordances. Two axes matter: `pointer` / `hover` describe the *primary* input; `any-pointer` / `any-hover` describe whether *any* attached input has that capability: the hybrid-device case. Treat hover as strictly additive (a decoration *added* when supported), never a replacement for functionality.
 
 ```css
 /* Size touch targets up when any input is coarse — covers a laptop
-   with a touchscreen, not just touch-only devices. Tokens are the
+   with a touchscreen as well as touch-only devices. Tokens are the
    ones defined in §3 (--space-4/8/16/24/32). */
 .button { padding: var(--space-8) var(--space-16); }                /* default */
 @media (any-pointer: coarse) {
@@ -306,7 +306,7 @@ The browser combines `srcset` widths with the device-pixel-ratio to pick the rig
 .play-icon { transform: translateX(var(--optical-nudge-icon)); }
 ```
 
-The values are illustrative defaults; tune per-typeface and per-icon-set. The point of the named tokens is to make optical adjustments *intentional*, a magic `1px` in component CSS reads as a leftover hack; `var(--optical-nudge-icon)` reads as a deliberate optical correction with a system home.
+The values are illustrative defaults; tune per-typeface and per-icon-set. The point of the named tokens is to make optical adjustments *intentional*, a magic `1px` in component CSS reads as a leftover hack. `var(--optical-nudge-icon)` reads as a deliberate optical correction with a system home.
 
 **Touch-target pseudo-element.** Icon buttons can stay visually small while still meeting the 44x44pt Apple HIG target (the WCAG 2.2 AA floor is 24x24 CSS px), via an invisible `::before` that expands the hit area without affecting layout.
 

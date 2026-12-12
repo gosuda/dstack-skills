@@ -9,4 +9,4 @@ Fairness, truth, and cause and effect. Justice weighs evidence impartially and r
 Unfairness, dishonesty, and avoiding accountability. The reversed Justice card signals bias, blame-shifting, or a system that rewards the wrong behavior. Someone is not playing fair.
 
 ## In Technical Context
-Apply rigorous, objective evaluation. Benchmark before choosing, measure before claiming improvement, and hold all options to the same standard. Let the data decide, not opinions or politics.
+Apply rigorous, objective evaluation. Benchmark before choosing, measure before claiming improvement, and hold all options to the same standard. Let the data decide, and keep opinions and politics out of the call.

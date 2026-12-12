@@ -128,8 +128,7 @@ entry:
 dstack    user    https://github.com/gosuda/dalcom-skills
 ```
 
-The fetch does not complete on this host. It stops at a filesystem permission, not at anything in
-the tree:
+The fetch does not complete on this host. The failure is a filesystem permission, and nothing in the tree causes it:
 
 ```shell
 $ cursor-agent plugin marketplace add github.com/gosuda/dalcom-skills

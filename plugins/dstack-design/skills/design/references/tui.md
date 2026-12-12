@@ -6,9 +6,9 @@ Surface reference for terminal UIs across Go (Bubble Tea), Rust (Ratatui), and P
 
 ## 1. Posture
 
-TUIs are dense by design, terminal real estate is precious. Lean on capability tiers (16-color → 256-color → truecolor) and treat `isDark` as an explicit parameter on theme constructors. Runtime background detection is supported (Bubble Tea v2 ships `tea.RequestBackgroundColor` → `BackgroundColorMsg.IsDark()`), but the result must flow into your token resolver as a value, do not branch on a global "is dark?" query inside individual widgets, and have a fallback for terminals that refuse the query.
+TUIs are dense by design because terminal real estate is precious. Lean on capability tiers (16-color → 256-color → truecolor) and treat `isDark` as an explicit parameter on theme constructors. Runtime background detection is supported (Bubble Tea v2 ships `tea.RequestBackgroundColor` → `BackgroundColorMsg.IsDark()`), but the result must flow into your token resolver as a value. Do not branch on a global "is dark?" query inside individual widgets. Keep a fallback for terminals that refuse the query.
 
-Color overdose is the first slop tell on `references/anti-slop.md` §1, a TUI that paints every glyph in a different accent reads as decoration, not signal. Of the paradigms in `references/paradigms.md`, post-minimalism and neo-brutalism map cleanly to terminal density; glassmorphism and Material 3 Expressive do not, translucency and elevation have no terminal analogue.
+Color overdose is the first slop tell on `references/anti-slop.md` §1, a TUI that paints every glyph in a different accent reads as decoration. Of the paradigms in `references/paradigms.md`, post-minimalism and neo-brutalism map cleanly to terminal density; glassmorphism and Material 3 Expressive do not; translucency and elevation have no terminal analogue.
 
 ## 2. Bubble Tea v2 (Go)
 
@@ -59,7 +59,7 @@ The `BackgroundColorMsg` may never arrive (terminal refused, SSH chain ate it), 
 
 ## 3. Ratatui 0.30+ (Rust)
 
-Ratatui 0.30.2 is the current stable line. Immediate-mode TUI: re-render the whole frame each tick. Conceptually inverse to Bubble Tea's retained-mode/ELM loop, there is no model the runtime preserves between frames; the application owns state and re-emits widgets.
+Ratatui 0.30.2 is the current stable line. Immediate-mode TUI: re-render the whole frame each tick. Conceptually the inverse of Bubble Tea's retained-mode ELM loop. There is no model the runtime preserves between frames; the application owns state and re-emits widgets.
 
 - 0.30 workspace split: single monolithic crate split into `ratatui-core`, `ratatui-widgets`, `ratatui-crossterm`, etc., for compile-time and API-stability reasons.
 - WidgetRef stability: remains gated behind the `unstable-widget-ref` feature flag in 0.30; some sources describe it as stabilizing in the 0.30.2 line, but the upstream API is still marked unstable. Treat as unstable until a 0.30.2 point release lifts the flag.
@@ -143,9 +143,9 @@ func (t Tokens) Resolve(isDark bool, tier Tier, noColor bool) lipgloss.Color {
 }
 ```
 
-Every theme-aware draw call goes through `Resolve`. Branching on `isDark` or `tier` inside individual widgets is the slop tell, centralise the tier logic, then forget about it.
+Every theme-aware draw call goes through `Resolve`. Branching on `isDark` or `tier` inside individual widgets is the slop tell. Centralise the tier logic and forget about it.
 
-The same shape ports to other runtimes. In Ratatui, `Resolve` returns a `ratatui::style::Color` and the variant choice (`Rgb` vs `Indexed` vs named) collapses the tier branch. In Textual, the tokens become CSS variables (`$rose`, `$pine`, `$muted`) and `isDark` selects a theme via `App.theme = "dark"`, the runtime swaps the variable bindings, individual widgets stay token-only.
+The same shape ports to other runtimes. In Ratatui, `Resolve` returns a `ratatui::style::Color` and the variant choice (`Rgb` vs `Indexed` vs named) collapses the tier branch. In Textual, the tokens become CSS variables (`$rose`, `$pine`, `$muted`) and `isDark` selects a theme via `App.theme = "dark"`, the runtime swaps the variable bindings; individual widgets stay token-only.
 
 Tier detection itself is out of scope for the resolver, pick it once at startup from `$COLORTERM` (`truecolor` or `24bit` → tier 3), `$TERM` (`*-256color` → tier 2), and the pessimistic default (tier 1). Cache the answer; do not re-probe per frame.
 

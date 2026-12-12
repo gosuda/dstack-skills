@@ -50,7 +50,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-git:<name>` 
 | git-branchless | Use when asked for multi-commit stack edits, rebases, fixups, or stacked-PR publishing with branchless git idioms. |
 | git-cleanup | Use when the user explicitly invokes branch or worktree cleanup for a repo with accumulated local branches. |
 | modernize | Use when a human explicitly asks whether an aging pull request should still land, whether an old PR should be rebased, or whether a stale branch should be revived. |
-| post-merge-cleanup | Use when a landed merge, release, or completed change needs its cleanup surface reconciled. |
+| post-merge-cleanup | Use when a landed merge, release, or completed change leaves loose ends to clean up. |
 | propose-issue | Use when the user asks to propose an issue, file or open a bug report, or turn a reported defect into a tracked issue. |
 | triage | Use when issues or external pull requests must move through a category and state machine with verification, grilling, and agent-ready briefs. |
 | watch-and-repair-pr | Use when a human or autowatch invokes a watcher cycle (or continuous loop) that iteratively fixes PR comments, failing PR CIs, and merge conflicts, pushes repairs, replies, and resolves threads on one PR or MR own branch until clean or blocked. |

@@ -9,4 +9,4 @@ Celebration, friendship, and joyful collaboration. The community comes together 
 Overindulgence, gossip, and isolation. The group dynamic has soured, or you've withdrawn from those who could help. Social excess may be masking deeper issues.
 
 ## In Technical Context
-Involve the team. This is a collaborative effort, not a solo mission.
+Involve the team. Make this a collaborative effort.

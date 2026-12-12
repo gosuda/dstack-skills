@@ -3,7 +3,7 @@
 **Arcana**: Major | **Number**: XVI
 
 ## Upright
-Sudden upheaval, revelation, and the destruction of false structures. The Tower is struck by lightning and what was built on a weak foundation crumbles. This card says the collapse is necessary -- truth cannot be built on lies.
+Sudden upheaval, revelation, and the destruction of false structures. The Tower is struck by lightning and what was built on a weak foundation crumbles. This card says the collapse is necessary. Truth cannot be built on lies.
 
 ## Reversed
 Fear of change, averting disaster, and delaying the inevitable. The reversed Tower tries to prop up what is already crumbling. You can delay the fall, but the foundation is still broken.

@@ -8,7 +8,7 @@ Cross-runtime companion to the surface references (web.md, react.md, tui.md, des
 
 ## 1. Motion-budget doctrine
 
-One intentional moment per surface, the same posture as restraint elsewhere in the design skill (`references/soul.md` §4). Motion is the sharpest tool for surfacing a hierarchy decision, animate the element you want the eye to follow; everything else stays still.
+One intentional moment per surface, the same posture as restraint elsewhere in the design skill (`references/soul.md` §4). Motion is the sharpest tool for surfacing a hierarchy decision: animate the element you want the eye to follow, and keep everything else still.
 
 Two failure modes:
 
@@ -31,7 +31,7 @@ Exit durations run ~75% of entrance, quick to leave, deliberate to arrive.
 
 ## 3. Named easing curves
 
-Three curves cover production motion needs. Bounce and elastic curves are banned, they read as 2015-trendy on production surfaces in 2026, and they undermine the credibility of the surface they decorate.
+Three curves cover production motion needs. Bounce and elastic curves are banned. They read as 2015-trendy on production surfaces in 2026 and undermine the credibility of the surface they decorate.
 
 ```css
 :root {
@@ -45,7 +45,7 @@ Pick one curve per surface and commit; switching curves between adjacent compone
 
 ## 3.5. Premium motion materials
 
-Transform and opacity are reliable defaults, not the whole palette. Premium interfaces often reach for atmospheric properties: blur reveals, backdrop-filter panels, saturation or brightness shifts, shadow bloom, SVG filters, masks, clip paths, gradient-position movement, and variable-font or shader-driven effects.
+Transform and opacity are reliable defaults. Premium interfaces also reach for atmospheric properties: blur reveals, backdrop-filter panels, saturation or brightness shifts, shadow bloom, SVG filters, masks, clip paths, gradient-position movement, and variable-font or shader-driven effects.
 
 Pick the material to fit the effect.
 
@@ -80,7 +80,7 @@ Use CSS custom properties for clean stagger.
 
 ## 4. Web (vanilla CSS)
 
-Animate `transform` and `opacity` by default, they composite on the GPU without forcing layout. Layout-driving properties (`width`, `height`, `top`, `left`, `padding`, `margin`, `font-size`) force synchronous reflow every frame; the result is jank, not motion. Reach for the broader premium-material palette in §3.5 (blur, backdrop-filter, clip-path, mask) only when the effect earns its cost, bound the affected area, verify on the target viewport, and accept the risk that the same effect may need to drop to a fade fallback on weaker hardware or when `prefers-reduced-data` / `prefers-reduced-motion` is set.
+Animate `transform` and `opacity` by default, they composite on the GPU without forcing layout. Layout-driving properties (`width`, `height`, `top`, `left`, `padding`, `margin`, `font-size`) force synchronous reflow every frame; the result is jank rather than motion. Reach for the broader premium-material palette in §3.5 (blur, backdrop-filter, clip-path, mask) only when the effect earns its cost, bound the affected area, verify on the target viewport, and accept the risk that the same effect may need to drop to a fade fallback on weaker hardware or when `prefers-reduced-data` / `prefers-reduced-motion` is set.
 
 ```css
 /* Good — composited transform + opacity. */
@@ -93,13 +93,13 @@ Animate `transform` and `opacity` by default, they composite on the GPU without 
 .card { transition: width 200ms; }  /* forces reflow every frame */
 ```
 
-View Transitions API (same-document: Chromium 111+, Safari 18.0+, Firefox 144+) handles cross-state morphs without manual paired keyframes, declare which elements share identity across states; the browser interpolates the rest.
+View Transitions API (same-document: Chromium 111+, Safari 18.0+, Firefox 144+) handles cross-state morphs without manual paired keyframes, declare which elements share identity across states, and the browser interpolates the rest.
 
 `animation-timeline: scroll()` for scroll-driven progress without a JS scroll listener (Chromium 115+, Safari 26+, Firefox 159+). Falls back gracefully, scroll-driven becomes "animation runs once" on engines that do not yet implement it.
 
 SVG transforms quirk: `transform-origin` on SVG elements inside a parent `<svg>` is interpreted in user-coordinate space by default. Set `transform-box: fill-box; transform-origin: center;` on a wrapping `<g>` to scale or rotate around the element's own center rather than the SVG's origin.
 
-`prefers-reduced-motion: reduce` is non-optional, browsers expose the OS-level reduce-motion preference, and a substantial fraction of users (see §8) need it honored. Skipping the media query is an accessibility regression, not an aesthetic preference.
+`prefers-reduced-motion: reduce` is non-optional. Browsers expose the OS-level reduce-motion preference, and a substantial fraction of users (see §8) need it honored. Skipping the media query is an accessibility regression.
 
 ## 5. React
 
@@ -125,7 +125,7 @@ Animated motion in TUIs earns its weight when used and is rare by default:
 - Progress bars that fill (a single line, no cursor jumps).
 - Selection highlight that fades on focus change (only when the renderer guarantees flicker-free repaint).
 
-Avoid motion entirely when the terminal cannot guarantee atomic redraws, flicker is louder than the affordance the motion was supposed to surface.
+Avoid motion entirely when the terminal cannot guarantee atomic redraws; flicker is louder than the affordance the motion was supposed to surface.
 
 ## 7. Desktop (Tauri / Slint / egui / Iced)
 
@@ -133,7 +133,7 @@ Retained-mode runtimes (Tauri, Slint, Iced) maintain a scene graph between frame
 
 Immediate-mode runtimes (egui) rebuild the UI tree every frame; motion is achieved by mutating styled state per frame and letting the immediate-mode loop redraw. Egui's animation helpers (`ctx.animate_value_with_time()`) abstract the per-frame mutation; reach for them rather than rolling a manual time accumulator.
 
-Cross-platform native menus and system dialogs respect OS-level reduce-motion preferences automatically (macOS / Windows / GNOME). In-app motion does NOT, implement the same `prefers-reduced-motion` semantics manually via the framework's accessibility API:
+Cross-platform native menus and system dialogs respect OS-level reduce-motion preferences automatically (macOS / Windows / GNOME). In-app motion does not, so implement the same `prefers-reduced-motion` semantics manually via the framework's accessibility API:
 
 - Tauri: `window.matchMedia('(prefers-reduced-motion: reduce)')` from the webview.
 - Slint: read the system preference via the platform integration; `1.18` ships an explicit `Window::reduce-motion` property on supported backends.

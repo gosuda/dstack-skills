@@ -40,7 +40,7 @@ Apply fixes in strict priority order:
 2. ARIA bridge second: add `role`, `aria-label`/`aria-labelledby`, `aria-describedby`, `aria-expanded`, or `aria-live` (`polite` for status, `assertive` for errors) only when native HTML cannot convey the widget state or update.
 3. Re-verify after each change: re-run available local checks plus manual keyboard and visual inspection on the modified surface.
 
-Reject common rationalizations: passing an automated scan alone, claiming internal tools need no accessibility, deferring remediation after launch, sprinkling `aria-label` over broken markup, or assuming a design system makes composition automatically accessible.
+Reject common rationalizations: passing an automated scan alone, claiming internal tools need no accessibility, deferring remediation after launch, adding `aria-label` on top of broken markup, or assuming a design system makes composition automatically accessible.
 
 Watch for immediate red flags: clickable elements unreachable by Tab, color used as the only error or state cue, `outline: none` without a visible replacement, unlabeled inputs, skipped heading levels, autoplaying media without controls, un-trapped modals, and sub-`24x24` CSS px targets lacking spacing exceptions.
 

@@ -48,7 +48,7 @@ Slop and overkill are siblings. Slop refuses to commit by averaging into the def
 refuses by piling decoration on nothing. An artifact can fail both at once, with slop framing around
 an overkill core.
 
-Slop, the centroid default:
+Slop, the average default:
 
 | Ban | Why |
 |---|---|
@@ -172,7 +172,7 @@ allowlist in the script. Naming a banned word is not using it.
 
 ## What the gates cannot judge
 
-A file passing every gate can still be slop. The gates catch formatting tells, not absent
-conviction. Rams, Carmack, and Hara are not scriptable: whether a section earns its place, whether
+A file passing every gate can still be slop. The gates catch formatting tells. They miss absent conviction.
+Rams, Carmack, and Hara are not scriptable: whether a section earns its place, whether
 an abstraction answers to the machine under it, whether the emptiness is deliberate or merely
 unfinished. Those need the spine audit, run against the artifact in hand.

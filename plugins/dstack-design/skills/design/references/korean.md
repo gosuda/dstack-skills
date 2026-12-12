@@ -1,6 +1,6 @@
 # korean.md, Hangul, Pretendard, Toss, Daangn
 
-How Korean ships in production. Hangul has spaces (unlike CJ), so `word-break: keep-all` is the default; the writing system needs Latin metric matching, not vertical layout. Brand register splits cleanly: Toss (restraint, dual-API system) and Daangn (warmth, illustration). Loaded via `cjk.md` routing, `cjk.md` carries cross-CJK rules; this file carries the Korean direction.
+How Korean ships in production. Hangul has spaces (unlike CJK), so `word-break: keep-all` is the default; the writing system needs Latin metric matching, not vertical layout. Brand register splits cleanly: Toss (restraint, dual-API system) and Daangn (warmth, illustration). Loaded via `cjk.md` routing, `cjk.md` carries cross-CJK rules; this file carries the Korean direction.
 
 **Grounded: 2026-08-26**
 
@@ -39,11 +39,11 @@ font-family: -apple-system, BlinkMacSystemFont, 'Pretendard',
              'Apple SD Gothic Neo', system-ui, sans-serif;
 ```
 
-Reversing this order defeats the rationale on Apple OSes, Pretendard's design target is "match what Apple ships natively," so on macOS / iOS the native stack should win. (github.com/orioncactus/pretendard, fonts.adobe.com/fonts/pretendard).
+Reversing this order defeats the rationale on Apple OSes: Pretendard's design target is "match what Apple ships natively," so on macOS / iOS the native stack should win. (github.com/orioncactus/pretendard, fonts.adobe.com/fonts/pretendard).
 
 ## 3. Toss Design System (TDS)
 
-Dual-API thesis: **Flat** (pre-assembled, low cognitive load) plus **Compound** (composable, high flexibility). One system, two surfaces, feature teams pick by need, not by religion.
+Dual-API thesis: **Flat** (pre-assembled, low cognitive load) plus **Compound** (composable, high flexibility). One system, two surfaces, and feature teams choose by need.
 
 Brand colors:
 
@@ -87,7 +87,7 @@ Stackflow is Daangn's KR-mobile-first navigation primitive, stack-based screen t
 
 ## 5. Korean studios
 
-Branding and editorial reference set. None of these are tutorials; they are the Korean direction artifact catalogue.
+Branding and editorial reference set. None of these are tutorials. They form the Korean direction artifact catalogue.
 
 - Studio fnt: `studiofnt.com` (branding).
 - Ordinary People: `ordinarypeople.info`. Clients: BTS *Proof*, Netflix K-Content, Olive Young, Leeum, SeMoCA.
@@ -103,9 +103,9 @@ Cross-references: `creativebloq.com/design/10-most-inspiring-designers-korea-tod
 
 ## 6. Korean motion / interaction
 
-Toss restraint operationalized. Error messages "navigate forward" rather than communicating failure alone, the message is a doorway to the next action, not a status report (toss.tech/article/introducing-toss-error-message-system). Senior-research demotes motion-only instruction: seniors mimic the animation rather than read accompanying text, so the instruction must survive without the motion.
+Toss restraint, put into practice. Error messages "navigate forward" and point to the next action (toss.tech/article/introducing-toss-error-message-system). Senior research treats motion-only instruction as insufficient: seniors mimic the animation without reading the accompanying text, so the instruction must work without motion.
 
-Component-guide requires a "동작 줄이기" (reduce-motion) entry per component, reduced motion is enforced at the component level, not as a global media-query escape.
+Component-guide requires a "동작 줄이기" (reduce-motion) entry per component, reduced motion is enforced at the component level instead of through one global media-query escape.
 
 Daangn's warmth + illustration register is confirmed via the Seed brand register; the carrot-600 primary plus illustrated empty-states and onboarding scenes carry tone where pure type would read cold.
 

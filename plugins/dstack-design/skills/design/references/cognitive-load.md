@@ -1,6 +1,6 @@
 # Cognitive load
 
-The total mental effort required to use a surface. Overloaded users misclick, abandon, or build wrong mental models. Load this reference when auditing a surface for cognitive overhead, direction-setting (`paradigms.md`, `soul.md`) commits to a posture; this reference catches the failure modes of that posture.
+The total mental effort required to use a surface. Overloaded users misclick, abandon, or build wrong mental models. Load this reference when auditing a surface for cognitive overhead. Direction-setting (`paradigms.md`, `soul.md`) commits to a posture; this reference catches the failure modes of that posture.
 
 ---
 
@@ -14,9 +14,9 @@ Manage by: breaking complex tasks into discrete steps; providing scaffolding (te
 
 Common sources: confusing navigation that requires mental mapping; unclear labels that force users to guess meaning; visual clutter competing for attention; inconsistent patterns that prevent learning; unnecessary steps between user intent and result.
 
-**Germane: learning effort.** Mental effort spent building understanding. This is the *good* load, it leads to mastery.
+**Germane: learning effort.** Mental effort spent building understanding. This is the *good* load; it leads to mastery.
 
-Support by: progressive disclosure that reveals complexity gradually; consistent patterns that reward learning; feedback that confirms correct understanding; onboarding that teaches through action, not walls of text.
+Support by: progressive disclosure that reveals complexity gradually; consistent patterns that reward learning; feedback that confirms correct understanding; onboarding that teaches through action instead of walls of text.
 
 ---
 
@@ -46,13 +46,13 @@ At any decision point, count the distinct options, actions, or pieces of informa
 | Item count | Posture |
 |-----------|---------|
 | ≤4 | Within working memory, manageable |
-| 5,7 | Pushing the boundary, group or progressive-disclose |
+| 5-7 | Pushing the boundary, group or progressive-disclose |
 | 8+ | Overloaded, users will skip, misclick, or abandon |
 
 Practical applications:
 - Navigation menus: ≤5 top-level items (named exception: nav is a persistent wayfinding landmark, not an in-the-moment decision point; users scan and pick rather than hold all items in working memory). Group anything beyond 5 under clear categories.
 - Form sections: ≤4 fields visible per group before a visual break
-- Action buttons: 1 primary, 1: 2 secondary, group the rest in a menu
+- Action buttons: 1 primary, 1-2 secondary, group the rest in a menu
 - Dashboard widgets: ≤4 key metrics visible without scroll
 - Pricing tiers: ≤3 options (more causes analysis paralysis)
 
@@ -77,8 +77,8 @@ Problem: technical or domain language forces translation effort.
 Fix: use plain language. If domain terms are unavoidable, define them inline.
 
 ### 5. The visual noise floor
-Problem: every element has the same visual weight: nothing stands out.
-Fix: establish a clear hierarchy: one primary element, 2,3 secondary, everything else muted.
+Problem: every element has the same visual weight, so nothing stands out.
+Fix: establish a clear hierarchy: one primary element, 2-3 secondary, everything else muted.
 
 ### 6. The inconsistent pattern
 Problem: similar actions work differently in different places.
@@ -94,4 +94,4 @@ Fix: co-locate the information needed for each decision. Reduce back-and-forth.
 
 ---
 
-**Cross-refs.** See `anti-slop.md §1` for design slop tells that compound cognitive load; `paradigms.md §0` for how each paradigm trades density for hierarchy; `interaction-design.md` for the per-element state grammar that keeps single-element interactions readable.
+**Cross-refs.** See `anti-slop.md §1` for design slop tells that compound cognitive load; `paradigms.md §0` for how each paradigm trades density for hierarchy; `interaction-design.md` for the per-element state rules that keep single-element interactions readable.

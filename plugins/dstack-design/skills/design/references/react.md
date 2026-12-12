@@ -58,7 +58,7 @@ async function add(formData: FormData) {
   await createItem(formData); // server confirms
 }
 ```
-Anti-pattern: manual local-state mirrors of server state with rollback logic on error. `useOptimistic` is the rollback.
+Anti-pattern: manual local-state mirrors of server state with rollback logic on error. `useOptimistic` handles the rollback.
 
 ### `useFormStatus`
 
@@ -140,7 +140,7 @@ Anti-pattern: keeping `tailwind.config.js` on a v4 install. The JS config is a v
 
 ## 4. shadcn/ui v4
 
-shadcn/ui v4 with full Tailwind v4 + React 19 support reached stable February 2026. The CLI is on the 4.23.0 line. shadcn is a starting point, not a finish line; every component is yours to mold to the picked direction. Use the CLI to install, then derive token-driven variants per the picked paradigm (`references/paradigms.md`).
+shadcn/ui v4 with full Tailwind v4 + React 19 support reached stable February 2026. The CLI is on the 4.23.0 line. shadcn is a starting point. Every component is yours to mold to the picked direction. Use the CLI to install, then derive token-driven variants per the picked paradigm (`references/paradigms.md`).
 ```bash
 pnpm dlx shadcn@latest init
 pnpm dlx shadcn@latest add button dialog

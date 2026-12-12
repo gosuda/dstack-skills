@@ -18,7 +18,7 @@ For each strong evidence item, identify:
 
 - project basics: repo, URL, Stars, forks, language, license, activity, and what the project actually provides;
 - root cause: what actually fails and under which versions, inputs, environments, or configuration;
-- reusable surface: CLI command, package/API, service, example, architecture, config, test pattern, data model, or operational workflow worth using;
+- reusable parts: CLI command, package/API, service, example, architecture, config, test pattern, data model, or operational workflow worth using;
 - solution pattern: patch, dependency upgrade/downgrade, config change, API usage, migration, retry/fallback, data model, or workflow;
 - applicability: exact conditions needed for the solution to match the user's local problem;
 - verification: a reproduction command, build, real request, browser check, or operational signal that proves the fix against an independently stated property (a fixture or example may supply the input, never the expected-output oracle);
@@ -40,7 +40,7 @@ When a repository itself is a candidate solution, include a compact table in the
 
 Subagents are conditional research aids, not a default requirement. If they are used, the controller must merge and deduplicate their findings, then directly verify the strongest claims with `gh`, source reads, tests, logs, real requests, or official docs before finalizing.
 
-The final answer should include a subagent trace with each subagent's scope, evidence surfaces, key findings, rejected candidates, deduplication results, and controller verified claims.
+The final answer should include a subagent trace with each subagent's scope, evidence sources, key findings, rejected candidates, deduplication results, and controller verified claims.
 
 ## Avoid these failure modes
 

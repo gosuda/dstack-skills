@@ -9,4 +9,4 @@ Introspection, solitude, and inner guidance. The Hermit withdraws from noise to 
 Isolation, loneliness, and excessive withdrawal. The reversed Hermit retreats too far and loses connection with reality. Solitude becomes avoidance when it has no end.
 
 ## In Technical Context
-Step away and think deeply before coding. Read the docs, study the problem space, and resist the urge to jump in. The answer will come from understanding, not from typing faster.
+Step away and think deeply before coding. Read the docs, study the problem space, and resist the urge to jump in. The answer comes from understanding; typing faster will not find it.

@@ -382,7 +382,7 @@ Notes:
 - tombi hook ids `tombi-lint` and `tombi-format` are byte-identical in `.pre-commit-hooks.yaml` at tags v1.1.3 and v1.5.0, so the pin raise changes no hook interface (Tier 1, source: raw.githubusercontent.com at both tags, verified).
 - The repository has no runtime dependencies. The README states it: "There is no package manager here. Every script is dependency-free Node ESM or standard-library Python.", and the maintainer rules bar package-registry publication. An import audit agrees: every `scripts/*.mjs` import resolves to a `node:` builtin or a local project module (`./plugin-surfaces.mjs`), and `scripts/sync-baseline.py` imports only the standard library (`__future__`, `argparse`, `sys`, `pathlib`) (Tier 1, source: README, CONTRIBUTING.md, and scripts imports, verified).
 - No Node version is pinned, and there is no enforcement point: the repository has no CI, no build,
-  and no `engines` field to read. Every script imports `node:` builtins only, so the real floor is
+  and no `engines` field to read. Every script imports `node:` builtins only, so the real minimum is
   whatever ships `node:fs`, `node:path`, and `node:url`, which is every supported line.
   This is about the repository's own toolchain, not the `<languages>` doctrine row: the baseline sets Node 26 LTS as the target line for code the agent writes, with the runtime pinned per-project. No Node version is pinned for this repository's own scripts, which import only `node:` builtins and local project modules. (Tier 1, source: repository files, verified.)
 
