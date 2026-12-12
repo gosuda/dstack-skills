@@ -20,7 +20,7 @@ You send load only to a local or disposable target that this run started or that
 
 ## The budget
 
-Agents overrun this work by running longer and trying one more profile. A budget the user states replaces the matching default. Write the budget down before the first run, count every unit as it is spent, and never raise a line yourself.
+A budget the user states replaces the matching default. Write the budget down before the first run, count every unit as it is spent, and never raise a line yourself.
 
 | Line | Default | One unit is |
 |---|---|---|

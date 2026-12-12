@@ -46,10 +46,7 @@ A shortcut keeps everything the behavior under test depends on. Inject the role 
 
 ## Never skip
 
-- The changed behavior runs through its real code path, unmocked.
-- The outcome is read from the system (persisted state, a response body, or the screen) and compared with what the requirement says. The absence of an error is not an outcome.
-- The outcome is tied to this run: use a value unique to this run and read it back, or compare the state before and after the action. An outcome that could have been there already proves nothing, and the result is `blocked`.
-- No shortcut touches production data, a real credential, or a real payment, and none edits product source. An auth bypass is an injected test session, never a disabled check in code.
+The checks that are never skipped: the changed behavior runs through its real code path unmocked; the outcome is read from the system through an oracle that does not share the code path under test and is compared with what the requirement says, because the absence of an error is not an outcome; the outcome is tied to this run by a value unique to it that you read back or by a comparison of the state before and after the action, and otherwise the result is `blocked`; and no shortcut touches production data, a real credential, or a real payment, none edits product source, and an auth bypass is an injected test session, never a disabled check in code.
 
 ## Run it
 

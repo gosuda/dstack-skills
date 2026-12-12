@@ -21,7 +21,6 @@
 | autoplan | dstack-core | Coding | Use when the user runs /autoplan on a plan or idea. |
 | autowatch | dstack-core | Coding | Use when the user asks for autonomous end-to-end work from request to an open PR or MR, or asks to watch and iteratively or continuously resolve PR comments, PR CIs, PR conflicts, and Main CI across one PR, all open PRs, or a repository. |
 | bakeoff | dstack-planning | Productivity | Use when choosing well needs developing competing solutions or artifact implementations (`fidelity: artifact`) to a defined brief beyond their current form. |
-| behavior-testing | dstack-testing | Coding | Use when a requirement or business rule must become executable scenarios of observable behavior at a public seam, written as given, when, then examples. |
 | brainstorm | dstack-core | Coding | Use when capturing or refining notes, a transcript, a brain dump, or an existing idea, or when a concrete visual question is clearer shown in a local browser. |
 | breaking-driven | dstack-core | Coding | Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". |
 | browser-testing | dstack-testing | Coding | Use when building, debugging, or verifying browser or Electron UI behavior with live before-and-after evidence, or running browser tests for PR- or branch-affected pages. |
@@ -155,7 +154,7 @@
 | memories | dstack-knowledge | Productivity | Save durable memories from user statements or session history, and audit or clean stale, orphaned, or duplicate memories. |
 | memory-model | dstack-native | Coding | Use when choosing memory orderings for C++ or Rust atomics, reasoning about happens-before, writing lock-free patterns, or diagnosing data races. |
 | mermaid-to-proverif | dstack-security | Security | Use when a crypto Mermaid sequenceDiagram needs a ProVerif model for secrecy, authentication, replay, or forward-secrecy checks. |
-| metamorphic-testing | dstack-testing | Coding | Use when code has no practical expected output to check against (search and ranking, numeric and scientific code, compilers, machine-learning or LLM features) and needs metamorphic relations that tie the outputs of related inputs together. |
+| metamorphic-testing | dstack-testing | Coding | Use when code has no practical expected output to check against (search and ranking, numeric and scientific code, compilers) and needs metamorphic relations that tie the outputs of related inputs together. |
 | minimalism-driven | dstack-core | Coding | Use when writing or restructuring code, before adding a helper, wrapper, config key, or dependency, or when the user asks for minimal or DRY code. |
 | minimap | dstack-planning | Productivity | Use when the user needs a compact read-only current-work view from Git state, recorded test evidence, and optional graph.yaml. |
 | model-challenge | dstack-skills | Productivity | Use when a user requests an independent Codex or Gemini review of uncommitted code, a branch diff, or a specific commit. |

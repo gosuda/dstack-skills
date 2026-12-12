@@ -1,6 +1,6 @@
 ---
 name: metamorphic-testing
-description: 'Use when code has no practical expected output to check against (search and ranking, numeric and scientific code, compilers, machine-learning or LLM features) and needs metamorphic relations that tie the outputs of related inputs together. Spends a stated budget and stops when it is spent. Not for a property with a direct oracle: use proof-driven. Not for comparing two implementations: use differential-testing.'
+description: 'Use when code has no practical expected output to check against (search and ranking, numeric and scientific code, compilers) and needs metamorphic relations that tie the outputs of related inputs together. Spends a stated budget and stops when it is spent. Not for a property with a direct oracle: use tests-practices. Not for an LLM feature, prompt, or agent: use agent-evals. Not for comparing two implementations: use differential-testing.'
 ---
 
 # Metamorphic testing
@@ -19,7 +19,7 @@ You write test files that hold the relations and their input generators. Product
 
 ## The budget
 
-Agents overrun this work by inventing relations without end. A budget the user states replaces the matching default. Write the budget down before the first run, count every unit as it is spent, and never raise a line yourself.
+A budget the user states replaces the matching default. Write the budget down before the first run, count every unit as it is spent, and never raise a line yourself.
 
 | Line | Default | One unit is |
 |---|---|---|
@@ -55,7 +55,7 @@ Every relation has blind spots: reordering invariance holds for a search that re
 3. Run the program on both and check the rule. For floating-point and learned outputs, state the tolerance before the run, and justify it from the requirement.
 4. Record the generator seed and the input pair with every run. For a nondeterministic output, keep the settings and every trial's output as well, because the seed replays the inputs only. A rerun and a shrink attempt each count as a source input.
 
-For a nondeterministic feature such as an LLM call, fix every setting you can and state the relation over a sample: the rule holds in at least a stated share of repeated trials, with the share and the trial count, five by default, written before the run.
+For a nondeterministic feature, fix every setting you can and state the relation over a sample: the rule holds in at least a stated share of repeated trials, with the share and the trial count, five by default, written before the run.
 
 ## Triage each violation
 

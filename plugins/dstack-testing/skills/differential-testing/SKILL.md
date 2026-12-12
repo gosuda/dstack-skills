@@ -20,7 +20,7 @@ You write the comparison harness, the corpus list, and result files. Neither imp
 
 ## The budget
 
-Agents overrun this work by growing the corpus and chasing every difference. A budget the user states replaces the matching default. Write the budget down before the first comparison, count every unit as it is spent, and never raise a line yourself.
+A budget the user states replaces the matching default. Write the budget down before the first comparison, count every unit as it is spent, and never raise a line yourself.
 
 | Line | Default | One unit is |
 |---|---|---|

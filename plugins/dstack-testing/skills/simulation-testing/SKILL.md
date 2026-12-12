@@ -19,7 +19,7 @@ You write the simulator, its fault model, the invariant checks, and the failing 
 
 ## The budget
 
-Agents overrun this work by simulating more seeds and chasing every failure at once. A budget the user states replaces the matching default. Write the budget down before the first run, count every unit as it is spent, and never raise a line yourself.
+A budget the user states replaces the matching default. Write the budget down before the first run, count every unit as it is spent, and never raise a line yourself.
 
 | Line | Default | One unit is |
 |---|---|---|

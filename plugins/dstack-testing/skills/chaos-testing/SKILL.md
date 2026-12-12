@@ -19,7 +19,7 @@ You inject faults only into a local or disposable environment that this run star
 
 ## The budget
 
-Agents overrun this work by breaking more things for longer. A budget the user states replaces the matching default. Write the budget down before the first fault, count every unit as it is spent, and never raise a line yourself.
+A budget the user states replaces the matching default. Write the budget down before the first fault, count every unit as it is spent, and never raise a line yourself.
 
 | Line | Default | One unit is |
 |---|---|---|

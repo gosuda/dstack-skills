@@ -5,7 +5,6 @@ DStack workflows for tests, properties, mutation, and behavioral verification. I
 ## Routes
 
 - User journeys through the real running stack: `/skill:e2e`; a fast critical-path check that skips and shortcuts setup and lists every skip: `/skill:e2e-light`.
-- Requirement rules as given, when, then scenarios at a public seam: `/skill:behavior-testing`. An unscripted search for defects under a charter: `/skill:exploratory-testing`.
 - Resilience and capacity: real faults against a steady-state hypothesis, `/skill:chaos-testing`; latency percentiles and the rate where a service stops meeting its bar under open-loop load, `/skill:load-testing`; seeded whole-system simulation with injected faults for concurrent or distributed code, `/skill:simulation-testing`.
 - No expected output to check against: output relations across related inputs, `/skill:metamorphic-testing`; one implementation against a reference over a corpus, `/skill:differential-testing`. An LLM feature or agent measured by tasks, graders, and repeated trials: `/skill:agent-evals`. Each of these ten skills spends a stated budget and stops when it is spent.
 - Browser-rendered code and Electron UI: `/skill:browser-testing` tests affected routes and captures before-and-after UI evidence.

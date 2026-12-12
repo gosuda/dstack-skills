@@ -19,7 +19,7 @@ You write task definitions, graders, and result files, and you run the agent und
 
 ## The budget
 
-Agents overrun this work by adding tasks and trials, and here every unit costs money. A budget the user states replaces the matching default. Write the budget down before the first trial, count every unit as it is spent, and never raise a line yourself.
+A budget the user states replaces the matching default. Write the budget down before the first trial, count every unit as it is spent, and never raise a line yourself.
 
 | Line | Default | One unit is |
 |---|---|---|
