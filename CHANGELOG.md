@@ -5,6 +5,32 @@ All notable changes to Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.8] - 2026-12-12
+### Added
+- Added `practice-<name>` skills to `dstack-code` for 27 languages and 12 frameworks. Each holds the renamed or removed APIs an agent gets wrong from memory, the tool picks that are not the obvious default, and check commands that can fail; dated versions and sources sit in `references/versions-and-sources.md`.
+- Added `autodecide` to `dstack-core`: it decides every fork by directives the user names, applies the decision without asking, and keeps a ledger.
+- Added `cli-for-agents` to `dstack-code`: design and review command-line tools that coding agents can run headlessly.
+- Added `recap-chat-changes` to `dstack-core`: a plain-words recap of what changed since the user's last message, with action items.
+- Added `trace-forensics` to `dstack-infra`: explains one failed or slow request by ordering its spans, logs, and events across services.
+- Added `release-and-deploy` to `dstack-infra`: ships a merged or ready change to running users through release gating and the repository's publish mechanism.
+- Added `reframe` to `dstack-learn`: names the established expert terms for what the user builds and borrows analogies from neighboring fields.
+- Added `runtime-forensics` to `dstack-native`: finds the cause of a live or reproducible process fault from debugger, profiler, dump, logs, and process state.
+- Added `benchmark-checklist` to `dstack-performance`: vets a benchmark number, speedup, or regression claim before it is reported.
+- Added `sharpen` to `dstack-planning`: deepens a task or prompt with domain-expert practices and primary sources instead of making it bigger.
+- Added `why` to `dstack-research`: answers why code, a design choice, a threshold, or a regression works as it does, with cited decisions.
+- Added `formal-verification-skill` to `dstack-testing`: a reusable project-local skill that states one property over a stated scope and checks it with a model checker, prover, or code verifier.
+### Changed
+- Renamed `idiomatic-rust`, `production-go`, and `typescript-best-practices` to `practice-rust`, `practice-go`, and `practice-typescript` and moved them to `dstack-code`. `practice-typescript` now covers JavaScript and Node.js.
+- Merged `make-pr-easy-to-review` into `commit-push-pr` and added review evidence to the pull request body: a screenshot or recording for visible behavior and a D2 diagram rendered to SVG for structure.
+- Rebuilt `atomic-issues-prs` in `dstack-git` around a testable definition of an atomic unit, stacked bases, and one approved publication plan.
+- Added a stacked-change mode to `autopilot` that never rewrites pushed history and never merges.
+- Moved the TLA+ language rules into `writing-tla-plus-specs` and raised its Apalache pin to 0.63.0.
+- Folded `behavior-testing` into `tests-practices`; the testing skills and `tests-practices` now report `budget-spent`.
+- Ported rules from `cursor/plugins` into the skills that own each idea, including `review`, `interrogate`, `unslop`, `simplify`, and `fastopt`.
+- Replaced machine-sounding prose across skill files; rules, limits, and commands are unchanged.
+### Removed
+- Removed the slugs `idiomatic-rust`, `production-go`, `typescript-best-practices`, `make-pr-easy-to-review`, and `behavior-testing`; the entries above name their successors.
+
 ## [2.2.7] - 2026-12-12
 ### Added
 - Added ten testing skills to `dstack-testing`, each with a stated budget that ends the run when it is spent: `e2e`, `e2e-light`, `behavior-testing`, `chaos-testing`, `exploratory-testing`, `load-testing`, `simulation-testing`, `metamorphic-testing`, `differential-testing`, and `agent-evals`.

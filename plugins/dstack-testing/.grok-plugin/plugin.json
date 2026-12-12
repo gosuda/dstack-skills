@@ -1,6 +1,6 @@
 {
   "name": "dstack-testing",
-  "version": "2.2.7",
+  "version": "2.2.8",
   "description": "DStack workflows for tests, properties, mutation, and behavioral verification.",
   "author": {
     "name": "gosuda",
