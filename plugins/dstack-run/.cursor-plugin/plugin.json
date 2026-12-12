@@ -1,6 +1,6 @@
 {
   "name": "dstack-run",
-  "version": "2.2.9",
+  "version": "2.2.10",
   "description": "DStack workflows for executing plans, orchestrating subagents, and bounded autonomous loops.",
   "author": {
     "name": "gosuda",
