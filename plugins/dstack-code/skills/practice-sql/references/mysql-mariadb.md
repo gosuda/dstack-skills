@@ -59,13 +59,13 @@ MySQL `VERSION()` returns the three-part compatibility number. On MySQL 8.4.13+,
 
 ### Online and blocking schema changes (`ALGORITHM` and `LOCK`)
 
-- Hard rule: state both `ALGORITHM=` and `LOCK=` on every production `ALTER TABLE` so the server fails fast instead of falling back to a table copy or blocking lock.
+- Hard rule: state both `ALGORITHM=` and `LOCK=` on every production `ALTER TABLE` so the server fails fast instead of falling back to a table copy or blocking lock. On MySQL, `ALGORITHM=INSTANT` permits only `LOCK=DEFAULT`; any other `LOCK` value makes the statement fail.
 
 ```sql
 ALTER TABLE orders
   ADD COLUMN note VARCHAR(200),
   ALGORITHM=INSTANT,
-  LOCK=NONE;
+  LOCK=DEFAULT;
 ```
 
 - `ALGORITHM` options:
