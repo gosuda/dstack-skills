@@ -203,7 +203,7 @@
 | resolve | dstack-core | Coding | Use when resolving local review feedback (analyze or reception), an audit-tool report batch, or mode-driven GitHub PR or GitLab MR feedback batches (summary, interactive, autonomous, parallel:open, or parallel:merged via follow-up PRs). |
 | resolve-merge-conflicts | dstack-core | Coding | Use when a merge, rebase, cherry-pick, or stash pop stops on conflicts. |
 | resolve-pr-comments | dstack-core | Coding | Use when resolving GitHub PR or GitLab MR review threads, top-level comments, and review bodies (single named PR/MR, current branch, comment/thread URL, or parallel:open and parallel:merged with auto-followup PRs). |
-| retro | dstack-core | Coding | Use when a finished session, period, milestone, or cycle needs an evidence-backed look-back. |
+| retro | dstack-core | Coding | Use when finished work needs an evidence-backed look-back (a session, period, milestone, or cycle), when session history or skill invocations should be mined for friction, repeated workflows, preferences, or skill gaps, when a task needs proof that a skill does or does not cover it, or when skills, instructions, or setup should be improved from that evidence. |
 | reverse-engineering | dstack-native | Coding | Use when triaging an unknown binary, decompiling with Ghidra, scripting radare2, or diffing two builds for patched functions. |
 | review | dstack-core | Coding | Use when asked to review a named diff, pull request, merge request, code changes, snippet, or branch for bugs, regressions, tests, standards, or a deep multi-pass audit (standard or depth mode). |
 | review-fix-loop | dstack-core | Coding | Use when review and repair must repeat iteratively or continuously until green across local diffs, open GitHub PRs or GitLab MRs (comments, CIs, conflicts), Main CI, or auto-followup PRs for merged PRs. |
@@ -233,7 +233,6 @@
 | simplify | dstack-core | Coding | Use when the user asks to simplify a change-set, diff, branch, module, file set, or dependency slice without losing required behavior, removing dead code, unused settings, and redundant wrappers or routing structural cuts to the owning level. |
 | simulation-testing | dstack-testing | Coding | Use when a concurrent, distributed, or stateful system needs deterministic simulation testing: the whole system run on one seed with time, network, storage, and scheduling simulated, faults injected from that seed, and invariants checked on every step. |
 | size-the-run | dstack-run | Coding | Use when a run could be over- or under-powered, before dispatching a subagent, or the user asks how hard to think about a task. |
-| skill-gap-finder | dstack-core | Coding | Use when the user suspects no installed skill covers a task and wants proof. |
 | skill-scanner | dstack-core | Coding | Use when a user asks to scan, audit, or validate a skill for security issues. |
 | slicing-code-context | dstack-code | Coding | Use when an exact symbol, path, entrypoint, or line range can bound a focused code question or patch proposal under a fixed source budget. |
 | sloplint | dstack-core | Coding | Use when running sloplint, interpreting its findings or exit status, configuring an explicitly requested scan, or fixing reported code-quality defects in any of its thirty languages. |
@@ -280,7 +279,6 @@
 | weekly-review | dstack-knowledge | Productivity | Use when asked to summarize authored work over the last week or a named date range, commit range, or branch. |
 | wizard | dstack-run | Coding | Use when a human must perform steps only they can, such as provisioning infrastructure, entering credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. |
 | work-records-summary | dstack-knowledge | Productivity | Use when the user asks to discover, group, and summarize work records across multiple systems for a given period or project. |
-| workflow-evidence-mining | dstack-knowledge | Productivity | Use when mining authorized chat or workflow history for repeated processes (mode: replay-verified) or workflow preferences (mode: preferences). |
 | worktree | dstack-git | Coding | Use when work needs an isolated git worktree: new work, an existing ref, a gated feature workspace, a manifest-tracked loop run, or a candidate patch captured without touching the current checkout. |
 | writing-for-agents | dstack-core | Coding | Use when authoring or restructuring an agent-consumed document, a SKILL.md or skill directory, an AGENTS.md, CLAUDE.md, or rules file, writing skills, or deciding a skill split-or-monolith disclosure question. |
 | writing-tla-plus-specs | dstack-testing | Coding | Use when a protocol, concurrent algorithm, or design needs a model-checked TLA+ or Alloy spec, or a TLC or Apalache trace needs reading. |

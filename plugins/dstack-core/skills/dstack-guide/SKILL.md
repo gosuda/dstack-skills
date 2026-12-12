@@ -1,6 +1,6 @@
 ---
 name: dstack-guide
-description: 'Use when the user asks which dstack skill or chain of skills to use for a situation and names no skill, which route to take across skills, or what must exist before a named skill. Recommends one route and runs none of it. Not for a repository orientation or first contribution: use onboard. Not for proving that no skill covers a job: use skill-gap-finder.'
+description: 'Use when the user asks which dstack skill or chain of skills to use for a situation and names no skill, which route to take across skills, or what must exist before a named skill. Recommends one route and runs none of it. Not for a repository orientation or first contribution: use onboard. Not for proving that no skill covers a job: use retro.'
 ---
 
 # DStack Guide
@@ -12,7 +12,7 @@ The summaries below orient you. Before you say what a skill does, or advise skip
 ## Answer in five steps
 
 1. Restate the situation in one sentence and place it on the map below: the main flow, an on-ramp, codebase health, writing, or session care. When the situation belongs to another plugin's domain, read that plugin's reference from the table under Other plugins before you answer. This step is done when you can name the one place the situation lands.
-2. Give one route, or say plainly that no skill fits and send the user to `/skill:skill-gap-finder`, which names the owning skill or writes the brief that proves the gap. Never stretch a route over a situation it does not fit. Write each step as an invocation the user can paste, with one clause on why it comes next. When two or more compatible skills fit one pass (for example `/skill:autopilot /skill:askme` or `/skill:autopilot /skill:parallel-launch`), offer the single-line compounded invocation alongside separate ordered steps, preserving every approval and remote-write gate. Name what must exist before the first step (an approved plan, a pull request number, a failing command, an installed plugin) and the check that proves the route done (tests green, pull request opened, report delivered).
+2. Give one route, or say plainly that no skill fits and send the user to `/skill:retro` in skill-gap mode, which names the owning skill or writes the brief that proves the gap. Never stretch a route over a situation it does not fit. Write each step as an invocation the user can paste, with one clause on why it comes next. When two or more compatible skills fit one pass (for example `/skill:autopilot /skill:askme` or `/skill:autopilot /skill:parallel-launch`), offer the single-line compounded invocation alongside separate ordered steps, preserving every approval and remote-write gate. Name what must exist before the first step (an approved plan, a pull request number, a failing command, an installed plugin) and the check that proves the route done (tests green, pull request opened, report delivered).
 3. When two routes fit equally well, ask the one question that separates them, such as "Do you have an approved plan?" or "Is the cause known?". Never list every option.
 4. Add a stance from Stances only when the user names one of its pressures (less code, replace instead of patch, correctness by construction, evidence before claims) or the step would otherwise bloat, patch around, or assert without proof. Stack it in the same message as the step it shapes; otherwise leave Stances out.
 5. Run nothing yourself. Offer to start the first step, and start it only when the user says so. Steps that commit, push, post, or merge still need the user's explicit words for that act.
@@ -34,7 +34,7 @@ Most work runs along this line, and the author of these skills runs it as a loop
    - `/skill:do-it-now` finishes the whole task list with no deferred phase and no follow-up remainder. The author reaches for it after almost every approved plan and after an `/skill:autopilot` halt. Say that the plan is approved in the same message, so nobody asks again.
 6. Clean before shipping. The author's most repeated chain is `/skill:purge-slop-docs`, `/skill:tests-purge-unneeded`, then `/skill:simplify`: stale docs, tests that prove nothing, and dead code go in that order. `/skill:sync-docs` then updates docs a behavior change left stale; it does not steer a document toward a target state you name.
 7. Verify and ship. `/skill:plans-complete` proves an implemented plan complete against the working tree before closing, shipping, or reporting done. `/skill:verification-before-completion` checks a claim of done against fresh evidence; the push skills run it before every push unless fresh evidence for the same tree exists. Name the publish target before you push: `/skill:commit` makes local atomic commits, `/skill:commit-push-pr` pushes a feature branch and opens or updates the pull request (it needs a configured remote and base branch), and dstack-git's user-only skills push to the current branch or to main. `/skill:review` reviews a named diff, branch, or pull request (standard or depth mode). `/skill:autowatch` takes one request all the way to an open PR or MR (or watches an existing open PR, all open PRs, and default-branch Main CI) iteratively or in `continuous` mode until clean, blocked by an owner, or stopped, resolving PR comments, failing CIs, merge conflicts, and Main CI via 1:1 fix PRs.
-8. Close the loop. `/skill:retro` looks back on a finished session or cycle with evidence. When it finds a lesson worth keeping, `/skill:compound` captures the generalized invariant from a verified fix or closed session, or refreshes existing solution docs.
+8. Close the loop. `/skill:retro` looks back on a finished session or cycle with evidence, and repairs the skills, instructions, and setup that the evidence confirms as a cause of friction. When it finds a lesson worth keeping, `/skill:compound` captures the generalized invariant from a verified fix or closed session, or refreshes existing solution docs.
 
 ### At a phase boundary
 
@@ -81,7 +81,7 @@ Upkeep, not feature work. `/skill:simplify` handles module-interior cleanup and 
 
 ## Skills themselves
 
-Before you write a skill, `/skill:skill-gap-finder` proves that no installed skill already owns the job. `/skill:writing-for-agents` then shapes the skill directory and its SKILL.md. Before you install or ship a skill, `/skill:skill-scanner` audits it for security risk. Deduplication, model retuning, and marketplace review live in dstack-skills.
+Before you write a skill, `/skill:retro` in skill-gap mode proves that no installed skill already owns the job. Over session history, the same skill mines repeated workflows and preferences, checks how skills behaved, and writes or corrects the skills the evidence supports. `/skill:writing-for-agents` then shapes the skill directory and its SKILL.md. Before you install or ship a skill, `/skill:skill-scanner` audits it for security risk. Deduplication, model retuning, and marketplace review live in dstack-skills.
 
 ## Session care
 
@@ -102,7 +102,7 @@ Each plugin outside dstack-core has a reference beside this file. Read the one w
 | `references/dstack-infra.md` | CI/CD pipelines, deployment configuration, observability, Terraform, workflow capacity |
 | `references/dstack-security.md` | security findings and triage, CodeQL, fuzzing campaigns and harnesses, smart contracts, supply chain, crypto and zeroization audits |
 | `references/dstack-research.md` | sourced research reports, drift between docs and code, GitHub solution search, how a code path works |
-| `references/dstack-knowledge.md` | saving and cleaning memory files, syncing after a gap, weekly reviews, summarizing past work, turning chat history into reusable steps |
+| `references/dstack-knowledge.md` | saving and cleaning memory files, syncing after a gap, weekly reviews, summarizing past work |
 | `references/dstack-learn.md` | learning a concept, onboarding to a repository, courses and capstones, restating an unclear answer |
 | `references/dstack-skills.md` | deduplicating skills or shared doctrine, retuning skills for a new model, marketplace review, a personal taste skill |
 | `references/dstack-writing.md` | documentation, READMEs, copywriting, plain-language and STE rewrites in English, Korean, or French |

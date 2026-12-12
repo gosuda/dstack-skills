@@ -1,10 +1,10 @@
 # Retro report: [<mode>] [<scope>]
 
-Scope: [session, period with start and end dates, milestone, or cycle objective plus final artifact]
+Scope: [sessions, history corpus, task, period with start and end dates, milestone, or cycle objective plus final artifact]
 Sources consulted: [each source with what it supplied]
 Sources unavailable: [each gap with its reason, or "none"]
 
-Keep only the routed mode's section below. Delete the other three.
+Keep only the sections of the modes that ran. Delete the rest.
 
 ## Environment findings (environment mode only)
 
@@ -24,6 +24,47 @@ Skill verdicts (skill check only; delete otherwise):
 | Skill | Runs | Verdict | Evidence |
 |---|---|---|---|
 | [slug] | [count from invocations in the transcript] | [keep \| fix \| unclear] | [verbatim excerpt or line reference] |
+
+Instruction findings (delete when none):
+
+- [Correction the user repeated, quoted]
+  Places: [each session and turn]
+  Instruction file: [the file whose scope the correction belongs to]
+
+## Workflows verdict (workflows mode only)
+
+Corpus: [the authorized history, with any filter]
+
+Repeated processes:
+
+- [Process, one line]: [extracted | contradicted | replay-failed | insufficient]
+  Instances: [each supporting success]
+  Contradictions: [result of the contradiction search]
+  Replay: [fresh instance and result]
+  Workflow: [steps, inputs, outputs, decision points, stop conditions; extracted only]
+  Artifact: [trigger, inputs, steps, done criterion; extracted only]
+
+Preference signals:
+
+- [Signal, one line]: [Automation | Prompting | Tooling | Routing | Escalation] ([session and turn])
+
+Preference profile:
+
+- [Preference, one line]
+  Confidence: [high | low]
+  Signals: [the signals behind it]
+  Artifact: [trigger, inputs, steps, done criterion; high confidence only]
+  Gaps: [what the synthesis could not settle, or "none"]
+
+A branch that finds nothing carries exactly "No repeated workflow found." or "No preference found."
+
+## Skill-gap verdict (skill-gap mode only)
+
+Search strategy: [the phrasings tried and the matching set each produced]
+
+| Task | Verdict | Skill and trigger sentence, or brief | Rationale |
+|---|---|---|---|
+| [task] | [owned \| near-duplicate \| gap] | [slug with its quoted trigger sentence, or the missing-skill brief: task, search, trigger predicate] | [why] |
 
 ## Engineering verdict (engineering mode only)
 
@@ -89,6 +130,28 @@ Anti-patterns and gates:
   Evidence: [observed failure]
 
 Decision: [keep | iterate | restart, with what carries forward; a restart carries the lessons and leaves the failed code behind]
+
+## Improvements (all modes)
+
+Applied:
+
+- [File]: [the change, one line]
+  Finding: [the confirmed pattern behind it]
+  Check: [command and result, or "unchecked" with the reason]
+  Undo: [the before and after text of the changed region, or "delete the file" for a new file]
+
+Proposed, waiting for the user:
+
+- [Change, one line]: [why it waits: a deletion, a removed or weakened rule, an executable, a wider permission, or outside the local machine]
+
+Recommended, not applied:
+
+- [Change, one line]
+  Removes: [the cost or friction]
+  Evidence: [the finding and its standing]
+  Not applied because: [inferred or unverified, a single instance, report-only, source not writable, or a failed write or check with its output]
+
+"None" under a heading when it is empty. Order each list by severity, then evidence strength.
 
 ## Gaps (all modes)
 
