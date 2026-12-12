@@ -2,7 +2,7 @@
 
 DStack workflows for writing, changing, and simplifying code.
 
-43 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+44 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -73,6 +73,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-code:<name>`
 | practice-ocaml | Use when writing, reviewing, or refactoring OCaml code, interfaces, tests, and build files. |
 | practice-odin | Use when writing, reviewing, or refactoring Odin code, or settling a design question about allocators, error handling, #soa layouts, or tests. |
 | practice-php | Use when writing, reviewing, or refactoring PHP code. |
+| practice-powershell | Use when writing, reviewing, or refactoring PowerShell scripts, modules, module manifests, or Pester tests for PowerShell 7 or Windows PowerShell 5.1. |
 | practice-python | Use when writing, reviewing, or refactoring Python code. |
 | practice-react | Use when writing, reviewing, or refactoring React 19 components, hooks, effects, Actions, transitions, or refs, or when upgrading code that still uses forwardRef, Context.Provider, ReactDOM.render, or manual memoization. |
 | practice-ruby | Use when writing, reviewing, or refactoring Ruby code, from syntax and core classes to gems and tests. |

@@ -213,6 +213,7 @@
 | practice-ocaml | dstack-code | Coding | Use when writing, reviewing, or refactoring OCaml code, interfaces, tests, and build files. |
 | practice-odin | dstack-code | Coding | Use when writing, reviewing, or refactoring Odin code, or settling a design question about allocators, error handling, #soa layouts, or tests. |
 | practice-php | dstack-code | Coding | Use when writing, reviewing, or refactoring PHP code. |
+| practice-powershell | dstack-code | Coding | Use when writing, reviewing, or refactoring PowerShell scripts, modules, module manifests, or Pester tests for PowerShell 7 or Windows PowerShell 5.1. |
 | practice-python | dstack-code | Coding | Use when writing, reviewing, or refactoring Python code. |
 | practice-react | dstack-code | Coding | Use when writing, reviewing, or refactoring React 19 components, hooks, effects, Actions, transitions, or refs, or when upgrading code that still uses forwardRef, Context.Provider, ReactDOM.render, or manual memoization. |
 | practice-ruby | dstack-code | Coding | Use when writing, reviewing, or refactoring Ruby code, from syntax and core classes to gems and tests. |
