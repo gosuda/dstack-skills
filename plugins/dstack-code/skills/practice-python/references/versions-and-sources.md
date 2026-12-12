@@ -16,12 +16,12 @@ Grounded on 2026-12-12.
 | `pydantic` | 2.14.4 | 2026-11-19 | rolling; needs Python 3.10 or newer | `https://pypi.org/pypi/pydantic/json` |
 | `polars` | 2.2.0 | 2026-11-24 | rolling; needs Python 3.11 or newer | `https://pypi.org/pypi/polars/json` |
 
-`ty` 1.4.0 is a stable 1.x release, not a pre-release. `--error-on-warning` turns warnings into failures. `--target-version` accepts 3.7 through 3.15.
+`ty` 1.0.0 was uploaded to PyPI on 2026-12-01 and 1.4.0 on 2026-12-10 (`https://pypi.org/pypi/ty/json`). `--target-version` accepts 3.7 through 3.15.
 
 ## Maintenance checks for picks
 
 - `uv`: single binary on PyPI.
-- `ruff`: 0.17.7 is compatible with Python 3.15.
+- `ruff`: 0.17.7 lists Python 3.15 in its PyPI classifiers (`https://pypi.org/pypi/ruff/json`).
 - `ty`: check the versioning page and the release list. The pick stands on `ty` being a stable 1.x that checks untyped code; if `mypy` or `pyright` again becomes the only checker for something `ty` lacks, record it here.
 - `polars`: check that it keeps a current stable release with active upkeep before keeping it over `pandas`.
 
@@ -36,9 +36,9 @@ Grounded on 2026-12-12.
 | `uv lock --check` | Fail when `uv.lock` is stale. |
 | `uv python install 3.15` | Install the interpreter; `uv python pin 3.15` records it. |
 | `uvx <tool>` | Run a tool once without installing it. |
-| `ruff check .` | Lint; `--fix` applies safe fixes. |
-| `ruff format .` | Format in place; `--check` only reports. |
-| `ty check` | Type-check the project root; `--fix` applies fixes. |
+| `uv run ruff check .` | Lint; `--fix` applies safe fixes. |
+| `uv run ruff format .` | Format in place; `--check` only reports. |
+| `uv run ty check` | Type-check the project root; `--fix` applies fixes. |
 
 A project root holds `pyproject.toml`, `uv.lock`, `.python-version`, and `.venv`. `.venv` is the managed environment and stays out of version control. Minimal `pyproject.toml`:
 
@@ -58,12 +58,14 @@ Library notes:
 ```python
 from hypothesis import given, strategies as st
 
-@given(st.lists(st.integers() | st.floats()))
-def test_sorted_holds(xs: list) -> None:
-    assert list(sorted(xs)) == sorted(xs)
+@given(st.lists(st.integers()))
+def test_sorted_is_ordered(xs: list[int]) -> None:
+    out = sorted(xs)
+    assert len(out) == len(xs)
+    assert all(a <= b for a, b in zip(out, out[1:]))
 ```
 
-- Frozen records use `@dataclasses.dataclass(frozen=True)`, with `field(default_factory=list)` for list fields.
+- Frozen records use `@dataclasses.dataclass(frozen=True)`.
 
 ## Sources
 

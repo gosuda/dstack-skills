@@ -1,4 +1,4 @@
-# Event-Driven Architecture in Go
+# Event-driven architecture in Go
 
 Most teams reach for a broker before they need one. If your write fits in one Postgres transaction, stop. You don't have an event-driven problem yet. Eventing earns its complexity only when producers and consumers must evolve and scale independently. The load-bearing decisions are *delivery semantics* (at-least-once is the only honest default), *ordering vs. parallelism* (you get one, keyed by partition), and *idempotency* (what makes redelivery safe). Brokers are interchangeable; those three are not.
 
@@ -6,14 +6,14 @@ Most teams reach for a broker before they need one. If your write fits in one Po
 
 ## TL;DR: the deltas that matter (read first)
 
-- **Exactly-once delivery across a network is a marketing term.** What Kafka transactions and JetStream dedup give you is *exactly-once **processing** within a closed system*, never end-to-end through your side effects. Design for at-least-once + **idempotent consumers** and stop fighting physics.
-- **Ordering is per-partition, not per-topic.** A global order requires a single partition, which caps throughput at one consumer. Key by entity (`order-123`) to get per-entity order *and* parallelism across entities. This is the central trade-off of every log broker.
-- **An in-process channel bus is not a message queue.** A buffered channel drops everything on crash, applies backpressure by blocking the producer, and has no persistence, replay, or cross-process reach. Use it for intra-service decoupling; do not reinvent durability on top of it.
-- **`segmentio/kafka-go` has no cooperative-sticky rebalancing.** Its balancers are Range, RoundRobin, RackAffinity, all *eager* (stop-the-world); it does not implement incremental cooperative rebalancing (KIP-429) `[verify]`. For that in pure Go, use `twmb/franz-go`. The common claim "use cooperative-sticky with segmentio" is **wrong**: that balancer doesn't exist there.
-- **At-least-once means ack *after* the side effect commits, not after you receive.** Auto-commit / auto-ack is at-*most*-once in disguise: a crash between receive and processing loses the message silently.
-- **A DLQ without an alert is a black hole.** Poison messages land there and nobody looks. Alert on depth, inflow rate, and oldest-message age, and write the redrive path *before* you ship.
+- Exactly-once delivery across a network is a marketing term. What Kafka transactions and JetStream dedup give you is *exactly-once processing within a closed system*, never end-to-end through your side effects. Design for at-least-once delivery with idempotent consumers and stop fighting physics.
+- Ordering is per-partition, not per-topic. A global order requires a single partition, which caps throughput at one consumer. Key by entity (`order-123`) to get per-entity order *and* parallelism across entities. This is the central trade-off of every log broker.
+- An in-process channel bus is not a message queue. A buffered channel drops everything on crash, applies backpressure by blocking the producer, and has no persistence, replay, or cross-process reach. Use it for intra-service decoupling; do not reinvent durability on top of it.
+- `segmentio/kafka-go` has no cooperative-sticky rebalancing. Its balancers are Range, RoundRobin, and RackAffinity, all eager (stop-the-world); it does not implement incremental cooperative rebalancing (KIP-429) `[verify]`. For that in pure Go, use `twmb/franz-go`. The common claim "use cooperative-sticky with segmentio" is wrong: that balancer doesn't exist there.
+- At-least-once means ack *after* the side effect commits, not after you receive. Auto-commit and auto-ack are at-most-once in disguise: a crash between receive and processing loses the message silently.
+- A DLQ without an alert is a black hole. Poison messages land there and nobody looks. Alert on depth, inflow rate, and oldest-message age, and write the redrive path before you ship.
 
-## Table of Contents
+## Table of contents
 1. [In-process event bus (and its limits)](#in-process-bus)
 2. [Delivery semantics: the only honest model](#delivery-guarantees)
 3. [Ordering, partitioning, and parallelism](#ordering)
@@ -30,7 +30,7 @@ Most teams reach for a broker before they need one. If your write fits in one Po
 14. [Dead letter queues](#dead-letter-queues)
 15. [Library landscape & status](#libraries)
 16. [Anti-patterns / what models get wrong](#anti-patterns)
-17. [See Also](#see-also)
+17. [See also](#see-also)
 18. [Sources](#sources)
 
 ---
@@ -70,7 +70,7 @@ func (b *Bus[T]) Publish(ev T) {
 }
 ```
 
-**Where this breaks, and why a channel is not a queue:**
+Where this breaks, and why a channel is not a queue:
 
 | Property | In-process channel | Real broker |
 |---|---|---|
@@ -117,7 +117,8 @@ if err := r.CommitMessages(ctx, msg); err != nil {
 ```
 
 The message stays with the broker until `CommitMessages` succeeds, so a crash before that point redelivers it. A failed commit returns an error instead of passing silently.
-**Why "exactly-once" is an illusion.** Kafka's transactional producer and JetStream's `WithMsgID` dedup are real, but they guarantee exactly-once *processing within the broker's own state*: the read-process-write loop where both the write and the offset commit land in one Kafka transaction. The instant your consumer calls an external API, charges a card, or writes to a second datastore, the broker can't make that effect atomic with the ack. A crash after the effect but before the ack *will* redeliver. So:
+
+Exactly-once is a closed-system illusion. Kafka's transactional producer and JetStream's `WithMsgID` dedup guarantee exactly-once processing only within the broker's own state: the read-process-write loop where both the write and the offset commit land in one Kafka transaction. The instant your consumer calls an external API, charges a card, or writes to a second datastore, the broker cannot make that effect atomic with the ack. A crash after the effect but before the ack will redeliver.
 
 > The realistic target is **at-least-once delivery + idempotent processing**. Idempotency (dedup keys, `INSERT ... ON CONFLICT DO NOTHING`, conditional writes, a processed-message table) is what makes "deliver twice" equal "happen once." Build it; don't chase exactly-once.
 
@@ -129,8 +130,8 @@ Idempotency-key patterns and the inbox/outbox tables live in [distributed-system
 
 The single most misunderstood property of log brokers: **order is guaranteed only within a partition.** A topic with 12 partitions has 12 independent ordered logs, interleaved arbitrarily across each other.
 
-- **Global total order** ⇒ one partition ⇒ one active consumer in the group ⇒ throughput ceiling. Almost never what you want.
-- **Per-entity order + horizontal scale** ⇒ partition by a stable key (`customerID`, `orderID`). All events for one entity hash to one partition (ordered); different entities spread across partitions (parallel). This is the correct default.
+- Global total order ⇒ one partition ⇒ one active consumer in the group ⇒ throughput ceiling. Almost never what you want.
+- Per-entity order + horizontal scale ⇒ partition by a stable key (`customerID`, `orderID`). All events for one entity hash to one partition (ordered); different entities spread across partitions (parallel). This is the correct default.
 
 ```go
 // segmentio: same Key → same partition → per-key ordering preserved.
@@ -145,7 +146,7 @@ w.WriteMessages(ctx,
 )
 ```
 
-**Traps:** (1) `nil`/empty key with a hash balancer scatters an entity's events: order lost. (2) **Changing partition count rehashes keys**: an entity's history splits across old and new partitions; size partitions for peak up front. (3) Within a partition, multi-threaded consumers reorder unless you serialize per key. (4) RabbitMQ preserves order only on a *single* queue with a *single* consumer; `Nack(requeue=true)` reorders. Ordering is paid for in parallelism: spend it only where the domain demands it.
+Traps: (1) A `nil` or empty key with a hash balancer scatters an entity's events and loses order. (2) Changing partition count rehashes keys, splitting an entity's history across old and new partitions; size partitions for peak up front. (3) Within a partition, multi-threaded consumers reorder unless you serialize per key. (4) RabbitMQ preserves order only on a single queue with a single consumer; `Nack(requeue=true)` reorders. Ordering is paid for in parallelism, so spend it only where the domain demands it.
 
 ---
 
@@ -161,7 +162,7 @@ w.WriteMessages(ctx,
 | **NATS JetStream** | `nats-io/nats.go/jetstream` | Yes | Streams + consumers | Cloud-native, low-latency, simple ops |
 | **Any of the above** | `ThreeDotsLabs/watermill` | Yes | Abstraction layer | Swap backends; uniform handler/router |
 
-**Heuristic:** Redis already in the stack → Redis Streams. Rich routing (topic/headers/fanout) → RabbitMQ. Replay + high throughput + ecosystem → Kafka (`franz-go` unless CGo/txn parity forces confluent). Lightweight cloud-native with minimal ops → NATS JetStream. Need to defer the choice or stay portable → Watermill.
+Heuristic: Redis already in the stack → Redis Streams. Rich routing (topic/headers/fanout) → RabbitMQ. Replay + high throughput + ecosystem → Kafka (`franz-go` unless CGo/txn parity forces confluent). Lightweight cloud-native with minimal ops → NATS JetStream. Need to defer the choice or stay portable → Watermill.
 
 ---
 
@@ -251,7 +252,7 @@ for d := range msgs {
 }
 ```
 
-**Expert points:** durability needs **both** a durable queue **and** persistent messages: one without the other still loses data on restart. Set a **prefetch limit** (`ch.Qos(prefetch, 0, false)`), RabbitMQ's primary backpressure lever, or one consumer grabs the whole queue and starves its peers. `Nack(requeue=true)` on a poison message creates an infinite redelivery loop; requeue=false routes to the dead-letter exchange instead.
+Durability needs both a durable queue and persistent messages; one without the other still loses data on restart. Set a prefetch limit (`ch.Qos(prefetch, 0, false)`), RabbitMQ's primary backpressure lever, or one consumer grabs the whole queue and starves its peers. `Nack(requeue=true)` on a poison message creates an infinite redelivery loop; `requeue=false` routes to the dead-letter exchange instead.
 
 ---
 
@@ -316,7 +317,7 @@ cc, _ := cons.Consume(func(msg jetstream.Msg) {
 defer cc.Stop()
 ```
 
-`jetstream.Msg` ack flavors: `Ack()`, `Nak()`/`NakWithDelay(d)` (redeliver), `Term()` (give up; do not redeliver regardless of `MaxDeliver`), `InProgress()` (extend `AckWait` for slow work), `DoubleAck(ctx)` (wait for the server to confirm the ack). **Retention dictates semantics:** `LimitsPolicy` = retained event log (replayable), `WorkQueuePolicy` = removed on ack (task queue, one consumer per subject), `InterestPolicy` = removed once all bound consumers ack.
+`jetstream.Msg` ack flavors: `Ack()`, `Nak()`/`NakWithDelay(d)` (redeliver), `Term()` (give up; do not redeliver regardless of `MaxDeliver`), `InProgress()` (extend `AckWait` for slow work), `DoubleAck(ctx)` (wait for the server to confirm the ack). Retention dictates semantics: `LimitsPolicy` = retained event log (replayable), `WorkQueuePolicy` = removed on ack (task queue, one consumer per subject), `InterestPolicy` = removed once all bound consumers ack.
 
 ---
 
@@ -348,7 +349,7 @@ router.AddNoPublisherHandler("audit", "order-events", sub,
 router.Run(ctx)                                       // blocks until ctx is cancelled
 ```
 
-`AddHandler` returns a `*message.Handler` (attach per-handler middleware); `AddHandler` takes a `HandlerFunc` (publishes), `AddNoPublisherHandler` takes a `NoPublishHandlerFunc` (consume-only). **Backends:** `watermill-kafka/v3`, `watermill-amqp/v3`, `watermill-nats/v2`, `watermill-redisstream`, `watermill-sql/v4` (Postgres/MySQL/SQLite; the SQL backend is also the Watermill-native **outbox** implementation), `watermill-googlecloud/v2`, `watermill-aws`, plus the built-in `gochannel`. The trade-off: a lowest-common-denominator API: broker-specific tuning (Kafka transactions, JetStream ack policies) lives in the backend config, not the portable handler.
+`AddHandler` returns a `*message.Handler` (attach per-handler middleware); `AddHandler` takes a `HandlerFunc` (publishes), `AddNoPublisherHandler` takes a `NoPublishHandlerFunc` (consume-only). Backends: `watermill-kafka/v3`, `watermill-amqp/v3`, `watermill-nats/v2`, `watermill-redisstream`, `watermill-sql/v4` (Postgres/MySQL/SQLite; the SQL backend is also the Watermill-native **outbox** implementation), `watermill-googlecloud/v2`, `watermill-aws`, plus the built-in `gochannel`. The trade-off is a lowest-common-denominator API: broker-specific tuning (Kafka transactions, JetStream ack policies) lives in the backend config, not the portable handler.
 
 ---
 
@@ -364,13 +365,13 @@ e.SetType("com.acme.order.created.v1")               // version in the type → 
 e.SetData(cloudevents.ApplicationJSON, OrderCreated{ID: "123"})
 ```
 
-**Discipline that prevents broken consumers:** version the event *type* (`.v1`, `.v2`) and evolve **additively**: never repurpose or delete a field a consumer reads. Consumers must **ignore unknown fields** (forward compatibility). For stronger guarantees use a schema registry (Avro/Protobuf) with compatibility checks in CI. The CloudEvents envelope is optional (a hand-rolled struct with the same fields works), but the *contract discipline* is not.
+To avoid breaking consumers, version the event type (`.v1`, `.v2`) and evolve additively: never repurpose or delete a field a consumer reads. Consumers must ignore unknown fields (forward compatibility). For stronger guarantees use a schema registry (Avro/Protobuf) with compatibility checks in CI. The CloudEvents envelope is optional (a hand-rolled struct with the same fields works), but contract discipline is not.
 
 ---
 
 ## Producer patterns {#producer-patterns}
 
-**Batching & compression:** `BatchSize`/`BatchTimeout` (segmentio) or `linger.ms`/`batch.size` (confluent/librdkafka) trade latency for throughput. Snappy/LZ4 for low latency; Zstd for best ratio. **Acks govern durability:** `RequireAll` (Kafka `acks=all`) waits for in-sync replicas, the only safe setting for data you can't lose; `RequireOne`/`RequireNone` trade durability for speed.
+Batching and compression (`BatchSize`/`BatchTimeout` in segmentio, or `linger.ms`/`batch.size` in confluent/librdkafka) trade latency for throughput. Use Snappy or LZ4 for low latency and Zstd for compression ratio. Acks govern durability: `RequireAll` (Kafka `acks=all`) waits for in-sync replicas, the only safe setting for data you cannot lose; `RequireOne` and `RequireNone` trade durability for speed.
 
 | Partitioning | When |
 |---|---|
@@ -378,13 +379,13 @@ e.SetData(cloudevents.ApplicationJSON, OrderCreated{ID: "123"})
 | **Round-robin** (nil key) | Maximum spread, ordering irrelevant |
 | **Custom** (`kafka.Balancer`) | Tenant isolation, priority routing, cross-language hash parity |
 
-**Idempotent producer** (dedups broker-side retries within a session): franz-go on by default, confluent `enable.idempotence=true`, JetStream `WithMsgID`. **segmentio does not have one.** For the cross-service **dual-write** problem (write DB *and* publish atomically), no producer flag helps; use the [outbox pattern](distributed-systems.md#outbox): write the event to an outbox table in the same transaction, relay it to the broker separately.
+An idempotent producer deduplicates broker-side retries within a session: franz-go enables it by default, confluent uses `enable.idempotence=true`, and JetStream uses `WithMsgID`. `segmentio/kafka-go` does not have one. For the cross-service dual-write problem (writing the DB and publishing atomically), no producer flag helps; use the [outbox pattern](distributed-systems.md#outbox) to write the event to an outbox table in the same transaction and relay it to the broker separately.
 
 ---
 
 ## Consumer patterns & rebalancing {#consumer-patterns}
 
-**Consumer groups** distribute partitions across instances so each message goes to exactly one member; adding instances scales out (up to the partition count; surplus consumers idle).
+Consumer groups distribute partitions across instances so each message goes to exactly one member; adding instances scales out (up to the partition count; surplus consumers idle).
 
 | Broker | Group mechanism |
 |---|---|
@@ -422,13 +423,13 @@ for {
 }
 ```
 
-**Trap:** concurrent processing **breaks per-partition ordering**: only safe when events are independent or you shard the semaphore by key. Broker-native limits: Kafka `max.poll.records`, RabbitMQ prefetch (`Qos`), JetStream `MaxAckPending`, Redis `XREADGROUP COUNT`. The unbounded-`go func()`-per-message loop is the classic OOM bug: always cap it. (Worker-pool and `errgroup` patterns: [concurrency.md](concurrency.md).)
+Trap: concurrent processing breaks per-partition ordering, so use it only when events are independent or you shard the semaphore by key. Broker-native limits include Kafka `max.poll.records`, RabbitMQ prefetch (`Qos`), JetStream `MaxAckPending`, and Redis `XREADGROUP COUNT`. The unbounded `go func()` per message loop is the classic OOM bug; always cap it. (Worker-pool and `errgroup` patterns: [concurrency.md](concurrency.md).)
 
 ---
 
 ## Dead letter queues {#dead-letter-queues}
 
-> A DLQ quarantines messages that repeatedly fail so a poison message can't head-of-line-block the partition/queue. **Classify before routing:** *transient* (timeout, 5xx, lock contention) → retry with backoff; *permanent* (schema mismatch, validation, unknown type) → DLQ on the first failure: retrying a malformed message just burns cycles.
+> A DLQ quarantines messages that repeatedly fail so a poison message cannot head-of-line-block the partition or queue. Classify before routing: retry transient errors (timeout, 5xx, lock contention) with backoff, and send permanent errors (schema mismatch, validation, unknown type) straight to the DLQ on the first failure because retrying a malformed message only burns cycles.
 
 | Broker | DLQ mechanism |
 |---|---|
@@ -437,7 +438,7 @@ for {
 | **NATS JetStream** | `MaxDeliver` exhausted (or `Term()`) → publish to a DLQ stream yourself; subscribe `$JS.EVENT.ADVISORY.CONSUMER.MAX_DELIVERIES.>` to detect it |
 | **Redis Streams** | `XPENDING`/`XAutoClaim` to find high-`delivery-count` entries → `XADD` to `stream:dlq` + `XAck` the original |
 
-**Operate it like a queue, not a graveyard:** alert on **depth**, **inflow rate**, and **oldest-message age**; record enough headers (original location + error) to debug; write the **redrive** path up front (fix bug → republish DLQ → main topic). A DLQ nobody monitors is just silent data loss with extra steps.
+Operate a DLQ like a queue, not a graveyard: alert on depth, inflow rate, and oldest-message age; record enough headers (original location and error) to debug; and write the redrive path up front (fix bug → republish DLQ → main topic). A DLQ nobody monitors is silent data loss with extra steps.
 
 ---
 
@@ -456,7 +457,7 @@ for {
 | `cloudevents/sdk-go/v2` | Active (CNCF) | Standard event envelope across brokers/languages |
 | `streadway/amqp` | **Archived** | Never; migrate to `amqp091-go` |
 
-(Resilience around consumers (retry, backoff, circuit breakers, `context` deadlines) lives in [errors-and-resilience.md](errors-and-resilience.md).)
+Resilience around consumers (retry, backoff, circuit breakers, and `context` deadlines) lives in [errors-and-resilience.md](errors-and-resilience.md).
 
 ---
 
@@ -481,7 +482,7 @@ for {
 
 ---
 
-## See Also {#see-also}
+## See also {#see-also}
 
 - [distributed-systems.md](distributed-systems.md): outbox, idempotency keys, event sourcing, sagas, replay
 - [concurrency.md](concurrency.md): channel mechanics, goroutine lifecycle, worker pools, `errgroup`

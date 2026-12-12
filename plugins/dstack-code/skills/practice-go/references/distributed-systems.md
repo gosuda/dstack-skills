@@ -1,8 +1,8 @@
-# Distributed Systems Patterns in Go
+# Distributed systems patterns in Go
 
 Distributed systems fail in ways invisible locally. Almost every bug here is the same bug: confusing *"the message/lock/log arrived"* with *"the effect happened exactly once."* Correctness lives in **determinism, fencing tokens, and idempotent consumers**, never in the coordination primitive itself. gRPC + protobuf are the default RPC layer; put retries/breakers/timeouts at **boundaries** (see [errors-and-resilience.md](errors-and-resilience.md)); propagate `context` and trace headers across every hop.
 
-> Verified against Go **1.27.3** (stable, GA 2026-08-19, patch 2026-10-19; final 1.27 release notes). Library versions are pinned where corroborated against pkg.go.dev. None of these patterns require recent language APIs; compatibility follows the `go` directive in the target module (a mandatory minimum since 1.21; features newer than that line don't compile), not a fixed baseline. `[verify]` marks claims I could only single-source.
+> Verified against Go **1.27.3** (stable, GA 2026-08-19, patch 2026-10-19; final 1.27 release notes). Library versions are pinned where corroborated against pkg.go.dev. None of these patterns require recent language APIs; compatibility follows the `go` directive in the target module (a mandatory minimum since 1.21; features newer than that line don't compile), not a fixed baseline. `[verify]` marks claims that have a single source.
 
 ## TL;DR: the deltas that bite (read first)
 
@@ -13,28 +13,28 @@ Distributed systems fail in ways invisible locally. Almost every bug here is the
 - **A gRPC deadline is the *whole-call* budget propagated over the wire** as `grpc-timeout`; the server sees it via `ctx`. Forget to set one and a hung server hangs you forever.
 - **Temporal `workflow.SideEffect` is not at-most-once**, and workflow code must be deterministic: no `time.Now`, no `range` over a Go map, no bare goroutines.
 
-## Table of Contents
+## Table of contents
 1. [gRPC: client/server, deadlines, errors](#grpc)
 2. [gRPC interceptors & streaming](#grpc-interceptors)
 3. [gRPC keepalive & connection management](#grpc-keepalive)
 4. [Protobuf: protoc-gen-go & buf](#protobuf)
 5. [Idempotency & the exactly-once illusion](#idempotency)
-6. [Outbox Pattern](#outbox)
-7. [Saga Pattern](#saga)
+6. [Outbox pattern](#outbox)
+7. [Saga pattern](#saga)
 8. [Retries, budgets & circuit breaking](#retries)
 9. [Consensus (Raft)](#raft)
-10. [Leader Election](#leader-election)
-11. [Distributed Locking & fencing](#distributed-locking)
-12. [Service Discovery](#service-discovery)
+10. [Leader election](#leader-election)
+11. [Distributed locking & fencing](#distributed-locking)
+12. [Service discovery](#service-discovery)
 13. [Message systems: NATS/JetStream & Kafka](#messaging)
 14. [Consistent hashing](#consistent-hashing)
 15. [Clock skew & logical clocks](#clocks)
 16. [Distributed tracing propagation](#tracing)
-17. [Event Sourcing](#event-sourcing)
+17. [Event sourcing](#event-sourcing)
 18. [CQRS](#cqrs)
 19. [Library landscape & status](#libraries)
 20. [What models get wrong](#stale)
-21. [See Also](#see-also)
+21. [See also](#see-also)
 22. [Sources](#sources)
 
 ---
@@ -241,7 +241,7 @@ Producer idempotency: a unique constraint on `(aggregate_id, event_type)` (or a 
 
 ---
 
-## Outbox Pattern {#outbox}
+## Outbox pattern {#outbox}
 
 > The dual write ("update DB **and** publish event") has no atomic primitive across two systems. The outbox converts it into a single local-DB commit.
 
@@ -272,11 +272,11 @@ FOR UPDATE SKIP LOCKED;     -- concurrent relays never fight over the same row
 
 The correctness fact: the outbox is **at-least-once, not exactly-once.** The relay can publish then crash before marking the row, and republish on restart, so **every consumer must be idempotent** ([#idempotency](#idempotency)). Marking the row in a *separate* transaction from publishing loses or duplicates either way; accept at-least-once + dedup instead. Preserve per-aggregate order (`ORDER BY id` and keep one aggregate's events on one partition). CDC/log-tailing (Debezium on the WAL/binlog) gives sub-100ms latency and no table-scan load but adds Kafka Connect operational weight; switch to it only when latency must drop below ~100ms and you already run Kafka.
 
-Watermill (`ThreeDotsLabs/watermill`) ships an outbox `Forwarder`, but its guarantees are narrower than its marketing: SQL Pub/Sub's `ExactlyOnceDelivery`/`GuaranteedOrder` apply to the *local SQL message table*, not end-to-end to your broker/consumer; and `forwarder.NewForwarder` **nacks any message not published through its decorated publisher**: models wire the consumer and forget the publisher side.
+Watermill (`ThreeDotsLabs/watermill`) ships an outbox `Forwarder`, but its guarantees are narrower than the names suggest: SQL Pub/Sub's `ExactlyOnceDelivery`/`GuaranteedOrder` apply to the *local SQL message table*, not end-to-end to your broker/consumer; and `forwarder.NewForwarder` **nacks any message not published through its decorated publisher**: models wire the consumer and forget the publisher side.
 
 ---
 
-## Saga Pattern {#saga}
+## Saga pattern {#saga}
 
 > Multi-service transactions with compensation on failure, the alternative to fragile distributed 2PC/XA.
 
@@ -346,7 +346,7 @@ Mechanics (backoff loop, breaker state machine, code) live in [errors-and-resili
 
 ## Consensus (Raft) {#raft}
 
-> `github.com/hashicorp/raft` **v1.8.0** (Sep 2026) is the dominant embeddable Raft (Consul, Nomad, Vault). Use it when you need a *replicated log + FSM* and will own correctness/snapshots/recovery; if you actually just need an HA coordination store, use **etcd** and its ecosystem instead. Pre-vote is default since v1.7.0; be on **≥1.7.1** (two pre-vote bugs fixed). Storage: `hashicorp/raft-boltdb/v2` **v2.3.1**: **always the `/v2` path** (bbolt, not unmaintained boltdb); migrate with `MigrateToV2`.
+> `github.com/hashicorp/raft` **v1.8.0** (Sep 2026) is the dominant embeddable Raft (Consul, Nomad, Vault). Use it when you need a *replicated log + FSM* and will own correctness/snapshots/recovery; if you just need an HA coordination store, use **etcd** and its ecosystem instead. Pre-vote is default since v1.7.0; be on **≥1.7.1** (two pre-vote bugs fixed). Storage: `hashicorp/raft-boltdb/v2` **v2.3.1**: **always the `/v2` path** (bbolt, not unmaintained boltdb); migrate with `MigrateToV2`.
 
 ```go
 type FSM interface {
@@ -405,7 +405,7 @@ func (f *FSM) Snapshot() (raft.FSMSnapshot, error) { return &snap{kv: f.kv}, nil
 
 ---
 
-## Leader Election {#leader-election}
+## Leader election {#leader-election}
 
 > Single-active-instance without a full Raft FSM. K8s-native election is in [cloud-native.md](cloud-native.md#leader-election); this is general-purpose. The election only matters if writes are **fenced**: a paused old leader can resume and write after a new one is elected (see [#distributed-locking](#distributed-locking)).
 
@@ -435,7 +435,7 @@ pool.QueryRow(ctx, "SELECT pg_try_advisory_lock($1)", lockID).Scan(&ok)
 
 ---
 
-## Distributed Locking & fencing {#distributed-locking}
+## Distributed locking & fencing {#distributed-locking}
 
 > Classify every lock: **efficiency** (duplicate work is merely wasteful: cron dedupe, cache stampede) vs **correctness** (two holders corrupt state). The single biggest omission models make is the fencing token.
 
@@ -478,7 +478,7 @@ A resumes, writes @33 → RESOURCE REJECTS (33 < 34)
 
 ---
 
-## Service Discovery {#service-discovery}
+## Service discovery {#service-discovery}
 
 | Mechanism | When |
 |---|---|
@@ -625,7 +625,7 @@ Set the propagator globally or cross-vendor traces break at the boundary (the #1
 
 ---
 
-## Event Sourcing {#event-sourcing}
+## Event sourcing {#event-sourcing}
 
 > Store every state change as an immutable event; derive current state by replay. **Not** event-driven architecture (publishing to a bus); pre-training conflates them.
 
@@ -711,7 +711,7 @@ An asynchronously-fed read side is eventually consistent, so surface that stalen
 
 ---
 
-## See Also {#see-also}
+## See also {#see-also}
 
 - [errors-and-resilience.md](errors-and-resilience.md): circuit breaker, retry+jitter, timeouts, graceful degradation, context cancellation
 - [observability.md](observability.md): distributed tracing setup, span propagation, error-rate metrics

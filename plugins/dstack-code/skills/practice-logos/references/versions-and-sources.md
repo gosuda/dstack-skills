@@ -23,8 +23,9 @@ Go 1.27 stays supported until two newer major releases ship, so until Go 1.29 sh
 
 ## Pick checks on 2026-12-12
 
-- `logos test -race` and the `testing.F` fuzz targets in `_test.lgo` files are unconfirmed for LoGOs.
-- `simd/archsimd` as the lowering target for fixed-array operators is unconfirmed (`logos-doc/SPEC.md` Sec 2.4).
+- `logos test -race` is confirmed under `[build] cgo = "forbid"` (`logos-doc/SPEC.md` Sec 1.1; `src/cmd/go/testdata/script/logos_race_cgo_forbid.txt`; `plugins/logos/skills/logos-concurrency/SKILL.md`).
+- `testing.F` fuzz targets in `_test.lgo` files are confirmed (`test/logos/run/json_marshal_test.lgo`; `logos-doc/IMPLEMENTATION.md` M11-S1).
+- `simd/archsimd` lowering for fixed-array operators under `GOEXPERIMENT=simd` on `amd64` and `arm64` is confirmed (`logos-doc/SPEC.md` Sec 2.4; `plugins/logos/skills/logos-performance/SKILL.md`).
 
 ## Sources
 
@@ -44,3 +45,7 @@ Go 1.27 stays supported until two newer major releases ship, so until Go 1.29 sh
 - `https://github.com/golangci/golangci-lint/releases/tag/v2.15.0`
 - `https://nodejs.org/dist/index.json`
 - `https://ziglang.org/download/index.json`
+- `https://raw.githubusercontent.com/gosuda/LoGOs/release-branch.go1.27/src/cmd/go/testdata/script/logos_race_cgo_forbid.txt`
+- `https://raw.githubusercontent.com/gosuda/LoGOs/release-branch.go1.27/test/logos/run/json_marshal_test.lgo`
+- `https://raw.githubusercontent.com/gosuda/LoGOs/release-branch.go1.27/plugins/logos/skills/logos-concurrency/SKILL.md`
+- `https://raw.githubusercontent.com/gosuda/LoGOs/release-branch.go1.27/plugins/logos/skills/logos-performance/SKILL.md`

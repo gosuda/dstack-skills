@@ -22,19 +22,15 @@ The standard Cargo test harness compiles and runs unit tests, integration tests,
 - Substring filtering: `cargo test <filter>` executes tests whose qualified module or function path matches the filter string, such as `cargo test parsing::`.
 - Doc-test execution: `cargo test --doc` compiles and runs code blocks embedded in doc comments.
 - Integration test filtering: `cargo test --test <integration_name>` runs only the specified integration test binary.
-- Output capture: `cargo test -- --nocapture` allows diagnostic stdout and stderr streams to bypass test runner interception.
+- Output capture: `cargo test -- --no-capture` lets stdout and stderr bypass the harness; `--nocapture` is a deprecated alias.
 - Ignored tests: `cargo test -- --ignored` runs tests marked with `#[ignore]`.
-
-### Nextest execution and doc-test discovery
-
-When using `cargo nextest` (via `cargo nextest run`), tests execute in isolated processes with per-test timeout tracking and parallel scheduling. However, `nextest` executes only unit and integration test binaries and does not discover or run documentation tests. Any CI workflow or local check relying on `nextest` must invoke `cargo test --doc` as an explicit companion command.
 
 ## Concurrency, process state, and environment isolation
 
 Rust's standard test runner executes test functions concurrently across worker threads within a single process by default. Tests must maintain strict thread and process isolation:
 
 - Process-global working directory: Calling `std::env::set_current_dir` modifies process-wide state, causing concurrent threads that resolve relative filesystem paths to observe unexpected directory shifts. This creates test interference and flaky path resolution races across threads, though it is not inherently a memory data race in safe Rust.
-- Environment variable mutation unsafety: Mutating process-global environment variables (`std::env::set_var` or `std::env::remove_var`) in a multithreaded test harness modifies the underlying libc `environ` table. This cannot be made sound merely by wrapping write operations in a mutex: unsynchronized concurrent reader threads (calling `std::env::var`, `std::env::vars`, or third-party code calling `getenv`) read `environ` without acquiring that mutex, triggering C-level data races and undefined behavior.
+- Environment variable mutation: in edition 2024, `std::env::set_var` and `std::env::remove_var` are `unsafe`. Outside Windows, a call is sound only when no other thread writes or reads the environment, and the standard library may read it without going through `std::env` (for example DNS lookups through `ToSocketAddrs`), so a mutex around the writes does not make concurrent tests sound.
 - Hermetic parameter injection: Eliminate global mutation by passing configuration values, filesystem paths, and environment records explicitly into constructors and components rather than reading process-wide state within business logic.
 - Isolated filesystem paths: When filesystem access is required, allocate unique temporary directories per test via `tempfile::tempdir()`. Never share hardcoded paths across concurrent tests.
 
@@ -73,7 +69,8 @@ An assertion is an executable contract stating preconditions, postconditions, an
 Reject weak test oracles:
 - Never assert bare boolean status: Calling `assert!(result.is_ok())` without validating the resulting state, or calling `assert!(result.is_err())` without classifying the exact error variant, leaves tests blind to functional regressions.
 - Reject string-matching oracles: Do not match formatted error strings (such as `err.to_string() == "invalid input"`) or check that an output buffer is non-empty (`assert!(!output.is_empty())`). Formatting is presentation, not semantics. Formatting assertions break on cosmetic wording updates while failing to verify structured error payloads or causal error chains.
-- Variant matching with `std::assert_matches!`: In current Rust, import `assert_matches` via `use std::assert_matches;` to pattern match enum variants and bind payload fields directly, asserting variant classification and inner data in a single step.
+- Variant matching with `std::assert_matches!`: import it with `use std::assert_matches;`.
+- Precise panic tests: a bare `#[should_panic]` test passes even when the code panics for a different reason. Add `#[should_panic(expected = "...")]` with a substring of the intended panic message so the harness checks which panic fired.
 
 ### Reference invariant testing pattern
 
@@ -101,9 +98,10 @@ A passing test does not prove that a rare collision branch, retry loop, or fallb
 - Deterministic cleanup: Ensure all test artifacts, temporary directories, and sockets are managed through RAII drop guards (such as `tempfile::TempDir`) so resources are unlinked and cleaned up even when tests panic.
 
 ## Sources
-https://github.com/nextest-rs/nextest
-https://nexte.st/
-https://proptest-rs.github.io/proptest/
-https://docs.rs/criterion/latest/criterion/
+https://doc.rust-lang.org/book/ch11-01-writing-tests.html
+https://doc.rust-lang.org/book/ch11-02-running-tests.html
+https://doc.rust-lang.org/rustc/tests/index.html
+https://doc.rust-lang.org/std/env/fn.set_var.html
+https://doc.rust-lang.org/edition-guide/rust-2024/newly-unsafe-functions.html
+https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html
 https://doc.rust-lang.org/std/macro.assert_matches.html
-https://doc.rust-lang.org/stable/releases.html

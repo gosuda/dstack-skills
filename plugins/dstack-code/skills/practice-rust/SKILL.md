@@ -16,10 +16,10 @@ Grounded on 2026-12-12 against Rust 1.100.1, Edition 2024, cargo-nextest 0.9.152
 
 | Pick | Replaces | Why |
 |---|---|---|
-| Error handling | `thiserror` in libraries, a typed error at each framework boundary, `anyhow` elsewhere in binaries | `anyhow` everywhere in a binary | the boundary type is what `IntoResponse` (Axum) and `Serialize` (Tauri) require; `practice-axum` and `practice-tauri` own the boundary rows |
+| Error handling | `anyhow` everywhere in a binary | `thiserror` in libraries, a typed error at each framework boundary, `anyhow` elsewhere in binaries; the boundary type is what `IntoResponse` (Axum) and `Serialize` (Tauri) require; `practice-axum` and `practice-tauri` own the boundary rows |
 | `jiff` 1.1.1 for date and time | `chrono` 0.4 | `chrono` has no 1.x line; `jiff` is the maintained stable 1.x line |
 | `cargo nextest run` plus `cargo test --doc` | `cargo test` alone | per-test processes with timeout tracking; `nextest` does not run doc tests |
-| `serde` with `serde_json` | hand-rolled parsers, `sonic-rs` | derive-checked types reject a wrong shape at compile time; reach for `sonic-rs` only when a profile names JSON as the bottleneck |
+| `serde` derive with `sonic-rs` | `serde_json`, hand-rolled parsers | owner default: `sonic-rs` keeps the `serde` derive types and the `from_str`, `to_string`, and `json!` shapes, so write `sonic_rs::` paths and never `serde_json::` in new code |
 
 Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
 
@@ -43,6 +43,8 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | `let gen = 1;` | `let r#gen = 1;` or rename. Run `cargo fix --edition` first; `keyword_idents_2024` rewrites `gen` for both editions | edition 2024 reserves `gen` |
 
 ## Check the work
+
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
 
 Run the project scripts (`just`, `xtask`) when they exist. Otherwise each command must pass before the work is called done:
 
@@ -71,3 +73,7 @@ No chapter is read by default. Open one only when the task is the kind named her
 | `references/pointers-and-thread-safety.md` | choosing a pointer or sync primitive (`Rc`, `Arc`, `Mutex`, `OnceLock`), or proving `Send` and `Sync` |
 | `references/retention-contracts.md` | writing a retention bound for a cache or retained heap memory |
 | `references/json-boundaries.md` | changing a JSON representation on the wire |
+| `references/common-failures.md` | diagnosing a hang, an empty nextest run, or a channel or shutdown stall |
+| `references/security.md` | spawning a subprocess, adding a dependency, or touching the supply chain |
+| `references/concurrency.md` | adding async tasks, channels, locks, blocking work, or cancellation |
+| `references/versions-and-sources.md` | checking a pinned version, its release date, or its advisory status, or refreshing the grounding date |

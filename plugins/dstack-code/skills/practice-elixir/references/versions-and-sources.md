@@ -30,9 +30,9 @@ Elixir `1.20` requires Erlang/OTP `27` or later and is compatible with OTP `29`.
 | `credo` | `1.7.19` | 2026-06-05 | Consistency linter (`only: [:dev, :test], runtime: false`) | none in OSV |
 | `dialyxir` | `1.4.9` | 2026-11-11 | `mix dialyzer` PLT wrapper | none in OSV |
 | `ex_doc` | `0.40.5` | 2026-11-20 | Package documentation; doctests run via `ExUnit.DocTest` | none in OSV |
-| `jason` | `1.4.5` | 2026-05-05 | JSON only for projects already pinned to it; built-in `JSON` since `1.18` | none in OSV |
+| `jason` | `1.4.5` | 2026-05-05 | JSON only for projects already pinned to it | none in OSV |
 
-Checked on 2026-12-12 against Hex release records: none retired, none with a security advisory at the pinned version, and none a pre-release. Rival status checked the same day: `Dogma` stalled at `0.1.16` in 2018, `ESpec` was last updated 2025-06-02, `Req` `0.8.0-rc.0` is a pre-release, and `PropCheck` `1.5.0` trails `StreamData` on adoption.
+Checked on 2026-12-12 against Hex release records: none retired, none with a security advisory at the pinned version, and none a pre-release. Rival status checked the same day: `ESpec` was last updated 2025-06-02.
 
 ## Sources
 

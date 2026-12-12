@@ -20,10 +20,10 @@ Grounded on 2026-12-12.
 |---|---|---|
 | Java | 17 to 27 for Spring Boot 4.2; latest LTS encouraged | endoflife.date, Boot 4.0 migration guide |
 | Jakarta EE | 11, Servlet 6.1 baseline | Boot 4.0 migration guide, Framework 7.0 notes |
-| Kotlin | 2.2 or later | Boot 4.0 migration guide |
-| GraalVM native image | 25 or later | Boot 4.0 migration guide |
-| Gradle | 9 supported, 8.14 or later of the 8.x line | Boot 4.0 release notes |
-| jOOQ | 3.21.9 in Boot 4.2.0; Java 21 or later since 3.20 | Boot 4.1 release notes, Boot 4.2.0 BOM |
+| Kotlin | 2.2 or later | Boot 4.0 migration guide (unconfirmed on 2026-12-12) |
+| GraalVM native image | 25 or later | Boot 4.0 migration guide (unconfirmed on 2026-12-12) |
+| Gradle | 9 supported, 8.14 or later of the 8.x line | Boot 4.0 release notes (unconfirmed on 2026-12-12) |
+| jOOQ | 3.21.9 in Boot 4.2.0; Java 21 or later since 3.20 | Boot 4.1 release notes, Boot 4.2.0 BOM (the Java 21 floor is unconfirmed on 2026-12-12) |
 
 ## Versions shipped by the Spring Boot 4.2.0 BOM
 
@@ -57,7 +57,9 @@ Grounded on 2026-12-12.
 
 ## Pick checks
 
-Checked on 2026-12-12 through release pages and GitHub advisories. Each row is a pick in SKILL.md.
+The GitHub API returned rate-limit errors during this pass, so the advisory claims below were not re-read on 2026-12-12.
+
+Checked in an earlier pass on 2026-12-12 through release pages and GitHub advisories. Each row is a pick in SKILL.md.
 
 | Pick | Latest release checked | Archive and advisory status | Rival |
 |---|---|---|---|

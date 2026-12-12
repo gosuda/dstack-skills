@@ -1,4 +1,4 @@
-# Encoding and Serialization
+# Encoding and serialization
 
 JSON dominates, but its defaults betray you. A `nil` slice becomes `null`. Every `int64` over 2^53 silently loses precision through `float64`. Field matching is case-*insensitive*. Master the traps in `encoding/json`. Know when `omitzero` [1.24] beats `omitempty`. Reach for `Decoder`/`Encoder` to stream. Understand the `encoding/json/v2` [1.27, standard] redesign that fixes the defaults. Then pick binary (protobuf/CBOR/gob) only when JSON's cost is measured, not assumed.
 
@@ -14,8 +14,8 @@ JSON dominates, but its defaults betray you. A `nil` slice becomes `null`. Every
 - `new(expr)` [1.26] makes optional pointer fields ergonomic: `Age: new(yearsSince(born))` instead of a throwaway local + `&`.
 - `gob` is Go-only and self-describing: fine for `net/rpc` / same-binary caches, a foot-gun for durable storage or cross-language.
 
-## Table of Contents
-1. [Which Serialization Format?](#decision-table)
+## Table of contents
+1. [Which serialization format?](#decision-table)
 2. [JSON (encoding/json)](#json)
 3. [omitempty vs omitzero, zero vs absent](#omitempty-omitzero)
 4. [Numbers, precision, json.Number & RawMessage](#numbers)
@@ -25,7 +25,7 @@ JSON dominates, but its defaults betray you. A `nil` slice becomes `null`. Every
 8. [encoding.TextAppender / BinaryAppender [1.24]](#appender)
 9. [Protocol Buffers](#protobuf)
 10. [MessagePack & CBOR](#msgpack)
-11. [Gob (Go-to-Go Only)](#gob)
+11. [Gob (Go-to-Go only)](#gob)
 12. [Binary (encoding/binary)](#binary)
 13. [CSV](#csv)
 14. [XML](#xml)
@@ -34,11 +34,11 @@ JSON dominates, but its defaults betray you. A `nil` slice becomes `null`. Every
 17. [Library landscape & status](#libraries)
 18. [Version map 1.21→1.27](#versions)
 19. [What models get wrong](#stale)
-20. [Anti-Patterns](#anti-patterns)
+20. [Anti-patterns](#anti-patterns)
 
 ---
 
-## Which Serialization Format? {#decision-table}
+## Which serialization format? {#decision-table}
 
 | Scenario | Format | Why |
 |----------|--------|-----|
@@ -138,7 +138,7 @@ type Patch struct {
 p := Patch{Quota: new(0)}                   // was: q := 0; Patch{Quota: &q}
 ```
 
-To separate absent / explicit `null` / present, decode into `json.RawMessage` and inspect, or do a first pass into `map[string]json.RawMessage` to see which keys actually arrived.
+To separate absent / explicit `null` / present, decode into `json.RawMessage` and inspect, or do a first pass into `map[string]json.RawMessage` to see which keys arrived.
 
 ---
 
@@ -308,7 +308,7 @@ func (id ID) AppendText(b []byte) ([]byte, error) {
 func (id ID) MarshalText() ([]byte, error) { return id.AppendText(nil) }
 ```
 
-Many standard-library types, including `time.Time`, `net.IP`, and `netip.Addr`, implement append-style methods. Use the interface the encoder actually supports: JSON and XML have text-marshaler paths, while gob uses `GobEncoder` or `BinaryMarshaler`. A `MarshalText` implementation alone does not serve all three.
+Many standard-library types, including `time.Time`, `net.IP`, and `netip.Addr`, implement append-style methods. Use the interface the encoder supports: JSON and XML have text-marshaler paths, while gob uses `GobEncoder` or `BinaryMarshaler`. A `MarshalText` implementation alone does not serve all three.
 
 ---
 
@@ -367,7 +367,7 @@ Use over JSON when: cache values (Redis/memcached), high-volume internal messagi
 
 ---
 
-## Gob (Go-to-Go Only) {#gob}
+## Gob (Go-to-Go only) {#gob}
 
 Import: `encoding/gob`. Self-describing binary, stdlib, **Go-only**.
 
@@ -551,7 +551,7 @@ Rules: protobuf is the gold standard: never reuse a retired field number (`reser
 
 ---
 
-## Anti-Patterns {#anti-patterns}
+## Anti-patterns {#anti-patterns}
 
 | Anti-Pattern | What goes wrong | Fix |
 |---|---|---|
@@ -570,7 +570,7 @@ Rules: protobuf is the gold standard: never reuse a retired field number (`reser
 
 ---
 
-## See Also {#see-also}
+## See also {#see-also}
 
 - [http-and-apis.md](http-and-apis.md#json-api): JSON request/response handling, `Encoder`-to-`ResponseWriter`, content negotiation
 - [api-design.md](api-design.md#error-responses): response envelopes, RFC 9457 error bodies

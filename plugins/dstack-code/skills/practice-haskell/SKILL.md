@@ -53,12 +53,13 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | `cabal run -- myapp` | `cabal run myapp -- arg` (target before `--`) | `cabal-install` `3.18` |
 | `cabal-install` older than `3.18` with GHC `9.14.2` `-jsem` | `cabal-install` `3.18` or later (`semaphore-compat` version `2`; older Cabal falls back to sequential builds) | GHC `9.14.2` and `cabal-install` `3.18` |
 
-- Cabal project invocation: pass `all` or `all:tests` (`cabal build all`, `cabal test all:tests`). Bare `cabal test` fails with `Cabal-7134` at a project root that has no `.cabal` file. `cabal test` runs from the package directory while `cabal run` runs from the current directory, so tests reading relative paths work under `cabal test` only.
+- Cabal project invocation: pass `all` or `all:tests` (`cabal build all`, `cabal test all:tests`). Bare `cabal test` fails with `Cabal-7134` at a project root that has no `.cabal` file (unconfirmed on 2026-12-12). `cabal test` runs from the package directory while `cabal run` runs from the current directory, so tests reading relative paths work under `cabal test` only.
 - GHC `9.14.2` fixes miscompilations in CorePrep, demand analysis, the specialiser, and strict fields; do not debug a wrong result on an older `9.14` patch before moving to `9.14.2`.
 - Fourmolu outputs LF line endings, fails `--mode check` on CRLF input, and exits `100` on unformatted files; CPP support is experimental.
-- `hlint` `3.11` parses with `ghc-lib-parser` `9.12` and declares `tested-with` up to GHC `9.12`.
 
 ## Check the work
+
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
 
 Run each command under `timeout` from the project root. Prefer the project's own script or `Makefile` target when one exists. Add `timeout 300 cabal check` when editing `.cabal` metadata.
 
@@ -72,3 +73,15 @@ timeout 600 cabal test all:tests
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task needs release dates, version floors, boot library versions, or the source behind a pin |

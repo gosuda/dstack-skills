@@ -27,7 +27,7 @@ Read `ols.json`, `odinfmt.json`, the build scripts (`Makefile`, `justfile`, `bui
 | Linting | `odin check -vet` with the flags in Check the work | `olt` tree-sitter linter (pre-1.0) | The compiler's type, escape, and atomic analyses use the real checker. |
 | Dependencies | Vendored directories wired with `-collection:<name>=<path>` | third-party package managers | Odin ships no official package manager by design. |
 | Compression | `core:compress/deflate` with `compress.Options` caps | `core:compress/zlib`, `core:compress/gzip` | The zlib and gzip packages are deprecated in `dev-2026-11`; `deflate` bounds output. |
-| Property testing | `core:testing` loops seeded from `t.seed` | third-party property libraries | No stable, maintained third-party library exists; `ODIN_TEST_RANDOM_SEED` replays a failure. |
+| Property testing | `core:testing` loops with runner seed replay | third-party property libraries | No stable, maintained third-party library exists; `ODIN_TEST_RANDOM_SEED` replays a failure. |
 | TLS and async I/O | `core:crypto/tls` with `core:crypto/cert_store`; `core:nbio` | C TLS shims and raw sockets | First-party TLS 1.3 client (`dev-2026-12`); `nbio` wraps IOCP, `io_uring`, and `kqueue`. |
 | Error handling | Typed `enum` or `union #shared_nil` with `or_return` and `@(require_results)` | `bool` status returns | The compiler checks exhaustive switches and flags discarded errors. |
 | Arena allocation | `core:mem/virtual` `Arena`, with `.Single_Thread` when unshared | ad hoc `new` and `free` pairs | Bulk `free_all` per subsystem or frame. |
@@ -83,6 +83,8 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+
 Run the project's build and test scripts first when they exist. Otherwise run these under `timeout`.
 
 - Format check, failing on any file whose formatted output differs: `timeout 120 sh -c 'for f in $(find src -name "*.odin"); do odinfmt -stdin < "$f" | diff -q - "$f" >/dev/null || { echo "unformatted: $f"; exit 1; }; done'`. Replace `src` with the source directories. `odinfmt -w` rewrites files in place and reports no drift.
@@ -96,3 +98,14 @@ Notes: `-sanitize:` takes one value per invocation, and `#must_tail` can interfe
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |

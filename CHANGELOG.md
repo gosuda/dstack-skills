@@ -5,6 +5,18 @@ All notable changes to Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.9] - 2026-12-12
+### Added
+- Added `practice-powershell` to `dstack-code`: the PowerShell 7.6 and 7.7, Windows PowerShell 5.1, Pester 6, PSScriptAnalyzer, and PSResourceGet changes an agent gets wrong from memory, with check commands that can fail and time-bounded in PowerShell; dated versions, advisories, and sources sit in `references/versions-and-sources.md`.
+### Changed
+- Rebuilt `practice-sql` for any engine: thirteen safeguards for destructive statements, migrations, and locks, one reference each for PostgreSQL, MySQL and MariaDB, SQLite, and SQL Server, and a reference on SQL lint and migration-safety tools.
+- Added branch-loaded references to every `practice-*` skill for practices, common failures, security, concurrency, performance, and testing, each grounded in pages opened on 2026-12-12.
+- Changed the default picks: `gglint` for Go lint and `sonic-rs` for Rust JSON. A project that already uses `golangci-lint` or `serde_json` keeps it.
+### Fixed
+- `atomic-issues-prs` publishes the approved unit commit itself and checks that its only parent is the resolved base tip. A cherry-pick after approval recorded a new commit identity.
+- `practice-python` runs `ruff`, `ty`, and `pytest` through `uv run`; `practice-c` passes a clean AFL++ run and fails a failed one; `practice-next` keeps existing manual memo unless its removal is tested.
+- `practice-express` and the TypeScript family skills that run `package.json` scripts require consent or a credential-free sandbox on a checkout that is not trusted.
+
 ## [2.2.8] - 2026-12-12
 ### Added
 - Added `practice-<name>` skills to `dstack-code` for 27 languages and 12 frameworks. Each holds the renamed or removed APIs an agent gets wrong from memory, the tool picks that are not the obvious default, and check commands that can fail; dated versions and sources sit in `references/versions-and-sources.md`.

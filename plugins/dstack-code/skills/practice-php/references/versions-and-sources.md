@@ -10,16 +10,16 @@ Grounded on 2026-12-12.
 | Composer | 2.11.4 | 2026-12-09 | rolling | https://repo.packagist.org/p2/composer/composer.json, https://getcomposer.org/doc/03-cli.md |
 | PHPUnit | 13.5.2 | 2026-12-08 | rolling | https://repo.packagist.org/p2/phpunit/phpunit.json, https://docs.phpunit.de/en/13.5/textui.html |
 | PHPStan | 2.4.0 | 2026-12-04 | rolling | https://repo.packagist.org/p2/phpstan/phpstan.json, https://phpstan.org/user-guide/getting-started |
-| `phpstan-strict-rules` | 2.1.3 | unconfirmed on 2026-12-12 | rolling | https://repo.packagist.org/p2/phpstan/phpstan-strict-rules.json |
+| `phpstan-strict-rules` | 2.1.3 | 2026-12-03 | rolling | https://repo.packagist.org/p2/phpstan/phpstan-strict-rules.json |
 | PHP-CS-Fixer | 3.95.33 | 2026-12-03 | rolling | https://repo.packagist.org/p2/friendsofphp/php-cs-fixer.json, https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/v3.95.33/README.md |
-| `PHP_CodeSniffer` | 4.0.4 | unconfirmed on 2026-12-12 | rolling | https://repo.packagist.org/p2/squizlabs/php_codesniffer.json |
+| `PHP_CodeSniffer` | 4.0.4 | 2026-08-06 | rolling | https://repo.packagist.org/p2/squizlabs/php_codesniffer.json |
 | Eris | 1.4.0 | 2026-12-07 | rolling | https://repo.packagist.org/p2/giorgiosironi/eris.json |
-| `innmind/black-box` | 7.0.1 | unconfirmed on 2026-12-12 | rolling | https://repo.packagist.org/p2/innmind/black-box.json |
-| Pest | 5.4.0 (requires PHPUnit `^13.4.7`) | unconfirmed on 2026-12-12 | rolling | https://repo.packagist.org/p2/pestphp/pest.json |
+| `innmind/black-box` | 7.0.1 | 2026-07-03 | rolling | https://repo.packagist.org/p2/innmind/black-box.json |
+| Pest | 5.4.0 (requires PHPUnit `^13.4.7`) | 2026-12-06 | rolling | https://repo.packagist.org/p2/pestphp/pest.json |
 | Rector | 2.9.4 | 2026-12-07 | rolling | https://repo.packagist.org/p2/rector/rector.json, https://github.com/rectorphp/rector/blob/2.9.4/README.md |
 | Monolog | 3.13.0 | 2026-11-16 | rolling | https://repo.packagist.org/p2/monolog/monolog.json |
 | Guzzle | 8.7.0 | 2026-12-10 | rolling | https://repo.packagist.org/p2/guzzlehttp/guzzle.json |
-| `symfony/monolog-bundle` | 4.1.0 | unconfirmed on 2026-12-12 | rolling | https://repo.packagist.org/p2/symfony/monolog-bundle.json |
+| `symfony/monolog-bundle` | 4.1.0 | 2026-09-10 | rolling | https://repo.packagist.org/p2/symfony/monolog-bundle.json |
 
 ## Maintenance checks for picks
 
@@ -75,6 +75,7 @@ Grounded on 2026-12-12.
 - https://github.com/sebastianbergmann/phpunit/archive/refs/tags/13.5.2.tar.gz
 - https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/v3.95.33/README.md
 - https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/v3.95.33/doc/config.rst
+- https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/v3.95.33/doc/ruleSets/PER-CS.rst
 - https://github.com/PHPCSStandards/PHP_CodeSniffer/archive/refs/tags/4.0.4.tar.gz
 - https://www.php-fig.org/per/coding-style/
 - https://github.com/rectorphp/rector/blob/2.9.4/README.md

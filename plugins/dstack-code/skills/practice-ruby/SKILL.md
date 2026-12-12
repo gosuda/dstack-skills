@@ -19,7 +19,7 @@ Read the `Gemfile`, `Gemfile.lock`, gemspec, `Rakefile`, and `sorbet/config` fir
 |---|---|---|
 | Formatter: `standard` (`standardrb`) | a hand-rolled `.rubocop.yml` | zero-config wrapper over RuboCop; it cannot be configured by design, so choose RuboCop when the project needs its own rules |
 | Linter: `rubocop` with `rubocop-performance` | `ruby -w` alone | rejects wrong and slow programs before they run |
-| Type checker: Sorbet `sig` with `sorbet-runtime` | RBS comments with Steep | static checks plus runtime enforcement; `tapioca init` writes `sorbet/config`; `srb tc --autocorrect` applies safe fixes |
+| Type checker: Sorbet `sig` with `sorbet-runtime` | RBS comments with Steep | static checks plus runtime enforcement; `tapioca init` writes `sorbet/config` |
 | Test runner: Minitest | RSpec | bundled with Ruby; `minitest --bisect` isolates order failures |
 | Property testing: `prop_check` | `rantly` | shrinks built-in generators to a minimal failing input; `rantly` needs opt-in shrinking |
 | Error handling: `dry-monads` `Result` | `nil` returns and bare `rescue` | typed `Success` and `Failure` the caller must handle |
@@ -49,9 +49,9 @@ Syntax and runtime:
 | `Range#size` on any range | raises `TypeError` when the range is not iterable | 3.4 |
 | `Refinement#refined_class` | removed; restructure the refinement | 3.4 |
 | `Regexp.new` with three arguments | at most two; the third was removed | 3.3 |
-| `Kernel#open` or `IO` class methods with a leading `\|` to spawn a process | `Open3` or `IO.popen` with an argument vector | unconfirmed on 2026-12-12 |
-| `Process::Status#&` and `Process::Status#>>` | read `exitstatus` and test it | unconfirmed on 2026-12-12 |
-| `ObjectSpace._id2ref` | remove every use; deprecated since 4.0 and it slows the collector | 4.0 |
+| `Kernel#open` or `IO` class methods with a leading `\|` to spawn a process | `Open3` or `IO.popen` with an argument vector | 4.0 |
+| `Process::Status#&` and `Process::Status#>>` | read `exitstatus` and test it | 4.0 (deprecated in 3.3) |
+| `ObjectSpace._id2ref` | remove every use; deprecated since 4.0 | 4.0 |
 | Parser assumed to be `parse.y` | Prism is the default parser; use `--parser=parse.y` only to bisect a suspected parser bug | 3.4 |
 | Literals in a file without `# frozen_string_literal: true` | add the magic comment; mutating such a literal warns under `-W:deprecated` | 3.4 |
 
@@ -111,15 +111,17 @@ Runtime flags and typing:
 
 | Stale form | Current form | Since |
 |---|---|---|
-| `--yjit-exec-mem-size` as the executable memory cap | `--yjit-mem-size` (default 128MiB), with `--yjit-log` and `RubyVM::YJIT.runtime_stats` | 4.0 |
+| `--yjit-exec-mem-size` alone as the memory cap | `--yjit-mem-size` (default 128MiB) as the soft limit plus `--yjit-exec-mem-size` as the hard executable-memory limit, with `--yjit-log` and `RubyVM::YJIT.runtime_stats` | 3.4 |
 | `--rjit` | removed | 4.0 |
 | ZJIT in production | experimental in 4.0; needs Rust 1.85.0 or newer to build; run with `--zjit` or `RubyVM::ZJIT.enable`; trails YJIT | 4.0 |
-| `RUBY_GC_HEAP_INIT_SLOTS` | no-op; tune the collector with `GC.config` and select a modular GC with `RUBY_GC_LIBRARY` | unconfirmed on 2026-12-12 |
+| `RUBY_GC_HEAP_INIT_SLOTS` | no-op; set `RUBY_GC_HEAP_{0,1,2,3,4}_INIT_SLOTS` instead, and tune the collector with `GC.config` | 3.3 |
 | RBS self type written as the class | `singleton(C)` is allowed as a module self type; `rbs --inline` reads inline declarations | RBS 4.3 |
-| Dropping a file to `T.unsafe` to pass `srb tc` | raise strictness file by file with `# typed:` sigils; `srb tc --suggest-unsafe` only proposes silencing for upgrades | Sorbet |
-| RBS comment signatures (`#:`) as the Sorbet type source | experimental in Sorbet and costly to translate; write `sig` blocks with `extend T::Sig` | Sorbet |
+| Dropping a file to `T.unsafe` to pass `srb tc` | raise strictness file by file with `# typed:` sigils; `srb tc --suggest-unsafe` is the only source of silencing edits, and the Sorbet docs recommend it for version upgrades | Sorbet |
+| RBS comment signatures (`#:`) as the Sorbet type source | experimental in Sorbet; write `sig` blocks with `extend T::Sig` | Sorbet |
 
 ## Check the work
+
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
 
 Prefer the project's `Rakefile` tasks (`rake test`, `rake standard`) when they exist. Otherwise run each command under a timeout:
 
@@ -136,3 +138,17 @@ timeout 300 bundle exec srb tc
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+No reference file is read by default. Open one only when the task is the kind named here.
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task names a version, release date, or pinned gem, or the grounding date is more than 90 days old |

@@ -11,7 +11,7 @@ Grounded on 2026-12-12.
 | Lean patch release | `4.34.1` | 2026-09-24 | no published end of support | Lean release notes index |
 | Lean next release (pre-release, do not pin) | `4.37.0-rc2` | 2026-12-02 | not applicable | `leanprover/lean4` releases |
 | Mathlib | `v4.36.0` (pins `leanprover/lean4:v4.36.0`) | 2026-11-16 | no published end of support | `leanprover-community/mathlib4` releases |
-| Batteries | `v4.35.0` (no final `v4.36.0` tag on 2026-12-12; `v4.36.0-rc1` is pre-release) | 2026-10-12 | no published end of support | `leanprover-community/batteries` releases |
+| Batteries | `v4.36.0` | 2026-11-16 | no published end of support | `leanprover-community/batteries` releases |
 | Aesop | none (taken by git revision) | none | no published end of support | `leanprover-community/aesop` releases |
 | Elan | `v4.5.0` | 2026-11-30 | no published end of support | `leanprover/elan` releases |
 | Lake, `lean`, `leanc`, `leanmake`, `leanchecker` | `4.36.0` | 2026-11-16 | no published end of support | Lean reference, Build Tools |
@@ -31,10 +31,10 @@ Grounded on 2026-12-12.
 
 | Linter option | Default | Catches |
 |---|---|---|
-| `linter.unusedVariables` | on (default value not read today, unconfirmed on 2026-12-12) | a binder that is never referenced |
-| `linter.deprecated` | on (default value not read today, unconfirmed on 2026-12-12) | a use of a `@[deprecated]` constant |
-| `linter.deprecated.syntax` | on (default value not read today, unconfirmed on 2026-12-12) | a use of deprecated syntax, such as `mvcgen` |
-| `linter.unnecessaryRwa` | on (default value not read today, unconfirmed on 2026-12-12), linter since `4.35.0` | an `rwa` where `rw` alone closes the goal |
+| `linter.unusedVariables` | on (unconfirmed on 2026-12-12) | a binder that is never referenced |
+| `linter.deprecated` | on (unconfirmed on 2026-12-12) | a use of a `@[deprecated]` constant |
+| `linter.deprecated.syntax` | on (unconfirmed on 2026-12-12) | a use of deprecated syntax, such as `mvcgen` |
+| `linter.unnecessaryRwa` | on, linter since `4.35.0` (unconfirmed on 2026-12-12) | an `rwa` where `rw` alone closes the goal |
 | `linter.all` | off | sets every linter at once; overrides defaults but not an explicit value |
 | `linter.extra` | off | enables extra linters, which run only through `lake lint` |
 
@@ -52,11 +52,14 @@ Grounded on 2026-12-12.
 - https://lean-lang.org/doc/reference/latest/Linters-and-Code-Quality/Linting-Workflows/
 - https://lean-lang.org/doc/reference/latest/Linters-and-Code-Quality/Linters-and-Warnings/
 - https://github.com/leanprover/lean4/releases
+- https://github.com/leanprover/lean4/releases/tag/v4.36.0
+- https://github.com/leanprover/lean4/releases/tag/v4.34.1
 - https://github.com/leanprover/lean4/security/advisories
 - https://github.com/leanprover/elan/releases
 - https://github.com/leanprover-community/mathlib4/releases
 - https://raw.githubusercontent.com/leanprover-community/mathlib4/v4.36.0/lean-toolchain
 - https://github.com/leanprover-community/batteries/releases
+- https://github.com/leanprover-community/batteries/releases/tag/v4.36.0
 - https://github.com/leanprover-community/aesop/releases
 - https://github.com/duckki/leanfmt/releases
 - https://raw.githubusercontent.com/duckki/leanfmt/main/README.md
@@ -64,3 +67,7 @@ Grounded on 2026-12-12.
 - https://github.com/jcreinhold/lean-fmt/releases
 - https://endoflife.date/api/v1/products/lean/
 - https://endoflife.date/api/v1/products/lean4/
+- https://raw.githubusercontent.com/leanprover/lean4/v4.36.0/src/Lean/Linter/UnusedVariables.lean
+- https://raw.githubusercontent.com/leanprover/lean4/v4.36.0/src/Lean/Linter/Deprecated.lean
+- https://raw.githubusercontent.com/leanprover/lean4/v4.36.0/src/Lean/Elab/DeprecatedSyntax.lean
+- https://raw.githubusercontent.com/leanprover/lean4/v4.36.0/src/Lean/Elab/Tactic/Rwa.lean

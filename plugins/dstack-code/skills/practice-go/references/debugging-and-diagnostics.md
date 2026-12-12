@@ -91,7 +91,7 @@ Inside: `bt`, `goroutines`, `goroutine <n> stack`, `locals`, `print`. `dlv core`
 ## Race detector {#race-detector}
 
 `go test/build/run -race` instruments memory accesses via ThreadSanitizer (needs cgo); expect **~5-10× memory, ~2-20× time**. CI's job, **never** routine production. Three load-bearing limits:
-1. Detects only races that **actually execute**: no false positives, false negatives on unexercised paths.
+1. Detects only races that **execute**: no false positives, false negatives on unexercised paths.
 2. Data races ≠ logical races: a correctly-mutex'd value updated in the wrong *order* stays silent.
 3. Doesn't halt by default: prints + continues (`halt_on_error=1` → exit 66); bypasses the panic machinery so **`recover()` is inert**.
 

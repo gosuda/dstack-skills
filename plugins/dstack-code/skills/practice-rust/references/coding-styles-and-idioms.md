@@ -131,8 +131,6 @@ let opt: Option<u32> = result.ok();
 let res: Result<u32, &'static str> = opt.ok_or("missing value");
 ```
 
-Avoid calling `.unwrap()` or `.expect()` in non-test code where errors represent normal external conditions (I/O, network, user input). Reserve `.expect()` for invariants guaranteed by earlier program logic, with an assertion message stating why the invariant holds.
-
 ## Lazy evaluation and allocation prevention
 
 Eager fallback methods (`unwrap_or`, `ok_or`, `map_or`) evaluate their arguments unconditionally. When the fallback allocates memory or executes non-trivial logic, prefer lazy variants (`unwrap_or_else`, `ok_or_else`, `map_or_else`) or `unwrap_or_default`.
@@ -149,13 +147,6 @@ Calling `unwrap_or_else` defers execution, allocating only when the fallback is 
 ```rust
 let config_entry: Option<String> = None;
 let value = config_entry.unwrap_or_else(|| String::from("default"));
-```
-
-To inspect an error before propagating it, chain `inspect_err`:
-
-```rust
-let bytes = std::fs::read("config.toml")
-    .inspect_err(|err| eprintln!("Failed to read configuration: {err}"))?;
 ```
 
 ## Iterators and loops
@@ -176,7 +167,7 @@ let even_squares_sum: u64 = (0..=10)
 
 ```rust
 fn find_prefix<'a>(lines: &'a [&'a str], prefix: &str) -> Option<&'a str> {
-    for line in lines {
+    for &line in lines {
         if line.starts_with(prefix) {
             return Some(line);
         }
@@ -190,53 +181,7 @@ fn find_prefix<'a>(lines: &'a [&'a str], prefix: &str) -> Option<&'a str> {
 * Iterators are lazy: adapters do not execute work until driven by a terminal consumer (`collect`, `sum`, `for_each`, or a loop).
 * Avoid intermediate allocations: do not `.collect::<Vec<_>>()` simply to iterate over the collected result immediately afterward. Chain iterator adapters directly.
 * Prefer `.iter()` when inspecting elements, `.iter_mut()` for in-place modifications, and `.into_iter()` only when taking ownership of the collection.
-* `Copy` combined with `Iterator` is a design hazard for mutable progression, not a compiler prohibition. Iterators track mutable progression state via `.next(&mut self)`. Copying an iterator duplicates progression state, causing distinct bindings to diverge or repeat elements silently. Implement `IntoIterator` on collections instead, returning a dedicated non-`Copy` iterator.
-* Prefer `.sum()` over `.fold(0, |acc, x| acc + x)` because specialized adapters expose optimization hints to the compiler.
-
-## Code structure and comments
-
-Types, naming, and module decomposition carry the primary narrative of a codebase. Code should express intent directly through type signatures and focused function scopes rather than narrative commentary.
-
-### Legitimate comments
-
-* Every `unsafe` block requires an explicit `// SAFETY:` comment proving that callers or preconditions uphold the compiler's safety requirements and memory safety invariants.
-* Public API items document contracts, preconditions, and return guarantees via doc comments (`///`).
-
-```rust
-// SAFETY: The caller guarantees `src` and `dst` are valid for reads and writes
-// of `count` elements, properly aligned, and do not overlap.
-unsafe {
-    std::ptr::copy_nonoverlapping(src, dst, count);
-}
-```
-
-### Decomposing functions over commentary
-
-Long functions with sequential narrative comments explaining distinct steps indicate missing modular boundaries. Extracting well-named functions clarifies responsibilities and allows independent invariant testing:
-
-```rust
-pub fn parse_header(line: &str) -> Result<(&str, &str), HeaderError> {
-    let (key, value) = line.split_once(':').ok_or(HeaderError::MissingDelimiter)?;
-    let key = key.trim();
-    let value = value.trim();
-    if key.is_empty() {
-        return Err(HeaderError::EmptyKey);
-    }
-    Ok((key, value))
-}
-```
-
-Tests should verify real domain invariants and boundary conditions rather than trivial echoes:
-
-```rust
-#[test]
-fn header_without_delimiter_returns_missing_delimiter_error() {
-    let result = parse_header("invalid_header_line");
-    assert!(matches!(result, Err(HeaderError::MissingDelimiter)));
-}
-```
-
-For guidelines on test isolation and living documentation, see [Testing](./testing.md). For documentation standards, see [Comments Versus Documentation](./comments-versus-documentation.md).
+* Prefer `.sum()` over `.fold(0, |acc, x| acc + x)`. Clippy's `unnecessary_fold` lint (style, warn) flags folds that `any`, `all`, `sum`, or `product` can replace.
 
 ## Organizing import declarations
 
@@ -268,7 +213,7 @@ imports_granularity = "Crate"
 group_imports = "StdExternalCrate"
 ```
 
-Setting `group_imports` currently requires a nightly toolchain (`cargo +nightly fmt`).
+The rustfmt configuration reference marks `imports_granularity` and `group_imports` as `Stable: No`, so both need a nightly toolchain (`cargo +nightly fmt`); `reorder_imports` is stable and defaults to `true`.
 
 ## Function extraction and abstraction boundaries
 
@@ -311,7 +256,7 @@ fn write_quoted(out: &mut String, key: &str, value: &str) {
 }
 ```
 
-When multi-mode selection is required, an enum clarifies call sites and avoids Clippy's `fn_params_excessive_bools` lint.
+When multi-mode selection is required, an enum clarifies call sites. Clippy's pedantic `fn_params_excessive_bools` lint flags functions with more than `max-fn-params-bools` (default `3`) `bool` parameters.
 
 ### Unwinding leaky abstractions
 
@@ -330,8 +275,7 @@ In tests, clarity beats deduplication. Tests must read as independent, self-cont
 * Avoid abstract test helpers that bundle loops or assertions: a failure in an abstraction obscures which invariant failed and couples unrelated tests.
 
 ## Sources
-https://doc.rust-lang.org/edition-guide/rust-2024/index.html
-https://doc.rust-lang.org/edition-guide/rust-2024/language.html
-https://doc.rust-lang.org/stable/releases.html
-https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/
-https://endoflife.date/api/v1/products/rust/
+https://doc.rust-lang.org/std/option/enum.Option.html
+https://doc.rust-lang.org/std/marker/trait.Copy.html
+https://clippy.rust-lang.org/stable/index.html
+https://github.com/rust-lang/rustfmt/blob/master/Configurations.md

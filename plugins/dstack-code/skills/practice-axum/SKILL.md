@@ -16,7 +16,7 @@ Grounded on 2026-12-12 against Axum 0.8.9, tower 0.5.3, tower-http 0.7.1.
 
 | Pick | Replaces | Why |
 |---|---|---|
-| `tokio` with the `macros` and `rt-multi-thread` features | `async-std` | `axum` targets `tokio` and `hyper` only, so anything else splits the runtime |
+| `tokio` with the `macros` and `rt-multi-thread` features | `async-std` | `axum` is designed to work with `tokio` and `hyper`, so another runtime splits it |
 | `tower` `ServiceBuilder` with `tower-http` layers | hand-rolled layers | `axum` has no middleware system of its own |
 | `State<T>` with `FromRef` substates | `Extension<T>` | a missing `State` fails to compile; a missing `Extension` answers 500 |
 | One `thiserror` `AppError` that implements `IntoResponse` | `anyhow` in handlers | each variant names its status and payload. This is the typed boundary `practice-rust` names, so its `anyhow` pick does not reach the handler |
@@ -43,24 +43,36 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | `Option<T>` as an extractor | `T` implements `OptionalFromRequest` or `OptionalFromRequestParts` | 0.8.0 | compile error; `Query` lost its optional impl |
 | `Option<Path<T>>` to make a parameter optional | Match the path in a separate route | 0.8.0 | malformed input is rejected, not `None` |
 | A body with trailing characters after the JSON document | Send the document alone | 0.8.5 | the request is rejected |
-| `Redirect` built from unchecked input | Validate the location first | 0.8.5 | answers 500 |
-| Upload routes with no limit | Raise the limit where a route needs it | unconfirmed on 2026-12-12 | `Bytes`, `Json`, `String`, and `Form` refuse bodies over 2 MB by default; `RequestBodyLimitLayer` caps every request, `DefaultBodyLimit` caps only extractors that opt in |
-| A bare `StatusCode` returned for a failure | Return `AppError` with `?`; `Err` becomes a response, never a crash | unconfirmed on 2026-12-12 | the reason is lost. Log the full error inside `into_response`; send the client a message without internal details |
-| A fallible `tower` layer such as a timeout added alone | `HandleErrorLayer` before it, or `tower_http::timeout::TimeoutLayer`, which needs no error handler | tower-http 0.7.1 | compile error, or the error type changes to `BoxError` |
-| Routes added after `Router::layer`, or auth on `layer` | Add routes before `layer`; `layer` wraps only earlier routes. Put auth on `route_layer`, which runs only when the path matches | unconfirmed on 2026-12-12 | routes skip auth, or unknown paths answer 401 |
+| A `Redirect` built from a location that is not a valid header value | Validate the location first; an invalid location answers 500 | 0.8.5 | the constructor panics before 0.8.5 |
+| A fallible `tower` layer such as a timeout added alone | `HandleErrorLayer` before it, or `tower_http::timeout::TimeoutLayer`, which needs no error handler | unconfirmed on 2026-12-12 | compile error, or the error type changes to `BoxError` |
+| Routes added after `Router::layer`, or auth on `layer` | Add routes before `layer`; `layer` wraps only earlier routes. Put auth on `route_layer`, which runs only when the path matches | 0.3.2 | routes skip auth, or unknown paths answer 401 |
 | Reading repeated `layer` calls and `ServiceBuilder` alike | Repeated `layer` calls run bottom to top; `ServiceBuilder` layers run top to bottom | unconfirmed on 2026-12-12 | the wrong order runs |
-| `middleware::from_fn` with `State` | `from_fn_with_state`. `from_fn` takes `FromRequestParts` extractors, one `FromRequest`, then `Next` | unconfirmed on 2026-12-12 | compile error |
-| A `CorsLayer` with no methods set | Set `allow_origin` and `allow_methods` to the callers served | tower-http 0.7.1 | browsers block the call |
-| `axum::serve(listener, app)` without a signal | `axum::serve(listener, app).with_graceful_shutdown(signal)` | unconfirmed on 2026-12-12 | `SIGTERM` drops in-flight requests instead of draining them |
+| `middleware::from_fn` with `State` | `from_fn_with_state`. `from_fn` takes `FromRequestParts` extractors, one `FromRequest`, then `Next` | 0.6.0 | compile error |
+| A `CorsLayer` with no `allow_origin` | Set `allow_origin` to the callers served | unconfirmed on 2026-12-12 | no headers are sent by default, so browsers block the cross-origin call |
 | A custom server loop for a Unix socket | `serve` accepts any `Listener` | 0.8.0 | unneeded code |
-| A page-long trait error on a handler | Add `#[debug_handler]` from `axum-macros` while it fails to compile; it is silent in release builds | unconfirmed on 2026-12-12 | the broken extractor bound is not named |
+| A page-long trait error on a handler | Add `#[debug_handler]` from `axum-macros` while it fails to compile; it is silent in release builds | 0.5.12 | the broken extractor bound is not named |
 
 The `macros` feature gives `#[derive(FromRef)]` for state substates. The `Unreleased` section of the `axum` changelog on 2026-12-12 lists changes not in 0.8.9 (`tower-log` leaving the default features, `ListenerExt::limit_connections`, `Serve::with_executor`, a `header_read_timeout` default in `serve`, and a `serve` future type callers must handle). Do not write code that depends on them.
 
 ## Check the work
+
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
 
 Run the `practice-rust` checks, each under its timeout: `cargo fmt --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo nextest run`, and `cargo test --doc`. Axum adds no command of its own.
 
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+No chapter is read by default. Open one only when the task is the kind named here.
+
+| File | Load when the task is |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task pins or upgrades a crate, or the grounding date is more than 90 days old |

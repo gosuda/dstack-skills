@@ -42,27 +42,44 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | `one \|> two(three)` meaning `two(three)(one)` | `one \|> two(three)()` | deprecated in Gleam `1.18` |
 | `todo` disallowed in constant expressions | `todo` allowed in constants; `gleam export escript` bundles a BEAM executable | Gleam `1.17` |
 | Fieldless custom-type variants allocated per use on JavaScript | compile to singletons on JavaScript | Gleam `1.18` |
-| `.erl` files emitted by the Erlang target | compiler emits Erlang abstract forms (stack traces point to Gleam lines); `gleam compile-package --no-beam` is the only route to `.erl` source and cannot produce `.app` | Gleam `1.19` |
-| `--out` required on `gleam export package-information` and `package-interface` | omit `--out` to print JSON to stdout; short list literals compile to direct `prepend` on JavaScript | Gleam `1.19` |
+| `.erl` files emitted by the Erlang target | compiler emits Erlang abstract forms (stack traces point to Gleam lines); `gleam compile-package --no-beam` writes Erlang source and produces no `.app` file | Gleam `1.19` |
+| `--out` required on `gleam export package-information` and `package-interface` | omit `--out` to print JSON to stdout; literal lists are built through an optimised path on JavaScript | Gleam `1.19` |
 
 - `string_builder` and `bytes_builder` are also removed; do not reintroduce them.
 - Namespace and naming: place every module inside `src/<package>/` (two packages sharing a top-level module name fail to compile together). Write acronyms as one word (`Json`, not `JSON`), because BEAM derives module names from casing (`JSON` becomes `j_s_o_n`). Keep module names singular (`app/invoice`), import functions qualified (`list.map`), and avoid splitting one API into `client`, `config`, `decode`, `error`, `parser`, `types`.
 - Guards and early returns: `case` `if` guards cannot call functions and do not prove exhaustiveness without an unguarded fallback. Use `use <- bool.guard(when:, return:)` for boolean early returns (`glinter` flags boolean `case` under `prefer_guard_clause`).
-- Tests and runtimes: put tests in `test/<package>_test.gleam` with `pub fn main() -> Nil { gleeunit.main() }` and name each test `pub fn ..._test()`, because `gleam test` runs only that module's `main`. Assert with `assert a == b` (prints both sides on failure). Deno needs read access to `gleam.toml`, `test`, and `build` under `[javascript.deno]`.
+- Tests and runtimes: put tests in `test/<package>_test.gleam` with `pub fn main() -> Nil { gleeunit.main() }` and name each test `pub fn ..._test()`, because `gleam test` calls that module's `main` while `gleeunit.main()` discovers every `*_test` function in `test/`. Assert with `assert a == b` (prints both sides on failure). Deno needs read access to `gleam.toml`, `test`, and `build` under `[javascript.deno]`, unconfirmed on 2026-12-12.
 - CLI and linter traps: `gleam check` has no `--warnings-as-errors` flag (use `gleam build --warnings-as-errors`). `gleam shell` starts an Erlang REPL requiring Erlang syntax. `glinter` runs after a successful build (`gleam run -m glinter`), exits non-zero only on errors (`avoid_panic`, `avoid_todo`), and warns on `assert_ok_pattern`, `thrown_away_error`, `discarded_result`, `error_context_lost`, `stringly_typed_error`, `missing_type_annotation`, `echo`, and `string.inspect`; configure rules under `[tools.glinter.rules]` and suppress with `// nolint:` on its own line above (`nolint_inline` and `nolint_unused` warn).
 - Externals: declare an opaque external type with no constructors (`pub type Buffer`), not `Dynamic`; the compiler trusts `@external` annotations without checking them.
 
 ## Check the work
+
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
 
 Run each command under `timeout`, and prefer the project's own script or workflow step when one exists. Add `timeout 300 gleam test --target javascript` when the package compiles to JavaScript, and run `glinter` when the project lists it.
 
 ```bash
 timeout 300 gleam format --check src test
 timeout 300 gleam build --warnings-as-errors
-timeout 300 gleam run -m glinter
 timeout 300 gleam test
+```
+
+```bash
+# Only run when the project lists glinter
+timeout 300 gleam run -m glinter
 ```
 
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task refreshes this skill's version facts or checks where a fact came from |

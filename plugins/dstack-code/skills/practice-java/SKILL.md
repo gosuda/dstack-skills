@@ -15,7 +15,7 @@ Read the project pins first: `pom.xml`, or the Gradle build scripts with `settin
 
 | Job | Pick | Replaces | Why |
 |---|---|---|---|
-| New project JDK | JDK 25 LTS | JDK 21 LTS, or non-LTS JDK 27 | the LTS line is supported to 2030-09-30; JDK 26 is end of life since 2026-09-18 |
+| New project JDK | JDK 25 LTS | JDK 21 LTS, or non-LTS JDK 27 | Oracle premier support for the 25 line runs to September 2030; JDK 26 left premier support in September 2026 |
 | Formatter | Spotless 8.12.0 (Gradle) or 3.12.0 (Maven), with palantir-java-format 2.103.0 | editor-only formatting | `spotlessCheck` and `spotless:check` fail the build on drift, with one config for both build tools |
 | Static analysis | Error Prone 2.53.0 with NullAway 0.14.4 | `javac -Xlint` warnings | findings become compile errors that block the build instead of warnings nobody reads |
 | Nullness | JSpecify 1.0.1 (`@NullMarked`, `@Nullable`), checked by NullAway | `javax.annotation` and Checker Framework annotations | the consensus annotations that NullAway reads in JSpecify mode |
@@ -41,7 +41,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | Stack of on-demand imports | `import module java.base;`; a single-class import still wins over a module import | 25 (JEP 511) |
 | Validation only after `super(...)` through factories | statements before `super(...)` or `this(...)` | 25 (JEP 513) |
 | `_` as an ordinary identifier | `_` is an unnamed variable for unused bindings | 22 (JEP 456) |
-| String templates (`STR."..."`) | never shipped; the feature was withdrawn, so use concatenation or `formatted()` | withdrawn (release unconfirmed on 2026-12-12) |
+| String templates (`STR."..."`) | never shipped; the preview was withdrawn before JDK 23, so use concatenation or `formatted()` | withdrawn, removed from JDK 23 (JEP 465) |
 | `StructuredTaskScope` in shipped code | seventh preview in 27; do not ship, the API still changes | 27 (JEP 533) |
 | Primitive types in patterns | fifth preview in 27; do not ship, it needs preview flags | 27 (JEP 532) |
 | Vector API | twelfth incubator in 27; do not ship | 27 (JEP 537) |
@@ -53,6 +53,8 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | HTTP/2 as the newest protocol in `java.net.http` | HTTP/3 support in the first-party `HttpClient` | 26 (JEP 517) |
 
 ## Check the work
+
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
 
 Run each step under a timeout, through the project wrapper or scripts when they exist:
 
@@ -67,3 +69,15 @@ Maven: `timeout 300 mvn spotless:check`, `timeout 600 mvn -B compile`, `timeout 
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task needs a pinned version, a release date, or a support date |

@@ -32,7 +32,7 @@ Grounded on 2026-12-12 against LoGOs go1.27.5.
 | Linter | `logos lint` | `golangci-lint` on `.lgo` files | golangci-lint loads `.go` files only, so it reports no LoGOs rule |
 | Type checker | `logos build` | `go build` | plain `go` ignores `.lgo` files, so only `logos` checks LoGOs types |
 | Test runner | `logos test` over `_test.lgo` files with `testing` | `go test` with `testify` | the runner and the library ship with the toolchain |
-| Property testing | `testing.F` fuzz targets in `_test.lgo` files (unconfirmed for LoGOs on 2026-12-12) | `gopter`, `rapid` | first-party in `testing`, so the project adds no dependency |
+| Property testing | `testing.F` fuzz targets in `_test.lgo` files | `gopter`, `rapid` | first-party in `testing`, so the project adds no dependency |
 | Concurrency | `go group` with `logos/sync.Locked[T]` and `Hot[T]` | `sync.WaitGroup`, `x/sync/errgroup` | a bare `go` outside a group is a compile error |
 | Project tools | `tool` directives in `go.mod` | a checked-in tools package | `logos-doc/SPEC.md` Sec 0.1 names the `tool` directive for project tools |
 
@@ -112,6 +112,8 @@ Each row is a form an agent writes from Go or older LoGOs memory, the form to wr
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+
 Run the project's own targets when they exist. Otherwise run each under a timeout:
 
 ```sh
@@ -124,7 +126,7 @@ timeout 60 sh -c 'test -z "$(gofmt -l .)"'
 d=$(mktemp -d) && timeout 600 logos eject -o "$d/out" && (cd "$d/out" && timeout 600 go build ./...)
 ```
 
-`logos version` prints `logos version go1.27.5`. `logos lint` is the cheap gate before `logos build`. `logos eject -o DIR` needs a directory that does not exist or is empty; the ejected copy must build with upstream Go 1.27.2 or newer, not with the LoGOs binary. No command formats a `.lgo` file, so match the surrounding layout by hand. `logos test -race` is unconfirmed on 2026-12-12; `logos build -race` is in RFC-101. For code that uses `go group` or `Locked`, add `timeout 600 logos conc test ./...`.
+`logos version` prints `logos version go1.27.5`. `logos lint` is the cheap gate before `logos build`. `logos eject -o DIR` needs a directory that does not exist or is empty; the ejected copy must build with upstream Go 1.27.2 or newer, not with the LoGOs binary. No command formats a `.lgo` file, so match the surrounding layout by hand. Run `timeout 600 logos test -race ./...` for data races. For code that uses `go group` or `Locked`, add `timeout 600 logos conc test ./...`.
 
 Toolchain repository only, where `src/` holds the fork. Rebuild after every compiler, runtime, or `cmd/go` change, because tests use the installed binaries:
 
@@ -143,3 +145,15 @@ timeout 3600 ./run.bash --no-rebuild
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task refreshes the skill's pins or checks where a fact came from |

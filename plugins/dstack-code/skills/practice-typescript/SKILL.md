@@ -115,6 +115,8 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a script runs with your process access and `timeout` limits only its duration.
+
 Prefer the project scripts when they exist. Otherwise run each gate under `timeout`:
 
 ```bash
@@ -127,8 +129,6 @@ timeout 600 pnpm exec vitest run
 For a JavaScript project with `jsconfig.json`, run `timeout 300 pnpm exec tsc -p jsconfig.json --noEmit`. For a `node:test` suite, run `timeout 120 node --test --test-forbid-only`; the flag (added in Node.js 26.14.0) fails the run when a committed `test.only()` would skip the rest of the suite.
 
 - `oxlint --type-aware --type-check` reports TypeScript diagnostics only for files oxlint does not ignore, so `tsc --noEmit` stays the whole-project check.
-- Keep `options.typeAware` in the root oxlint config only. `typescript/no-floating-promises` and `typescript/no-misused-promises` catch unawaited promises.
-- On large machines raise `tsc --checkers N` (default 4); on small CI runners lower it.
 
 ## Keep this skill current
 
@@ -139,4 +139,10 @@ These facts age. When the grounding date is more than 90 days old, or a command 
 | File | Load when |
 |---|---|
 | `references/type-repair.md` | the task repairs one concrete `tsc` error or broken inference chain |
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
 | `references/versions-and-sources.md` | refreshing this skill or checking where a fact came from |

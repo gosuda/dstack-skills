@@ -1,6 +1,6 @@
 # CLI design and configuration
 
-A CLI's contract is its interface: flags, env, files, exit codes, stdout/stderr split, signal behavior. Get the **precedence** (defaults < file < env < flags), the **process boundary** (one signal owner, one exit-code mapping, defers that actually run), and **testability** (inject args + IO, never reach for globals) right. The framework choice is secondary.
+A CLI's contract is its interface: flags, env, files, exit codes, stdout/stderr split, signal behavior. Get the **precedence** (defaults < file < env < flags), the **process boundary** (one signal owner, one exit-code mapping, defers that run), and **testability** (inject args + IO, never reach for globals) right. The framework choice is secondary.
 
 > Verified against Go **1.27.3** (stable, GA 2026-08-19, patch 2026-10-19). Library versions verified on pkg.go.dev. Version tags `[1.N]` mark the Go release a claim applies to.
 
@@ -9,8 +9,8 @@ A CLI's contract is its interface: flags, env, files, exit codes, stdout/stderr 
 - `os.Exit` / `log.Fatal*` skip every `defer`: the #1 CLI bug. Wrap logic in `func run(...) error`, call `os.Exit` **once** in `main`. The Go-2 "`main() int`" proposal (#24869) was declined, so this idiom is permanent.
 - `signal.NotifyContext` [1.16] is the signal idiom; the raw `signal.Notify(make(chan,1), …)` channel is only for the **second** Ctrl-C (force-quit) and SIGHUP reload. The channel **must be buffered**: the runtime does a non-blocking send and silently drops to an unbuffered channel.
 - `srv.Shutdown` needs a *fresh* context: passing the already-cancelled signal context shuts down with a dead deadline. Derive `context.WithTimeout(context.Background(), …)`.
-- Viper has no v2 (latest **v1.21.0**, Sep 2025; the README "v2" link is a Google feedback form). It **lowercases all keys** and is **not concurrency-safe**. **koanf v2** is the expert default for new code: tiny core, modular providers, case-sensitive keys, precedence = call order with no hidden rules.
-- stdlib `flag` does GNU-style nothing: no `--long=val` clustering, no `-abc`, no subcommands except via manual `flag.FlagSet` dispatch. The moment you want POSIX, reach for `pflag`/cobra/kong.
+- Viper has no v2 (latest **v1.21.0**, Sep 2025; the README "v2" link is a Google feedback form). It **lowercases all keys** and is **not concurrency-safe**. **koanf v2** is the default for new code: tiny core, modular providers, case-sensitive keys, precedence = call order with no hidden rules.
+- stdlib `flag` has no GNU-style syntax: no `--long=val` clustering, no `-abc`, no subcommands except via manual `flag.FlagSet` dispatch. The moment you want POSIX, reach for `pflag`/cobra/kong.
 - `os.UserConfigDir` [1.13] already implements XDG (`$XDG_CONFIG_HOME` else `$HOME/.config`; `~/Library/Application Support` on macOS; `%AppData%` on Windows), so don't hand-roll `$HOME` joins.
 - cobra ≥ v1.10.1 required to dodge the `pflag` `ParseErrorsWhitelist→ParseErrorsAllowlist` build break; cobra completion funcs return **`[]cobra.Completion`** (a `string` alias) via `CompletionFunc`, not bare `[]string`.
 
@@ -115,7 +115,7 @@ cmd := &cobra.Command{Use: "app", SilenceUsage: true} // SilenceErrors NOT set
 - `ExecuteContext(ctx)` wires your signal context into every `cmd.Context()`; `Execute()` gives a `context.Background()`. Use `ExecuteContext`.
 - Flag groups [v1.8+]: `MarkFlagsRequiredTogether`, `MarkFlagsMutuallyExclusive`, `MarkFlagsOneRequired`. Combine the last two for "exactly one."
 - `SetErrPrefix` [v1.8] brands errors; `OutOrStdout()`/`ErrOrStderr()` are the *injectable* streams (see [testable CLI](#testable)); never `fmt.Println` inside a command.
-- THE build-break trap: cobra **v1.9.1 + pflag v1.0.8** fails to compile with `undefined: flag.ParseErrorsWhitelist` because pflag renamed it to `ParseErrorsAllowlist`. Cobra's own field stayed `FParseErrWhitelist` (now aliasing the pflag allowlist type). Fix: **cobra ≥ v1.10.1** pulls a pflag that restores the deprecated name. `[verify]` exact pflag patch (v1.0.9/v1.0.10 reported across sources).
+- The build-break trap: cobra **v1.9.1 + pflag v1.0.8** fails to compile with `undefined: flag.ParseErrorsWhitelist` because pflag renamed it to `ParseErrorsAllowlist`. Cobra's own field stayed `FParseErrWhitelist` (now aliasing the pflag allowlist type). Fix: **cobra ≥ v1.10.1** pulls a pflag that restores the deprecated name. `[verify]` exact pflag patch (v1.0.9/v1.0.10 reported across sources).
 - `cobra-cli` is a separate repo (`github.com/spf13/cobra-cli`, split at cobra v1.3.0): `go install github.com/spf13/cobra-cli@latest`. It is *not* bundled in cobra.
 - `spf13/viper` integration: `viper.BindPFlags(cmd.Flags())` is cobra's historical config bridge; convenient, but it inherits viper's key-lowercasing.
 
@@ -221,7 +221,7 @@ Viper traps:
 - `AutomaticEnv()` does NOT slurp arbitrary env vars: it only checks env for keys that *already exist* from defaults/config/flags. Nested env still needs `SetEnvPrefix` + `SetEnvKeyReplacer(strings.NewReplacer(".", "_"))` and often explicit `BindEnv`. Empty env vars are ignored unless `AllowEmptyEnv(true)`.
 - `Unmarshal` silently ignores unknown keys: use **`UnmarshalExact`** to catch typos/dead config in production.
 - `mitchellh/mapstructure` is archived: if you reference it directly (custom decode hooks), switch to `github.com/go-viper/mapstructure/v2` (v2.5.0; viper v1.21 pins v2.4.x). v1.20 also **removed HCL/INI/Java-properties from core** → `github.com/go-viper/encoding`.
-- Key lowercasing is the headline reason new code picks koanf; it's been punted to "maybe v2" for years.
+- Key lowercasing is the main reason new code picks koanf.
 
 ```go
 // viper: env mapping plus strict unmarshal done right
@@ -436,10 +436,10 @@ func main() {
 func TestRun(t *testing.T) {
     t.Run("serve reports on stdout with stderr silent", func(t *testing.T) {
         var out, errb bytes.Buffer
-        if err := run([]string{"serve", "-port", "0"}, strings.NewReader(""), &out, &errb); err != nil {
+        if err := run([]string{"serve", "-port", "8080"}, strings.NewReader(""), &out, &errb); err != nil {
             t.Fatalf("run: %v", err)
         }
-        if out.Len() == 0 { t.Error("success must emit primary output on stdout") }
+        if !strings.Contains(out.String(), "8080") { t.Errorf("stdout must report the requested port, got %q", out.String()) }
         if errb.Len() != 0 { t.Errorf("stderr must stay empty on success, got %q", errb.String()) }
     })
     t.Run("unknown command returns error and keeps usage off stdout", func(t *testing.T) {

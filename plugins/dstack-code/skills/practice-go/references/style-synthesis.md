@@ -7,7 +7,7 @@ Idiomatic Go is no longer a timeless checklist: since 1.22 it is **version-sensi
 ## Start here: what is new
 
 - Source precedence: `gofmt` (mechanical law) > spec / release notes (version truth) > `pkg.go.dev` (current APIs) > **Google Style Guide** (most actively maintained; prefer on conflict) > Effective Go / Code Review Comments (philosophy, *dated* on APIs) > Uber (operational heuristics).
-- The Google guide is three tiers (verified at source): **Style Guide** (normative **+ canonical**, enduring rules) > **Style Decisions** (normative, *not* canonical, changes with language features) > **Best Practices** (neither, patterns, not law).
+- The Google guide is three tiers (verified at source): **Style Guide** (normative **+ canonical**, long-term rules) > **Style Decisions** (normative, *not* canonical, changes with language features) > **Best Practices** (neither, patterns, not law).
 - Code Review Comments is frozen/legacy ("a supplement to Effective Go… not a comprehensive style guide"); `staticcheck` + `go vet` + the Google guide are its living equivalents.
 - The #1 source of stale model output is pre-1.22 idiom: `interface{}` not `any`, loop-var copies (`x := x`), hand-rolled `Contains`/`min`/`max`, `sort.Slice` over `slices.Sort`, `for i:=0;i<n;i++`, `tools.go`, third-party loggers over `slog`, capitalized error strings. `go fix` [1.26] auto-rewrites most via the **modernize** analyzers.
 - Tooling consolidated: `golint` is archived (→ `revive` + `staticcheck`); `golangci-lint v2.15.0` split formatters from linters and changed the schema; `gofumpt` is the de-facto stricter formatter (policy choice, not baseline).
@@ -32,7 +32,7 @@ Idiomatic Go is no longer a timeless checklist: since 1.22 it is **version-sensi
 
 ## Naming {#naming}
 
-MixedCaps / mixedCaps **always**, never `snake_case`, `SCREAMING_SNAKE_CASE`, or `kMaxBuffer` C-style. Underscore characters survive only in test names (`TestFoo_InvalidInput`, `Benchmark…`) and some generated/cgo identifiers; *filenames are not identifiers* and may use them.
+MixedCaps / mixedCaps **always**, never `snake_case`, `SCREAMING_SNAKE_CASE`, or `kMaxBuffer` C-style. The `_` character survives only in test names (`TestFoo_InvalidInput`, `Benchmark…`) and some generated/cgo identifiers; *filenames are not identifiers* and may use it.
 
 | Rule | Detail an expert might still miss |
 |---|---|
@@ -56,7 +56,7 @@ func ServeHttp(...)                                     // Http
 userId, rawUrl := getId(), parseUrl()
 ```
 
-**Package names:** short, lowercase, singular, no underscore characters. **Ban `util`/`common`/`helpers`/`misc`/`base`/`model`/`types`**: vague names attract unrelated code; name by what the package *provides* (`auth`, `httputil`). `vendor`/`testdata`/`internal` are reserved; `internal/` privacy is compiler-enforced. Note: Google **retired** its old advice to use ultra-short proto names (`pb`/`xpb`): new code prefers descriptive names.
+Package names: short, lowercase, singular, no `_` characters. Avoid `util`/`common`/`helpers`/`misc`/`base`/`model`/`types`: vague names attract unrelated code; name by what the package *provides* (`auth`, `httputil`). `vendor`/`testdata`/`internal` are reserved; `internal/` privacy is compiler-enforced. Note: Google **retired** its old advice to use ultra-short proto names (`pb`/`xpb`): new code prefers descriptive names.
 
 ---
 
@@ -127,7 +127,7 @@ p := &T{Name: "bar"} // pointer → &T{}, never new(T)
 
 ## Interfaces and receivers {#interfaces}
 
-**Accept interfaces, return concrete types**, and define the interface on the **consumer** side, not the implementor's. This is the single most-misunderstood rule; models overproduce implementor-side "interfaces for mocking," which Google explicitly warns against.
+Accept interfaces, return concrete types, and define the interface on the **consumer** side, not the implementor's. This is the single most-misunderstood rule; models overproduce implementor-side "interfaces for mocking," which Google explicitly warns against.
 
 ```go
 // RIGHT — producer returns concrete; consumer declares the minimal interface it needs
@@ -152,7 +152,7 @@ func NewStore(db *sql.DB) StoreAPI { return &store{db: db} }
 | Compile-time conformance check **when it's part of the contract** | `var _ http.Handler = (*Handler)(nil)` (`U`) |
 | Don't embed types in *public* structs | leaks `Lock`/`Unlock` etc. into your API; `embeddedstructfieldcheck` (`forbid-mutex`) flags it (`U`, `G`) |
 
-**Receiver type**: the synthesized decision:
+Receiver type decision:
 
 | Pointer receiver | Value receiver |
 |---|---|
@@ -161,7 +161,7 @@ func NewStore(db *sql.DB) StoreAPI { return &store{db: db} }
 | Large struct (avoid copy) | Slice headers you don't reslice |
 | **When in doubt → pointer** | Built-in-backed types |
 
-**All methods on a type use the same receiver kind**: mixing breaks interface satisfaction subtly. Pointer-receiver methods aren't in the method set of a *non-addressable* value (e.g. a map element `m[k].Mutate()` won't compile). Never copy a `sync.Mutex` by value: a `func (c Cache) Put()` on a mutex-bearing struct copies the lock and silently fails to synchronize.
+All methods on a type should use the same receiver kind, because mixing breaks interface satisfaction subtly. Pointer-receiver methods aren't in the method set of a *non-addressable* value (e.g. a map element `m[k].Mutate()` won't compile). Never copy a `sync.Mutex` by value: a `func (c Cache) Put()` on a mutex-bearing struct copies the lock and silently fails to synchronize.
 
 ---
 
@@ -214,13 +214,13 @@ import (
 | Avoid mutable package-level globals; inject dependencies | `U`, `G` |
 | Use `internal/` for non-public packages (compiler-enforced) | `E` |
 
-**Group-count conflict:** Uber uses 2 groups, Google up to 4. **go-mastery recommends 3** (stdlib / third-party / project-local). Don't hand-maintain this: `goimports` or `gci` does it mechanically; in golangci-lint v2 these run as **formatters** (`golangci-lint fmt`), not linters.
+Group-count conflict: Uber uses 2 groups, Google up to 4, and go-mastery recommends 3 (stdlib / third-party / local). Don't hand-maintain this: `goimports` or `gci` does it mechanically; in golangci-lint v2 these run as **formatters** (`golangci-lint fmt`), not linters.
 
 ---
 
 ## Doc comments {#doc-comments}
 
-Doc comments are **full sentences that begin with the name of the symbol**: this is load-bearing because `go doc`/`pkg.go.dev` render them and tooling checks the first word.
+Doc comments are full sentences that begin with the name of the symbol, because `go doc` and `pkg.go.dev` render them and tooling checks the first word.
 
 ```go
 // Store persists items keyed by ID. The zero value is not usable; call NewStore.
@@ -235,7 +235,7 @@ func (s *Store) Get(id string) *Item
 ```
 
 - Start with the exact symbol name (`// Fetch returns…`, not `// This method returns…`). `revive`'s `exported` rule and `staticcheck ST1020-22` check this.
-- **Deprecation is a machine-readable convention:** a paragraph beginning `Deprecated:`; gopls strikes through the symbol and `staticcheck SA1019` flags callers. Nothing else triggers it.
+- Deprecation is a machine-readable convention: start a paragraph with `Deprecated:`; gopls strikes through the symbol and `staticcheck SA1019` flags callers. Nothing else triggers it.
 - Link symbols with `[Name]` / `[pkg.Name]` doc-link syntax [1.19] instead of bare text.
 - Package doc: one comment on the `package` clause (or a dedicated `doc.go`); start `// Package foo …`.
 - Comment **why**, not **what**. Over-commenting obvious code is noise that drifts from the implementation.
@@ -246,8 +246,8 @@ func (s *Store) Get(id string) *Item
 
 `gofmt` is **non-negotiable law**: Effective Go's rule is "rearrange your code to agree with `gofmt`, not the reverse." It owns indentation, alignment, and spacing; never fight it.
 
-- **`gofumpt`** (mvdan.cc/gofumpt) is a strict *superset* of `gofmt` (no blank lines at block start/end, grouped `var`/`const` simplification, single-line short composite literals). "`gofmt` after `gofumpt` produces no changes." It's a **policy choice**, not baseline idiom: adopt it repo-wide or not at all.
-- **No hard line-length limit** in any canonical source: break on *semantic* groupings, never split an `if` condition or a URL. Extract complex booleans into named vars instead. `golines`/`lll` (commonly 120) are opt-in.
+- `gofumpt` (mvdan.cc/gofumpt) is a strict *superset* of `gofmt` (no blank lines at block start/end, grouped `var`/`const` simplification, single-line short composite literals). "`gofmt` after `gofumpt` produces no changes." It's a **policy choice**, not baseline idiom: adopt it repo-wide or not at all.
+- No hard line-length limit in any canonical source: break on *semantic* groupings, never split an `if` condition or a URL. Extract complex booleans into named vars instead. `golines`/`lll` (commonly 120) are opt-in.
 - Early returns over deep nesting; don't shadow built-ins (`len`, `cap`, `new`, `error`, `min`, `max`).
 - `strconv` over `fmt` for scalar↔string conversions (faster, fewer allocs).
 
@@ -316,7 +316,7 @@ Generics maturity [1.18+]: idiomatic for *type parametricity* (containers/algori
 
 ## Where the guides disagree {#disagreements}
 
-The high-value section: these are judgment calls tools can't settle.
+These are judgment calls tools cannot settle.
 
 | Topic | Google | Uber | go-mastery stance |
 |---|---|---|---|
@@ -330,7 +330,7 @@ The high-value section: these are judgment calls tools can't settle.
 | **Import groups** | up to 4 | 2 | 3 (stdlib / third-party / local) |
 | **Pre-allocation** | No guidance | "prefer specifying capacity" | pre-allocate when length is known/bounded; else nil slice + append; `prealloc` is noisy/advisory |
 
-**Critical correctness footgun in the testify split:** `require.*` must only be called from the **main test goroutine**: calling it from a spawned goroutine panics (it calls `runtime.Goexit` via `FailNow`, which doesn't unwind other goroutines). Use `assert.*` inside goroutines.
+Correctness trap in the testify split: `require.*` must only be called from the main test goroutine; calling it from a spawned goroutine panics (it calls `runtime.Goexit` via `FailNow`, which doesn't unwind other goroutines). Use `assert.*` inside goroutines.
 
 ---
 
@@ -386,7 +386,7 @@ golangci-lint v2.15.0 default ("standard") set (verified): `errcheck`, `govet`, 
 | **1.19** | typed `sync/atomic` wrappers (`Int64`/`Bool`/`Pointer[T]`); doc links `[Name]` |
 | **1.20** | `errors.Join`; multi-`%w`; `strings.CutPrefix`/`CutSuffix` |
 | **1.21** | `min`/`max`/`clear` builtins; `slices`/`maps`/`cmp`; `log/slog`; `slices.SortFunc` |
-| **1.22** | **loop vars per-iteration** (kills `x := x`); range-over-int; `math/rand/v2`; enhanced `ServeMux` routing |
+| **1.22** | **loop vars per-iteration** (kills `x := x`); range-over-int; `math/rand/v2`; `ServeMux` method and wildcard routing |
 | **1.23** | range-over-func + `iter`; `maps.Keys`/`slices.Sorted` iterators; timers GC'd unreferenced; `go vet stdversion` |
 | **1.24** | `tool` directive (kills `tools.go`); `t.Context()`/`b.Context()`; `b.Loop()`; `t.Chdir`; `testing/synctest` (experiment); `omitzero` JSON tag; generic type aliases |
 | **1.25** | `sync.WaitGroup.Go` (f must not panic); `go vet` `waitgroup`+`hostport`; `synctest` GA (`synctest.Test`); `T.Attr`/`T.Output` |
@@ -406,7 +406,7 @@ golangci-lint v2.15.0 default ("standard") set (verified): `errcheck`, `govet`, 
 7. Not knowing `sync.WaitGroup.Go` exists [1.25]; still generating `wg.Add(1)` *inside* the goroutine (race; `go vet waitgroup`).
 8. `context.Background()` in tests instead of `t.Context()` [1.24]; `time.Sleep`-and-poll instead of `testing/synctest` [1.25].
 9. `fmt.Sprintf("%s:%d", host, port)` (breaks IPv6) instead of `net.JoinHostPort` [1.25].
-10. Implementor-side interfaces "for mocking": guidance is the opposite: consumer-side, return concrete, test the real impl.
+10. Implementor-side interfaces "for mocking": guidance says the opposite, namely consumer-side interfaces, concrete returns, and testing the real impl.
 11. Capitalized / punctuated error strings; `"failed to"` prefix; `errors.New` for everything (or `fmt.Errorf` for everything; they're alloc-equal [1.26], so it's stylistic).
 12. `GetX()` getters; `Url`/`Id`/`Http` casing; `this`/`self` receivers; `SCREAMING_SNAKE_CASE` constants.
 13. Recommending `go.uber.org/atomic` as the universal modern answer: stdlib typed atomics are the default now [1.19].
@@ -424,7 +424,7 @@ Defaults to **emit** in new 1.26-targeted code: `any`; `for i := range n`; `slic
 
 Defaults to **never emit:** `interface{}`, `tools.go`, `sort.Slice` for simple sorts, hand-rolled `Contains`/`Map`/`Filter`/`min`/`max`, capitalized error strings, `GetX()` getters, `context.Context` in structs, third-party loggers by default, `log.Fatal` in library code (only `main` exits), `math/rand` for tokens/secrets (use `crypto/rand`), `panic` for ordinary runtime failures.
 
-**Threshold guards (change the default):** module `< go 1.22` → keep loop-var copies, avoid range-over-int/iterators; `< 1.21` → avoid `slices`/`maps`/`min`/`max`/`slog`; `< 1.24` → no `tool` directive / `t.Context` / `b.Loop`; `< 1.25` → no `WaitGroup.Go`/`synctest`; `< 1.26` → no `errors.AsType`. Measured hot-path zero-alloc logging → zap/zerolog over slog. Perf-critical constructor in a tight loop → config struct over functional options. **Always gate a version-tagged idiom on the module's declared `go` directive.**
+Threshold guards (change the default): module `< go 1.22` → keep loop-var copies, avoid range-over-int/iterators; `< 1.21` → avoid `slices`/`maps`/`min`/`max`/`slog`; `< 1.24` → no `tool` directive / `t.Context` / `b.Loop`; `< 1.25` → no `WaitGroup.Go`/`synctest`; `< 1.26` → no `errors.AsType`. Measured hot-path zero-alloc logging → zap/zerolog over slog. Perf-critical constructor in a tight loop → config struct over functional options. **Always gate a version-tagged idiom on the module's declared `go` directive.**
 
 ---
 

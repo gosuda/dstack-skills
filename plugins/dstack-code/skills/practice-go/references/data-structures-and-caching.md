@@ -1,8 +1,8 @@
 # Data structures and caching patterns
 
-Post-1.22 progress here centers on GC-integrated primitives for building caches and canonical maps: `unique` interning [1.23], `weak.Pointer` + `runtime.AddCleanup` + `maphash.Comparable` [1.24], and the `sync.Map` HashTrieMap rewrite [1.24]. `container/list`/`ring`/`heap` stayed non-generic; the center of gravity for new generic code is `slices`/`maps`/`iter`/`cmp` + plain `map`/`[]T`. Pick eviction by **admission policy**, not just recency.
+Post-1.22 progress here centers on GC-integrated primitives for building caches and canonical maps: `unique` interning [1.23], `weak.Pointer` + `runtime.AddCleanup` + `maphash.Comparable` [1.24], and the `sync.Map` HashTrieMap rewrite [1.24]. `container/list`/`ring`/`heap` stayed non-generic; new generic code mostly uses `slices`/`maps`/`iter`/`cmp` + plain `map`/`[]T`. Pick eviction by **admission policy**, not just recency.
 
-> Source horizon: verified against Go **1.26.4** (stable) + **1.27 RC** notes, 2026-06; library versions as of 2026-06, before general availability. Go 1.27 has since gone GA (2026-08-19, current pin in SKILL.md) and the 1.27 row was checked against the final notes. Version tags `[1.N]` mark the release a claim applies to.
+> Source horizon: verified against Go **1.26.4** (stable) + **1.27 RC** notes, 2026-06; library versions as of 2026-06, before general availability. Go 1.27 has since gone GA (2026-08-19) and the 1.27 row was checked against the final notes. Version tags `[1.N]` mark the release a claim applies to.
 
 ## TL;DR: the modern deltas (read first)
 
@@ -320,7 +320,7 @@ h2 := unique.Make(Label{"env", "prod"})
 _ = h1 == h2 // true, and the comparison is O(1) pointer equality, not field-by-field
 ```
 
-Defensive `strings.Clone` before interning substrings: `unique.Make` of a substring can retain the (possibly huge) parent backing string until reclamation; clone first to break the share. `[verify]`: a specific 1.24.0/1.24.1 substring-retention *bug* was reported in one source but I could not corroborate the exact version/fix against primary docs; the `strings.Clone` defensive pattern is sound regardless.
+Defensive `strings.Clone` before interning substrings: `unique.Make` of a substring can retain the (possibly huge) parent backing string until reclamation; clone first to break the share. `[verify]`: one source reports a 1.24.0/1.24.1 substring-retention *bug*, and no primary doc confirms the version or fix; the `strings.Clone` defensive pattern is sound regardless.
 
 `weak.Pointer` + `runtime.AddCleanup` [1.24]: self-evicting caches & canonical maps not covered by `unique` (non-comparable or large objects). `weak.Make[T any](*T) weak.Pointer[T]`; `(p) Value() *T` returns the strong pointer or `nil` after reclamation. The weak pointer is **comparable** and keeps a **stable identity even after the pointee is gone**: the property that makes the cleanup-CAS pattern correct.
 
@@ -470,7 +470,7 @@ Stampede defense is three layers, not one: (1) **`singleflight`** collapses conc
 | **1.23** | **`unique`** (interning); `iter` + range-over-func; `maps.Keys`/`Values`/`All`/`Collect`, `slices.Sorted`/`Collect`; `sync.Map.Clear` |
 | **1.24** | **`weak.Pointer`**; **`runtime.AddCleanup`**; **`maphash.Comparable`/`WriteComparable`**; `sync.Map` HashTrieMap rewrite; maps use Swiss Tables; `GOEXPERIMENT=nosynchashtriemap` |
 | **1.25** | `sync.WaitGroup.Go` (f must not panic); stdlib migrated `SetFinalizer`→`AddCleanup`; `maphash.Hash.Clone` |
-| **1.26** | Green Tea GC default (re-benchmark byte-arena vs pointer caches); `GODEBUG=checkfinalizers=1` diagnoses cleanup/finalizer reachability bugs; enhanced `new(expr)` |
+| **1.26** | Green Tea GC default (re-benchmark byte-arena vs pointer caches); `GODEBUG=checkfinalizers=1` diagnoses cleanup/finalizer reachability bugs; `new(expr)` accepts an expression, not only a type |
 | **1.27** | Generic methods (enables generic container methods); `hash/maphash` gained `Hasher`/`ComparableHasher` (contracts for future hash-based structures, no shipped container); no other new container/cache stdlib APIs. GA 2026-08-19; maphash additions read from the final release notes. |
 
 Generic stdlib containers: **none shipped through 1.27.** Heap/list/ring generic proposals are open / on-hold / declined (Go team is waiting on an iterator design for generic containers); `container/heap/v2` is **not** accepted; do not represent it as scheduled. `[verify]`.

@@ -59,13 +59,13 @@ use thiserror::Error;
 #[serde(deny_unknown_fields)]
 pub struct Request {
     pub user_id: uuid::Uuid,
-    pub payload: serde_json::Value,
+    pub payload: sonic_rs::Value,
 }
 
 #[derive(Debug, Error)]
 pub enum RequestError {
     #[error("invalid request shape: {0}")]
-    Shape(#[from] serde_json::Error),
+    Shape(#[from] sonic_rs::Error),
     #[error("user_id is not a v4 UUID")]
     BadUuid,
 }

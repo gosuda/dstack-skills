@@ -17,7 +17,7 @@ Grounded on 2026-12-12 against Go 1.27.5.
 
 | Job | Pick | Replaces | Why |
 |---|---|---|---|
-| Linting | `golangci-lint` v2 | `staticcheck` alone, or a v1 config | one gate for `govet`, `staticcheck`, `errcheck`, and more; v2 config keys differ from v1 |
+| Linting | `gglint` | `golangci-lint` v2, or `staticcheck` alone | owner default: it runs its analyzers through `go vet -vettool`, reads `gglint.toml`, and exits `1` on findings, `2` on a config error, and `3` when a package fails to load |
 | Property testing | `rapid` | `testing/quick` | typed generators with shrinking; `testing/quick` has neither |
 | JSON at a new boundary | `encoding/json/v2` | `encoding/json` v1 | v2 rejects invalid UTF-8 and duplicate object names by default |
 
@@ -46,12 +46,14 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | `go tool doc` | `go doc`, which also takes `package@version` and `-ex`; `cmd/doc` and `go tool doc` were deleted | 1.26 |
 | hand-merged duplicate `require` blocks | `go mod tidy`, which merges them for `go 1.27` modules | 1.27 |
 | `asynctimerchan=1` in `go.mod` `godebug` or `//go:debug` | the setting is removed and the build fails; timer channels are always unbuffered | 1.27 |
-| `go mod init` followed by a hand-picked `go` line | `go mod init` writes `go 1.(N-1).0`; set the final line with `go get go@version` | 1.26 |
+| `go mod init` followed by a hand-picked `go` line | `go mod init` writes the running toolchain version; set the line you need with `go mod edit -go=...` | 1.26 |
 | hand-editing old idioms | `go fix ./...` first; it gained `atomictypes`, `embedlit`, `slicesbackward`, and `unsafefuncs` in 1.27, and `fmtappendf` was removed | 1.26 to 1.27 |
 | a `go test` that compiles with a symbol newer than the `go` line | `go test` runs the `stdversion` vet check by default, so it fails before the tests run | 1.27 |
-| golangci-lint v1 config with `linters.disable-all` | `version: "2"`, `linters.default: none`, and formatters under `formatters:`; `golangci-lint migrate` converts a v1 file and leaves a `.bck` copy but does not migrate comments | v2 |
+| In a project that already uses golangci-lint: a v1 config with `linters.disable-all` | `version: "2"`, `linters.default: none`, and formatters under `formatters:`; `golangci-lint migrate` converts a v1 file and leaves a `.bck` copy but does not migrate comments | v2 |
 
 ## Check the work
+
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
 
 Prefer the repo scripts (`just check`, `make test`) when they exist. Otherwise run each under a timeout:
 
@@ -59,7 +61,7 @@ Prefer the repo scripts (`just check`, `make test`) when they exist. Otherwise r
 timeout 300 go build ./...
 timeout 120 go vet ./...
 timeout 60 sh -c 'test -z "$(gofmt -l .)"'
-timeout 300 golangci-lint run ./...
+timeout 300 gglint run -format agent ./...
 timeout 600 go test -race -shuffle=on -count=1 ./...
 timeout 300 govulncheck ./...
 ```
@@ -101,7 +103,7 @@ These facts age. When the grounding date is more than 90 days old, or a command 
 | `references/supply-chain-security.md` | the task needs an SBOM, checksums, signing, or module provenance |
 | `references/ecosystem-and-tooling.md` | the task chooses a third-party library or framework |
 | `references/migration-guides.md` | the task ports code between Go versions or from another language |
-| `references/gglint.md` | the task answers `gglint` findings |
+| `references/gglint.md` | the task runs `gglint`, reads its exit status, or answers its findings |
 | `references/security.md` | the task handles auth, JWT, TLS, or untrusted input |
 | `references/cloud-native.md` | the task deploys to Kubernetes or writes an operator or webhook |
 | `references/observability.md` | the task adds logs, metrics, or traces |
@@ -112,3 +114,6 @@ These facts age. When the grounding date is more than 90 days old, or a command 
 | `references/ebpf.md` | the task writes eBPF programs |
 | `references/distributed-systems.md` | the task builds consensus, leader election, or replication |
 | `references/ai-ml-beyond-llm.md` | the task uses ML or vector search beyond LLM calls |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/versions-and-sources.md` | the task refreshes this skill or checks where a fact came from |

@@ -228,7 +228,7 @@ and nothing else reports it.
 
 Retired surfaces stay listed because each one regrew at least once from a generator that outlived its purpose.
 
-Passing output: `plugin surfaces ok: 20 plugins, 329 skills`.
+Passing output: `plugin surfaces ok: 20 plugins, 330 skills`.
 
 ### check-skill-routes.mjs
 

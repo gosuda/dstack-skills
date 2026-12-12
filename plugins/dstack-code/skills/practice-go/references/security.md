@@ -83,11 +83,11 @@ Validate **at the boundary**, allow-list over deny-list, reject early. Struct-ta
 The safety property is **separating SQL text from values**, not escaping. `db.Query`/`Exec` accept a format-*looking* string but **do not format it**: passing a pre-`Sprintf`'d query is the bug.
 
 ```go
-// RIGHT — placeholders (driver-specific: ? MySQL/SQLite, $1 pgx/lib/pq, @name / sql.Named)
+// RIGHT: placeholders (driver-specific: ? MySQL/SQLite, $1 pgx/lib/pq, @name / sql.Named)
 rows, err := db.QueryContext(ctx,
     `SELECT id, email FROM users WHERE org_id = $1 AND status = $2`, orgID, status)
 
-// WRONG — string building; the #1 failure under "complex"/dynamic prompts
+// WRONG: string building; the #1 failure under "complex"/dynamic prompts
 q := fmt.Sprintf(`SELECT id FROM users WHERE status = '%s'`, status) // injectable
 rows, err = db.Query(q)
 ```
@@ -116,11 +116,11 @@ ORMs/builders (GORM, sqlc, squirrel) parameterize by default, but `.Raw()`/`.Exe
 `os/exec` does not invoke a shell: `exec.Command(name, args...)` passes args straight to `execve`; spaces and metacharacters in an arg are inert. Injection happens **only** when you hand a built string to a shell.
 
 ```go
-// RIGHT — discrete args + context for cancel/timeout
+// RIGHT: discrete args + context for cancel/timeout
 cmd := exec.CommandContext(ctx, "convert", "-resize", size, inPath, outPath)
 out, err := cmd.Output()
 
-// WRONG — explicit shell with concatenation
+// WRONG: explicit shell with concatenation
 cmd = exec.Command("sh", "-c", "convert -resize "+size+" "+inPath) // injectable
 ```
 
@@ -138,7 +138,7 @@ defer root.Close()
 f, err := root.Open(userRelPath)             // ".." or escaping symlink -> error
 // One-shot: os.OpenInRoot("/srv/uploads", userRelPath)
 
-// WRONG — lexical, symlink-bypassable, TOCTOU-prone
+// WRONG: lexical, symlink-bypassable, TOCTOU-prone
 p := filepath.Join("/srv/uploads", userRelPath)
 if !strings.HasPrefix(p, "/srv/uploads/") { return errEscape }
 f, err = os.Open(p)
@@ -153,12 +153,12 @@ Method set: `Open`/`Create`/`OpenFile`/`Mkdir`/`Stat`/`Lstat`/`Remove`/`FS` [1.2
 `html/template` does **context-aware** auto-escaping (HTML, attribute, JS, URL, CSS contexts). `text/template` does **none**: using it (or `fmt`/concat) to emit HTML is XSS by construction. Both share the same API surface, so the import line is the whole difference.
 
 ```go
-// RIGHT — contextual auto-escaping
+// RIGHT: contextual auto-escaping
 import "html/template"
 t := template.Must(template.New("p").Parse(`<a href="{{.URL}}">{{.Name}}</a>`))
 _ = t.Execute(w, data) // .Name HTML-escaped, .URL URL-sanitized per position
 
-// WRONG — text/template emits raw -> XSS
+// WRONG: text/template emits raw -> XSS
 import "text/template"
 t = template.Must(template.New("p").Parse(`<a href="{{.URL}}">{{.Name}}</a>`))
 ```
@@ -166,9 +166,9 @@ t = template.Must(template.New("p").Parse(`<a href="{{.URL}}">{{.Name}}</a>`))
 Typed-string bypass (defeats escaping): the marker types `template.HTML`, `template.JS`, `template.URL`, `template.CSS`, `template.HTMLAttr`, `template.Srcset` mean "already safe, do not escape." Wrapping user input in them reintroduces XSS. Only ever wrap developer-controlled constants, or sanitize first (`bluemonday`).
 
 ```go
-// WRONG — disables escaping for attacker bytes
+// WRONG: disables escaping for attacker bytes
 data := map[string]any{"Body": template.HTML(userSuppliedHTML)} // injectable
-// RIGHT — sanitize, then mark trusted
+// RIGHT: sanitize, then mark trusted
 data = map[string]any{"Body": template.HTML(policy.Sanitize(userHTML))}
 ```
 
@@ -187,7 +187,7 @@ b := make([]byte, 32)
 rand.Read(b)        // [1.24] never returns an error; crashes irrecoverably on impossible OS failure
 tok := rand.Text()  // [1.24] cryptographically-secure base32 string (good for tokens/reset codes)
 
-// WRONG — not a CSPRNG; predictable, seedable, reproducible
+// WRONG: not a CSPRNG; predictable, seedable, reproducible
 import "math/rand/v2"
 for i := range b { b[i] = byte(rand.IntN(256)) } // gosec G404
 ```
@@ -201,7 +201,7 @@ Stale beliefs to correct:
 ## TLS configuration {#tls}
 
 ```go
-// RIGHT — pin a floor explicitly; don't rely on shifting defaults for compliance
+// RIGHT: pin a floor explicitly; don't rely on shifting defaults for compliance
 cfg := &tls.Config{MinVersion: tls.VersionTLS13} // or VersionTLS12 for broad-reach public services
 srv := &http.Server{Addr: ":443", TLSConfig: cfg}
 ```
@@ -262,7 +262,7 @@ Native FIPS 140-3 module inside the stdlib (pure Go, no cgo): replaces the unsup
 ```bash
 GOFIPS140=v1.0.0 go build ./...   # link a frozen CMVP-validated module (also: latest, inprocess, certified)
 GODEBUG=fips140=on  ./app         # enable at runtime even without build-time selection
-GODEBUG=fips140=only ./app        # non-approved algos ERROR/panic — TEST/ASSESSMENT ONLY, may crash by design
+GODEBUG=fips140=only ./app        # non-approved algos ERROR/panic: TEST/ASSESSMENT ONLY, may crash by design
 ```
 
 ```go
@@ -283,7 +283,7 @@ import "crypto/subtle"
 if subtle.ConstantTimeCompare(got, want) == 1 { /* equal */ } // equal-length slices only
 if hmac.Equal(macGot, macWant) { /* valid MAC */ }            // for MAC tags specifically
 
-// WRONG — early-exit timing leak
+// WRONG: early-exit timing leak
 if string(got) == string(want) { /* ... */ }
 ```
 
@@ -298,7 +298,7 @@ New stdlib crypto (prefer over `x/crypto`): `crypto/hkdf`, `crypto/pbkdf2`, `cry
 `github.com/golang-jwt/jwt/v5` is current (`v4`/`v3` legacy; `dgrijalva/jwt-go` abandoned). **Algorithm confusion** is the durable pitfall: the server verifies with whatever `alg` the *token header* claims, so an attacker flips `RS256`→`HS256` and signs with the server's **public** key as the HMAC secret (or sets `alg:none`). Fix: pin the algorithm; never let the token choose.
 
 ```go
-// RIGHT — pin alg via WithValidMethods AND assert the method type in keyFunc (defense in depth)
+// RIGHT: pin alg via WithValidMethods AND assert the method type in keyFunc (defense in depth)
 tok, err := jwt.Parse(tokenStr, func(t *jwt.Token) (any, error) {
     if _, ok := t.Method.(*jwt.SigningMethodRSA); !ok {
         return nil, fmt.Errorf("unexpected alg: %v", t.Header["alg"])
@@ -313,7 +313,7 @@ tok, err := jwt.Parse(tokenStr, func(t *jwt.Token) (any, error) {
 if err != nil { /* errors.Is(err, jwt.ErrTokenExpired) … */ }
 if !tok.Valid { /* reject */ }
 
-// WRONG — trusts header alg; RS256->HS256 confusion & alg:none
+// WRONG: trusts header alg; RS256->HS256 confusion & alg:none
 tok, _ = jwt.Parse(tokenStr, func(t *jwt.Token) (any, error) { return key, nil })
 ```
 
@@ -461,6 +461,21 @@ go vet ./... && gosec ./... && go test -race -count=1 ./... && govulncheck ./...
 
 `go vet` [1.25] adds `hostport` (flags `fmt.Sprintf("%s:%d", host, port)` → use `net.JoinHostPort`) and `waitgroup`. `golangci-lint` bundles `gosec`, `govet`, `errcheck`, `staticcheck`, `bodyclose`, `sqlclosecheck`, etc. The two security tools are **complementary, not interchangeable**: `govulncheck` for known-CVE reachability, `gosec` for pattern smells.
 
+### Unsafe form to detector index {#unsafe-detector-index}
+
+Each row pairs a mistake from [Mistakes to avoid](#stale) with the check that fires on it, and names what the check still misses. `gglint` [rule tokens](gglint.md) use the `rule` or `rule:check` form; `gglint` `standard` omits the G101, G103, G104, G115, G204, G301, G302, G304, G306, and G404 `gosec` checks, so run `gosec` itself for those.
+
+| Unsafe form | Safe form | Detector | Still missed |
+|---|---|---|---|
+| Hardcoded credentials, `sh -c` string building, overbroad file modes (G101, G204, G301, G302, G304, G306), `math/rand` for secrets (G404) | Secrets from the environment or a manager; `exec.Command` with an argv list; `crypto/rand` | `gosec` (`gosec ./...`); `gglint` `standard` omits these checks | Anything the pattern cannot see, such as secrets assembled at run time |
+| SQL built with `Sprintf` or concatenation; unescaped template data | Parameterized queries; `html/template`, never `text/template`, for HTML | `gosec` G201, G202, G203 | Indirect flows the taint analysis cannot follow; parameterize regardless of the verdict |
+| Weak hashes and ciphers, short RSA keys, blocklisted imports (`crypto/md5`, `crypto/des`, `crypto/rc4`, `crypto/sha1`) | stdlib AEAD and KDFs; RSA 2048 or above; no blocklisted import | `gosec` G401, G403, G405, G501 to G505; a `gglint` `checkimports` deny list for the imports | Newly weakened primitives between scanner updates; the policy choice stays in review |
+| `InsecureSkipVerify: true`, missing TLS floor | `VerifyConnection` for pinning; an explicit `MinVersion` | `gosec` G402 | Cipher-suite and `ClientAuth` choices are policy: review them by hand |
+| `httputil.ReverseProxy.Director`, other deprecated calls | `ReverseProxy.Rewrite`; current APIs | `gglint` `staticcheck:SA1019` (`standard` and above) | Deprecation only; misuse of the replacement is not flagged |
+| Headers set after `Write`; response mistakes | Set headers before the first body byte; one write path per request | `go vet ./...` with the `httpresponse` check (it is not in the default `go test` vet subset, so run it explicitly) | Handler-flow logic errors |
+| Dependency with a published CVE (for example `gorilla/csrf`, GO-2025-3884) | Migrate to the maintained replacement (`CrossOriginProtection`, `filippo.io/csrf`) | `govulncheck ./...` (exit is non-zero on reachable vulns) | `reflect`-dispatched or `unsafe`-hidden calls; binary mode drops call graphs |
+| Traversal guards, `PATH` re-adds, flag injection, session fixation, secret comparison, nonce reuse, JWT pinning, PQ setup | The modern primitive from each section above | No check in `go vet`, `gosec`, or the `gglint` catalog covers them: review only | This is the highest-value review time; pair it with the [Mistakes to avoid](#stale) list |
+
 ---
 
 ## Library status {#libraries}
@@ -535,5 +550,3 @@ go vet ./... && gosec ./... && go test -race -count=1 ./... && govulncheck ./...
 - go.dev/blog/osroot (traversal-resistant file APIs); go.dev/doc/security/{fips140,vuln,best-practices}
 - pkg.go.dev/crypto/hpke (verified API, go1.26.x); OWASP Top 10; OWASP Session Management
 - Advisories: GO-2025-3884/CVE-2025-24358 (gorilla/csrf), GO-2025-3955/CVE-2025-47910 (CrossOriginProtection bypass, fixed 1.25.1)
-
-`source horizon: verified against Go 1.26.x (stable); Go 1.27 claims confirmed against the final release notes (GA 2026-08-19; current stable pin 1.27.3 per SKILL.md), re-checked 2026-10`

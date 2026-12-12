@@ -72,6 +72,6 @@ Review public interfaces to ensure documentation reflects actual runtime behavio
 - Focus review on invariant accuracy: Ensure documented error conditions match real `Result` variants, safety sections exhaustively cover caller obligations and undefined behavior risks, and structural refactoring preserves public contracts without leaving stale commentary.
 
 ## Sources
-https://doc.rust-lang.org/edition-guide/rust-2024/index.html
-https://doc.rust-lang.org/stable/clippy/lints.html
-https://doc.rust-lang.org/stable/releases.html
+https://clippy.rust-lang.org/stable/index.html
+https://rust-lang.github.io/api-guidelines/documentation.html
+https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html

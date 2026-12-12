@@ -54,6 +54,8 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+
 Run the project's scripts first when they exist. Otherwise run these under `timeout`.
 
 - `timeout 60 nimpretty --out:/tmp/practice-nim-fmt.nim src/main.nim && diff -u src/main.nim /tmp/practice-nim-fmt.nim`
@@ -66,3 +68,14 @@ Never use `-d:danger` in a gate: it disables every runtime check. Update depende
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |

@@ -11,7 +11,7 @@ This skill makes you write Swift 6.4 code with strict concurrency and the newer 
 
 Grounded on 2026-12-12 against Swift 6.4.3.
 
-Read `Package.swift` (`swift-tools-version`, `swiftLanguageModes`, `swiftSettings`), `.swift-version`, `.swift-format`, `.swift-format-ignore`, and `.swiftlint.yml` first. The project's pinned Swift version and settings win over this skill. Never raise a pin unasked.
+Read `Package.swift` (`swift-tools-version`, `swiftLanguageModes`, `swiftSettings`), `.swift-version`, `.swift-format`, `.swift-format-ignore` (unconfirmed on 2026-12-12), and `.swiftlint.yml` first. The project's pinned Swift version and settings win over this skill. Never raise a pin unasked.
 
 ## Picks for new code
 
@@ -31,7 +31,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 | Stale form | Current form | Since |
 |---|---|---|
-| Relying on `nonisolated async` to hop to the global executor | approachable concurrency (`-default-isolation MainActor`, `NonisolatedNonsendingByDefault`) with `@concurrent` on work that must run on the thread pool | Swift 6.2 |
+| Relying on `nonisolated async` to hop to the global executor | approachable concurrency (`-default-isolation MainActor`, `NonisolatedNonsendingByDefault` (unconfirmed on 2026-12-12)) with `@concurrent` on work that must run on the thread pool | Swift 6.2 |
 | `UnsafeBufferPointer` for contiguous memory views | `Span` and `RawSpan`; safe loading APIs arrived in 6.4, and `Span` bridges with C++ `std::span` | Swift 6.2 (6.4 for safe loading) |
 | Fixed-size tuples or heap `Array` for a fixed buffer | `InlineArray<N, T>` or `[N of T]` | Swift 6.2 |
 | `NotificationCenter` string names and untyped `userInfo` dictionaries | typed `MainActorMessage` and `AsyncMessage` structs | Swift 6.2 |
@@ -53,9 +53,9 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | Failing a test for a non-fatal diagnostic | `Issue.record("message", severity: .warning)` | Swift 6.3 |
 | Rewriting a whole `XCTest` file at once | mix `XCTAssert` into Swift Testing, or `#expect` into XCTest, during migration (ST-0021) | Swift 6.4 |
 | Repeating a flaky test by hand | test repetition (ST-0024); flags are in `swift test --help` | Swift 6.4 |
-| Warning control through ad hoc `-Xswiftc` flags | `swiftSettings` with `.treatAllWarnings(as: .error)` and `.treatWarning("DeprecatedDeclaration", as: .warning)` | unconfirmed on 2026-12-12 |
+| Warning control through ad hoc `-Xswiftc` flags | `swiftSettings` with `.treatAllWarnings(as: .error)` and `.treatWarning("DeprecatedDeclaration", as: .warning)` | Swift 6.2 |
 | Build engine assumed to be the legacy SwiftPM engine | Swift Build is the default SwiftPM engine on Linux, macOS, and Windows | Swift 6.4 |
-| External SBOM tool | SwiftPM generates SPDX or CycloneDX directly (SE-0509) | unconfirmed on 2026-12-12 |
+| External SBOM tool | SwiftPM generates SPDX or CycloneDX directly (SE-0509) | Swift 6.4 |
 | Reading traits from `Package.swift` by hand | `swift package show-traits` | Swift 6.3 |
 
 Warning control in `Package.swift`:
@@ -89,6 +89,8 @@ func processFile(at url: URL) async throws {
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+
 Use the repository's own scripts or Makefile targets when they exist. Otherwise run each command under a timeout:
 
 ```sh
@@ -104,3 +106,15 @@ timeout 900 swift test --parallel
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | refreshing this skill or checking where a fact came from |

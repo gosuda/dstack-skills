@@ -2,7 +2,7 @@
 
 API design is the discipline of choosing your exported surface so it stays small, stays compatible, and reads well at the call site. Copy the Go 1 backward-compatibility promise for your own packages; once published, you cannot break callers. Every exported name is a liability you maintain forever: design for the *zero value*, accept interfaces sparingly, return concrete types, and add (never change) when you evolve.
 
-> Verified against Go **1.26.4** (stable) and the **final** Go 1.27 release notes (GA 2026-08-19), rechecked 2026-10. Version tags `[1.N]` mark the release a claim applies to. No research corpus; claims are checked against go.dev primary sources; `[verify]` marks anything I could not confirm.
+> Verified against Go **1.26.4** (stable) and the **final** Go 1.27 release notes (GA 2026-08-19), rechecked 2026-10. Version tags `[1.N]` mark the release a claim applies to. Claims are checked against go.dev primary sources; `[verify]` marks anything not confirmed.
 
 ## The judgment calls that matter most
 
@@ -377,7 +377,7 @@ For HTTP services the public surface is the URL/verb/payload shape, and the same
 
 ## Error-response design (problem+json) {#error-responses}
 
-Your error *body* is API surface: clients branch on it, so it carries the same compatibility weight as a success shape. Use **[RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) `application/problem+json`** as the envelope and a **stable, machine-readable `code`** as the field clients actually switch on. The HTTP status is the coarse class; `code` is the contract.
+Your error *body* is API surface: clients branch on it, so it carries the same compatibility weight as a success shape. Use **[RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) `application/problem+json`** as the envelope and a **stable, machine-readable `code`** as the field clients switch on. The HTTP status is the coarse class; `code` is the contract.
 
 ```go
 // RIGHT — problem+json: status is the class, `code` is the stable branch key.
@@ -523,7 +523,7 @@ The real decision is **direction**, and you must pick one as the single source o
 | **1.23** | **`iter.Seq`/`Seq2`**, range-over-func; `iter.Pull`; `maps`/`slices` iterator helpers |
 | **1.24** | Generic type aliases; `os.Root`; tool dependencies in `go.mod` (`go tool`) |
 | **1.25** | `sync.WaitGroup.Go`; `testing/synctest` GA |
-| **1.26** | **`errors.AsType[E]`**; `fmt.Errorf("x")` alloc-parity with `errors.New`; **`go fix` modernizers + `//go:fix inline`** API-migration directives; `new(expr)` enhanced builtin; `reflect.Type.Fields/Methods` return iterators; `slog.NewMultiHandler`; `NotifyContext` cancels with a cause |
+| **1.26** | **`errors.AsType[E]`**; `fmt.Errorf("x")` alloc-parity with `errors.New`; **`go fix` modernizers + `//go:fix inline`** API-migration directives; `new(expr)` accepts an expression, not only a type; `reflect.Type.Fields/Methods` return iterators; `slog.NewMultiHandler`; `NotifyContext` cancels with a cause |
 | **1.27** | **Generic methods** (concrete types only: interface methods can't declare type params, and generic methods don't satisfy interface methods); **function type inference generalized** (assignment to or conversion of a generic function to a matching function type); struct-literal keys may be any valid field selector; **`encoding/json/v2` + `encoding/json/jsontext` stable** (v1 now backed by v2, error text may differ; `inline` tag renamed `embed`; `format`/`unknown`/`DiscardUnknownMembers`/`SkipFunc` removed); `asynctimerchan`/`gotypesalias` GODEBUGs removed; `stdversion` vet check runs by default in `go test`. Final release 2026-08-19. |
 
 ---

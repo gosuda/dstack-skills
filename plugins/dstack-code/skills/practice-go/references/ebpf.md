@@ -2,7 +2,7 @@
 
 eBPF runs sandboxed programs inside the Linux kernel (tracing, networking, security) with no kernel module. From Go the path is **`github.com/cilium/ebpf`**: a *pure-Go* loader with no libbpf and no cgo. It compiles C→BPF at build time via **`bpf2go`**, embeds the bytecode with `//go:embed`, and links/attaches at runtime. The kernel **verifier** gates what the C side may do. The Go-side lifecycle is where models go wrong: keep every `link.Link` alive, `Close()` it, and feature-probe instead of guessing the kernel version.
 
-> Verified against Go **1.27.3** (stable, GA 2026-08-19, patch 2026-10-19; final 1.27 release notes), and **cilium/ebpf v0.22.0** (pkg.go.dev, 2026-06-27). The library is pre-1.0: every minor can break: pin it. Version tags `[vX.Y]` mark the ebpf-go release a claim applies to; `[k5.N]` marks a kernel minimum. Deepened from research + primary-source corroboration.
+> Verified against Go **1.27.3** (stable, GA 2026-08-19, patch 2026-10-19; final 1.27 release notes), and **cilium/ebpf v0.22.0** (pkg.go.dev, 2026-06-27). The library is pre-1.0: every minor can break: pin it. Version tags `[vX.Y]` mark the ebpf-go release a claim applies to; `[k5.N]` marks a kernel minimum.
 
 ## TL;DR: the modern deltas (read first)
 
@@ -14,7 +14,7 @@ eBPF runs sandboxed programs inside the Linux kernel (tracing, networking, secur
 - `rlimit.RemoveMemlock()` is a no-op on [k5.11]+ (memcg accounting replaced `RLIMIT_MEMLOCK`). Still call it once for portability; never hand-roll `unix.Setrlimit`.
 - Loading needs `CAP_BPF` [k5.8] (not blanket root) plus attach-specific caps; `LogSize` is gone and `errors.As` a `*ebpf.VerifierError` then print with `%+v`.
 
-## Table of Contents
+## Table of contents
 1. [What eBPF is, and when not to reach for it](#what-is-ebpf)
 2. [cilium/ebpf library map](#cilium-ebpf)
 3. [bpf2go code generation](#bpf2go)
@@ -465,7 +465,7 @@ Quick decision rules: ringbuf unless < 5.8 or per-CPU needed · fentry/fexit on 
 
 ---
 
-## See Also {#see-also}
+## See also {#see-also}
 - [observability.md](observability.md), OpenTelemetry, production tracing, zero-code instrumentation
 - [performance.md](performance.md), `runtime/pprof` (try before eBPF)
 - [networking.md](networking.md), TCP/UDP patterns, packet handling

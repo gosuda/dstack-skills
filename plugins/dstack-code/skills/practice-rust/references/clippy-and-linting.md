@@ -21,15 +21,11 @@ Official reference documentation is available at the [Clippy Usage Guide](https:
 
 Prefer the repository's native verification gate (e.g., `cargo xtask lint`, `just lint`, or project-specific CI check scripts) whenever available to exercise the exact targets and feature flags tested in continuous integration.
 
-When invoking Clippy directly across a workspace, the fallback command must include `--workspace` to ensure all workspace members are inspected:
+When invoking Clippy directly, each flag of the fallback command in SKILL.md does one job:
 
-```shell
-cargo clippy --workspace --all-targets --locked -- -D warnings
-```
-
-- `--workspace`: checks every member package in the workspace. Invoking Clippy in a workspace root without `--workspace` only checks the root package or default workspace members.
+- `--workspace`: checks every member package. Without it, a workspace root selects `workspace.default-members` when set; otherwise a virtual workspace already selects every member, and a non-virtual workspace selects only the root crate.
 - `--all-targets`: checks library targets, binaries, tests, benchmarks, and examples.
-- `--locked`: asserts that `Cargo.lock` matches manifest requirements without modification.
+- `--locked`: fails when `Cargo.lock` is missing or Cargo would need to change it.
 - `-D warnings`: elevates all warnings to fatal compiler errors.
 
 Feature flag considerations:
@@ -47,11 +43,11 @@ Optional additions for stricter verification:
 | Lint | Category | Rationale | Documentation |
 | --- | --- | --- | --- |
 | `redundant_clone` | Nursery | Detects unnecessary `.clone()` operations when borrowed references or ownership transfer suffice. | [redundant_clone](https://rust-lang.github.io/rust-clippy/master/#redundant_clone) |
-| `needless_borrow` | Style | Detects redundant reference operators (`&`) where deref coercion or borrowing is already active. | [needless_borrow](https://rust-lang.github.io/rust-clippy/master/#needless_borrow) |
-| `map_unwrap_or` / `unnecessary_map_or` | Pedantic / Style | Replaces multi-step `.map(...).unwrap_or(...)` chains with direct `.map_or(...)` or pattern matching. | [map_unwrap_or](https://rust-lang.github.io/rust-clippy/master/#map_unwrap_or), [unnecessary_map_or](https://rust-lang.github.io/rust-clippy/master/#unnecessary_map_or) |
+| `needless_borrow` | Style | Checks for address-of operations (`&`) that the compiler dereferences immediately. | [needless_borrow](https://rust-lang.github.io/rust-clippy/master/#needless_borrow) |
+| `map_unwrap_or` / `unnecessary_map_or` | Pedantic / Style | `map_unwrap_or` flags `.map(f).unwrap_or(a)` on `Option` and `Result` and suggests `map_or`; `unnecessary_map_or` flags `map_or` calls that only test equality or a variant, such as an equality test inside `map_or(false, ...)`, and suggests `opt == Some(5)`, `is_none_or`, `is_ok`, or `is_err`. | [map_unwrap_or](https://rust-lang.github.io/rust-clippy/master/#map_unwrap_or), [unnecessary_map_or](https://rust-lang.github.io/rust-clippy/master/#unnecessary_map_or) |
 | `manual_ok_or` | Style | Suggests `.ok_or()` or `.ok_or_else()` instead of verbose `match` blocks on `Option`. | [manual_ok_or](https://rust-lang.github.io/rust-clippy/master/#manual_ok_or) |
 | `large_enum_variant` | Perf | Warns when a single variant inflates the memory footprint of an enum. Suggests heap-indirection via `Box`. | [large_enum_variant](https://rust-lang.github.io/rust-clippy/master/#large_enum_variant) |
-| `unnecessary_wraps` | Pedantic | Detects functions returning `Option` or `Result` where every exit branch unconditionally returns `Some` or `Ok`. | [unnecessary_wraps](https://rust-lang.github.io/rust-clippy/master/#unnecessary_wraps) |
+| `unnecessary_wraps` | Pedantic | Checks for private functions that only return `Ok` or `Some`. | [unnecessary_wraps](https://rust-lang.github.io/rust-clippy/master/#unnecessary_wraps) |
 | `clone_on_copy` | Complexity | Flags `.clone()` calls on types that implement `Copy`, where copying occurs implicitly. | [clone_on_copy](https://rust-lang.github.io/rust-clippy/master/#clone_on_copy) |
 | `needless_collect` | Nursery | Prevents eagerly collecting an iterator into an allocated collection (`Vec`) when intermediate consumption suffices. | [needless_collect](https://rust-lang.github.io/rust-clippy/master/#needless_collect) |
 | `undocumented_unsafe_blocks` | Restriction | Enforces that every `unsafe` block is preceded by a `// SAFETY:` comment justifying why invariants are upheld. | [undocumented_unsafe_blocks](https://rust-lang.github.io/rust-clippy/master/#undocumented_unsafe_blocks) |
@@ -84,18 +80,6 @@ enum Message {
     Code(u8),
     Content(Box<[u8; 1024]>),
 }
-```
-
-### Safety documentation discipline
-
-When `clippy::undocumented_unsafe_blocks` is enabled, every `unsafe` block must state its safety justification in a preceding `// SAFETY:` comment:
-
-```rust
-let value: u32 = 42;
-let ptr: *const u32 = &value;
-
-// SAFETY: ptr is derived from an initialized, live local variable on the current stack frame, properly aligned and non-null.
-let dereferenced = unsafe { *ptr };
 ```
 
 ### Managing false positives
@@ -151,7 +135,8 @@ workspace = true
 
 ## Sources
 https://doc.rust-lang.org/clippy/index.html
-https://doc.rust-lang.org/stable/clippy/lints.html
+https://clippy.rust-lang.org/stable/index.html
 https://github.com/rust-lang/rust-clippy
-https://doc.rust-lang.org/edition-guide/rust-2024/index.html
-https://doc.rust-lang.org/stable/releases.html
+https://doc.rust-lang.org/cargo/commands/cargo-check.html
+https://doc.rust-lang.org/cargo/reference/manifest.html#the-lints-section
+https://doc.rust-lang.org/reference/attributes/diagnostics.html

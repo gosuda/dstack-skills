@@ -18,7 +18,7 @@ Grounded on 2026-12-12.
 | `@testing-library/user-event` | 14.6.15 | 2026-12-10 | n/a | npm |
 | `@testing-library/jest-dom` | 8.0.0 | 2026-11-19 | n/a | npm; Vitest entry supports Vitest 5 |
 | `@tanstack/react-query` | 5.108.7 | 2026-12-08 | n/a | npm |
-| React Router | 8.5.4 | 2026-12-09 | n/a | npm; requires Node 22+, Vite 7+, React 19+, ESM only |
+| React Router | 8.5.4 | 2026-12-09 | n/a | npm; requires Node >=22.22 and React >=19.2.7; `@react-router/dev` takes Vite ^7 or ^8; ESM only |
 | `react-error-boundary` | 6.1.7 | 2026-12-07 | n/a | npm |
 
 Node.js and TypeScript versions belong to practice-typescript.
@@ -64,6 +64,9 @@ Node.js and TypeScript versions belong to practice-typescript.
 - https://github.com/oxc-project/oxc/pull/29832
 - https://github.com/oxc-project/oxc/pull/30954
 - https://github.com/oxc-project/oxc/releases/tag/oxlint_v1.97.0
+- https://react.dev/blog/2025/02/14/sunsetting-create-react-app
+- https://vitest.dev/config/environment
+- https://registry.npmjs.org/@react-router/dev
 - https://reactrouter.com/start/modes
 - https://testing-library.com/docs/react-testing-library/intro
 - https://testing-library.com/docs/react-testing-library/setup

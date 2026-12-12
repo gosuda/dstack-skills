@@ -20,7 +20,7 @@ Build Lua from source with `make`, then `make test` and `make install`, or take 
 | Item | Version | Released | Supported until | Source |
 |---|---|---|---|---|
 | Lua | 5.5.1 | 2026-08-03 | current stable | https://www.lua.org/versions.html |
-| LuaRocks | 3.13.0 | 2025-12-28 | current release, no EOL policy | https://github.com/luarocks/luarocks/blob/main/CHANGELOG.md |
+| LuaRocks | 3.13.0 | 2026-01-28 (GitHub tag; CHANGELOG says 2025-12-28) | current release, no EOL policy | https://github.com/luarocks/luarocks/blob/main/CHANGELOG.md |
 | StyLua | 2.6.0 | 2026-10-10 | current release, no EOL policy | https://github.com/JohnnyMorganz/StyLua/releases/tag/v2.6.0 |
 | lua-language-server | 3.19.2 | 2026-10-13 | current release, no EOL policy | https://github.com/LuaLS/lua-language-server/releases/tag/3.19.2 |
 | selene | 0.33.0 | 2026-11-30 | current release, no EOL policy | https://github.com/Kampfkarren/selene/releases/tag/0.33.0 |
@@ -30,12 +30,12 @@ Build Lua from source with `make`, then `make test` and `make install`, or take 
 
 ## Package manager and libraries
 
-`luarocks` 3.13.0 is the only registry and solver; it adds Lua 5.5 support. The 3.12 line moved the implementation from Lua to Teal with no CLI change.
+`luarocks` 3.13.0 is the only registry and solver; it adds Lua 5.5 support. The 3.12 line moved the implementation from Lua to Teal; its 3.12.0 notes add luarocks upload support for .src.rock files.
 
 | Library | Version | Released | Notes |
 |---|---|---|---|
 | `penlight` | 1.15.0 | 2026-01-04 | adds Lua 5.5 support; `pl.text` and `pl.xml` are deprecated |
-| `lpeg` | 1.1.0 | unconfirmed on 2026-12-12 | PEG grammars with captures |
+| `lpeg` | 1.1.0 | 2023-06-27 (archive entry date in lpeg-1.1.0.tar.gz) | PEG grammars with captures |
 | `luasocket` | 3.1.0 | 2022-07-27 | TCP and UDP core plus Lua protocol modules |
 | `lua-quickcheck` | no release | last commit 2022-01-30 | dormant; not a pick |
 
@@ -69,3 +69,5 @@ Before each refresh, check each pick for archive status, open advisories, and re
 - https://github.com/lunarmodules/luasocket/releases/tag/v3.1.0
 - https://raw.githubusercontent.com/lunarmodules/Penlight/master/CHANGELOG.md
 - https://github.com/luc-tielen/lua-quickcheck/commits/master
+- https://api.github.com/repos/luc-tielen/lua-quickcheck/commits?per_page=1 (committer date 2022-01-30)
+- https://www.inf.puc-rio.br/~roberto/lpeg/lpeg-1.1.0.tar.gz (LPeg 1.1.0 archive)

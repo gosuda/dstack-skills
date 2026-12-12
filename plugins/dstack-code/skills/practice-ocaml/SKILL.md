@@ -46,16 +46,19 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | Stale form | Current form | Since |
 |---|---|---|
 | `Option.get` on a value that may be `None` | `Option.Syntax` with `let*`, or `Option.value ~default` | 5.5 |
-| Hand loops for search and replace | `String.includes`, `String.replace_first`, `String.split_first` | 5.5 (unconfirmed on 2026-12-12) |
-| `List.split (List.map f l)` | `List.split_map f l` | 5.5 (unconfirmed on 2026-12-12) |
+| Hand loops for search and replace | `String.includes`, `String.replace_first`, `String.split_first` | 5.5 |
+| `List.split (List.map f l)` | `List.split_map f l` | 5.5 |
 | Shared `Array` values for fixed data | Store fixed data in an `'a iarray` after construction | 5.4 |
 | `Stdlib.compare` on complex values in `Base` code | Explicit comparison functions, such as `List.compare String.compare x y` | Base `v0.17.3` |
 | `Yojson` `Tuple` or `Variant` values, and `std` variants | `Yojson.Safe` non-`std` functions with standard objects, arrays, strings, and numbers | 3.0.0 |
 | Abbreviated `Cmdliner` names, restored with `CMDLINER_LEGACY_PREFIXES` | Exact command and option names with `Cmd.make`, `Cmd.info`, and `Cmd.eval'` | 2.0.0 |
-| `QCheck` names `pfloat`, `pos_float`, `Gen.opt` | `float_pos`, `float_neg`, `bytes_size_of`, `string_size_of` | 0.90; 0.91 |
+| `QCheck` names `pfloat`, `nfloat`, `pos_float`, `neg_float` | `float_pos`, `float_neg` | 0.90 |
+| `QCheck.Gen.opt` and `QCheck2.Gen.opt` | `Gen.option` | 0.90 |
 | New concurrent code on `Lwt` or `Async` | `Eio` with `Eio_main.run`, `Switch.run`, and explicit `Eio.Stdenv` capabilities | eio 1.7 |
 
 ## Check the work
+
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
 
 Run the project's `make`, `just`, or CI wrapper when one exists. Otherwise run these under `timeout`.
 
@@ -69,3 +72,13 @@ Name the `dune` alias under test, such as `dune runtest test`, instead of runnin
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/testing.md` | the task writes or repairs tests |

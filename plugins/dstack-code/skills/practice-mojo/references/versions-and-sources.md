@@ -59,3 +59,4 @@ Grounded on 2026-12-12.
 - https://raw.githubusercontent.com/modular/skills/main/mojo-syntax/SKILL.md
 - https://raw.githubusercontent.com/modular/skills/main/mojo-syntax/references/idiomatic-mojo.md
 - https://raw.githubusercontent.com/modular/modular/main/Mojo/docs/contributing/stdlib/code-style.md
+- https://docs.modular.com/mojo/tools/testing records the `mojo test` removal date (October 31, 2025)

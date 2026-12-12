@@ -1,4 +1,4 @@
-# Go Ecosystem & Tooling
+# Go ecosystem & tooling
 
 The `go` command *is* the build system, test runner, formatter-driver, dependency manager, and module-aware vet host. Reach for an external tool only where the stdlib genuinely stops. Know which third-party tools have become de-facto standards (`golangci-lint`, `gopls`, `delve`, `govulncheck`, `goreleaser`). Sort the rest into **CI vs local**. Treat `gccgo`, GOPATH-mode, and `golint` as **legacy**.
 
@@ -13,12 +13,12 @@ The `go` command *is* the build system, test runner, formatter-driver, dependenc
 - The `modernize` analyzer auto-rewrites old idioms (`interface{}`→`any`, manual min/max, `for i:=0;i<n` →range-over-int) and now lives in **`go fix`** [1.26], which gained more modernizers in 1.27; it still ships in gopls and as a golangci-lint linter (`modernize`).
 - Telemetry default is `local`, not off [1.23]. Counters are collected on-disk locally; *uploading* to telemetry.go.dev is strictly opt-in (`go telemetry on`). `gccgo` and GOPATH mode are legacy: assume gc + modules.
 
-## Table of Contents
+## Table of contents
 1. [The `go` command surface](#go-command)
 2. [`go env` and machine config](#go-env)
 3. [gopls: the language server](#gopls)
 4. [Formatting: gofmt, goimports, gofumpt](#formatting)
-5. [Linting: golangci-lint v2 & staticcheck](#linting)
+5. [Linting: gglint by default; golangci-lint where adopted](#linting)
 6. [The modernize analyzer & `go fix`](#modernize)
 7. [Debugging with `Delve`](#debugging)
 8. [Vulnerability scanning (govulncheck)](#vulnerability-scanning)
@@ -91,7 +91,7 @@ Traps: `go env -w` does **not** override a real environment variable already set
 `gopls` (v0.24.0) is the official LSP server, maintained by the Go team: it powers completion, go-to-definition, refactoring, and inline diagnostics in every editor. It is **not** something you invoke directly; your editor manages it. Install/update with `go install golang.org/x/tools/gopls@latest`.
 
 - It runs analyzers live: the same `vet` checks plus gopls-only ones (`unusedparams`, `fillstruct`, `unusedfunc`, `modernize`). Diagnostics you see in-editor are often *ahead* of CI.
-- MCP mode [verify]: recent gopls exposes its index over the Model Context Protocol so an agent can ask for definitions/references/diagnostics structurally instead of regex-grepping a tree. This is the right substrate for Go-aware agents: details and setup in [mcp-and-agents.md](mcp-and-agents.md#gopls-mcp).
+- MCP mode [verify]: recent gopls exposes its index over the Model Context Protocol so an agent can ask for definitions/references/diagnostics structurally instead of regex-grepping a tree. This is the right base for Go-aware agents: details and setup in [mcp-and-agents.md](mcp-and-agents.md#gopls-mcp).
 - It participates in [telemetry](#governance) (the editor opt-in prompt comes from gopls).
 
 Don't confuse gopls (interactive, editor-facing) with `golangci-lint` (batch, CI-facing): they overlap on analyzers but serve different moments. Debugger integration (DAP) is [`Delve`](#debugging), surfaced through gopls-adjacent editor plugins.
@@ -118,9 +118,9 @@ Pick gofumpt for new projects (it is gofmt-compatible, just stricter) and run it
 
 ---
 
-## Linting: golangci-lint v2 & staticcheck {#linting}
+## Linting: gglint by default; golangci-lint where adopted {#linting}
 
-`golangci-lint` is the de-facto meta-linter: it runs dozens of analyzers in parallel with shared type-checking and caching, so a hundred linters cost roughly one parse. v2 is the current major and **changed the config contract**.
+In projects that already use it, `golangci-lint` is the de-facto meta-linter: it runs dozens of analyzers in parallel with shared type-checking and caching, so a hundred linters cost roughly one parse. For new code the pick is `gglint` ([default lint gate](#lint-gglint)), not a new `golangci-lint` setup. v2 is the current major and **changed the config contract**.
 
 ```yaml
 # .golangci.yml — v2. The version key is mandatory; omit it and v2 refuses to run.
@@ -167,6 +167,16 @@ formatters: { enable: [gofumpt] }
 
 Pin the golangci-lint version in CI: its default linter set evolves between releases, so an unpinned `@latest` makes CI non-reproducible (new linters = new failures on unchanged code). `golint` is **archived** (use `revive` if you want a configurable style linter, or just `staticcheck`); standalone `errcheck`/`gosimple` are redundant with the bundle.
 
+### The default lint gate: `gglint` {#lint-gglint}
+
+For new code the pick is `gglint`, not a new `golangci-lint` setup: one binary whose 104-rule catalog runs through `go vet -vettool` (so the `go` command owns loading, parallelism, and caching), configured by `gglint.toml` with no plugin loading. Modes nest: `basic` (defects with evidence), `standard` (the default: rewrites plus the concurrency, lock, channel, context, and lifetime rules), `strict` (missing-proof-of-safety rules on top).
+
+```sh
+gglint run -format agent ./... # default scan; flags go before package patterns
+```
+
+Exit `0` is clean, `1` is findings, `2` is a usage or config error, `3` is a package-load or analyzer failure. Keep the repo invocation and policy unchanged when repairing findings; in a project that already uses `golangci-lint`, stay with its `.golangci.yml` (`version: "2"`) instead of migrating. Tokens, exceptions, and repairs: [gglint.md](gglint.md).
+
 ---
 
 ## The modernize analyzer & `go fix` {#modernize}
@@ -199,7 +209,7 @@ dlv exec ./bin/server          # debug an already-built binary
 
 ## Vulnerability scanning (govulncheck) {#vulnerability-scanning}
 
-`govulncheck` is the official supply-chain scanner. Its differentiator vs manifest scanners (`npm audit`, `pip-audit`): **call-graph analysis**: it reports a CVE only if your code can actually reach the vulnerable symbol, slashing false positives.
+`govulncheck` is the official supply-chain scanner. Its differentiator vs manifest scanners (`npm audit`, `pip-audit`): **call-graph analysis**: it reports a CVE only if your code can reach the vulnerable symbol, slashing false positives.
 
 ```bash
 go install golang.org/x/vuln/cmd/govulncheck@latest
@@ -389,7 +399,7 @@ Key points: `CGO_ENABLED=0` → fully static (required for `scratch`/distroless)
 | Guide | Use for |
 |---|---|
 | **Effective Go** (go.dev/doc/effective_go) | Idiom foundations, but predates modules/generics; supplement it. |
-| **Google Go Style Guide** (google.github.io/styleguide/go) | The most comprehensive public guide, with rationale per rule. |
+| **Google Go Style Guide** (google.github.io/styleguide/go) | A public guide with rationale per rule. |
 | **Uber Go Style Guide** (github.com/uber-go/guide) | Production-focused: interfaces, mutexes, goroutine lifecycle, functional options. |
 
 These cover the judgment a formatter can't enforce (naming, package design, when-to-interface). A synthesized, deduplicated view across all three is in [style-synthesis.md](style-synthesis.md), which also holds error-message and declaration conventions. Code-review standards flow from these guides.
@@ -418,9 +428,9 @@ These cover the judgment a formatter can't enforce (naming, package design, when
 |---|---|---|
 | `go` command (`build`/`test`/`vet`/`mod`/`work`/`tool`) | **Default** | Always: it's the platform |
 | `gopls` v0.24.0 | **Default** (Go team) | Editor LSP; agent MCP backend |
-| `golangci-lint` v2 | **De-facto standard** | CI lint gate (pin the version) |
+| `golangci-lint` v2 | **Where adopted** | CI lint gate in repos that already use it (pin the version); new code uses `gglint` |
 | `staticcheck` | **Default**, bundled in golangci-lint | Deep static analysis (incl. ex-gosimple/stylecheck) |
-| `gofumpt` | Active, stricter gofmt | New projects' formatter (via golangci-lint `formatters`) |
+| `gofumpt` | Active, stricter gofmt | New projects' formatter (via `gglint run -fix`; `golangci-lint formatters` only where adopted) |
 | `modernize` | Active; folded into `go fix` [1.26, more in 1.27] | Auto-migrate to modern idioms |
 | `govulncheck` | **Default** (Go team) | CVE gate, call-graph aware |
 | `delve` (dlv) v1.27.2 | **Default** debugger | Interactive debugging; `gdb` is not recommended |
@@ -441,7 +451,7 @@ These cover the judgment a formatter can't enforce (naming, package design, when
 
 | Ver | Tooling-relevant |
 |---|---|
-| **1.22** | `net/http` enhanced router (method + wildcard patterns); `go vet` checks `slog` key/value pairs; range-over-int; `math/rand/v2` |
+| **1.22** | `net/http` router (method + wildcard patterns); `go vet` checks `slog` key/value pairs; range-over-int; `math/rand/v2` |
 | **1.23** | `go telemetry` subcommand (default mode `local`, opt-in upload); generic `iter` ecosystem in `gopls` refactors; timer-leak advice obsolete |
 | **1.24** | **`go tool` directive** in `go.mod` (replaces `tools.go`); `go get -tool`; `testing/synctest` experiment; FIPS toolchain mode |
 | **1.25** | `go vet` flags `wg.Add` in new goroutine; `go.mod` `ignore` directive; flight recorder; container-aware `GOMAXPROCS` default |
@@ -473,7 +483,7 @@ These cover the judgment a formatter can't enforce (naming, package design, when
 
 ---
 
-## See Also {#see-also}
+## See also {#see-also}
 - [modules-and-dependencies.md](modules-and-dependencies.md): `go.mod`/`go.sum`, the `tool` directive, private modules
 - [debugging-and-diagnostics.md](debugging-and-diagnostics.md): `Delve`, GODEBUG, race detector, stack traces
 - [style-synthesis.md](style-synthesis.md): formatting/linting rationale, naming, error style

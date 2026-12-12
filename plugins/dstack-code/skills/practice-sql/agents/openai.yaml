@@ -1,3 +1,3 @@
 interface:
   display_name: "Practice SQL"
-  short_description: "Use when writing, reviewing, or refactoring SQL, PostgreSQL schema, or migration files."
+  short_description: "Use when writing, reviewing, or migrating SQL, schema, or migration files for any engine, including PostgreSQL, MySQL, MariaDB, SQLite, and SQL Server."

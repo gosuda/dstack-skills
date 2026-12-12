@@ -37,7 +37,7 @@ Grounded on 2026-12-12.
 - Each version was checked against the opam repository, and each project repository reported `archived=false`.
 - No opam advisory feed was found, so no advisory check is claimed.
 - `Base` and `Core` package metadata was read from the opam repository; the `Base` and `Core` READMEs are the source for the `Stdlib` replacement claims.
-- The `String` and `List` function claims in the What changed table are unconfirmed on 2026-12-12; the OCaml `5.5` manual pages were not reopened for this check.
+- The String (includes, replace_first, split_first) and List (split_map) additions in the What changed table were confirmed against the OCaml 5.5 manual pages on 2026-12-12; each carries a Since 5.5 tag.
 
 ## Interface and standard library facts
 

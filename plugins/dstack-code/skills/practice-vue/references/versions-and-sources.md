@@ -9,18 +9,18 @@ Shared TypeScript family tools (`node`, `typescript`, `vitest`, `pnpm`, `valibot
 | Item | Version | Released | Supported until | Source |
 |---|---|---|---|---|
 | `vue` | `3.5.47` | `2026-12-03` | no end date published; `3.4` ended `2024-09-03`; `2.7` ended `2023-12-31`; `3.5` line since `2024-09-03` | `https://endoflife.date/api/v1/products/vue/` |
-| `vue` pre-releases | `3.6.0-rc.19`, `3.6.0-beta.17`, `3.6.0-alpha.7` | `unconfirmed on 2026-12-12` | do not pin | `https://registry.npmjs.org/-/package/vue/dist-tags` |
+| `vue` pre-releases | `3.6.0-rc.19`, `3.6.0-beta.17`, `3.6.0-alpha.7` | `2026-12-11` (`rc.19`), `2026-06-24` (`beta.17`), `2025-12-12` (`alpha.7`) | do not pin | `https://registry.npmjs.org/-/package/vue/dist-tags` |
 | `nuxt` | `4.7.1` | `2026-11-30` | `6` months after `5.x` release; `3.x` ended `2026-07-31`; Node `^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0` | `https://nuxt.com/docs/4.x/community/roadmap` |
 | `vue-router` | `5.7.1` | `2026-12-11` | `unconfirmed on 2026-12-12`; Nuxt `4.7.1` depends on `^5.5.3` | `https://github.com/vuejs/router` |
 | `pinia` | `4.1.0` | `2026-10-14` | `unconfirmed on 2026-12-12`; Vue `2` support dropped in `2025` | `https://github.com/vuejs/pinia` |
-| `vue-tsc` | `3.4.1` | `2026-12-07` | `unconfirmed on 2026-12-12`; peer `typescript >=5.0.0`; running on TypeScript `7` is `unconfirmed on 2026-12-12` | `https://registry.npmjs.org/vue-tsc/latest` |
+| `vue-tsc` | `3.4.1` | `2026-12-07` | `unconfirmed on 2026-12-12`; peer `typescript >=5.0.0`; requires TypeScript `5` or `6` (or `@typescript/typescript6`), not TypeScript `7.0` (no `typescript/lib/tsc` JS API) | `https://registry.npmjs.org/vue-tsc/latest` |
 | `@vue/tsconfig` | `0.9.1` | `2026-03-24` | `unconfirmed on 2026-12-12` | `https://github.com/vuejs/tsconfig` |
-| `vite` | `8.4.2` | `2026-12-08` | `unconfirmed on 2026-12-12` | `https://vuejs.org/guide/scaling-up/tooling.md` |
+| `vite` | `8.4.2` | `2026-12-08` | current minor gets regular fixes; previous major latest minor and previous minor get important and security fixes; second-to-last major/minor get security fixes | `https://vite.dev/releases` |
 | `@vitejs/plugin-vue` | `6.1.1` | `2026-12-02` | `unconfirmed on 2026-12-12` | `https://vuejs.org/guide/scaling-up/tooling.md` |
 | `@vue/test-utils` | `2.6.0` | `2026-11-15` | `unconfirmed on 2026-12-12` | `https://github.com/vuejs/test-utils` |
 | `@nuxt/test-utils` | `4.5.0` | `2026-12-10` | `unconfirmed on 2026-12-12` | `https://github.com/nuxt/test-utils` |
-| `happy-dom` | `21.0.4` | `2026-10-20` | `unconfirmed on 2026-12-12`; default DOM environment of the Nuxt test environment | `https://nuxt.com/docs/4.x/getting-started/testing.md` |
-| `eslint` | `10.17.0` | `2026-12-11` | `unconfirmed on 2026-12-12`; `9.39.5` is on the `maintenance` tag | `https://registry.npmjs.org/eslint/latest` |
+| `happy-dom` | `21.0.4` | `2026-10-20` | supported DOM environment of the Nuxt test environment (choose `happy-dom` or `jsdom`); support window `unconfirmed on 2026-12-12` | `https://nuxt.com/docs/4.x/getting-started/testing.md` |
+| `eslint` | `10.17.0` | `2026-12-11` | current line (supported until 6 months after v11 GA); `v9.x` reached EOL on `2026-08-06` despite npm `maintenance` tag on `9.39.5` | `https://eslint.org/version-support/` |
 | `eslint-plugin-vue` | `10.13.0` | `2026-11-30` | `unconfirmed on 2026-12-12`; requires ESLint `^8.57.0 \|\| ^9.0.0 \|\| ^10.0.0` | `https://github.com/vuejs/eslint-plugin-vue` |
 | `@nuxt/eslint` | `1.17.0` | `2026-08-06` | `unconfirmed on 2026-12-12`; supports ESLint `v9` and `v10`, flat config only | `https://github.com/nuxt/eslint` |
 | `prettier` | `3.10.2` | `2026-12-03` | `unconfirmed on 2026-12-12`; formats Vue SFCs | `https://github.com/prettier/prettier` |
@@ -122,3 +122,17 @@ Whether an advisory touches the picked version was not checked for `nuxt`. Run `
 - https://endoflife.date/api/v1/products/nuxt/
 - https://github.com/vuejs/core/releases/tag/v3.5.47
 - https://github.com/nuxt/nuxt/releases/tag/v4.7.1
+- https://raw.githubusercontent.com/nuxt/nuxt/main/packages/nitro-server/src/runtime/server.ts
+- https://raw.githubusercontent.com/nuxt/nuxt/main/packages/nitro-server/src/runtime/diagnostics.ts
+- https://github.com/nuxt/nuxt/releases/tag/v4.6.0
+- https://eslint.org/version-support/
+- https://vite.dev/releases
+- https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/
+- https://github.com/vuejs/language-tools/blob/v3.4.1/packages/tsc/index.ts
+- https://blog.vuejs.org/posts/vue-3-2
+- https://blog.vuejs.org/posts/vue-3-3
+- https://nuxt.com/docs/4.x/api/utils/call-once
+- https://nuxt.com/docs/4.x/directory-structure/server
+- https://eslint.vuejs.org/rules/no-mutating-props.html
+- https://eslint.vuejs.org/rules/html-self-closing.html
+- https://eslint.vuejs.org/rules/require-default-prop.html

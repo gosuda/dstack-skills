@@ -9,7 +9,7 @@ This skill makes the agent write Scala 3 as the current compiler reads it, with 
 
 ## Before you write
 
-Read the project's own pins first: `build.sbt` for `scalaVersion` and `scalacOptions`, the sbt version file, `project/plugins.sbt`, `.scalafmt.conf`, `.scalafix.conf`, `.jvmopts`, and any `//> using` directive at the top of a source file. Scala 3.8 and later need JDK 17 or newer. The project's version wins over this skill; never raise a pin unasked. Grounded on 2026-12-12 against Scala 3.10.1.
+Read the project's own pins first: `build.sbt` for `scalaVersion` and `scalacOptions`, the sbt version file, `project/plugins.sbt`, `.scalafmt.conf`, `.scalafix.conf`, `.jvmopts`, and any `//> using` directive at the top of a source file. Scala 3.8 and later need JDK 17 or newer (<https://www.scala-lang.org/news/3.8/>; <https://docs.scala-lang.org/overviews/jdk-compatibility/overview.html>). The project's version wins over this skill; never raise a pin unasked. Grounded on 2026-12-12 against Scala 3.10.1.
 
 ## Picks for new code
 
@@ -71,6 +71,8 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
+On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+
 Run these under a timeout. A project's own scripts in `build.sbt` or a `Makefile` win. Type-check and lint are one step for Scala. Add `-Wall` to `scalacOptions` in `build.sbt` before you rely on it as a lint. To use Scalafix `RemoveUnused`, set `semanticdbEnabled := true` and add `-Wunused:imports` first; its sbt 2 plugin is `sbt-scalafix_sbt2_3`.
 
 sbt project:
@@ -94,3 +96,15 @@ To format, run `sbt scalafmtAll` or `scala-cli fmt .`, then run the check again;
 ## Keep this skill current
 
 These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+
+## Reach for more only when
+
+| File | Load when |
+|---|---|
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task needs a version pin, a release date, or a source URL |

@@ -1,44 +1,44 @@
-# Testing Patterns in Go
+# Testing patterns in Go
 
-Go's `testing` package + `go test` covers ~95% of real needs without a framework. The leverage is in the *deltas*: subtests that `t.Parallel` correctly, `t.Cleanup`/`t.Setenv`/`t.Chdir` semantics (and which can't run in parallel), `B.Loop` over `b.N`, `testing/synctest` for time-dependent code, and the coverage flags most people never reach for. Reach for testify when assertions get verbose; never reach for a *framework*.
+Go's `testing` package + `go test` covers ~95% of real needs without a framework. What matters are the deltas: subtests that `t.Parallel` correctly, `t.Cleanup`/`t.Setenv`/`t.Chdir` semantics (and which can't run in parallel), `B.Loop` over `b.N`, `testing/synctest` for time-dependent code, and the coverage flags most people never reach for. Reach for testify when assertions get verbose; never reach for a *framework*.
 
-The testing philosophy centers on state invariants (correctness is proven through state invariants, preconditions, and postconditions $\{P\} C \{Q\}$, never incidental execution traces) and ruthless empirical validation (test real systems end-to-end and use deterministic simulation over fragile mock echoes; tests must be resilient to internal refactoring while strictly asserting system behavior).
+The testing philosophy centers on state invariants (correctness is proven through state invariants, preconditions, and postconditions $\{P\} C \{Q\}$, never incidental execution traces) and empirical validation (test real systems end-to-end and use deterministic simulation over fragile mock echoes; tests must be resilient to internal refactoring while strictly asserting system behavior).
 
 > Source horizon: verified against Go **1.26.x** (stable) plus the **1.27** final release notes (GA 2026-08-19; stable patch 1.27.3 pinned in SKILL.md) for the `[1.27]` claims; an earlier pass (2026-06) used the RC notes. Version tags `[1.N]` mark the release a claim applies to. Written from primary sources (pkg.go.dev, release notes, Go blog).
 
 ## TL;DR: the modern deltas (read first)
 
 - `for b.Loop()` [1.24] is the new benchmark loop. The condition must be written *exactly* `b.Loop()`; the compiler keeps loop-body args/results alive (a `runtime.KeepAlive` transform on statements *syntactically inside the braces*), so dead-code elimination can't hollow out your benchmark. It auto-resets the timer on first call and stops it on the last. **Never mix it with a `b.N` loop.**
-- `testing/synctest` graduated [1.25] → stable [1.26]. `synctest.Test(t, func(*testing.T))` runs a "bubble" with a fake clock; `synctest.Wait()` blocks until every *other* goroutine in the bubble is durably blocked. The trap: **mutexes, I/O, and syscalls are NOT durably blocking**: a test that does a loopback `net.Dial` or grabs a global mutex never goes idle. Use `net.Pipe`.
+- `testing/synctest` became stable in [1.25]. `synctest.Test(t, func(*testing.T))` runs a "bubble" with a fake clock; `synctest.Wait()` blocks until every *other* goroutine in the bubble is durably blocked. The trap: **mutexes, I/O, and syscalls are NOT durably blocking**: a test that does a loopback `net.Dial` or grabs a global mutex never goes idle. Use `net.Pipe`.
 - `t.Setenv` is [1.17], `t.Cleanup` [1.14], `t.TempDir` [1.15]; only `t.Chdir`/`t.Context` are [1.24]. **`t.Setenv` and `t.Chdir` panic in a test that has called `t.Parallel` (or has a parallel ancestor)**; they mutate process-global state.
 - The [1.22] loop-variable change makes the old `tt := tt` copy redundant in `for _, tt := range tests`; but it is **not** a substitute for `t.Parallel` correctness, and it changed nothing for index-style `for i := 0; i < n; i++` loops (`go vet`'s `copylock` [1.24] now flags lock copies there).
 - Integration coverage [1.20]: `go build -cover` instruments a *binary*; set `GOCOVERDIR`, run it, then `go tool covdata`. Coverage is no longer test-only.
 - `go test` caches results keyed on inputs; a passing test that touches the network/clock can be served from cache and mask a regression. `-count=1` is the documented cache-buster.
 
-## Table of Contents
-1. [Table-Driven Tests](#table-driven)
-2. [Subtests and Parallel Execution](#subtests)
-3. [Deterministic Concurrency Testing](#synctest)
-4. [Test Helpers](#helpers)
+## Table of contents
+1. [Table-driven tests](#table-driven)
+2. [Subtests and parallel execution](#subtests)
+3. [Deterministic concurrency testing](#synctest)
+4. [Test helpers](#helpers)
 5. [Cleanup, TempDir, Setenv, Chdir](#fixtures)
 6. [TestMain and global setup](#testmain)
-7. [Mocking with Interfaces](#mocking)
-8. [HTTP Handler Testing](#http-testing)
-9. [Database Testing](#db-testing)
+7. [Mocking with interfaces](#mocking)
+8. [HTTP handler testing](#http-testing)
+9. [Database testing](#db-testing)
 10. [Benchmarks](#benchmarks)
-11. [Fuzz Testing](#fuzzing)
-12. [Golden Files](#golden-files)
-13. [Example Tests](#examples)
+11. [Fuzz testing](#fuzzing)
+12. [Golden files](#golden-files)
+13. [Example tests](#examples)
 14. [Coverage](#coverage)
-15. [Test Artifacts](#artifacts)
-16. [Integration Tests](#integration)
+15. [Test artifacts](#artifacts)
+16. [Integration tests](#integration)
 17. [stdlib vs testify](#libraries)
 18. [Version map](#versions)
 19. [What models get wrong](#stale)
 
 ---
 
-## Table-Driven Tests {#table-driven}
+## Table-driven tests {#table-driven}
 
 The canonical Go test shape. The value is *one assertion path, many cases*; a failure names the case, and `-run Name/case` reruns one.
 
@@ -83,13 +83,13 @@ Map keys become the subtest names, so no name field is needed. Use `Fatal` to st
 
 Expert points:
 - A `map` table gives randomized iteration order (surfaces order-dependence for free) but non-deterministic *output* order; use a slice when you need stable ordering or duplicate names.
-- **Assert error invariants, not boolean flags or strings**: A bare `wantErr: true` boolean is weak because any unintended error or recovered panic satisfies it. Conversely, matching `err.Error()` substrings is brittle: it pins incidental English phrasing, breaks across refactorings, and proves nothing about programmatic error handling. Always check error identity with `errors.Is` (for sentinels) or error structure with `errors.As` (for typed errors).
+- Assert error invariants, not boolean flags or strings: a bare `wantErr: true` boolean is weak because any unintended error or recovered panic satisfies it. Conversely, matching `err.Error()` substrings is brittle: it pins incidental English phrasing, breaks across refactorings, and proves nothing about programmatic error handling. Always check error identity with `errors.Is` (for sentinels) or error structure with `errors.As` (for typed errors).
 - `t.Fatal`/`Fatalf` calls `runtime.Goexit`; it must run on the **test goroutine**, so calling it from inside a spawned goroutine doesn't fail the test (it just kills that goroutine); send the error back over a channel or use `t.Error` from there.
 - Always include zero values, empty, nil, boundaries, and the error branch; a table with no `wantErr` case usually has an untested error path.
 
 ---
 
-## Subtests and Parallel Execution {#subtests}
+## Subtests and parallel execution {#subtests}
 
 ```go
 func TestUserService(t *testing.T) {
@@ -122,7 +122,7 @@ go test -parallel=4 ./...                            # cap concurrent t.Parallel
 
 ---
 
-## Deterministic Concurrency Testing {#synctest}
+## Deterministic concurrency testing {#synctest}
 
 `testing/synctest` makes time-dependent and goroutine-coordination tests **fast and deterministic** with no clock-injection interface and no `time.Sleep`-for-sync. Experimental in [1.24] (`synctest.Run`, behind `GOEXPERIMENT=synctest`); **stable [1.25]** as `synctest.Test(t, func(*testing.T))`; carried into [1.26].
 
@@ -165,7 +165,7 @@ See also [concurrency.md](concurrency.md) for synctest applied to channel/worker
 
 ---
 
-## Test Helpers {#helpers}
+## Test helpers {#helpers}
 
 ```go
 func assertEqual[T comparable](t *testing.T, got, want T) {
@@ -226,7 +226,7 @@ Expert points: `TestMain` is a *package-level* hook (one per test binary) for se
 
 ---
 
-## Mocking with Interfaces {#mocking}
+## Mocking with interfaces {#mocking}
 
 Define the interface **at the consumer**, keep it small, and prefer an in-memory stateful fake over a passive mock for anything under ~3 methods.
 
@@ -297,7 +297,7 @@ When to generate: for large interfaces or strict protocol sequences, `go.uber.or
 
 ---
 
-## HTTP Handler Testing {#http-testing}
+## HTTP handler testing {#http-testing}
 
 Two levels. Handler level calls the handler directly: no socket, synchronous, fast. Always assert status code, header invariants (e.g. `Content-Type`), and decode response bodies into structured domain types.
 
@@ -377,7 +377,7 @@ Expert points: `httptest.NewRequestWithContext` is [1.23]. `NewRecorder` skips t
 
 ---
 
-## Database Testing {#db-testing}
+## Database testing {#db-testing}
 
 Prefer a **real engine** (testcontainers-go, or a CI service container) over an in-memory SQL emulator; dialect drift (SQLite vs Postgres) silently passes tests that break in prod. Isolate parallel tests with a per-test schema or a rolled-back transaction, never a shared mutable table; register teardown via `t.Cleanup(func(){ container.Terminate(ctx) })`. `sqlmock` is brittle (asserts exact query strings); reserve it for *error-handling* paths you can't easily provoke against a live DB. Driver/migration patterns: [database.md](database.md). Full integration scaffolding: [Integration Tests](#integration).
 
@@ -415,9 +415,9 @@ go test -bench=BenchmarkMarshal -cpuprofile=cpu.out ./...
 
 ---
 
-## Fuzz Testing {#fuzzing}
+## Fuzz testing {#fuzzing}
 
-Native fuzzing landed **[1.18]** (`*testing.F`, `f.Add`, `f.Fuzz`). Seed the corpus, then assert an *invariant*; not a hardcoded output.
+Native fuzzing landed **[1.18]** (`*testing.F`, `f.Add`, `f.Fuzz`). Seed the corpus, then assert an invariant, not a hardcoded output.
 
 ```go
 func FuzzRoundTrip(f *testing.F) {
@@ -443,7 +443,7 @@ go test -run='^$' -fuzz=FuzzRoundTrip -fuzztime=30s ./pkg
 
 Expert points: fuzz arguments are limited to the supported types (`[]byte`, `string`, the numeric types, `bool`, `rune`); no structs/slices; pack structured inputs into `[]byte` and decode inside `f.Fuzz`. Without `-fuzz`, a `Fuzz` target runs only its **seed corpus** as a normal unit test (so seeds are regression tests). A crasher is written to `testdata/fuzz/<FuzzName>/` and **must be committed**: it then reproduces deterministically in CI without re-fuzzing. `-fuzz` runs **one target at a time**, so fuzzing isn't a CI default; gate it on a nightly/dedicated job. Property-based testing depth: [testing-advanced.md](testing-advanced.md#property-based).
 
-## Golden Files {#golden-files}
+## Golden files {#golden-files}
 
 `testdata/` as *input* is fine. A committed expected-output file as the *pass oracle* is not: `-update` overwrites the proof, so the test detects byte drift, not a user-visible fault, and fails on formatting refactors. Assert meaning instead, and keep saved output as an inspection/debugging aid only.
 
@@ -482,7 +482,7 @@ Expert points: `testdata/` is special; `go build`/`go test` ignore it, and the w
 
 ---
 
-## Example Tests {#examples}
+## Example tests {#examples}
 
 Examples are compiled, run, **and** checked against their `// Output:` comment. Treat that check as documentation quality, not behavior proof: it pins exact stdout, so a formatting-only change fails it while proving nothing about the values a caller actually receives. Keep the example for godoc, and pair it with a real test that asserts a semantic predicate on the parsed result.
 
@@ -522,9 +522,9 @@ go test -coverpkg=./... -coverprofile=cov.out ./...
 
 `-cover` prints a summary percentage per package. `cover -func` prints a per-function table; `cover -html` opens annotated source in a browser.
 
-**`-covermode`:** `set` (default; did-it-run booleans), `count` (hit counts), `atomic` (count, race-safe). **Use `atomic` whenever `-race` is on**; `count` mode's non-atomic counters are themselves data races. `-coverpkg` widens *instrumentation* to packages beyond the one under test (e.g. measure how much of `./internal/...` your handler tests exercise); without it you only see the test's own package.
+`-covermode` selects `set` (default; did-it-run booleans), `count` (hit counts), or `atomic` (count, race-safe). **Use `atomic` whenever `-race` is on**; `count` mode's non-atomic counters are themselves data races. `-coverpkg` widens *instrumentation* to packages beyond the one under test (e.g. measure how much of `./internal/...` your handler tests exercise); without it you only see the test's own package.
 
-Integration coverage of binaries [1.20]; coverage is no longer test-only:
+Integration coverage of binaries [1.20] (coverage is no longer test-only):
 
 ```bash
 go build -cover -o app.exe ./cmd/app
@@ -540,9 +540,9 @@ The build instruments the binary (by default, the main module's packages). Each 
 
 ---
 
-## Test Artifacts {#artifacts}
+## Test artifacts {#artifacts}
 
-**[1.26]** `t.ArtifactDir()` (on `T`, `B`, `F`) returns a per-test directory for output files (screenshots, debug dumps, captured payloads). With `go test -artifacts`, it lives under the test output dir and **persists**: without the flag it's a temp dir removed after the test. Repeated calls in the same (sub)test return the same path.
+[1.26] `t.ArtifactDir()` (on `T`, `B`, `F`) returns a per-test directory for output files (screenshots, debug dumps, captured payloads). With `go test -artifacts`, it lives under the test output dir and **persists**: without the flag it's a temp dir removed after the test. Repeated calls in the same (sub)test return the same path.
 
 ```go
 if err := os.WriteFile(filepath.Join(t.ArtifactDir(), "response.json"), body, 0o644); err != nil {
@@ -554,7 +554,7 @@ Pair with `t.Attr(key, value)` [1.25] to emit CI-readable test metadata, and `t.
 
 ---
 
-## Integration Tests {#integration}
+## Integration tests {#integration}
 
 ```go
 //go:build integration
@@ -577,7 +577,7 @@ Test organization:
 - `package foo` in `*_test.go` → **white-box** (can touch unexported identifiers).
 - `package foo_test` in the same dir → **black-box** (only the public API; the documented default for most packages). You can have *both* files in one directory.
 - `testdata/` → fixtures, ignored by the toolchain; cwd during tests is the package dir.
-- `TestMain` → one-time package-level setup ([above](#testmain)).
+- `TestMain` → one-time package-level setup ([TestMain and global setup](#testmain)).
 
 ---
 
@@ -607,7 +607,7 @@ Rule of thumb: stdlib for control flow and `t.Run`; `go-cmp` for equality; `test
 | **[1.18]** | Native fuzzing (`*testing.F`, `f.Add`, `f.Fuzz`); generics (typed test helpers) |
 | **[1.20]** | `go build -cover` + `go tool covdata` (integration coverage of binaries) |
 | **[1.21]** | `testing.Testing()` (am I running under `go test`?) |
-| **[1.22]** | Loop-variable per-iteration scoping (kills `tt := tt`); enhanced `ServeMux` routing eases handler tests |
+| **[1.22]** | Loop-variable per-iteration scoping (kills `tt := tt`); `ServeMux` method and wildcard routing eases handler tests |
 | **[1.23]** | `httptest.NewRequestWithContext`; timers GC'd unreferenced (old `time.After` leak advice stale) |
 | **[1.24]** | `for b.Loop()`; `t.Chdir`/`t.Context`; `testing/synctest` (experimental, `GOEXPERIMENT=synctest`); `tool` directives in go.mod; `tests` vet analyzer; `copylock` flags 3-clause-loop lock copies |
 | **[1.25]** | `testing/synctest` **stable** (`synctest.Test`/`Wait`); `t.Output`, `t.Attr` |
@@ -618,19 +618,19 @@ Rule of thumb: stdlib for control flow and `t.Run`; `go-cmp` for equality; `test
 
 ## What models get wrong {#stale}
 
-1. Claiming `t.Setenv`/`t.Cleanup`/`t.TempDir` are all "[1.24]"; only `t.Chdir`/`t.Context` are; `Cleanup` [1.14], `TempDir` [1.15], `Setenv` [1.17].
-2. Calling `t.Setenv` or `t.Chdir` in a test that also calls `t.Parallel`; it **panics** (process-global state).
-3. Still writing `tt := tt` before `t.Parallel()` in a `range` loop; redundant since [1.22]; but assuming [1.22] also fixed C-style `for i := 0; i < n; i++` (it didn't).
-4. Treating `b.Loop()` as cosmetic over `b.N`; it changes timer handling, prevents DCE, and runs the body once per `-count`. And **mixing** `b.Loop()` with a `b.N` loop.
-5. Writing the `b.Loop()` condition indirectly (assigning it to a variable); defeats the compiler's KeepAlive transform.
-6. Using `synctest` with loopback `net.Dial` or a global mutex and wondering why it hangs; those aren't durably blocking; use `net.Pipe`.
-7. Calling `t.Run`/`t.Parallel` *inside* a `synctest` bubble; forbidden.
-8. Forgetting `synctest.Wait()` between a bubble write and read; `-race` reports it as a data race.
-9. Calling `t.Fatal` from a spawned goroutine; it only `Goexit`s that goroutine, not failing the test; send the error back to the test goroutine.
-10. Tearing down shared resources via parent `defer`/inline code with parallel subtests; runs before the children; use `t.Cleanup`.
+1. Claiming `t.Setenv`/`t.Cleanup`/`t.TempDir` are all "[1.24]": only `t.Chdir`/`t.Context` are; `Cleanup` [1.14], `TempDir` [1.15], `Setenv` [1.17].
+2. Calling `t.Setenv` or `t.Chdir` in a test that also calls `t.Parallel`: it **panics** (process-global state).
+3. Still writing `tt := tt` before `t.Parallel()` in a `range` loop: redundant since [1.22]; but assuming [1.22] also fixed C-style `for i := 0; i < n; i++` (it didn't).
+4. Treating `b.Loop()` as cosmetic over `b.N`: it changes timer handling, prevents DCE, and runs the body once per `-count`. And **mixing** `b.Loop()` with a `b.N` loop.
+5. Writing the `b.Loop()` condition indirectly (assigning it to a variable): defeats the compiler's KeepAlive transform.
+6. Using `synctest` with loopback `net.Dial` or a global mutex and wondering why it hangs: those aren't durably blocking; use `net.Pipe`.
+7. Calling `t.Run`/`t.Parallel` *inside* a `synctest` bubble: forbidden.
+8. Forgetting `synctest.Wait()` between a bubble write and read: `-race` reports it as a data race.
+9. Calling `t.Fatal` from a spawned goroutine: it only `Goexit`s that goroutine, not failing the test; send the error back to the test goroutine.
+10. Tearing down shared resources via parent `defer`/inline code with parallel subtests: runs before the children; use `t.Cleanup`.
 11. `reflect.DeepEqual` for test equality instead of `cmp.Diff` (no diff, surprising NaN/unexported behavior).
-12. Running `-race` with `-covermode=count`; the counters race; use `atomic`.
-13. Relying on cached `go test` results for tests that touch the clock/network; use `-count=1`.
+12. Running `-race` with `-covermode=count`: the counters race; use `atomic`.
+13. Relying on cached `go test` results for tests that touch the clock/network: use `-count=1`.
 14. Asserting on `ResponseRecorder.Code` (defaults to 200) instead of `Result().StatusCode`.
 15. A fuzz target with no `// Output`-style invariant, or not committing the `testdata/fuzz/` crasher (so CI can't reproduce it).
 16. Reaching for `testify/suite` or Ginkgo when `t.Run` + table tests + `go-cmp` suffice.
@@ -639,13 +639,13 @@ Rule of thumb: stdlib for control flow and `t.Run`; `go-cmp` for equality; `test
 
 ---
 
-## See Also {#see-also}
+## See also {#see-also}
 
-- [testing-advanced.md](testing-advanced.md); fuzzing depth, property-based testing, mocking strategies, test architecture, load/chaos
-- [concurrency.md](concurrency.md); `synctest` for channel/worker patterns, goroutine lifecycle
-- [debugging-and-diagnostics.md](debugging-and-diagnostics.md); race detector internals, `dlv`
-- [performance.md](performance.md#benchmarking); benchmark statistics, `benchstat`, profiling
-- [http-and-apis.md](http-and-apis.md); server/client config behind `httptest`
+- [testing-advanced.md](testing-advanced.md): fuzzing depth, property-based testing, mocking strategies, test architecture, load/chaos
+- [concurrency.md](concurrency.md): `synctest` for channel/worker patterns, goroutine lifecycle
+- [debugging-and-diagnostics.md](debugging-and-diagnostics.md): race detector internals, `dlv`
+- [performance.md](performance.md#benchmarking): benchmark statistics, `benchstat`, profiling
+- [http-and-apis.md](http-and-apis.md): server/client config behind `httptest`
 
 ## Sources {#sources}
 

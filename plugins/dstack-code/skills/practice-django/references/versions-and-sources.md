@@ -26,17 +26,17 @@ Each pick was checked on 2026-12-12 against PyPI release metadata, GitHub archiv
 | `django-stubs` | `6.1.3` | 2026-12-05 | `django-types` | Supports Django `5.2`, `6.0`, `6.1`; required by `ty`. |
 | `pytest` + `pytest-django` | `9.2.0` / `4.14.0` | 2026-10-27 / 2026-08-10 | `manage.py test` | 0 advisories on both. |
 | `hypothesis` | `6.173.2` | 2026-12-11 | Ad hoc edge fixtures | 0 advisories. |
-| `django-ninja` | `1.8.0` | 2026-11-08 | `djangorestframework` (`3.18.3`) | Supports Django `6.1`; 2 historical advisories patched by `1.7.3`. |
-| `pydantic-settings` | `2.16.4` | 2026-12-03 | `django-environ` (`0.14.0`), `python-dotenv` | 1 historical advisory patched in `2.14.2`. |
+| `django-ninja` | `1.8.0` | 2026-11-08 | `djangorestframework` (`3.18.3`) | Supports Django `6.1` (PyPI classifier); no advisories in OSV or the GitHub advisory database for any version. |
+| `pydantic-settings` | `2.16.4` | 2026-12-03 | `django-environ` (`0.14.0`), `python-dotenv` | One advisory, GHSA-4xgf-cpjx-pc3j (affects `2.12.0` to `2.14.2`, fixed in `2.14.2`); none at `2.16.4`. |
 | `psycopg` + `psycopg-pool` | `3.3.10` / `3.3.4` | 2026-12-08 | `psycopg2` (`2.9.13`) | Django's recommended driver. |
 | `argon2-cffi` | `25.1.0` | 2025-06-03 | Default PBKDF2, `bcrypt` | Installed via `django[argon2]`. |
-| `granian` | `2.8.10` | 2026-12-03 | `gunicorn` (`27.0.1`), `uvicorn` (`0.56.0`, Beta), `daphne`, `uwsgi` | 4 historical advisories patched by `2.8.6`. |
+| `granian` | `2.8.10` | 2026-12-03 | `gunicorn` (`27.0.1`), `uvicorn` (`0.56.0`, Beta), `daphne`, `uwsgi` | Two advisories, GHSA-f5p7-9fr5-8jmj and GHSA-vrg7-482j-p6f6 (OSV also lists PYSEC-2026-2502 and PYSEC-2026-2503), all fixed in `2.7.4`; none at `2.8.10`. |
 | `django.tasks` + `huey` | `3.5.5` | 2026-12-11 | `celery` (`5.7.0`) | `HueyBackend` for Django `6.0+` `TASKS`; `django-tasks-db` `0.13.0` and `django-tasks-rq` `0.12.0` remain PyPI Beta. |
 | `whitenoise` | `6.12.0` | 2026-02-27 | Unhashed static serving | Integrates with `STORAGES`. |
 | `django-storages` | `1.14.6` | 2025-04-02 | Custom S3 / GCS wrappers | |
 | `django-allauth` | `65.23.1` | 2026-12-04 | Custom OAuth / account views | Supports Django `6.1`. |
 | `django-cors-headers` | `4.9.0` | 2025-09-18 | Custom CORS middleware | |
-| `django-debug-toolbar` | `9.0.0` | 2026-12-07 | Ad hoc query printing | Supports Django `6.1`; 1 historical advisory patched in `3.2.1`. |
+| `django-debug-toolbar` | `9.0.0` | 2026-12-07 | Ad hoc query printing | Supports Django `6.1`; one advisory, GHSA-pghf-347x-c2gj (OSV alias PYSEC-2021-10), fixed in `1.11.1`, `2.2.1`, and `3.2.1`; none affects `9.0.0`. |
 | `django-upgrade` | `1.33.0` | 2026-10-02 | Manual deprecation edits | Targets up to Django `6.1` since `1.31.0`. |
 
 The Python tool versions (`uv`, `ruff`, `ty`, `pytest`) live in `practice-python/references/versions-and-sources.md`.
@@ -44,7 +44,7 @@ The Python tool versions (`uv`, `ruff`, `ty`, `pytest`) live in `practice-python
 ## Maintenance checks
 
 - Recheck each pick for archive status, open advisories, and Django `6.x` support before refreshing.
-- `ruff` `DJ` rules: `DJ001` (no `null=True` on string fields), `DJ003` (no `locals()` in `render()`), `DJ006` / `DJ007` (no `exclude` or `__all__` on `ModelForm`), `DJ008` (`__str__` on models), `DJ012` (model body ordering), `DJ013` (`@receiver` outermost).
+- `ruff` `DJ` rules maintained here: `DJ008` (`__str__` on models), `DJ012` (model body ordering), `DJ013` (`@receiver` outermost).
 - `ty` Django support infers field types, `null=True`, automatic `id` / `pk`, forward `ForeignKey` / `OneToOneField` and `<field>_id`, `get_<field>_display()`, `get_next_by_<field>()`, and `Meta` overrides.
 - Standard layout: `config/` holding `__init__.py`, `asgi.py`, `settings.py`, `urls.py`, `wsgi.py`; each app holding `admin.py`, `apps.py`, `migrations/`, `models.py`, `tasks.py`, `tests/`, `urls.py`, `views.py`.
 

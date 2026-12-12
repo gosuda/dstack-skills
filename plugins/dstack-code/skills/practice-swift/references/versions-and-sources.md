@@ -18,8 +18,7 @@ Grounded on 2026-12-12.
 
 ## Maintenance checks for picks
 
-- `typelift/SwiftCheck` is unmaintained: it still uses Travis CI and Carthage (https://github.com/typelift/SwiftCheck).
-- On 2026-12-12 no single third-party QuickCheck library had broad stable adoption; the picks rely on Swift Testing's `@Test(arguments:)`.
+- On 2026-12-12 no single third-party QuickCheck library had broad stable adoption; the picks rely on Swift Testing's `@Test(arguments:)`. (unconfirmed on 2026-12-12)
 
 ## Sources
 

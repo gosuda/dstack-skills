@@ -2,7 +2,7 @@
 
 Go makes concurrency cheap to start and hard to get right. The signal is in lifecycle, not syntax: every goroutine needs a reachable exit on *every* caller path (early return, error, cancellation). A goroutine blocked forever on a channel/lock the program can no longer reach is a leak: the runtime counts it as alive, so it's never collected. Modern stdlib has absorbed most hand-rolled patterns (`WaitGroup.Go` [1.25], `OnceValue` [1.21], typed atomics [1.19], `testing/synctest` [1.25], a `goroutineleak` profile [1.26]); reach for `golang.org/x/sync` only when stdlib runs out.
 
-> Source horizon: verified against Go **1.26.x** (stable) + **1.27 RC** notes, 2026-06, before general availability. Go 1.27 has since gone GA (2026-08-19, current pin in SKILL.md) and the 1.27 row was checked against the final notes. Version tags `[1.N]` mark the release a claim applies to.
+> Source horizon: verified against Go **1.26.x** (stable) + **1.27 RC** notes, 2026-06, before general availability. Go 1.27 has since gone GA (2026-08-19) and the 1.27 row was checked against the final notes. Version tags `[1.N]` mark the release a claim applies to.
 
 ## TL;DR: the modern deltas (read first)
 
@@ -96,7 +96,7 @@ go func() {
 }()
 ```
 
-`sourcegraph/conc` (`conc.WaitGroup`) recovers panics and re-panics them on `Wait`; `errgroup` does the same (see [#errgroup](#errgroup)). Plain `sync.WaitGroup.Go` does **not**; wrap the body yourself if `f` can panic.
+`errgroup` does not recover either: its `Wait` does not re-raise a child panic (see [#errgroup](#errgroup)). Plain `sync.WaitGroup.Go` does **not** recover; wrap the body yourself if `f` can panic.
 
 ---
 
@@ -159,7 +159,7 @@ A buffer **never fixes a logic race**: it delays/hides blocking and can mask a m
 
 A send or receive on a `nil` channel blocks forever, which you can use *intentionally* in `select` to disable a case (set a channel var to `nil` to take it out of consideration). Receiving from a closed channel returns the zero value immediately with `ok==false`; sending on a closed channel, closing a closed channel, or closing a `nil` channel all panic.
 
-### Or-Done: bail when the consumer stops
+### Or-done: bail when the consumer stops
 The inner `select` is the load-bearing part: without it the goroutine leaks if `out` stops being read.
 
 ```go
@@ -267,12 +267,12 @@ func processAll(ctx context.Context, items []Item) error {
 }
 ```
 
-**Key behaviors:**
+Key behaviors:
 - `Wait` returns the **first** non-nil error and blocks until all goroutines finish.
 - `WithContext` cancels the derived ctx on first error **or when `Wait` returns**: using that ctx after `Wait` (e.g. for cleanup) is a stale-ctx bug.
 - `SetLimit(n)`: `n<0` = unlimited, `0` = blocks all; **panics if changed while goroutines are active**. `TryGo(f) bool` starts only if below the limit (use instead of `Go` when you don't want to block).
 - Zero `Group` is valid (no limit, no cancel). `SetLimit` is **per-group**: for a limit shared across call-sites use one `x/sync/semaphore`.
-- **`Wait` propagates child panics** rather than crashing the process or swallowing them: a panic in a `Go`/`TryGo` body is re-raised from `Wait` (and `runtime.Goexit` in a child triggers `Goexit` in `Wait`). Recover at the `Wait` site if you want it as an error. `[verify]` the exact `x/sync` tag that introduced panic propagation: confirmed present in current `x/sync`, introducing version not pinned.
+- **`Wait` does not re-raise child panics.** A panic in a `Go` or `TryGo` body is not caught by the group, so it crashes the process unless the body recovers. Recover inside the body when the work can panic; the x/sync v0.25.0 `Group.Go` comment gives the reasons.
 
 A worker returning `ctx.Err()` cancels its own siblings. A worker that should *not* abort the group on cancellation must swallow `context.Canceled`:
 
@@ -289,7 +289,7 @@ g.Go(func() error {
 })
 ```
 
-You **cannot `select` on `g.Wait()`**: for long-lived daemons or select-based coordination, raw channels + `WaitGroup` are clearer (errgroup saves no lines there). errgroup's panic re-raise is also why it's safer than bare `WaitGroup.Go` for work that might panic.
+You **cannot `select` on `g.Wait()`**: for long-lived daemons or select-based coordination, raw channels + `WaitGroup` are clearer (errgroup saves no lines there). Neither primitive makes panicking work safe: recover inside the body.
 
 ### Collecting results
 Each goroutine writing a **unique slice index** needs no mutex (disjoint memory):
@@ -360,9 +360,9 @@ func pool[J, R any](ctx context.Context, n int, jobs <-chan J, do func(context.C
 }
 ```
 
-Pool sizing: CPU-bound ⇒ `n ≈ runtime.GOMAXPROCS(0)`; I/O-bound ⇒ higher (tune to downstream concurrency limit). **[1.25+] `GOMAXPROCS` is container-aware** on Linux and updates at runtime as limits change, so hardcoding `runtime.NumCPU()` over-provisions in containers; read `GOMAXPROCS(0)` or let it adapt (`runtime.SetDefaultGOMAXPROCS()` re-enables default after an override; disable via `GODEBUG=containermaxprocs=0`). On Go 1.25+, prefer this stdlib runtime support; perform no new `uber-go/automaxprocs` installs (`go.uber.org/automaxprocs` v1.6.0 is historical context for legacy Go < 1.25 only). See [cloud-native.md](cloud-native.md#containers).
+Pool sizing: CPU-bound ⇒ `n ≈ runtime.GOMAXPROCS(0)`; I/O-bound ⇒ higher (tune to downstream concurrency limit). **[1.25+] `GOMAXPROCS` is container-aware** on Linux and updates at runtime as limits change, so hardcoding `runtime.NumCPU()` over-provisions in containers; read `GOMAXPROCS(0)` or let it adapt (`runtime.SetDefaultGOMAXPROCS()` re-enables default after an override; disable via `GODEBUG=containermaxprocs=0`). On Go 1.25+, prefer this stdlib runtime support; do not add `go.uber.org/automaxprocs` (v1.6.0 applies only to Go < 1.25). See [cloud-native.md](cloud-native.md#containers).
 
-**Don't fan out trivial work.** Channel send/recv + scheduler context-switch overhead exceeds the win for cheap, CPU-bound units; fan-out only pays when units are I/O-bound or take more than ~1 ms of CPU. Otherwise a sequential loop is faster.
+Don't fan out trivial work. Channel send/recv + scheduler context-switch overhead exceeds the win for cheap, CPU-bound units; fan-out only pays when units are I/O-bound or take more than ~1 ms of CPU. Otherwise a sequential loop is faster.
 
 ---
 
@@ -533,9 +533,26 @@ The Go memory model defines visibility via **happens-before** edges; atomic oper
 5. Send/close on closed channel; double close: panic. Only the sender closes, once.
 6. `WaitGroup.Add` after the goroutine started / concurrent with `Wait`: `go vet waitgroup` [1.25] catches the common form; `WaitGroup.Go` makes it unrepresentable.
 
-**`sync.Map` vs `map`+`RWMutex`.** [1.24] reimplemented `sync.Map` over a concurrent hash-trie (lock-free reads via atomic pointer traversal, per-node mutex on writes, lazy growth), *removing the old read-promotion warm-up* and sharply improving disjoint-key and adversarial alloc/delete workloads. The use-case guidance is unchanged (verbatim from the docs): use `sync.Map` **only** when (1) a key is written once and read many (grow-only caches) or (2) goroutines operate on **disjoint key sets**. For everything else (mixed read/write on shared keys, or you need `len()`/consistent iteration), a plain `map`+`RWMutex` is faster, type-safe, and clearer (`sync.Map.Range` is **not** a snapshot). `Clear` exists [1.23]. For a typed high-contention map, `github.com/puzpuzpuz/xsync/v4` (v4.5.0) `Map[K, V]` via `NewMap[K, V]()` often beats stdlib (`MapOf` is a deprecated alias in v4).
+`sync.Map` vs `map`+`RWMutex`. [1.24] reimplemented `sync.Map` over a concurrent hash-trie (lock-free reads via atomic pointer traversal, per-node mutex on writes, lazy growth), *removing the old read-promotion warm-up* and sharply improving disjoint-key and adversarial alloc/delete workloads. The use-case guidance is unchanged (verbatim from the docs): use `sync.Map` **only** when (1) a key is written once and read many (grow-only caches) or (2) goroutines operate on **disjoint key sets**. For everything else (mixed read/write on shared keys, or you need `len()`/consistent iteration), a plain `map`+`RWMutex` is faster, type-safe, and clearer (`sync.Map.Range` is **not** a snapshot). `Clear` exists [1.23]. For a typed high-contention map, `github.com/puzpuzpuz/xsync/v4` (v4.5.0) `Map[K, V]` via `NewMap[K, V]()` often beats stdlib (`MapOf` is a deprecated alias in v4).
 
-**`-race` detector:** dynamic happens-before: **no false positives** (a reported race is real), **many false negatives** (only sees executed paths and the interleavings that actually occurred). ~5-10× CPU/memory; run in CI (`go test -race ./...`), canary in prod, not default. It detects **neither deadlocks nor leaks** (separate: the runtime all-asleep deadlock detector; `goleak`/`goroutineleak` profile). `synctest`'s `Wait` is a synchronization edge the detector understands; combine `-race` with synctest. Full workflow: [debugging-and-diagnostics.md](debugging-and-diagnostics.md#race-detector).
+`-race` detector: dynamic happens-before: **no false positives** (a reported race is real), **many false negatives** (only sees executed paths and the interleavings that occurred). ~5-10× CPU/memory; run in CI (`go test -race ./...`), canary in prod, not default. It detects **neither deadlocks nor leaks** (separate: the runtime all-asleep deadlock detector; `goleak`/`goroutineleak` profile). `synctest`'s `Wait` is a synchronization edge the detector understands; combine `-race` with synctest. Full workflow: [debugging-and-diagnostics.md](debugging-and-diagnostics.md#race-detector).
+
+### Hazard to detector index {#hazard-detectors}
+
+Each row pairs a hazard above with the check that fires on it and the case the check still misses. Finding tokens use the `rule` or `rule:check` form (for example `chanstate:doubleclose`); run `gglint rules -selected` in the repo to confirm which fire under its config.
+
+| Hazard (unsafe form) | Safe form | Detector | Still missed |
+|---|---|---|---|
+| Data race on shared state (classes 1, 3, 4) | One synchronization edge per access: channel op, mutex, typed atomic, `WaitGroup` | `go test -race ./...` (`WARNING: DATA RACE`); `gglint gorace`; `gglint tparallel` for parallel-subtest misuse | Unexercised paths and interleavings; logical and ordering races; `-race` finds neither deadlocks nor leaks |
+| Lock copied by value | Pass pointers; never copy a `Mutex`, `RWMutex`, or `WaitGroup` after first use | `go vet copylocks`; `gglint copylocks` | Copies hidden behind type conversions still need review |
+| `WaitGroup` misuse (class 6, mistake 22) | `WaitGroup.Go`; never `Add` inside the goroutine | `go vet waitgroup`; `gglint wgstate`, `waitgroup`, `modernize:waitgroupgo`; `staticcheck:SA2000` (`Add` inside the goroutine) | `wgstate` skips goroutines that run a named function, so prefer `WaitGroup.Go` to make the class unrepresentable |
+| Lost or dropped cancel | `defer cancel()` in the creating scope; thread `ctx` as the first parameter | `go vet lostcancel`; `gglint lostcancel`, `ctxflow`; `noctx` and `contextcheck` only in `strict` | Deferred cancels of returned contexts and `WithoutCancel` escapes need review |
+| Goroutine leak (mistakes 1 to 3) | One reachable exit per goroutine on every path: `ctx.Done()` arm, drained channel, or bounded buffer | `goleak` (`VerifyTestMain` or `VerifyNone`); the `goroutineleak` profile (`/debug/pprof/goroutineleak`); `gglint goroutine` (`strict`), `testinggoroutine`, `staticcheck:SA2002` | `goleak` is confused by `t.Parallel` (use `VerifyTestMain`); the profile misses leaks reachable via globals or runnable locals |
+| Send or receive that can block forever (mistake 2, 3) | Buffer-of-one for result channels, or a `select` with a `ctx.Done()` arm | `gglint chanstate`, `chanblock` (`strict`) | `chanstate` reasons only about channels the function declares |
+| Double close or close from the wrong side (class 5) | Only the sender closes, once | `gglint chanstate:doubleclose` | Cross-function close ownership still needs the sender-closes-once discipline |
+| `time.After` in a loop (mistake 11) | Reuse one `Timer` with `Reset` when the semantics need it; otherwise plain `select` | `gglint timeafter` | On `go 1.23+` modules the old timer leak is gone, so the finding is churn rather than a leak |
+| Spin without waiting or advancing | Block in `select` (no bare `default` in a loop) or advance the state every iteration | `gglint spin` (five shapes; test files are skipped) | Loops in `_test.go` files are not checked |
+| Atomic misuse and misaligned args (mistake 9) | Typed atomics (`atomic.Int64`); `atomic.Pointer[T]` instead of `unsafe.Pointer` CAS | `go vet atomic`; `gglint atomic`, `atomicalign` | Review `unsafe` paths by hand; the typed wrappers are the fix |
 
 ---
 
@@ -556,7 +573,9 @@ func TestTimeout(t *testing.T) {
         start := time.Now() // fake clock starts 2000-01-01 00:00 UTC
         ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
         defer cancel()
-        <-ctx.Done()
+        if err := AwaitReply(ctx); !errors.Is(err, context.DeadlineExceeded) {
+            t.Fatalf("got err %v, want context.DeadlineExceeded", err)
+        }
         if time.Since(start) != time.Minute { // exactly 1m on the fake clock
             t.Fatalf("got %v", time.Since(start))
         }
@@ -596,12 +615,12 @@ Use for timeouts/retries/backoff, `context.AfterFunc`, tickers, cache expiry: an
 | `sync.Map` (HashTrieMap [1.24]) | Specialized | Grow-only or disjoint-key only; else `map`+`RWMutex` |
 | `github.com/puzpuzpuz/xsync/v4` `Map` (v4.5.0) | Active | Typed, very-high-contention concurrent map (`MapOf` is deprecated alias) |
 | `testing/synctest` [1.25] | **Default** for time-dep tests | Deterministic timeouts/tickers/cancellation |
-| `go.uber.org/goleak` | Active | Test-time leak gate (`VerifyTestMain` if `t.Parallel`) |
+| `go.uber.org/goleak` | Last tag v1.3.0 (2023-10-24) | Test-time leak gate (`VerifyTestMain` if `t.Parallel`) |
 | `goroutineleak` pprof profile [1.26 exp/1.27 GA] | New, runtime-native | Production/test leak hunt |
 | `go.uber.org/ratelimit` | Active | Evenly-spaced (leaky-bucket) output, no bursts |
-| `sourcegraph/conc` | Active | Panic-safe `WaitGroup`/pools if you prefer its ergonomics |
+| `sourcegraph/conc` | unconfirmed on 2026-12-12 | `WaitGroup` and pool helpers if you prefer its ergonomics |
 
-`golang.org/x/sync`, `golang.org/x/time` are official subrepos versioned **separately** from the toolchain (not under the Go 1 compatibility lock): `go get` them. `[verify]` exact latest semantic tags of `x/sync`/`x/time`/`goleak` at use time; APIs above are current.
+`golang.org/x/sync`, `golang.org/x/time` are official subrepos versioned **separately** from the toolchain (not under the Go 1 compatibility lock): `go get` them. Latest tags checked on 2026-12-12 via the module proxy: `golang.org/x/sync` v0.25.0, `golang.org/x/time` v0.16.0, `go.uber.org/goleak` v1.3.0.
 
 ---
 
@@ -666,7 +685,7 @@ Use for timeouts/retries/backoff, `context.AfterFunc`, tickers, cache expiry: an
 
 ## See also {#see-also}
 
-- [errors-and-resilience.md](errors-and-resilience.md#panic-recovery): panic recovery rules, `errgroup` re-panic, timeouts/`Cause`
+- [errors-and-resilience.md](errors-and-resilience.md#panic-recovery): panic recovery rules, timeouts/`Cause`
 - [performance.md](performance.md): goroutine profiling, `sync.Pool`, scheduler overhead
 - [data-structures-and-caching.md](data-structures-and-caching.md#concurrent-maps): sharded map vs `sync.Map`, LRU, singleflight cache layer
 - [testing-advanced.md](testing-advanced.md#goroutine-leaks): `goleak` setup, `synctest` patterns
@@ -681,3 +700,4 @@ Use for timeouts/retries/backoff, `context.AfterFunc`, tickers, cache expiry: an
 - go.dev/blog/{pipelines, synctest, loopvar-preview}; go.dev/blog/context
 - Accepted proposals/CLs: `WaitGroup.Go` (#63796); `sync.Map`→HashTrieMap (#70683, CL 608335); synctest (#67434, #73567); loopvar (#60078); errgroup `SetLimit`/`TryGo` (CL 405174); `goroutineleak` profile (1.26/1.27 notes)
 - go.uber.org/goleak; github.com/puzpuzpuz/xsync/v4 (v4.5.0); sourcegraph/conc
+- `go.googlesource.com/sync/+/v0.25.0/errgroup/errgroup.go` (the `Group.Go` panic comment and the absence of panic re-raise in `Wait`).

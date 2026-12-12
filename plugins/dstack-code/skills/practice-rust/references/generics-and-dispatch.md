@@ -90,10 +90,11 @@ A trait is dyn-compatible when:
 4. The trait defines no generic associated types (GATs).
 5. All associated functions either:
    * Are dispatchable methods:
-     * Must have a receiver whose type dereferences to `Self` (`&self`, `&mut self`, `Box<Self>`, `Rc<Self>`, `Arc<Self>`, or `Pin<P>`).
-     * Must not declare generic type parameters.
-     * Must not use `Self` in argument types or return types (outside the receiver).
-     * Must not return `impl Trait` or use `async fn` (unless desugared under stabilized dyn-compatible forms).
+     * Must have a receiver whose type dereferences to `Self` (`&self`, `&mut self`, `Box<Self>`, `Rc<Self>`, `Arc<Self>`, or `Pin<P>` where `P` is one of those).
+     * Must not declare type parameters (lifetime parameters are allowed).
+     * Must not use `Self` except in the type of the receiver.
+     * Must not have an opaque return type: no `async fn` and no return-position `impl Trait`.
+     * Must not have a C-variadic parameter.
    * Or carry an explicit `where Self: Sized` bound.
 
 Attaching `where Self: Sized` to a specific non-dispatchable method (such as a constructor `fn new() -> Self where Self: Sized`) excludes that method from the trait object's vtable, allowing the remaining methods to participate in dynamic dispatch on `dyn Trait`.
@@ -118,6 +119,6 @@ Ergonomic considerations for trait objects:
 * Use `where Self: Sized` method bounds to preserve dyn compatibility when utility methods require `Self` by value or generic parameters.
 
 ## Sources
-https://doc.rust-lang.org/edition-guide/rust-2024/language.html
-https://doc.rust-lang.org/edition-guide/rust-2024/index.html
-https://doc.rust-lang.org/stable/releases.html
+https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility
+https://doc.rust-lang.org/reference/types/impl-trait.html
+https://doc.rust-lang.org/book/ch18-02-trait-objects.html
