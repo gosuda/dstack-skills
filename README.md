@@ -1,4 +1,4 @@
-# DStack Skills
+# The Dalcom Skills (dstack)
 
 Agent skills for agentic engineering, installable as plugin modules in Claude Code, Codex, Cursor, Grok, Kimi Code, Hermes Agent, Antigravity, and omp.
 
